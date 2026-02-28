@@ -1,27 +1,29 @@
-[tool.poetry]
+[project]
 name = "turbo-design"
 version = "1.4.1"
 description = "TurboDesign is a library used to design turbines and compressors using radial equilibrium."
-authors = ["Paht Juangphanich <paht.juangphanich@nasa.gov>"]
-packages = [
-    { include = "turbodesign" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Paht Juangphanich", email = "paht.juangphanich@nasa.gov" }
+]
+dependencies = [
+    "cantera",
+    "pyturbo-aero",
+    "plot3d",
+    "numpy>1.80",
+    "scipy",
+    "findiff",
+    "matplotlib",
+    "pandas",
+    "shapely",
+    "requests",
+    "sphinx>=7.4.7",
+    "sphinx-rtd-theme>=3.1.0",
 ]
 
-[tool.poetry.dependencies]
-cantera = "*"
-pyturbo-aero = "*"
-plot3d = "*"
-numpy = "*"
-scipy = "*"
-findiff = "*"
-matplotlib = "*"
-pandas = "*"
-python = ">=3.9"
-shapely = "*"
-
-[poetry.group.dev.dependencies]
-python = ">=3.12"
+[tool.hatch.build.targets.wheel]
+packages = ["turbodesign"]
 
 [build-system]
-requires = ["poetry>=1.1.2"]
-build-backend = "poetry.masonry.api"    
+requires = ["hatchling"]
+build-backend = "hatchling.build"
