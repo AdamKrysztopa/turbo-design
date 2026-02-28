@@ -4,6 +4,9 @@
 # =====================================================
 
 import json
+from contextlib import contextmanager
+from pathlib import Path
+import os
 
 import numpy as np
 from cantera import Solution
@@ -39,6 +42,7 @@ ROW_FIXED_PRESSURE_LOSS = {
 
 RUN_SPEED_LINES = True
 SPEED_LINE_PCTS = [0.70, 0.85, 1.00, 1.05]
+OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "nasa-hecc"
 
 # ===================================================================
 # 1. MERIDIONAL GEOMETRY — scaled exactly from NASA HECC reports
@@ -161,7 +165,18 @@ def summarize_case(spool: CompressorSpool, rpm: float, outlet_p0: float) -> dict
     }
 
 
+@contextmanager
+def working_directory(path: Path):
+    previous = Path.cwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(previous)
+
+
 print("Running NASA HECC validation case...")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 design_spool = build_case()
 design_spool.solve()
 design_summary = summarize_case(design_spool, rpm=21789.0, outlet_p0=450000.0)
@@ -188,11 +203,12 @@ if RUN_SPEED_LINES:
             f"η_poly={summary_i['eta_poly_calc_percent']:.2f}%"
         )
 
-design_spool.plot()
-design_spool.plot_velocity_triangles()
-design_spool.export_properties("NASA_HECC_validation_results.json")
+with working_directory(OUTPUT_DIR):
+    design_spool.plot()
+    design_spool.plot_velocity_triangles()
+    design_spool.export_properties("NASA_HECC_validation_results.json")
 
-with open("NASA_HECC_validation_summary.json", "w") as f:
+with open(OUTPUT_DIR / "NASA_HECC_validation_summary.json", "w") as f:
     json.dump(
         {
             "reference": NASA_REFERENCE,
@@ -205,6 +221,6 @@ with open("NASA_HECC_validation_summary.json", "w") as f:
         indent=2,
     )
 
-print("\nSaved: NASA_HECC_validation_results.json")
-print("Saved: NASA_HECC_validation_summary.json")
+print(f"\nSaved: {OUTPUT_DIR / 'NASA_HECC_validation_results.json'}")
+print(f"Saved: {OUTPUT_DIR / 'NASA_HECC_validation_summary.json'}")
 print("Done! Tune ROW_FIXED_PRESSURE_LOSS or outlet/rpm to tighten match to published data.")
