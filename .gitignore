@@ -69,6 +69,13 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+docs/build/
+
+# HECC validation generated outputs
+NASA_HECC_validation_results.json
+NASA_HECC_validation_summary.json
+Meridional.png
+streamline_*.png
 
 # PyBuilder
 .pybuilder/
