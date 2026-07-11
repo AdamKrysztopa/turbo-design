@@ -181,7 +181,11 @@ class TurbineSpool:
             row.r = np.zeros((self.num_streamlines,))
             row.m = np.zeros((self.num_streamlines,))
 
-            t_radial = np.array([0.5]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines)
+            t_radial = (
+                np.array([0.5])
+                if self.num_streamlines == 1
+                else np.linspace(0, 1, self.num_streamlines)
+            )
             self.calculate_streamline_curvature(row, t_radial)
             if self.num_streamlines == 1:
                 area = self.passage.get_area(row.hub_location)
@@ -206,7 +210,7 @@ class TurbineSpool:
         """Calculates the streamline curvature
 
         Args:
-            row (BladeRow):  current blade row 
+            row (BladeRow):  current blade row
             t_radial (Union[List[float], npt.NDArray]): percent along line from hub to shroud
         """
         for i, tr in enumerate(t_hub_shroud):
@@ -226,7 +230,7 @@ class TurbineSpool:
             pitch = 2 * np.pi * mean_r / row.num_blades
             row.pitch_to_chord = pitch / mean_chord
 
-    def solve_for_static_pressure(self,upstream:BladeRow,row:BladeRow):
+    def solve_for_static_pressure(self, upstream: BladeRow, row: BladeRow):
         """Solve for static pressure at blade row exit using isentropic flow relations.
 
         Uses massflow-area-Mach number relation to find static pressure from known
@@ -241,33 +245,39 @@ class TurbineSpool:
             None. Updates row.M, row.T, and row.P in-place.
         """
         if row.row_type == RowType.Stator:
-            b = row.total_area * row.P0 / np.sqrt(row.T0) * np.sqrt(row.gamma/row.R)
+            b = row.total_area * row.P0 / np.sqrt(row.T0) * np.sqrt(row.gamma / row.R)
         else:
-            b = row.total_area * row.P0R / np.sqrt(row.T0R) * np.sqrt(row.gamma/row.R)
+            b = row.total_area * row.P0R / np.sqrt(row.T0R) * np.sqrt(row.gamma / row.R)
 
         solve_for_M = upstream.total_massflow / b
-        fun = lambda M : np.abs(solve_for_M - M*(1+(row.gamma-1)/2 * M**2) ** (-(row.gamma+1)/(2*(row.gamma-1))))
-        M_subsonic = minimize_scalar(fun,0.1, bounds=[0,1])
-        M_supersonic = minimize_scalar(fun,1.5, bounds=[1,5])
+        fun = lambda M: np.abs(
+            solve_for_M
+            - M * (1 + (row.gamma - 1) / 2 * M**2) ** (-(row.gamma + 1) / (2 * (row.gamma - 1)))
+        )
+        M_subsonic = minimize_scalar(fun, 0.1, bounds=[0, 1])
+        M_supersonic = minimize_scalar(fun, 1.5, bounds=[1, 5])
         row.M = M_subsonic
         if row.row_type == RowType.Stator:
-            row.T = row.T0/IsenT(M_subsonic,row.gamma)
-        else: 
-            row.T = row.T0R/IsenT(M_subsonic,row.gamma)
-        a = np.sqrt(row.T*row.gamma*row.R)
-        row.P = row.total_massflow * row.R*row.T / (row.total_area * row.M * a) 
+            row.T = row.T0 / IsenT(M_subsonic, row.gamma)
+        else:
+            row.T = row.T0R / IsenT(M_subsonic, row.gamma)
+        a = np.sqrt(row.T * row.gamma * row.R)
+        row.P = row.total_massflow * row.R * row.T / (row.total_area * row.M * a)
         # When total conditions are defined we calculate static pressure
         if row.row_type == RowType.Stator:
-            row.P = upstream.P0 - (upstream.P0 - row.P0) / row.Yp 
+            row.P = upstream.P0 - (upstream.P0 - row.P0) / row.Yp
         else:
-            row.P = upstream.P0R - (upstream.P0R - row.P0R) / row.Yp 
+            row.P = upstream.P0R - (upstream.P0R - row.P0R) / row.Yp
+
     # ------------------------------
     # initialization/solve
     # ------------------------------
     def initialize(self) -> None:
         """Initialize massflow and thermodynamic state through rows (turbines)."""
         blade_rows = self._all_rows()
-        Is_static_defined = (self.outlet.outlet_type == OutletType.static_pressure) or (self.outlet.outlet_type == OutletType.massflow_static_pressure)
+        Is_static_defined = (self.outlet.outlet_type == OutletType.static_pressure) or (
+            self.outlet.outlet_type == OutletType.massflow_static_pressure
+        )
 
         # Inlet
         W0 = self.massflow
@@ -285,7 +295,11 @@ class TurbineSpool:
 
         inlet.total_massflow = W0
         inlet.total_massflow_no_coolant = W0
-        inlet.massflow = np.array([W0]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines) * W0
+        inlet.massflow = (
+            np.array([W0])
+            if self.num_streamlines == 1
+            else np.linspace(0, 1, self.num_streamlines) * W0
+        )
 
         inlet.__interpolate_quantities__(self.num_streamlines)  # type: ignore[attr-defined]
         inlet.__initialize_velocity__(self.passage, self.num_streamlines)  # type: ignore[attr-defined]
@@ -293,25 +307,29 @@ class TurbineSpool:
 
         inlet_calc(inlet)
 
-        for i,row in enumerate(blade_rows):
+        for i, row in enumerate(blade_rows):
             interpolate_streamline_quantities(row, self.passage, self.num_streamlines)
-        
+
         outlet = self.outlet
         for j in range(self.num_streamlines):
             percents = np.zeros(shape=(len(blade_rows) - 2)) + 0.3
             percents[-1] = 1
             if Is_static_defined:
-                Ps_range = step_pressures(percents=percents, inletP0=inlet.P0[j], outletP=outlet.P[j])
+                Ps_range = step_pressures(
+                    percents=percents, inletP0=inlet.P0[j], outletP=outlet.P[j]
+                )
                 for i in range(1, len(blade_rows) - 1):
                     blade_rows[i].P[j] = Ps_range[i - 1]
             else:
-                P0_range = step_pressures(percents=percents, inletP0=inlet.P0[j], outletP=outlet.P0[j])
+                P0_range = step_pressures(
+                    percents=percents, inletP0=inlet.P0[j], outletP=outlet.P0[j]
+                )
                 for i in range(1, len(blade_rows) - 1):
                     if blade_rows[i].row_type == RowType.Stator:
                         blade_rows[i].P0[j] = P0_range[i - 1]
                     else:
                         blade_rows[i].P0R[j] = P0_range[i - 1]
-                
+
         # Pass T0, P0 to downstream rows
         for i in range(1, len(blade_rows) - 1):
             upstream = blade_rows[i - 1]
@@ -328,12 +346,12 @@ class TurbineSpool:
                 P0c = 0
                 W0c = 0
                 Cpc = 0
-                
+
             # Adjust for Coolant
             T0 = (W0 * upstream.Cp * upstream.T0 + W0c * Cpc * T0c) / (Cpc * W0c + upstream.Cp * W0)
             # P0 = (W0 * upstream.Cp * upstream.P0 + W0c * Cpc * P0c) / (Cpc * W0c + upstream.Cp * W0)
             Cp = (W0 * upstream.Cp + W0c * Cpc) / (W0c + W0) if (W0c + W0) != 0 else upstream.Cp
-            # Adjust for power 
+            # Adjust for power
             if row.row_type == RowType.Rotor:
                 T0 = T0 - row.power / (Cp * (W0 + W0c))
 
@@ -342,23 +360,27 @@ class TurbineSpool:
             # row.P0 = P0
             row.Cp = Cp
             row.total_massflow = W0
-            row.massflow = np.array([row.total_massflow]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines) * row.total_massflow
+            row.massflow = (
+                np.array([row.total_massflow])
+                if self.num_streamlines == 1
+                else np.linspace(0, 1, self.num_streamlines) * row.total_massflow
+            )
 
             # Pass gas constants
             row.rho = upstream.rho
             row.gamma = upstream.gamma
             row.R = upstream.R
-            
+
             if row.loss_function.loss_type == LossType.Pressure:
                 row.Yp = row.loss_function(row, upstream)
-            elif row.loss_function.loss_type == LossType.Enthalpy: 
+            elif row.loss_function.loss_type == LossType.Enthalpy:
                 row.Yp = 0
-                    
+
             if row.row_type == RowType.Stator:
-                stator_calc(row, upstream, downstream,True,Is_static_defined)  # type: ignore[arg-type]
+                stator_calc(row, upstream, downstream, True, Is_static_defined)  # type: ignore[arg-type]
                 compute_massflow(row)
             elif row.row_type == RowType.Rotor:
-                rotor_calc(row, upstream,True,Is_static_defined)
+                rotor_calc(row, upstream, True, Is_static_defined)
                 compute_massflow(row)
                 compute_power(row, upstream)
 
@@ -368,12 +390,15 @@ class TurbineSpool:
         self.initialize()
 
         if self.outlet.outlet_type == OutletType.massflow_static_pressure:
-            print("Using angle matching mode: blade exit angles will be adjusted to match specified massflow")
+            print(
+                "Using angle matching mode: blade exit angles will be adjusted to match specified massflow"
+            )
             self._angle_match()
         else:
-            print("Using pressure balance mode: blade exit angles are fixed, static pressures will be adjusted")
+            print(
+                "Using pressure balance mode: blade exit angles are fixed, static pressures will be adjusted"
+            )
             self._balance_pressure()
-
 
     def total_power(self) -> float:
         """Return total turbine power extracted (sum over rotor rows)."""
@@ -383,7 +408,15 @@ class TurbineSpool:
                 total += float(getattr(row, "power", 0.0) or 0.0)
         return total
 
-    def solve_massflow_for_power(self, target_power: float, massflow_guess: Optional[float] = None, tol_rel: float = 1e-3, max_iter: int = 8, relax: float = 0.7, bounds: tuple[float, float] = (1e-6, 1e9)) -> tuple[float, float]:
+    def solve_massflow_for_power(
+        self,
+        target_power: float,
+        massflow_guess: Optional[float] = None,
+        tol_rel: float = 1e-3,
+        max_iter: int = 8,
+        relax: float = 0.7,
+        bounds: tuple[float, float] = (1e-6, 1e9),
+    ) -> tuple[float, float]:
         """Power-driven closure: iterate inlet massflow to hit a target turbine power.
 
         This uses a simple algebraic update (no additional nested optimizer):
@@ -416,7 +449,7 @@ class TurbineSpool:
 
         # Temporarily store original outlet type and ensure pressure balance mode
         prev_outlet_type = self.outlet.outlet_type
-        prev_massflow = getattr(self.outlet, 'total_massflow', None)
+        prev_massflow = getattr(self.outlet, "total_massflow", None)
         self.outlet.outlet_type = OutletType.static_pressure
 
         try:
@@ -432,19 +465,28 @@ class TurbineSpool:
                 self.solve()
 
                 achieved_power = self.total_power()
-                achieved_mdot = float(getattr(self._all_rows()[1], "total_massflow_no_coolant", mdot) or mdot)
+                achieved_mdot = float(
+                    getattr(self._all_rows()[1], "total_massflow_no_coolant", mdot) or mdot
+                )
 
                 if achieved_power <= 0 or not np.isfinite(achieved_power):
-                    raise ValueError(f"Non-physical power encountered during solve (power={achieved_power}).")
+                    raise ValueError(
+                        f"Non-physical power encountered during solve (power={achieved_power})."
+                    )
 
                 err_rel = abs(achieved_power - target) / target
                 if err_rel <= tol_rel:
                     return achieved_mdot, achieved_power
 
                 mdot_update = achieved_mdot * (target / achieved_power)
-                mdot = float(np.clip(relax * mdot_update + (1.0 - relax) * achieved_mdot, lower, upper))
+                mdot = float(
+                    np.clip(relax * mdot_update + (1.0 - relax) * achieved_mdot, lower, upper)
+                )
 
-            return float(getattr(self._all_rows()[1], "total_massflow_no_coolant", self.massflow) or self.massflow), self.total_power()
+            return float(
+                getattr(self._all_rows()[1], "total_massflow_no_coolant", self.massflow)
+                or self.massflow
+            ), self.total_power()
         finally:
             self.outlet.outlet_type = prev_outlet_type
             if prev_massflow is not None:
@@ -456,7 +498,7 @@ class TurbineSpool:
     def _angle_match(self) -> None:
         """Match massflow between streamtubes by tweaking exit angles."""
         rows = self._all_rows()
-        massflow_target = np.linspace(0,rows[-1].total_massflow,self.num_streamlines)
+        massflow_target = np.linspace(0, rows[-1].total_massflow, self.num_streamlines)
 
         self.convergence_history = []  # Reset convergence history
         past_err = -100.0
@@ -465,7 +507,7 @@ class TurbineSpool:
 
         print("Looping to converge massflow (angle matching)")
         while (np.abs((err - past_err) / err) > 0.05) and (loop_iter < 10):
-            for i in range(1,len(rows)-1):
+            for i in range(1, len(rows) - 1):
                 upstream = rows[i - 1] if i > 0 else rows[i]
                 downstream = rows[i + 1] if i < len(rows) - 1 else None
 
@@ -487,7 +529,7 @@ class TurbineSpool:
                         massflow_loss_function,
                         bounds=bounds,
                         args=(j, rows[i], upstream, current_massflow_target[j], downstream),
-                        options={'xatol': 1e-4},
+                        options={"xatol": 1e-4},
                         method="bounded",
                     )
                     if rows[i].row_type == RowType.Rotor:
@@ -501,7 +543,11 @@ class TurbineSpool:
 
             # Adjust inlet to match massflow found at first blade row
             target = rows[1].total_massflow_no_coolant
-            self.inlet.massflow = np.array([target]) if self.num_streamlines == 1 else (np.linspace(0, 1, self.num_streamlines) * target)
+            self.inlet.massflow = (
+                np.array([target])
+                if self.num_streamlines == 1
+                else (np.linspace(0, 1, self.num_streamlines) * target)
+            )
             self.inlet.total_massflow_no_coolant = rows[1].total_massflow_no_coolant
             self.inlet.total_massflow = rows[1].total_massflow_no_coolant
             self.inlet.calculated_massflow = self.inlet.total_massflow_no_coolant
@@ -515,13 +561,15 @@ class TurbineSpool:
             err = self.__massflow_std__(rows[1:-1])
             loop_iter += 1
 
-            self.convergence_history.append({
-                'iteration': loop_iter,
-                'massflow_std': float(err),
-                'massflow_change': float(abs(err - past_err)),
-                'relative_change': float(abs((err - past_err) / max(err, 1e-6))),
-                'massflow': float(rows[1].total_massflow_no_coolant)
-            })
+            self.convergence_history.append(
+                {
+                    "iteration": loop_iter,
+                    "massflow_std": float(err),
+                    "massflow_change": float(abs(err - past_err)),
+                    "relative_change": float(abs((err - past_err) / max(err, 1e-6))),
+                    "massflow": float(rows[1].total_massflow_no_coolant),
+                }
+            )
             print(f"Angle match iteration {loop_iter}, massflow std: {err:.6f}")
 
         compute_reynolds(rows, self.passage)
@@ -566,7 +614,7 @@ class TurbineSpool:
         loop_iter = 0
         err = 1e-3
         self.convergence_history = []  # Reset convergence history
-        
+
         def balance_loop(
             x0: List[float],
             rows: List[BladeRow],
@@ -585,14 +633,14 @@ class TurbineSpool:
                 float: _description_
             """
             nonlocal err, past_err, loop_iter
-            static_defined = (self.outlet.outlet_type == OutletType.static_pressure)
+            static_defined = self.outlet.outlet_type == OutletType.static_pressure
             P_exit = P_or_P0
             for j in range(self.num_streamlines):
                 Ps_guess = step_pressures(x0, P0[j], P_exit[j])
                 for i in range(1, len(rows) - 2):
                     rows[i].P[j] = float(Ps_guess[i - 1])
             rows[-2].P[:] = P_exit[-1]
-            
+
             # Loop through massflow calculation for all rows
             for i in range(1, len(rows) - 1):
                 row = rows[i]
@@ -606,66 +654,94 @@ class TurbineSpool:
                         row.Yp = row.loss_function(row, upstream)  # type: ignore[assignment]
                         for _ in range(2):
                             if row.row_type == RowType.Rotor:
-                                rotor_calc(row, upstream, 
-                                        calculate_vm=True,outlet_type=OutletType.static_pressure if static_defined else OutletType.total_pressure)
+                                rotor_calc(
+                                    row,
+                                    upstream,
+                                    calculate_vm=True,
+                                    outlet_type=OutletType.static_pressure
+                                    if static_defined
+                                    else OutletType.total_pressure,
+                                )
                                 if self.num_streamlines > 1:
                                     row = radeq(row, upstream, downstream)
                                     compute_gas_constants(row, self.fluid)
-                                    rotor_calc(row, upstream, 
-                                            calculate_vm=False,outlet_type=OutletType.static_pressure if static_defined else OutletType.total_pressure)
+                                    rotor_calc(
+                                        row,
+                                        upstream,
+                                        calculate_vm=False,
+                                        outlet_type=OutletType.static_pressure
+                                        if static_defined
+                                        else OutletType.total_pressure,
+                                    )
                             elif row.row_type == RowType.Stator:
-                                stator_calc(row, upstream, downstream, 
-                                            calculate_vm=True,outlet_type=OutletType.static_pressure if static_defined else OutletType.total_pressure)
+                                stator_calc(
+                                    row,
+                                    upstream,
+                                    downstream,
+                                    calculate_vm=True,
+                                    outlet_type=OutletType.static_pressure
+                                    if static_defined
+                                    else OutletType.total_pressure,
+                                )
                                 if self.num_streamlines > 1:
                                     row = radeq(row, upstream, downstream)
                                     compute_gas_constants(row, self.fluid)
-                                    stator_calc(row, upstream, downstream, 
-                                                calculate_vm=False,outlet_type=OutletType.static_pressure if static_defined else OutletType.total_pressure)
+                                    stator_calc(
+                                        row,
+                                        upstream,
+                                        downstream,
+                                        calculate_vm=False,
+                                        outlet_type=OutletType.static_pressure
+                                        if static_defined
+                                        else OutletType.total_pressure,
+                                    )
                             compute_gas_constants(row, self.fluid)
                             compute_massflow(row)
                             compute_power(row, upstream)
 
-                    elif row.loss_function.loss_type == LossType.Enthalpy: 
+                    elif row.loss_function.loss_type == LossType.Enthalpy:
                         if row.row_type == RowType.Rotor:
                             row.Yp = 0
-                            rotor_calc(row,upstream,calculate_vm=True)
-                            eta_total = float(row.loss_function(row,upstream))
-                            
-                            def find_yp(Yp,row,upstream):
+                            rotor_calc(row, upstream, calculate_vm=True)
+                            eta_total = float(row.loss_function(row, upstream))
+
+                            def find_yp(Yp, row, upstream):
                                 row.Yp = Yp
-                                rotor_calc(row,upstream,calculate_vm=True)
-                                row = radeq(row,upstream)
-                                compute_gas_constants(row,self.fluid)
-                                rotor_calc(row,upstream,calculate_vm=False)
+                                rotor_calc(row, upstream, calculate_vm=True)
+                                row = radeq(row, upstream)
+                                compute_gas_constants(row, self.fluid)
+                                rotor_calc(row, upstream, calculate_vm=False)
                                 return abs(row.eta_total - eta_total)
-                            
-                            res = minimize_scalar(find_yp,bounds=[0,0.6],args=(row,upstream))
+
+                            res = minimize_scalar(find_yp, bounds=[0, 0.6], args=(row, upstream))
                             row.Yp = res.x
                         elif row.row_type == RowType.Stator:
                             row.Yp = 0
-                            stator_calc(row,upstream,downstream,calculate_vm=True)
+                            stator_calc(row, upstream, downstream, calculate_vm=True)
                             if self.num_streamlines > 1:
-                                row = radeq(row,upstream) 
-                                compute_gas_constants(row,self.fluid)
-                                stator_calc(row,upstream,downstream,calculate_vm=False)
-                        compute_gas_constants(row,self.fluid)
+                                row = radeq(row, upstream)
+                                compute_gas_constants(row, self.fluid)
+                                stator_calc(row, upstream, downstream, calculate_vm=False)
+                        compute_gas_constants(row, self.fluid)
                         compute_massflow(row)
-                        compute_power(row,upstream)
+                        compute_power(row, upstream)
             print(x0)
-            
+
             past_err = err
             err = self.__massflow_std__(rows[1:-1])
             loop_iter += 1
-            
+
             # Store convergence history
-            self.convergence_history.append({
-                'iteration': loop_iter,
-                'massflow_std': float(err),
-                'massflow_change': float(abs(err - past_err)),
-                'relative_change': float(abs((err - past_err) / max(err, 1e-6))),
-                'massflow': float(rows[1].total_massflow_no_coolant)
-            })
-            
+            self.convergence_history.append(
+                {
+                    "iteration": loop_iter,
+                    "massflow_std": float(err),
+                    "massflow_change": float(abs(err - past_err)),
+                    "relative_change": float(abs((err - past_err) / max(err, 1e-6))),
+                    "massflow": float(rows[1].total_massflow_no_coolant),
+                }
+            )
+
             return self.__massflow_std__(rows[1:-1])
 
         pressure_ratio_ranges: List[tuple] = []
@@ -677,30 +753,36 @@ class TurbineSpool:
 
         if self.outlet.outlet_type != OutletType.static_pressure:
             raise ValueError("For turbine calculations, please define outlet using init_static")
-        
+
         print("Looping to converge massflow")
         while (np.abs((err - past_err) / err) > 0.05) and (loop_iter < 10):
-            if len(pressure_ratio_ranges) == 1: # Single stage, use minimize scalar 
+            if len(pressure_ratio_ranges) == 1:  # Single stage, use minimize scalar
                 x = minimize_scalar(
                     fun=balance_loop,
                     args=(rows, self.inlet.P0, self.outlet.P),
                     bounds=pressure_ratio_ranges[0],
                     tol=1e-4,
-                    method="bounded")
+                    method="bounded",
+                )
                 print(x)
-            else:   # Multiple stages, use slsqp
+            else:  # Multiple stages, use slsqp
                 x = fmin_slsqp(
                     func=balance_loop,
                     args=(rows, self.inlet.P0, self.outlet.P),
                     bounds=pressure_ratio_ranges,
                     x0=pressure_ratio_guess,
                     epsilon=1e-4,
-                    iter=200)
+                    iter=200,
+                )
                 pressure_ratio_guess = x.tolist()
-                
+
             # Adjust inlet to match massflow found at first blade row
             target = rows[1].total_massflow_no_coolant
-            self.inlet.massflow = np.array([target]) if self.num_streamlines == 1 else (np.linspace(0, 1, self.num_streamlines) * target)
+            self.inlet.massflow = (
+                np.array([target])
+                if self.num_streamlines == 1
+                else (np.linspace(0, 1, self.num_streamlines) * target)
+            )
             self.inlet.total_massflow_no_coolant = rows[1].total_massflow_no_coolant
             self.inlet.total_massflow = rows[1].total_massflow_no_coolant
             self.inlet.calculated_massflow = self.inlet.total_massflow_no_coolant
@@ -711,7 +793,6 @@ class TurbineSpool:
 
             self.outlet.transfer_quantities(rows[-2])  # outlet
             self.outlet.P = self.outlet.get_static_pressure(self.outlet.percent_hub_shroud)
-
 
         compute_reynolds(rows, self.passage)
 
@@ -751,10 +832,7 @@ class TurbineSpool:
             blade_rows_out.append(row.to_dict())
             if row.row_type == RowType.Rotor:
                 degree_of_reaction.append(
-                    (
-                        (blade_rows[indx - 1].P - row.P)
-                        / (blade_rows[indx - 2].P - row.P)
-                    ).mean()
+                    ((blade_rows[indx - 1].P - row.P) / (blade_rows[indx - 2].P - row.P)).mean()
                 )
                 total_total_efficiency.append(row.eta_total)
                 total_static_efficiency.append(row.eta_static)
@@ -773,7 +851,9 @@ class TurbineSpool:
         Pratio_Total_Static = np.mean(self.inlet.P0 / blade_rows[-2].P)
         # Use scalarized inlet conditions to avoid shape mismatches with per-row massflow
         flow_fn_massflow = float(np.mean(massflow)) if massflow else 0.0
-        FlowFunction = flow_fn_massflow * np.sqrt(self.inlet.T0.mean()) * float(np.mean(self.inlet.P0)) / 1000
+        FlowFunction = (
+            flow_fn_massflow * np.sqrt(self.inlet.T0.mean()) * float(np.mean(self.inlet.P0)) / 1000
+        )
         CorrectedSpeed = self.rpm * np.pi / 30 / np.sqrt(self.inlet.T0.mean())
         EnergyFunction = (
             (self.inlet.T0 - blade_rows[-2].T0)
@@ -845,7 +925,7 @@ class TurbineSpool:
             linestyle="solid",
             linewidth=3,
             color="black",
-            zorder=10
+            zorder=10,
         )
         ax.plot(
             self.passage.xshroud_pts,
@@ -854,7 +934,7 @@ class TurbineSpool:
             linestyle="solid",
             linewidth=3,
             color="black",
-            zorder=10
+            zorder=10,
         )
 
         hub_length = np.sum(
@@ -870,26 +950,48 @@ class TurbineSpool:
 
         # Plot streamlines connecting blade rows
         for i in range(1, len(blade_rows) - 1):
-            ax.plot(x_streamline[:, i], r_streamline[:, i],
-                   linestyle="--", linewidth=1.2, color="gray", alpha=0.6, zorder=1)
+            ax.plot(
+                x_streamline[:, i],
+                r_streamline[:, i],
+                linestyle="--",
+                linewidth=1.2,
+                color="gray",
+                alpha=0.6,
+                zorder=1,
+            )
 
         # Track label positions to avoid overlaps
         label_positions = []
 
         for i, row in enumerate(blade_rows):
             # Plot blade row exit locations
-            ax.plot(row.x, row.r, linestyle="none", marker="o",
-                   markersize=6, color="red", alpha=0.7, zorder=5)
+            ax.plot(
+                row.x,
+                row.r,
+                linestyle="none",
+                marker="o",
+                markersize=6,
+                color="red",
+                alpha=0.7,
+                zorder=5,
+            )
 
             # Label inlet
             if row.row_type == RowType.Inlet:
                 x_pos = row.x.mean()
                 r_pos = row.r.mean()
-                ax.axvline(x=x_pos, color='green', linestyle=':', linewidth=2, alpha=0.7, zorder=2)
-                ax.text(x_pos, self.passage.rshroud_pts.max() * 1.05, 'INLET',
-                       fontsize=12, fontweight='bold', ha='center', va='bottom',
-                       bbox=dict(boxstyle='round,pad=0.5', facecolor='lightgreen', alpha=0.7))
-                label_positions.append((x_pos, 'INLET'))
+                ax.axvline(x=x_pos, color="green", linestyle=":", linewidth=2, alpha=0.7, zorder=2)
+                ax.text(
+                    x_pos,
+                    self.passage.rshroud_pts.max() * 1.05,
+                    "INLET",
+                    fontsize=12,
+                    fontweight="bold",
+                    ha="center",
+                    va="bottom",
+                    bbox=dict(boxstyle="round,pad=0.5", facecolor="lightgreen", alpha=0.7),
+                )
+                label_positions.append((x_pos, "INLET"))
 
             # Plot blade rows with proper labels
             elif row.row_type in [RowType.Stator, RowType.Rotor]:
@@ -897,7 +999,11 @@ class TurbineSpool:
                     upstream = blade_rows[i - 1]
                     if upstream.row_type == RowType.Inlet:
                         cut_line1, _, _ = self.passage.get_cutting_line(
-                            (row.hub_location * hub_length + (0.5 * row.blade_to_blade_gap * row.axial_chord) - row.axial_chord)
+                            (
+                                row.hub_location * hub_length
+                                + (0.5 * row.blade_to_blade_gap * row.axial_chord)
+                                - row.axial_chord
+                            )
                             / hub_length
                         )
                     else:
@@ -905,16 +1011,20 @@ class TurbineSpool:
                             (upstream.hub_location * hub_length) / hub_length
                         )
                     cut_line2, _, _ = self.passage.get_cutting_line(
-                        (row.hub_location * hub_length - (0.5 * row.blade_to_blade_gap * row.axial_chord)) / hub_length
+                        (
+                            row.hub_location * hub_length
+                            - (0.5 * row.blade_to_blade_gap * row.axial_chord)
+                        )
+                        / hub_length
                     )
 
                     # Plot blade leading and trailing edges
                     if row.row_type == RowType.Stator:
-                        color = 'purple'
-                        label = f'Stator {row.stage_id + 1}'
+                        color = "purple"
+                        label = f"Stator {row.stage_id + 1}"
                     else:
-                        color = 'brown'
-                        label = f'Rotor {row.stage_id + 1}'
+                        color = "brown"
+                        label = f"Rotor {row.stage_id + 1}"
 
                     x1, r1 = cut_line1.get_point(np.linspace(0, 1, 10))
                     ax.plot(x1, r1, color=color, linewidth=2.5, alpha=0.8, zorder=3)
@@ -923,33 +1033,53 @@ class TurbineSpool:
 
                     # Mark exit location with vertical line
                     x_exit = row.x.mean()
-                    ax.axvline(x=x_exit, color=color, linestyle='--',
-                             linewidth=1.5, alpha=0.5, zorder=2)
+                    ax.axvline(
+                        x=x_exit, color=color, linestyle="--", linewidth=1.5, alpha=0.5, zorder=2
+                    )
 
                     # Add exit label at top
-                    ax.text(x_exit, self.passage.rshroud_pts.max() * 1.02, f'{label} Exit',
-                           fontsize=10, ha='center', va='bottom', rotation=0,
-                           color=color, fontweight='bold')
+                    ax.text(
+                        x_exit,
+                        self.passage.rshroud_pts.max() * 1.02,
+                        f"{label} Exit",
+                        fontsize=10,
+                        ha="center",
+                        va="bottom",
+                        rotation=0,
+                        color=color,
+                        fontweight="bold",
+                    )
 
             # Label outlet
             elif row.row_type == RowType.Outlet:
                 x_pos = row.x.mean()
-                ax.axvline(x=x_pos, color='blue', linestyle=':', linewidth=2, alpha=0.7, zorder=2)
-                ax.text(x_pos, self.passage.rshroud_pts.max() * 1.05, 'OUTLET',
-                       fontsize=12, fontweight='bold', ha='center', va='bottom',
-                       bbox=dict(boxstyle='round,pad=0.5', facecolor='lightblue', alpha=0.7))
+                ax.axvline(x=x_pos, color="blue", linestyle=":", linewidth=2, alpha=0.7, zorder=2)
+                ax.text(
+                    x_pos,
+                    self.passage.rshroud_pts.max() * 1.05,
+                    "OUTLET",
+                    fontsize=12,
+                    fontweight="bold",
+                    ha="center",
+                    va="bottom",
+                    bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.7),
+                )
 
         # Formatting
-        ax.set_xlabel('Axial Distance [m]', fontsize=13, fontweight='bold')
-        ax.set_ylabel('Radial Distance [m]', fontsize=13, fontweight='bold')
-        ax.set_title(f'Meridional View - {self.num_streamlines} Streamlines',
-                    fontsize=14, fontweight='bold', pad=40)
-        ax.grid(True, alpha=0.3, linestyle=':', linewidth=0.5)
-        ax.legend(loc='upper left', fontsize=11, framealpha=0.9)
-        ax.set_aspect('equal', adjustable='box')
+        ax.set_xlabel("Axial Distance [m]", fontsize=13, fontweight="bold")
+        ax.set_ylabel("Radial Distance [m]", fontsize=13, fontweight="bold")
+        ax.set_title(
+            f"Meridional View - {self.num_streamlines} Streamlines",
+            fontsize=14,
+            fontweight="bold",
+            pad=40,
+        )
+        ax.grid(True, alpha=0.3, linestyle=":", linewidth=0.5)
+        ax.legend(loc="upper left", fontsize=11, framealpha=0.9)
+        ax.set_aspect("equal", adjustable="box")
 
         plt.tight_layout()
-        plt.savefig("Meridional.png", transparent=False, dpi=200, bbox_inches='tight')
+        plt.savefig("Meridional.png", transparent=False, dpi=200, bbox_inches="tight")
         plt.show()
 
     def plot_velocity_triangles(self) -> None:
@@ -957,14 +1087,35 @@ class TurbineSpool:
         blade_rows = self._all_rows()
 
         # Define arrow properties for different velocity types
-        prop_V = dict(arrowstyle="-|>,head_width=0.5,head_length=1.0",
-                     shrinkA=0, shrinkB=0, color='blue', lw=2.5)
-        prop_W = dict(arrowstyle="-|>,head_width=0.5,head_length=1.0",
-                     shrinkA=0, shrinkB=0, color='red', lw=2.5)
-        prop_U = dict(arrowstyle="-|>,head_width=0.5,head_length=1.0",
-                     shrinkA=0, shrinkB=0, color='green', lw=2.5)
-        prop_component = dict(arrowstyle="-|>,head_width=0.4,head_length=0.8",
-                             shrinkA=0, shrinkB=0, color='gray', lw=1.5, linestyle='--')
+        prop_V = dict(
+            arrowstyle="-|>,head_width=0.5,head_length=1.0",
+            shrinkA=0,
+            shrinkB=0,
+            color="blue",
+            lw=2.5,
+        )
+        prop_W = dict(
+            arrowstyle="-|>,head_width=0.5,head_length=1.0",
+            shrinkA=0,
+            shrinkB=0,
+            color="red",
+            lw=2.5,
+        )
+        prop_U = dict(
+            arrowstyle="-|>,head_width=0.5,head_length=1.0",
+            shrinkA=0,
+            shrinkB=0,
+            color="green",
+            lw=2.5,
+        )
+        prop_component = dict(
+            arrowstyle="-|>,head_width=0.4,head_length=0.8",
+            shrinkA=0,
+            shrinkB=0,
+            color="gray",
+            lw=1.5,
+            linestyle="--",
+        )
 
         for j in range(self.num_streamlines):
             x_start = 0.0
@@ -989,60 +1140,124 @@ class TurbineSpool:
                 # Draw absolute velocity V (blue)
                 ax.annotate("", xy=(x_end, Vt), xytext=(x_start, 0), arrowprops=prop_V, zorder=5)
                 v_mag = np.sqrt(Vm**2 + Vt**2)
-                ax.text((x_start + x_end) / 2, Vt / 2 + np.sign(Vt) * 15,
-                       f"V={v_mag:.1f}", fontsize=12, fontweight='bold',
-                       ha='center', color='blue',
-                       bbox=dict(boxstyle='round,pad=0.3', facecolor='lightblue', alpha=0.7))
+                ax.text(
+                    (x_start + x_end) / 2,
+                    Vt / 2 + np.sign(Vt) * 15,
+                    f"V={v_mag:.1f}",
+                    fontsize=12,
+                    fontweight="bold",
+                    ha="center",
+                    color="blue",
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor="lightblue", alpha=0.7),
+                )
 
                 # Draw relative velocity W (red)
                 ax.annotate("", xy=(x_end, Wt), xytext=(x_start, 0), arrowprops=prop_W, zorder=5)
                 w_mag = np.sqrt(Vm**2 + Wt**2)
-                ax.text((x_start + x_end) / 2, Wt / 2 - np.sign(Wt) * 15,
-                       f"W={w_mag:.1f}", fontsize=12, fontweight='bold',
-                       ha='center', color='red',
-                       bbox=dict(boxstyle='round,pad=0.3', facecolor='lightcoral', alpha=0.7))
+                ax.text(
+                    (x_start + x_end) / 2,
+                    Wt / 2 - np.sign(Wt) * 15,
+                    f"W={w_mag:.1f}",
+                    fontsize=12,
+                    fontweight="bold",
+                    ha="center",
+                    color="red",
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor="lightcoral", alpha=0.7),
+                )
 
                 # Draw velocity components and U
                 if abs(Vt) > abs(Wt):
                     # Draw Wt component
-                    ax.annotate("", xy=(x_end, Wt), xytext=(x_end, 0), arrowprops=prop_component, zorder=3)
-                    ax.text(x_end + dx * 0.08, Wt / 2, f"Wt={Wt:.1f}",
-                           fontsize=10, ha='left', color='gray')
+                    ax.annotate(
+                        "", xy=(x_end, Wt), xytext=(x_end, 0), arrowprops=prop_component, zorder=3
+                    )
+                    ax.text(
+                        x_end + dx * 0.08,
+                        Wt / 2,
+                        f"Wt={Wt:.1f}",
+                        fontsize=10,
+                        ha="left",
+                        color="gray",
+                    )
 
                     # Draw U (blade speed)
-                    ax.annotate("", xy=(x_end, U + Wt), xytext=(x_end, Wt), arrowprops=prop_U, zorder=4)
-                    ax.text(x_end + dx * 0.08, (Wt + U + Wt) / 2, f"U={U:.1f}",
-                           fontsize=11, ha='left', fontweight='bold', color='green',
-                           bbox=dict(boxstyle='round,pad=0.3', facecolor='lightgreen', alpha=0.7))
+                    ax.annotate(
+                        "", xy=(x_end, U + Wt), xytext=(x_end, Wt), arrowprops=prop_U, zorder=4
+                    )
+                    ax.text(
+                        x_end + dx * 0.08,
+                        (Wt + U + Wt) / 2,
+                        f"U={U:.1f}",
+                        fontsize=11,
+                        ha="left",
+                        fontweight="bold",
+                        color="green",
+                        bbox=dict(boxstyle="round,pad=0.3", facecolor="lightgreen", alpha=0.7),
+                    )
                 else:
                     # Draw Vt component
-                    ax.annotate("", xy=(x_end, Vt), xytext=(x_end, 0), arrowprops=prop_component, zorder=3)
-                    ax.text(x_end + dx * 0.08, Vt / 2, f"Vt={Vt:.1f}",
-                           fontsize=10, ha='left', color='gray')
+                    ax.annotate(
+                        "", xy=(x_end, Vt), xytext=(x_end, 0), arrowprops=prop_component, zorder=3
+                    )
+                    ax.text(
+                        x_end + dx * 0.08,
+                        Vt / 2,
+                        f"Vt={Vt:.1f}",
+                        fontsize=10,
+                        ha="left",
+                        color="gray",
+                    )
 
                     # Draw U (blade speed)
                     ax.annotate("", xy=(x_end, Wt), xytext=(x_end, Vt), arrowprops=prop_U, zorder=4)
-                    ax.text(x_end + dx * 0.08, (Vt + Wt) / 2, f"U={U:.1f}",
-                           fontsize=11, ha='left', fontweight='bold', color='green',
-                           bbox=dict(boxstyle='round,pad=0.3', facecolor='lightgreen', alpha=0.7))
+                    ax.text(
+                        x_end + dx * 0.08,
+                        (Vt + Wt) / 2,
+                        f"U={U:.1f}",
+                        fontsize=11,
+                        ha="left",
+                        fontweight="bold",
+                        color="green",
+                        bbox=dict(boxstyle="round,pad=0.3", facecolor="lightgreen", alpha=0.7),
+                    )
 
                 # Draw Vm component (dashed horizontal)
-                ax.plot([x_start, x_end], [0, 0], 'k--', linewidth=1.5, alpha=0.5, zorder=2)
-                ax.text((x_start + x_end) / 2, -5, f"Vm={Vm:.1f}",
-                       fontsize=10, ha='center', va='top', color='black')
+                ax.plot([x_start, x_end], [0, 0], "k--", linewidth=1.5, alpha=0.5, zorder=2)
+                ax.text(
+                    (x_start + x_end) / 2,
+                    -5,
+                    f"Vm={Vm:.1f}",
+                    fontsize=10,
+                    ha="center",
+                    va="top",
+                    color="black",
+                )
 
                 # Add blade row label
-                label_y = y_min - (y_max - y_min) * 0.15 if Vt > 0 else y_max + (y_max - y_min) * 0.15
+                label_y = (
+                    y_min - (y_max - y_min) * 0.15 if Vt > 0 else y_max + (y_max - y_min) * 0.15
+                )
                 stage_label = f"{row.row_type.name} {row.stage_id + 1}"
-                ax.text((x_start + x_end) / 2, label_y, stage_label,
-                       fontsize=13, ha='center', fontweight='bold',
-                       bbox=dict(boxstyle='round,pad=0.5',
-                               facecolor='lightyellow' if row.row_type == RowType.Stator else 'lightcoral',
-                               edgecolor='black', linewidth=2))
+                ax.text(
+                    (x_start + x_end) / 2,
+                    label_y,
+                    stage_label,
+                    fontsize=13,
+                    ha="center",
+                    fontweight="bold",
+                    bbox=dict(
+                        boxstyle="round,pad=0.5",
+                        facecolor="lightyellow" if row.row_type == RowType.Stator else "lightcoral",
+                        edgecolor="black",
+                        linewidth=2,
+                    ),
+                )
 
                 # Add separation line between blade rows
                 if i < len(blade_rows) - 2:
-                    ax.axvline(x=x_end, color='gray', linestyle=':', linewidth=1, alpha=0.5, zorder=1)
+                    ax.axvline(
+                        x=x_end, color="gray", linestyle=":", linewidth=1, alpha=0.5, zorder=1
+                    )
 
                 x_start = x_end
 
@@ -1051,25 +1266,30 @@ class TurbineSpool:
             ax.set_ylim([y_min - margin, y_max + margin])
             ax.set_xlim([0, x_end * 1.1])
 
-            ax.set_ylabel('Tangential Velocity [m/s]', fontsize=13, fontweight='bold')
-            ax.set_xlabel('Meridional Velocity Vm [m/s]', fontsize=13, fontweight='bold')
-            ax.set_title(f'Velocity Triangles - Streamline {j} (r={blade_rows[1].r[j]:.4f} m)',
-                        fontsize=14, fontweight='bold', pad=20)
+            ax.set_ylabel("Tangential Velocity [m/s]", fontsize=13, fontweight="bold")
+            ax.set_xlabel("Meridional Velocity Vm [m/s]", fontsize=13, fontweight="bold")
+            ax.set_title(
+                f"Velocity Triangles - Streamline {j} (r={blade_rows[1].r[j]:.4f} m)",
+                fontsize=14,
+                fontweight="bold",
+                pad=20,
+            )
 
-            ax.grid(True, alpha=0.3, linestyle=':', linewidth=0.5)
-            ax.axhline(y=0, color='black', linewidth=1.5, zorder=2)
+            ax.grid(True, alpha=0.3, linestyle=":", linewidth=0.5)
+            ax.axhline(y=0, color="black", linewidth=1.5, zorder=2)
 
             # Add legend
             from matplotlib.patches import FancyArrow
+
             legend_elements = [
-                plt.Line2D([0], [0], color='blue', linewidth=2.5, label='V (Absolute Velocity)'),
-                plt.Line2D([0], [0], color='red', linewidth=2.5, label='W (Relative Velocity)'),
-                plt.Line2D([0], [0], color='green', linewidth=2.5, label='U (Blade Speed)')
+                plt.Line2D([0], [0], color="blue", linewidth=2.5, label="V (Absolute Velocity)"),
+                plt.Line2D([0], [0], color="red", linewidth=2.5, label="W (Relative Velocity)"),
+                plt.Line2D([0], [0], color="green", linewidth=2.5, label="U (Blade Speed)"),
             ]
-            ax.legend(handles=legend_elements, loc='upper right', fontsize=10, framealpha=0.9)
+            ax.legend(handles=legend_elements, loc="upper right", fontsize=10, framealpha=0.9)
 
             plt.tight_layout()
-            plt.savefig(f"streamline_{j:04d}.png", transparent=False, dpi=200, bbox_inches='tight')
+            plt.savefig(f"streamline_{j:04d}.png", transparent=False, dpi=200, bbox_inches="tight")
             plt.close()
 
     def save_convergence_history(self, filename: str = "convergence_history.jsonl") -> None:
@@ -1092,9 +1312,9 @@ class TurbineSpool:
         from pathlib import Path
 
         output_path = Path(filename)
-        with open(output_path, 'w') as f:
+        with open(output_path, "w") as f:
             for entry in self.convergence_history:
-                f.write(json.dumps(entry) + '\n')
+                f.write(json.dumps(entry) + "\n")
         print(f"Convergence history saved to {output_path}")
 
     def plot_convergence(self, save_to_file: Optional[Union[bool, str]] = None) -> None:
@@ -1120,31 +1340,35 @@ class TurbineSpool:
             print("Warning: No convergence history available. Run solve() first.")
             return
 
-        iterations = [entry['iteration'] for entry in self.convergence_history]
-        massflow_std = [entry['massflow_std'] for entry in self.convergence_history]
-        relative_change = [entry['relative_change'] for entry in self.convergence_history]
+        iterations = [entry["iteration"] for entry in self.convergence_history]
+        massflow_std = [entry["massflow_std"] for entry in self.convergence_history]
+        relative_change = [entry["relative_change"] for entry in self.convergence_history]
 
         fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
 
         # Plot massflow std deviation
-        ax1.semilogy(iterations, massflow_std, 'o-', linewidth=2, markersize=8)
-        ax1.set_xlabel('Iteration', fontsize=16)
-        ax1.set_ylabel('2× Massflow Std Dev [kg/s]', fontsize=16)
-        ax1.set_title('Convergence History: Massflow Standard Deviation', fontsize=14, fontweight='bold')
+        ax1.semilogy(iterations, massflow_std, "o-", linewidth=2, markersize=8)
+        ax1.set_xlabel("Iteration", fontsize=16)
+        ax1.set_ylabel("2× Massflow Std Dev [kg/s]", fontsize=16)
+        ax1.set_title(
+            "Convergence History: Massflow Standard Deviation", fontsize=14, fontweight="bold"
+        )
         ax1.grid(True, alpha=0.3)
 
         # Plot relative change
-        ax2.semilogy(iterations, relative_change, 's-', color='orange', linewidth=2, markersize=8)
-        ax2.set_xlabel('Iteration', fontsize=16)
-        ax2.set_ylabel(r'Massflow Residual $\left|\frac{err_{n-1} - err_n}{err_n}\right|$', fontsize=16)
-        ax2.set_title('Convergence History: Relative Error Change', fontsize=14, fontweight='bold')
+        ax2.semilogy(iterations, relative_change, "s-", color="orange", linewidth=2, markersize=8)
+        ax2.set_xlabel("Iteration", fontsize=16)
+        ax2.set_ylabel(
+            r"Massflow Residual $\left|\frac{err_{n-1} - err_n}{err_n}\right|$", fontsize=16
+        )
+        ax2.set_title("Convergence History: Relative Error Change", fontsize=14, fontweight="bold")
         ax2.grid(True, alpha=0.3)
 
         plt.tight_layout()
 
         if save_to_file:
             filename = "convergence.png" if save_to_file is True else str(save_to_file)
-            plt.savefig(filename, dpi=150, bbox_inches='tight')
+            plt.savefig(filename, dpi=150, bbox_inches="tight")
             print(f"Convergence plot saved to {filename}")
         else:
             plt.show()
@@ -1158,9 +1382,9 @@ def massflow_loss_function(
     index: int,
     row: BladeRow,
     upstream: BladeRow,
-    massflow_target:float,
+    massflow_target: float,
     downstream: Optional[BladeRow] = None,
-    fluid: Optional[Solution] = None
+    fluid: Optional[Solution] = None,
 ) -> float:
     if row.row_type == RowType.Inlet:
         row.Yp = 0

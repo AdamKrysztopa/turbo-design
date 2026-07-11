@@ -17,7 +17,13 @@ class DiffusionLoss(LossBaseClass):
     coefficient Yp via a simple linear ramp above a threshold.
     """
 
-    def __init__(self, df_limit: float = 0.45, df_knee: float = 0.6, df_max: float = 0.9, yp_at_max: float = 0.08):
+    def __init__(
+        self,
+        df_limit: float = 0.45,
+        df_knee: float = 0.6,
+        df_max: float = 0.9,
+        yp_at_max: float = 0.08,
+    ):
         """
         Args:
             df_limit: Diffusion factor below which loss is negligible.
@@ -57,5 +63,8 @@ class DiffusionLoss(LossBaseClass):
         Yp = np.zeros_like(row.percent_hub_shroud, dtype=float)
         ramp = (df - self.df_limit) / max(self.df_knee - self.df_limit, 1e-6)
         ramp = np.clip(ramp, 0.0, 1.0)
-        Yp = ramp * (self.yp_at_max * np.clip((df - self.df_limit) / max(self.df_max - self.df_limit, 1e-6), 0.0, 1.0))
+        Yp = ramp * (
+            self.yp_at_max
+            * np.clip((df - self.df_limit) / max(self.df_max - self.df_limit, 1e-6), 0.0, 1.0)
+        )
         return Yp

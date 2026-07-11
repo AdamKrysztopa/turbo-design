@@ -40,14 +40,22 @@ def make_blade_row(
     hub_location = 0.0 if hub_location is None else float(hub_location)
     row_type = row_type if row_type is not None else RowType.Stator
 
-    row = BladeRow(hub_location=hub_location, row_type=row_type, stage_id=stage_id, shroud_location=shroud_location)
+    row = BladeRow(
+        hub_location=hub_location,
+        row_type=row_type,
+        stage_id=stage_id,
+        shroud_location=shroud_location,
+    )
 
     # Apply extra attributes (e.g., loss_function, beta2_metal, etc.)
     for key, val in attrs.items():
         setattr(row, key, val)
     return row
 
-def _maybe_set_pitch(row: BladeRow, pitch_to_chord: Optional[float], solidity: Optional[float]) -> None:
+
+def _maybe_set_pitch(
+    row: BladeRow, pitch_to_chord: Optional[float], solidity: Optional[float]
+) -> None:
     """Apply pitch/solidity inputs to a blade row if provided."""
     if pitch_to_chord is not None:
         row.pitch_to_chord = pitch_to_chord

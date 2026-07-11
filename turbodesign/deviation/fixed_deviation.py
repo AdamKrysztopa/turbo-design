@@ -16,7 +16,7 @@ class FixedDeviation(DeviationBaseClass):
 
     t: Optional[npt.ArrayLike]
     deviation_angles: npt.NDArray
-    
+
     def __init__(self, deviation_angles: float | npt.ArrayLike, t: Optional[npt.ArrayLike] = None):
         """
         Args:
@@ -29,7 +29,7 @@ class FixedDeviation(DeviationBaseClass):
         super().__init__()
         self.deviation_angles = convert_to_ndarray(deviation_angles)
         self.t = t
-    
+
     def __call__(self, row: "BladeRow", upstream: "BladeRow") -> npt.NDArray:
         """Outputs the fixed deviation distribution."""
         deviation_angles = self.deviation_angles
@@ -38,5 +38,7 @@ class FixedDeviation(DeviationBaseClass):
         else:
             if self.t is None:
                 self.t = np.linspace(0, 1, len(self.deviation_angles))
-            deviation = interp1d(self.t, self.deviation_angles, bounds_error=True)(row.percent_hub_shroud)
+            deviation = interp1d(self.t, self.deviation_angles, bounds_error=True)(
+                row.percent_hub_shroud
+            )
         return deviation

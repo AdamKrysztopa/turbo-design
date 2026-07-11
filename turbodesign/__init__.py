@@ -9,19 +9,48 @@ from .passage import Passage
 from .outlet import Outlet
 from .deviation import DeviationBaseClass, FixedDeviation
 from .row_factory import make_blade_row, make_rotor_row, make_stator_row
-from .agf import AGF_Setup, Inlet_bcs, Outlet_bcs, Settings, Clearance, Domain, read_agf, plot_airfoil_inputs, plot_airfoil_inputs_2D
+from .agf import (
+    AGF_Setup,
+    Inlet_bcs,
+    Outlet_bcs,
+    Settings,
+    Clearance,
+    Domain,
+    read_agf,
+    plot_airfoil_inputs,
+    plot_airfoil_inputs_2D,
+)
 
 # turbodesign/__init__.py
 from importlib import import_module
 
 __all__ = [
-    "TurbineSpool", "Stage", "Inlet", "Outlet", "BladeRow", "Coolant",
-    "Passage", "RowType", "PassageType", "LossType",
-    "LossInterp", "DeviationBaseClass", "FixedDeviation",
-    "make_blade_row", "make_rotor_row", "make_stator_row",
+    "TurbineSpool",
+    "Stage",
+    "Inlet",
+    "Outlet",
+    "BladeRow",
+    "Coolant",
+    "Passage",
+    "RowType",
+    "PassageType",
+    "LossType",
+    "LossInterp",
+    "DeviationBaseClass",
+    "FixedDeviation",
+    "make_blade_row",
+    "make_rotor_row",
+    "make_stator_row",
     "FixedPolytropicEfficiency",
-    "AGF_Setup", "Inlet_bcs", "Outlet_bcs", "Settings", "Clearance", "Domain", "read_agf",
-    "plot_airfoil_inputs", "plot_airfoil_inputs_2D",
+    "AGF_Setup",
+    "Inlet_bcs",
+    "Outlet_bcs",
+    "Settings",
+    "Clearance",
+    "Domain",
+    "read_agf",
+    "plot_airfoil_inputs",
+    "plot_airfoil_inputs_2D",
 ]
 
 _module_map = {
@@ -52,6 +81,7 @@ _module_map = {
     "plot_airfoil_inputs": ("turbodesign.agf", "plot_airfoil_inputs"),
     "plot_airfoil_inputs_2D": ("turbodesign.agf", "plot_airfoil_inputs_2D"),
 }
+
 
 def __getattr__(name: str):
     try:

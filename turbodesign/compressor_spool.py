@@ -32,8 +32,9 @@ from pyturbo.helper import convert_to_ndarray
 # Default fraction of the stator-to-stator pressure rise attributed to a rotor
 DEFAULT_ROTOR_PRESSURE_FRACTION = 0.5
 
+
 class CompressorSpool:
-    """Used to design compressors 
+    """Used to design compressors
 
     This class (formerly named *Spool*) encapsulates both the generic geometry/plotting
     utilities from the original base spool and the turbine-solving logic that lived
@@ -111,7 +112,11 @@ class CompressorSpool:
             if getattr(br, "P0_ratio_target", 0.0) == 0 and getattr(br, "P0_ratio", 0.0) != 0:
                 br.P0_ratio_target = br.P0_ratio
             if isinstance(br, BladeRow) and br.row_type == RowType.Rotor:
-                setattr(br, "rotor_pressure_fraction", getattr(br, "rotor_pressure_fraction", self.rotor_pressure_fraction))
+                setattr(
+                    br,
+                    "rotor_pressure_fraction",
+                    getattr(br, "rotor_pressure_fraction", self.rotor_pressure_fraction),
+                )
 
         # Propagate initial fluid to rows
         for br in self._all_rows():
@@ -190,7 +195,11 @@ class CompressorSpool:
             row.r = np.zeros((self.num_streamlines,))
             row.m = np.zeros((self.num_streamlines,))
 
-            t_radial = np.array([0.5]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines)
+            t_radial = (
+                np.array([0.5])
+                if self.num_streamlines == 1
+                else np.linspace(0, 1, self.num_streamlines)
+            )
             self.calculate_streamline_curvature(row, t_radial)
 
             if self.num_streamlines == 1:
@@ -260,8 +269,12 @@ class CompressorSpool:
 
         inlet.total_massflow = W0
         inlet.total_massflow_no_coolant = W0
-        inlet.massflow = np.array([W0]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines) * W0
-        
+        inlet.massflow = (
+            np.array([W0])
+            if self.num_streamlines == 1
+            else np.linspace(0, 1, self.num_streamlines) * W0
+        )
+
         inlet.__interpolate_quantities__(self.num_streamlines)  # type: ignore[attr-defined]
         inlet.__initialize_velocity__(self.passage, self.num_streamlines)  # type: ignore[attr-defined]
         interpolate_streamline_quantities(inlet, self.passage, self.num_streamlines)
@@ -307,7 +320,11 @@ class CompressorSpool:
             row.P0 = P0
             row.Cp = Cp
             row.total_massflow = W0
-            row.massflow = np.array([row.total_massflow]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines) * row.total_massflow
+            row.massflow = (
+                np.array([row.total_massflow])
+                if self.num_streamlines == 1
+                else np.linspace(0, 1, self.num_streamlines) * row.total_massflow
+            )
 
             # Pass gas constants
             row.rho = upstream.rho
@@ -324,13 +341,13 @@ class CompressorSpool:
             elif row.row_type == RowType.Rotor:
                 # Align rotor ideal P0 target with downstream stator if provided (stage-level target)
                 if downstream and downstream.row_type == RowType.Stator:
-                    downstream.P0 = upstream.P0*downstream.P0_ratio
+                    downstream.P0 = upstream.P0 * downstream.P0_ratio
                     downstream.Yp = downstream.loss_function(row, upstream)
-                    downstream.P0_is = downstream.P0 + downstream.Yp * (upstream.P0-upstream.P)
+                    downstream.P0_is = downstream.P0 + downstream.Yp * (upstream.P0 - upstream.P)
                     row.P0_ratio = downstream.P0_ratio
                 else:
                     row.P0 = row.P0_ratio * upstream.P0
-                rotor_calc(row, upstream,calculate_vm=True)
+                rotor_calc(row, upstream, calculate_vm=True)
                 compute_power(row, upstream, is_compressor=True)
 
     def solve(self) -> None:
@@ -344,16 +361,20 @@ class CompressorSpool:
         self.initialize()
 
         if self.outlet.outlet_type == OutletType.massflow_static_pressure:
-            print("Using angle matching mode: blade exit angles will be adjusted to match specified massflow")
+            print(
+                "Using angle matching mode: blade exit angles will be adjusted to match specified massflow"
+            )
             self._angle_match()
         else:
-            print("Using pressure balance mode: blade exit angles are fixed, total pressures will be adjusted")
+            print(
+                "Using pressure balance mode: blade exit angles are fixed, total pressures will be adjusted"
+            )
             self.balance_pressure()
 
     def solve_angle_match(self) -> None:
         """Explicit angle-matching solve by temporarily setting outlet type."""
         prev_type = self.outlet.outlet_type
-        prev_massflow = getattr(self.outlet, 'total_massflow', None)
+        prev_massflow = getattr(self.outlet, "total_massflow", None)
         try:
             if prev_massflow is None:
                 self.outlet.total_massflow = self.massflow
@@ -361,8 +382,8 @@ class CompressorSpool:
             self.solve()
         finally:
             self.outlet.outlet_type = prev_type
-            if prev_massflow is None and hasattr(self.outlet, 'total_massflow'):
-                delattr(self.outlet, 'total_massflow')
+            if prev_massflow is None and hasattr(self.outlet, "total_massflow"):
+                delattr(self.outlet, "total_massflow")
 
     def solve_balance_pressure(self) -> None:
         """Explicit pressure-balance solve by temporarily setting outlet type."""
@@ -378,7 +399,7 @@ class CompressorSpool:
         rows = self._all_rows()
         if len(rows) < 2:
             return 1.0
-        return float(np.mean(np.mean(rows[-2].P0 / self.inlet.P0) ))
+        return float(np.mean(np.mean(rows[-2].P0 / self.inlet.P0)))
 
     def overall_polytropic_efficiency(self) -> float:
         """Compute overall polytropic efficiency from inlet to last internal row."""
@@ -386,13 +407,15 @@ class CompressorSpool:
         if len(rows) < 2:
             return 0.0
         pi = float(np.mean(rows[-2].P0) / np.mean(self.inlet.P0))
-        tau = float(np.mean(rows[-2].T0)/np.mean(self.inlet.T0))
+        tau = float(np.mean(rows[-2].T0) / np.mean(self.inlet.T0))
         gamma = float(np.mean(self.inlet.gamma)) if hasattr(self.inlet, "gamma") else 1.4
         if tau <= 0 or abs(np.log(tau)) < 1e-12 or pi <= 1.0:
             return 0.0
         return ((gamma - 1.0) / gamma) * np.log(pi) / np.log(tau)
 
-    def solve_massflow_for_pressure_ratio(self, target_pr: float, bounds: tuple[float, float], meanline: bool = False) -> tuple[float, float]:
+    def solve_massflow_for_pressure_ratio(
+        self, target_pr: float, bounds: tuple[float, float], meanline: bool = False
+    ) -> tuple[float, float]:
         """Solve inlet massflow to hit a target overall total-pressure ratio.
 
         Args:
@@ -422,15 +445,15 @@ class CompressorSpool:
         self.solve()
         achieved = self.overall_pressure_ratio()
         return self.massflow, achieved
-    
+
     def balance_pressure(self) -> None:
         """Balance Pressure assumes we know:
-            1. The blade angles
-            2. Total Pressure Ratio 
-            3. Massflow
-            
-            We find the static pressures in between the blade rows such that massflow is balanced.
-            Implemented by marching rows (compressor mode) without guessing pressure ratios.
+        1. The blade angles
+        2. Total Pressure Ratio
+        3. Massflow
+
+        We find the static pressures in between the blade rows such that massflow is balanced.
+        Implemented by marching rows (compressor mode) without guessing pressure ratios.
         """
         rows = self._all_rows()
 
@@ -468,7 +491,11 @@ class CompressorSpool:
                 compute_power(row, upstream, is_compressor=True)
 
             target = rows[1].total_massflow_no_coolant
-            self.inlet.massflow = np.array([target]) if self.num_streamlines == 1 else np.linspace(0, 1, self.num_streamlines) * target
+            self.inlet.massflow = (
+                np.array([target])
+                if self.num_streamlines == 1
+                else np.linspace(0, 1, self.num_streamlines) * target
+            )
             self.inlet.total_massflow_no_coolant = rows[1].total_massflow_no_coolant
             self.inlet.total_massflow = rows[1].total_massflow_no_coolant
             self.inlet.calculated_massflow = self.inlet.total_massflow_no_coolant
@@ -485,13 +512,15 @@ class CompressorSpool:
             print(f"Loop {loop_iter} massflow convergence error:{err}")
 
             # Store convergence history
-            self.convergence_history.append({
-                'iteration': loop_iter,
-                'massflow_std': float(err),
-                'massflow_change': float(abs(err - prev_err)),
-                'relative_change': float(abs((err - prev_err) / max(err, 1e-6))),
-                'massflow': float(rows[1].total_massflow_no_coolant)
-            })
+            self.convergence_history.append(
+                {
+                    "iteration": loop_iter,
+                    "massflow_std": float(err),
+                    "massflow_change": float(abs(err - prev_err)),
+                    "relative_change": float(abs((err - prev_err) / max(err, 1e-6))),
+                    "massflow": float(rows[1].total_massflow_no_coolant),
+                }
+            )
 
             denom = max(err, 1e-6)
             if abs((err - prev_err) / denom) <= 0.05:
@@ -510,6 +539,7 @@ class CompressorSpool:
             elif len(getattr(row, "massflow", [])) > 0:
                 totals.append(row.massflow[-1])
         return float(np.std(totals)) if totals else 0.0
+
     # ------------------------------
     # Massflow / angle matching
     # ------------------------------
@@ -540,7 +570,7 @@ class CompressorSpool:
                         match_massflow_objective,
                         bounds=bounds,
                         args=(j, row, upstream, downstream, self.fluid),
-                        options={'xatol': 1e-3},
+                        options={"xatol": 1e-3},
                         method="bounded",
                     )
                     if row.row_type == RowType.Rotor:
@@ -556,16 +586,17 @@ class CompressorSpool:
 
             # Track convergence history
             err = self._massflow_std(blade_rows[1:-1])
-            self.convergence_history.append({
-                'iteration': iter_num + 1,
-                'massflow_std': float(err),
-                'massflow_change': float(abs(err - prev_err)),
-                'relative_change': float(abs((err - prev_err) / max(err, 1e-6))),
-                'massflow': float(blade_rows[1].total_massflow_no_coolant)
-            })
+            self.convergence_history.append(
+                {
+                    "iteration": iter_num + 1,
+                    "massflow_std": float(err),
+                    "massflow_change": float(abs(err - prev_err)),
+                    "relative_change": float(abs((err - prev_err) / max(err, 1e-6))),
+                    "massflow": float(blade_rows[1].total_massflow_no_coolant),
+                }
+            )
             prev_err = err
             print(f"Angle match iteration {iter_num + 1}, massflow std: {err:.6f}")
-
 
     # ------------------------------
     # Export / Plotting
@@ -603,10 +634,7 @@ class CompressorSpool:
             blade_rows_out.append(row.to_dict())
             if row.row_type == RowType.Rotor:
                 degree_of_reaction.append(
-                    (
-                        (blade_rows[indx - 1].P - row.P)
-                        / (blade_rows[indx - 2].P - row.P)
-                    ).mean()
+                    ((blade_rows[indx - 1].P - row.P) / (blade_rows[indx - 2].P - row.P)).mean()
                 )
                 total_total_efficiency.append(row.eta_total)
                 total_static_efficiency.append(row.eta_static)
@@ -624,7 +652,9 @@ class CompressorSpool:
         Pratio_Total_Total = np.mean(self.inlet.P0 / blade_rows[-2].P0)
         Pratio_Total_Static = np.mean(self.inlet.P0 / blade_rows[-2].P)
         flow_fn_massflow = float(np.mean(massflow)) if massflow else 0.0
-        FlowFunction = flow_fn_massflow * np.sqrt(self.inlet.T0.mean()) * float(np.mean(self.inlet.P0)) / 1000
+        FlowFunction = (
+            flow_fn_massflow * np.sqrt(self.inlet.T0.mean()) * float(np.mean(self.inlet.P0)) / 1000
+        )
         CorrectedSpeed = self.rpm * np.pi / 30 / np.sqrt(self.inlet.T0.mean())
         EnergyFunction = (
             (self.inlet.T0 - blade_rows[-2].T0)
@@ -731,7 +761,11 @@ class CompressorSpool:
                 upstream = blade_rows[i - 1]
                 if upstream.row_type == RowType.Inlet:
                     cut_line1, _, _ = self.passage.get_cutting_line(
-                        (row.hub_location * hub_length + (0.5 * row.blade_to_blade_gap * row.axial_chord) - row.axial_chord)
+                        (
+                            row.hub_location * hub_length
+                            + (0.5 * row.blade_to_blade_gap * row.axial_chord)
+                            - row.axial_chord
+                        )
                         / hub_length
                     )
                 else:
@@ -739,7 +773,11 @@ class CompressorSpool:
                         (upstream.hub_location * hub_length) / hub_length
                     )
                 cut_line2, _, _ = self.passage.get_cutting_line(
-                    (row.hub_location * hub_length - (0.5 * row.blade_to_blade_gap * row.axial_chord)) / hub_length
+                    (
+                        row.hub_location * hub_length
+                        - (0.5 * row.blade_to_blade_gap * row.axial_chord)
+                    )
+                    / hub_length
                 )
 
             if row.row_type == RowType.Stator:
@@ -764,8 +802,7 @@ class CompressorSpool:
         plt.show()
 
     def plot_velocity_triangles(self) -> None:
-        """Plot velocity triangles for each blade row (turbines).
-        """
+        """Plot velocity triangles for each blade row (turbines)."""
         blade_rows = self._all_rows()
         prop = dict(arrowstyle="-|>,head_width=0.4,head_length=0.8", shrinkA=0, shrinkB=0)
 
@@ -788,11 +825,15 @@ class CompressorSpool:
 
                 # V
                 plt.annotate("", xy=(x_end, Vt), xytext=(x_start, 0), arrowprops=prop)
-                plt.text((x_start + x_end) / 2, Vt / 2 * 1.1, "V", fontdict={"fontsize": "xx-large"})
+                plt.text(
+                    (x_start + x_end) / 2, Vt / 2 * 1.1, "V", fontdict={"fontsize": "xx-large"}
+                )
 
                 # W
                 plt.annotate("", xy=(x_end, Wt), xytext=(x_start, 0), arrowprops=prop)
-                plt.text((x_start + x_end) / 2, Wt / 2 * 1.1, "W", fontdict={"fontsize": "xx-large"})
+                plt.text(
+                    (x_start + x_end) / 2, Wt / 2 * 1.1, "W", fontdict={"fontsize": "xx-large"}
+                )
 
                 if abs(Vt) > abs(Wt):
                     plt.annotate("", xy=(x_end, Wt), xytext=(x_end, 0), arrowprops=prop)  # Wt
@@ -808,7 +849,12 @@ class CompressorSpool:
                     plt.text(x_end + dx * 0.1, Wt + U / 2, "U", fontdict={"fontsize": "xx-large"})
 
                 y = y_min if -np.sign(Vt) > 0 else y_max
-                plt.text((x_start + x_end) / 2, -np.sign(Vt) * y * 0.95, row.row_type.name, fontdict={"fontsize": "xx-large"})
+                plt.text(
+                    (x_start + x_end) / 2,
+                    -np.sign(Vt) * y * 0.95,
+                    row.row_type.name,
+                    fontdict={"fontsize": "xx-large"},
+                )
                 x_start += row.Vm[j]
                 plt.axis([0, x_end + dx, y_min, y_max])
             plt.ylabel("Tangental Velocity [m/s]")
@@ -836,9 +882,9 @@ class CompressorSpool:
         from pathlib import Path
 
         output_path = Path(filename)
-        with open(output_path, 'w') as f:
+        with open(output_path, "w") as f:
             for entry in self.convergence_history:
-                f.write(json.dumps(entry) + '\n')
+                f.write(json.dumps(entry) + "\n")
         print(f"Convergence history saved to {output_path}")
 
     def plot_convergence(self, save_to_file: Optional[Union[bool, str]] = None) -> None:
@@ -864,25 +910,27 @@ class CompressorSpool:
             print("Warning: No convergence history available. Run solve() first.")
             return
 
-        iterations = [entry['iteration'] for entry in self.convergence_history]
-        massflow_std = [entry['massflow_std'] for entry in self.convergence_history]
-        relative_change = [entry['relative_change'] for entry in self.convergence_history]
+        iterations = [entry["iteration"] for entry in self.convergence_history]
+        massflow_std = [entry["massflow_std"] for entry in self.convergence_history]
+        relative_change = [entry["relative_change"] for entry in self.convergence_history]
 
         fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
 
         # Plot massflow std deviation
-        ax1.semilogy(iterations, massflow_std, 'o-', linewidth=2, markersize=8)
-        ax1.set_xlabel('Iteration', fontsize=12)
-        ax1.set_ylabel('Massflow Std Dev [kg/s]', fontsize=12)
-        ax1.set_title('Convergence History: Massflow Standard Deviation', fontsize=14, fontweight='bold')
+        ax1.semilogy(iterations, massflow_std, "o-", linewidth=2, markersize=8)
+        ax1.set_xlabel("Iteration", fontsize=12)
+        ax1.set_ylabel("Massflow Std Dev [kg/s]", fontsize=12)
+        ax1.set_title(
+            "Convergence History: Massflow Standard Deviation", fontsize=14, fontweight="bold"
+        )
         ax1.grid(True, alpha=0.3)
 
         # Plot relative change
-        ax2.semilogy(iterations, relative_change, 's-', color='orange', linewidth=2, markersize=8)
-        ax2.set_xlabel('Iteration', fontsize=12)
-        ax2.set_ylabel('Relative Change', fontsize=12)
-        ax2.set_title('Convergence History: Relative Change', fontsize=14, fontweight='bold')
-        ax2.axhline(y=0.05, color='r', linestyle='--', label='Convergence Threshold (0.05)')
+        ax2.semilogy(iterations, relative_change, "s-", color="orange", linewidth=2, markersize=8)
+        ax2.set_xlabel("Iteration", fontsize=12)
+        ax2.set_ylabel("Relative Change", fontsize=12)
+        ax2.set_title("Convergence History: Relative Change", fontsize=14, fontweight="bold")
+        ax2.axhline(y=0.05, color="r", linestyle="--", label="Convergence Threshold (0.05)")
         ax2.legend()
         ax2.grid(True, alpha=0.3)
 
@@ -890,7 +938,7 @@ class CompressorSpool:
 
         if save_to_file:
             filename = "convergence.png" if save_to_file is True else str(save_to_file)
-            plt.savefig(filename, dpi=150, bbox_inches='tight')
+            plt.savefig(filename, dpi=150, bbox_inches="tight")
             print(f"Convergence plot saved to {filename}")
         else:
             plt.show()
@@ -902,7 +950,14 @@ def outlet_pressure(percents: List[float], inletP0: float, outletP: float) -> np
     return inletP0 + (outletP - inletP0) * percents_arr
 
 
-def match_massflow_objective(exit_angle: float, index: int, row: BladeRow, upstream: BladeRow, downstream: Optional[BladeRow] = None, fluid: Optional[Solution] = None) -> float:
+def match_massflow_objective(
+    exit_angle: float,
+    index: int,
+    row: BladeRow,
+    upstream: BladeRow,
+    downstream: Optional[BladeRow] = None,
+    fluid: Optional[Solution] = None,
+) -> float:
     """Objective for adjusting exit angle to match a target massflow slice."""
     if row.row_type not in (RowType.Rotor, RowType.Stator):
         return 0.0
@@ -935,7 +990,9 @@ def match_massflow_objective(exit_angle: float, index: int, row: BladeRow, upstr
             target_total = val
             break
     if target_total is None:
-        target_total = row.total_massflow if getattr(row, "total_massflow", 0) != 0 else row.massflow[-1]
+        target_total = (
+            row.total_massflow if getattr(row, "total_massflow", 0) != 0 else row.massflow[-1]
+        )
 
     target = target_total * index / max(len(row.massflow) - 1, 1)
     return float(np.abs(target - row.massflow[index]))

@@ -21,7 +21,12 @@ class CarterDeviation(DeviationBaseClass):
     where gamma_i/gamma_e are inlet/exit metal (or flow) angles and sigma is solidity.
     """
 
-    def __init__(self, gamma_inlet: Optional[float | npt.ArrayLike] = None, gamma_exit: Optional[float | npt.ArrayLike] = None, alpha_exit: Optional[float | npt.ArrayLike] = None):
+    def __init__(
+        self,
+        gamma_inlet: Optional[float | npt.ArrayLike] = None,
+        gamma_exit: Optional[float | npt.ArrayLike] = None,
+        alpha_exit: Optional[float | npt.ArrayLike] = None,
+    ):
         """
         Args:
             gamma_inlet: Optional inlet metal/camber angle array (radians). If not
@@ -73,7 +78,9 @@ class CarterDeviation(DeviationBaseClass):
         if gamma_e is not None:
             gamma_e_span = self._spanwise(gamma_e, row)
         else:
-            gamma_e_span = (4.0 * alpha_exit_span * k - gamma_i_span) / np.maximum(4.0 * k - 1.0, 1e-6)
+            gamma_e_span = (4.0 * alpha_exit_span * k - gamma_i_span) / np.maximum(
+                4.0 * k - 1.0, 1e-6
+            )
 
         deviation = alpha_exit_span - gamma_e_span
         return deviation

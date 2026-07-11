@@ -123,9 +123,7 @@ def build(backsweep: float) -> Stage:
 def nasa_speedline() -> list[tuple[float, float, float]]:
     with open(REPO / "data" / "hecc" / "map_vaned.csv") as fh:
         rows = list(csv.DictReader(fh))
-    pts = [
-        (float(r["mdot_corr_kgs"]), float(r["PR_tt"]), float(r["eta_poly"])) for r in rows
-    ]
+    pts = [(float(r["mdot_corr_kgs"]), float(r["PR_tt"]), float(r["eta_poly"])) for r in rows]
     return sorted(pts)
 
 
@@ -151,11 +149,13 @@ def design_point_table() -> str:
         ("PR_tt", "stage PR_tt", "{:.4f}"),
         ("eta_poly", "stage eta_poly", "{:.4f}"),
     ):
-        a = getattr(ops["prose"], {"psi": "psi", "PR_tt": "stage_PR", "eta_poly": "stage_eta_poly"}[key])
-        b = getattr(ops["geom"], {"psi": "psi", "PR_tt": "stage_PR", "eta_poly": "stage_eta_poly"}[key])
-        lines.append(
-            f"{name:24s}{fmt.format(a):>10}{fmt.format(b):>13}{fmt.format(NASA[key]):>10}"
+        a = getattr(
+            ops["prose"], {"psi": "psi", "PR_tt": "stage_PR", "eta_poly": "stage_eta_poly"}[key]
         )
+        b = getattr(
+            ops["geom"], {"psi": "psi", "PR_tt": "stage_PR", "eta_poly": "stage_eta_poly"}[key]
+        )
+        lines.append(f"{name:24s}{fmt.format(a):>10}{fmt.format(b):>13}{fmt.format(NASA[key]):>10}")
         lines.append(
             f"{'  error vs NASA':24s}{100 * (a / NASA[key] - 1):>+9.1f}%{100 * (b / NASA[key] - 1):>+12.1f}%{'':>10}"
         )
