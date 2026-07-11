@@ -301,3 +301,52 @@ def test_leakage_uses_the_meridional_length():
         if isinstance(node, ast.Attribute) and node.attr == "L_meridional"
     }
     assert not accessed, "_camberline_length must not read state.L_meridional"
+
+
+# ------------------------------------------------------------- R1: dimensional defect
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "R1 (docs/centrifugal/20-review-fixes.md): ImpellerLeakageAungier.delta_h is "
+        "dimensionally m/s, not J/kg (docs/PHYSICS-RULES.md rule 1) -- confirmed today "
+        "at ~1.914812 J/kg, i.e. really 1.91 m/s. DO NOT make this pass by guessing the "
+        "missing factor (e.g. multiplying by Ucl again) -- that would be exactly the "
+        "magic-number failure this project exists to prevent. This xfail stays red "
+        "until the formula is repaired against Aungier (2000)'s own primary source."
+    ),
+)
+def test_leakage_delta_h_scales_as_a_specific_energy_not_a_velocity():
+    """BROKEN, R1: Delta_h_lk = mdot_cl*Ucl/(2*mdot) is dimensionally
+    [kg/s * m/s] / [kg/s] = m/s, not J/kg = m^2/s^2.
+
+    Dimensional check via a scaling argument (no guessed factor involved): scale
+    state.mdot and state.Vt2 (Cu2) UNIFORMLY by k, holding densities/geometry fixed.
+
+        dP_cl ~ mdot * Cu2                    -> scales as k**2
+        Ucl   ~ sqrt(dP_cl)                   -> scales as k**1
+        mdot_cl ~ Ucl                          -> scales as k**1
+
+    A genuine specific-energy (J/kg) quantity built the same way from Ucl must then
+    scale as Ucl**2, i.e. k**2 (mdot_cl*Ucl**2/mdot ~ k*k**2/k = k**2). The shipped
+    form instead returns mdot_cl*Ucl/mdot ~ k*k/k = k**1 -- linear in k, the scaling
+    signature of a velocity, not a specific energy. Verified numerically today: k=2
+    gives a 2.0x change in delta_h, not the 4.0x a dimensionally sound term requires.
+
+    STRICT XFAIL: this assertion passes only once delta_h is dimensionally repaired.
+    Until then it keeps the defect visible rather than letting it silently return a
+    plausible-looking 1.9 J/kg.
+    """
+    k = 2.0
+    base = _hecc_state()
+    scaled = dataclasses.replace(base, mdot=base.mdot * k, Vt2=base.Vt2 * k)
+
+    dh_base = ImpellerLeakageAungier().delta_h(base)
+    dh_scaled = ImpellerLeakageAungier().delta_h(scaled)
+
+    assert dh_scaled == pytest.approx(dh_base * k**2, rel=1e-6), (
+        f"a dimensionally-correct J/kg leakage loss must scale as k**2 = {k**2} under "
+        f"this uniform velocity scaling; got a factor of {dh_scaled / dh_base:.3f} "
+        "instead (k**1 is the shipped, broken behaviour)"
+    )

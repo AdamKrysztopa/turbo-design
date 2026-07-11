@@ -1250,12 +1250,12 @@ class ImpellerRecirculationOh:
 
 @dataclass(frozen=True)
 class ImpellerLeakageAungier:
-    """Aungier tip-leakage loss, rigorous form -- Oh, Yoon & Chung (1997)'s selection
-    for leakage (research notes 02 S10a, "Recommended"; Zhang et al. 2021 S3.1.6).
-    PARASITIC: extra shaft work spent pumping the recirculated tip-leakage mass flow
-    -- distinct from the clearance loss's (S6a) aerodynamic tip-vortex penalty.
+    """Aungier tip-leakage loss -- Oh, Yoon & Chung (1997)'s selection for leakage
+    (research notes 02 S10a). PARASITIC: extra shaft work spent pumping the
+    recirculated tip-leakage mass flow -- distinct from the clearance loss's (S6a)
+    aerodynamic tip-vortex penalty.
 
-        Δh_lk = mdot_cl * Ucl / (2*mdot)
+        Δh_lk = mdot_cl * Ucl / (2*mdot)          # BROKEN -- see below
         Ucl = 0.816 * sqrt(2*dP_cl / rho2)
         mdot_cl = (rho1+rho2) * Z * eps * Lm * Ucl / 2
         dP_cl = mdot*(D2*Cu2 - D1xi*Cu1xi) / (Z*Dbar*bbar*Lm)
@@ -1264,6 +1264,38 @@ class ImpellerLeakageAungier:
     Coefficient: 0.816 (= sqrt(2/3), the gap discharge coefficient; verified,
     research notes 02 S6d). ``eps`` is ``Impeller.tip_clearance`` (this slice's new
     field).
+
+    R1 (docs/centrifugal/20-review-fixes.md) -- BROKEN, dimensionally m/s, not J/kg.
+    DO NOT TRUST. Unit algebra on ``Δh_lk = mdot_cl * Ucl / (2*mdot)``:
+
+        [mdot_cl] = kg/s,  [Ucl] = m/s,  [mdot] = kg/s
+        [Δh_lk] = (kg/s * m/s) / (kg/s) = m/s
+
+    A specific work (rothalpy/enthalpy) term must be J/kg = m^2/s^2. This is a
+    VELOCITY, not a specific energy -- one power of ``Ucl`` short. Confirmed by a
+    scaling argument (``tests/unit/test_camberline_length.py::
+    test_leakage_delta_h_scales_as_a_specific_energy_not_a_velocity``): scaling
+    ``mdot`` and ``Cu2`` uniformly by ``k`` scales ``Ucl`` by ``k`` and ``mdot_cl`` by
+    ``k``, so a genuine J/kg quantity built from them must scale as ``k**2``; this
+    formula scales as ``k**1`` instead -- the unmistakable signature of the missing
+    factor. **The returned magnitude is UNCHANGED in this commit** (still
+    ~1.914812 J/kg, i.e. really 1.91 m/s) -- pending R1's own instruction: DO NOT GUESS
+    THE MISSING FACTOR. A ``* Ucl`` (giving ``mdot_cl * Ucl**2 / (2*mdot)``, true J/kg)
+    is the structurally obvious candidate but is NOT adopted here without a primary
+    source, because inventing a factor to restore dimensions is the exact magic-number
+    failure this project exists to prevent. The model therefore carries a
+    KNOWN-BROKEN parasitic term, reported as such (data/coefficients.md debt D6,
+    RE-OPENED as BROKEN, not merely "effectively inert").
+
+    CITATION CORRECTION: this was previously sourced to "Aungier via Zhang 2021
+    S3.1.6". **That citation is FABRICATED / NOT FOUND.** Zhang 2021 S3.1.6 contains no
+    leakage equation at all -- its Eqs. (38)-(41) are the *clearance* loss
+    (``Δh_cl = mdot_cl*dP_cl/(mdot*rho)``), and the word "leak" does not appear in that
+    section. Source status: **UNVERIFIED / NOT FOUND**. Aungier (2000)'s own leakage
+    section must be obtained before this formula is repaired --
+    ``research/notes/02-loss-models-catalog.md`` S10a already flags its sibling S10b
+    variant as dimensionally broken and then presented THIS one, equally broken,
+    unchecked; both notes are corrected together in this commit.
 
     ``Lm`` (impeller MERIDIONAL length, LE to TE along the flow path -- A DIFFERENT
     QUANTITY from the through-blade camberline length ``L_tilde`` the skin-friction and
@@ -1313,6 +1345,11 @@ class ImpellerLeakageAungier:
         Ucl = 0.816 * math.sqrt(max(2.0 * dP_cl / state.rho2, 0.0))
         mdot_cl = (state.rho1 + state.rho2) * Z * state.tip_clearance * Lm * Ucl / 2.0
 
+        # BROKEN -- dimensionally m/s, not J/kg. DO NOT TRUST. See class docstring
+        # (R1, docs/centrifugal/20-review-fixes.md): [mdot_cl * Ucl / mdot] =
+        # (kg/s * m/s) / (kg/s) = m/s, one power of Ucl short of J/kg = m^2/s^2.
+        # Value intentionally UNCHANGED pending a primary-sourced fix -- do not guess
+        # the missing factor.
         dh = mdot_cl * Ucl / (2.0 * state.mdot)
         return max(dh, 0.0)
 
