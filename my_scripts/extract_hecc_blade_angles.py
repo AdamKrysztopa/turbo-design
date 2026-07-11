@@ -86,6 +86,11 @@ OUT = REPO / "data" / "hecc" / "blade_angles.csv"
 
 NUM = re.compile(r"-?\d+\.\d+")
 HDR = re.compile(r"TABLE C\.(\d+)\.—IMPELLER (MAIN BLADE|SPLITTER BLADE)—SECTION (\d+)")
+# Any table header at all. A section ends at the next table of ANY kind -- not merely the
+# next blade section. The LAST blade table (splitter, section 11) has no blade header
+# after it, so terminating only on blade headers makes it run to end-of-file and swallow
+# every later appendix table (it reported a 103 in blade, against a true ~7 in).
+ANY_TABLE = re.compile(r"TABLE [A-Z]\.\d+")
 
 # Fit window for beta, as a fraction of meridional chord: downstream of the LE/TE nose
 # rounding (see module docstring, trap 2), close enough that the linear extrapolation to
@@ -101,17 +106,20 @@ def _lines() -> list[str]:
 def find_sections(lines: list[str], kind: str) -> dict[int, tuple[int, int]]:
     """section number -> (start, end) line indices, for 'MAIN BLADE' or 'SPLITTER BLADE'."""
     marks = [
-        (i, m.group(2), int(m.group(3)))
-        for i, ln in enumerate(lines)
-        if (m := HDR.search(ln))
+        (i, m.group(2), int(m.group(3))) for i, ln in enumerate(lines) if (m := HDR.search(ln))
     ]
     out: dict[int, tuple[int, int]] = {}
     for j, (i, k, sec) in enumerate(marks):
         if k != kind or sec in out:
             continue  # a section spans several page-blocks; keep the first
+        # End at the next table of ANY kind. Terminating on blade headers alone lets the
+        # final blade table run to end-of-file (see ANY_TABLE).
         end = len(lines)
-        for i2, k2, sec2 in marks[j + 1 :]:
-            if (k2, sec2) != (k, sec):
+        for i2 in range(i + 1, len(lines)):
+            m = HDR.search(lines[i2])
+            if m and (m.group(2), int(m.group(3))) == (k, sec):
+                continue  # this section's own continuation page
+            if ANY_TABLE.search(lines[i2]):
                 end = i2
                 break
         out[sec] = (i, end)
@@ -252,16 +260,16 @@ def main() -> None:
     print(f"{'span%':>6} {'r_LE (in)':>10} {'beta1b':>8} {'r_TE (in)':>10} {'beta2b':>8}")
     for r in rows:
         print(
-            f"{r['span_pct']:>6} {r['r_le_m']/IN_TO_M:>10.4f} {r['beta1b_deg']:>8.2f} "
-            f"{r['r_te_m']/IN_TO_M:>10.4f} {r['beta2b_deg']:>8.2f}"
+            f"{r['span_pct']:>6} {r['r_le_m'] / IN_TO_M:>10.4f} {r['beta1b_deg']:>8.2f} "
+            f"{r['r_te_m'] / IN_TO_M:>10.4f} {r['beta2b_deg']:>8.2f}"
         )
 
     b1 = [r["beta1b_deg"] for r in rows]
     b2 = [r["beta2b_deg"] for r in rows]
     print("\n--- checks ---")
-    print(f"LE dia hub    {2*rows[0]['r_le_m']/IN_TO_M:.3f} in   (NASA Table 2: 3.190)")
-    print(f"LE dia shroud {2*rows[-1]['r_le_m']/IN_TO_M:.3f} in   (NASA Table 2: 8.479)")
-    print(f"beta1b monotone hub->tip: {all(b1[i] <= b1[i+1] + 0.5 for i in range(len(b1)-1))}")
+    print(f"LE dia hub    {2 * rows[0]['r_le_m'] / IN_TO_M:.3f} in   (NASA Table 2: 3.190)")
+    print(f"LE dia shroud {2 * rows[-1]['r_le_m'] / IN_TO_M:.3f} in   (NASA Table 2: 8.479)")
+    print(f"beta1b monotone hub->tip: {all(b1[i] <= b1[i + 1] + 0.5 for i in range(len(b1) - 1))}")
     print(f"beta2b band   {min(b2):.1f} .. {max(b2):.1f} deg")
     print(f"NASA PROSE    32.0 .. 42.0 deg  <-- ~5 deg gap, UNRESOLVED (see module docstring)")
     print(f"code uses     backsweep_deg = -37.5 (midpoint of the PROSE band, not geometry)")

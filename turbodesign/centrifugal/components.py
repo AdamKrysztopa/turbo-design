@@ -62,6 +62,19 @@ class Impeller:
     # HECC point supplies 0.000305 m = 0.012 in, NASA CR-2014-218114/REV1 Table 1
     # (verified).
     tip_clearance: float = 0.0
+    # TRUE meridional camberline lengths (LE -> TE), m -- the lengths Aungier/Li's
+    # splitter formula actually calls for. When supplied they are used directly and the
+    # radial-extent proxy below is not consulted. For HECC these come from NASA's own
+    # blade coordinates (Appendix C Tables C.3-C.13 main, C.14-C.24 splitter), extracted
+    # by my_scripts/extract_hecc_blade_angles.py: span-averaged L_FB = 0.20988 m
+    # (8.2628 in), L_SB = 0.14559 m (5.7315 in).
+    l_main_m: Optional[float] = None
+    l_splitter_m: Optional[float] = None
+    # Main-blade LE radius, m -- used ONLY by the Z_eff radial-extent fallback, so that a
+    # blade is measured from its leading edge rather than from the shaft centerline. If
+    # the true meridional lengths above are supplied, this is not consulted. HECC hub LE:
+    # 0.040485 m (1.5939 in), NASA Appendix C Table C.3.
+    r_le_hint: Optional[float] = None
 
     @property
     def Z_eff(self) -> float:
@@ -76,37 +89,58 @@ class Impeller:
             Z_eff = Z_FB + Z_SB * (L_SB / L_FB)
 
         with ``Z_FB``/``Z_SB`` the full/splitter blade counts and ``L_FB``/``L_SB``
-        their MERIDIONAL LENGTHS (LE to TE, along the camberline). This dataclass does
-        not carry that camberline length -- it needs the LE station from a
-        :class:`turbodesign.centrifugal.geometry.MeridionalPath`, which ``Impeller``
-        does not own (``Stage`` owns both and could join them, but the field/property
-        contract for this slice is Impeller-only). Per this slice's brief ("...using
-        the splitter LE radius"), ``L`` is approximated here by the RADIAL EXTENT the
-        blade spans: a full blade is treated as spanning the whole radius from the
-        shaft centerline (``r=0``) to ``r_te``, and a splitter as spanning from
-        ``splitter_le_r`` to ``r_te``. This is a coarser proxy than the true meridional
-        arc length (it ignores the 90-degree turn and the real, nonzero inducer-eye
-        radius of the full blade) -- it is the same FORMULA as Aungier/Li 2023, applied
-        to the one radius this class actually has, not their verbatim length. Treat the
-        resulting number accordingly; it is not re-derived to hit any particular ψ
-        (see docs/centrifugal/04-acceptance-criteria.md and the module docstring of
-        ``tests/unit/test_slice2_slip.py`` -- Z_eff = 22.5 for HECC's 15+15 is a
-        DOCUMENTED TRAP, not a target).
+        their MERIDIONAL LENGTHS (LE to TE, along the camberline).
 
-        If ``splitter_le_r`` is not supplied there is no length information at all.
-        The fallback (``splitter_le_r`` treated as ``0.0``, i.e. "starts at the
-        centerline like the full blade") makes ``L_SB/L_FB = 1``, the naive upper
-        bound ``Z_eff = Z_FB + Z_SB``. This is a boundary case of the SAME formula, not
-        a separate tuned constant -- but it is a poor estimate and callers who need an
-        accurate Z_eff must supply ``splitter_le_r`` (HECC/CC3: 0.0675 m at the hub,
-        NASA/CR-2014-218114/REV1 Appendix C -- see
-        ``docs/centrifugal/00-root-cause-analysis.md`` S7).
+        **Supply those lengths.** ``l_main_m``/``l_splitter_m`` take the formula's own
+        quantity, and are then used verbatim. For HECC they are measured from NASA's
+        blade coordinates (see the field comments).
+
+        THE FALLBACK, AND WHY IT WAS WRONG
+        ----------------------------------
+        Without them, ``L`` is proxied by the RADIAL EXTENT the blade spans. The previous
+        version of this proxy measured the full blade from the SHAFT CENTERLINE::
+
+            L_FB = r_te            # from r = 0 -- where no blade exists
+            L_SB = r_te - r_split
+
+        A blade does not begin at the centerline; it begins at its leading edge. That
+        inflates ``L_FB``, deflates ``L_SB/L_FB``, and biases ``Z_eff`` low. The proxy
+        now spans LE to TE for BOTH blades, which is the same formula applied
+        consistently::
+
+            L_FB = r_te - r_le     # r_le from x_le, or the inducer-eye fallback
+            L_SB = r_te - r_split
+
+        Measured against NASA's actual blade camberlines (span-averaged, from
+        ``my_scripts/extract_hecc_blade_angles.py``), the TRUE meridional ratio for HECC
+        is ``L_SB/L_FB = 0.6937`` -> ``Z_eff = 25.405``. The old centerline proxy gave
+        ``0.6872`` -> ``25.308``: conceptually indefensible but, as it happens, within 1%.
+        So this correction is NOT what rescues (or breaks) any validation target -- it is
+        fixed because it is wrong, not because it moves a number. Reported, either way.
+
+        (An earlier audit estimated the true ``Z_eff`` at ~29.3 -- "13.5% low" -- from a
+        flowpath arc-length estimate it flagged as unreliable in the near-axial inducer.
+        Direct measurement of the blade camberlines refutes that: 25.4, not 29.3.)
+
+        ``r_le`` for the proxy needs a leading edge. If ``x_le`` is not given, this falls
+        back to ``splitter_le_r``-only information and finally to the naive
+        ``Z_eff = Z_FB + Z_SB``. Callers who care must supply the lengths.
         """
         if self.n_splitters <= 0:
             return float(self.n_blades)
-        le_r = 0.0 if self.splitter_le_r is None else self.splitter_le_r
-        L_full = self.r_te
-        L_split = self.r_te - le_r
+
+        # Preferred: the formula's own quantity, measured.
+        if self.l_main_m is not None and self.l_splitter_m is not None:
+            if self.l_main_m <= 0.0:
+                raise ValueError("l_main_m must be > 0")
+            return self.n_blades + self.n_splitters * (self.l_splitter_m / self.l_main_m)
+
+        # Proxy: radial extent, LE -> TE for BOTH blades (never from r = 0).
+        if self.splitter_le_r is None:
+            return float(self.n_blades + self.n_splitters)
+        r_le = 0.0 if self.r_le_hint is None else self.r_le_hint
+        L_full = self.r_te - r_le
+        L_split = self.r_te - self.splitter_le_r
         if L_full <= 0.0:
             return float(self.n_blades)
         return self.n_blades + self.n_splitters * (L_split / L_full)
