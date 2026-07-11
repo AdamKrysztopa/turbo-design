@@ -127,7 +127,7 @@ At NASA's prose backsweep, with the full diffusion system, the model sits within
 - 🔴 **THE SPEEDLINE SHAPE IS WRONG.** Model η **RISES** toward choke; NASA's measured η
   **COLLAPSES ~20 points** there. The model is not slightly off — it has the **wrong sign of
   slope** on the entire high-flow half of the speedline.
-  **Cause: there is no throat station, so the model CANNOT CHOKE.** No throat ⇒ no throat blockage,
+  **[SUPERSEDED 2026-07-11 — throat station now BUILT; see below.] Cause: there was no throat station, so the model COULD NOT CHOKE.** No throat ⇒ no throat blockage,
   no shock, no choke-side loss growth ⇒ loss keeps falling as incidence improves and η rises
   forever. **A map produced now would be qualitatively wrong**, no matter how good the design point
   looks. This is the single blocking item.
@@ -201,5 +201,49 @@ Four times now a plausible free parameter has appeared that could silently absor
 | **Send the NASA email** | `08-email-nasa-hecc-archive-sent.md`. ⚠️ **Verify the contact is current** — the TM is from Dec 2024 and people move. Consider cc'ing Paht Juangphanich (he maintains the repo and the defect is his code) or the co-authors still at GRC. |
 | **Launch the machine-database hunt** | Gating item for the transfer-function idea (`07-calibration-research-plan.md`). 3 usable machines today; needs 10–15. |
 | ~~**Fix 5e (incidence) before the map**~~ | ✅ **Done** — incidence loss is resurrected. |
-| **Build a throat station** | 🔴 **Now the blocking item.** Without it the model cannot choke, and the speedline's η rises where NASA's collapses 20 points. No map is meaningful until this exists. |
+| **Build a throat station** | ✅ **DONE.** Throat areas derived from NASA Appendix C by minimum-distance between adjacent blade/vane surfaces: inducer 0.020525 m² (15 passages), vaned diffuser 0.005983 m² (20 passages). **The DIFFUSER limits** and chokes at 5.18 kg/s vs 5.24 measured (−1%); the inducer rotates, so its capacity is a back-pressure-independent ceiling at 5.92 and it cannot be the limiter. Splitters block NEITHER throat (verified geometrically). The old `A_th := A1` overstated the inducer throat by 53%. **The map now has a shape**: η peaks at 5.3 then rolls over, PR collapses 4.91 → 2.92 — displaced ~7% in mass flow because the impeller over-delivers (4% excess work), inflating P0₂ and hence the diffuser's choke capacity. |
 | **Resolve the ~5° backsweep gap** | Derived TE angle **32.95°** vs NASA's prose band **32–42°**. Unexplained. Do NOT close it by picking a value that validates better. |
+
+
+---
+
+## UPDATE 2026-07-11 (later): the throat is built, and it found a bug in OUR code
+
+**Debt D5 is closed.** Throat areas are now derived from NASA's Appendix C coordinates
+(`my_scripts/extract_hecc_throat_areas.py` → `data/hecc/throat_areas.csv`), and the model
+chokes.
+
+**And wiring it exposed a DIMENSIONAL BUG in our own choke loss** (`CLAUDE.md` rule 1):
+
+```python
+dh = W1xi * (0.05*x + x**7) / 2.0     # ImpellerChokeAungier, as shipped
+```
+
+`W` is a velocity (m/s), the bracket is dimensionless — this returns **m/s, not J/kg**.
+Every other loss in the module is ½·V². **The square was missing.**
+
+It survived for **exactly the reason the upstream defects survived**: it was structurally
+zero (`A_th := A1` ⇒ x < 0 always), so it never produced a number anyone could
+dimension-check. *A loss that cannot fire cannot be wrong.* The moment a real throat was
+wired it returned 367 J/kg where ~18,000 is needed — 50× low and dimensionally impossible.
+
+**This is the third time this project has been bitten by the same failure mode.** A model
+that returns zero is not "conservative", it is **untestable**. That is the single most
+transferable lesson here, and it applies to the upstream PR as much as to this module.
+
+### The map now has a shape
+
+| mdot | PR model | η model | NASA |
+|---|---|---|---|
+| 4.700 | 4.908 | 0.8575 | 4.824 / 0.8608 |
+| 5.200 | 4.810 | 0.8828 | 4.204 / 0.8050 |
+| 5.300 | 4.767 | **0.8838** ← η peaks | — |
+| 5.600 | 3.790 | 0.7686 ← collapse | — |
+| 5.650 | 2.924 | 0.6208 | — |
+
+η peaks and rolls over; PR collapses. Neither was reproducible at ANY coefficient value
+before today. Incidence gives the surge side, the throat gives the choke side.
+
+Displaced ~7% in mass flow, and the displacement is **explained**: the impeller
+over-delivers (4% excess work, ~1.7 η points of missing loss), so P0₂ is high, which
+inflates the diffuser's choke capacity. The same root error, surfacing a third time.
