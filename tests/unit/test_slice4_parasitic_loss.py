@@ -59,7 +59,12 @@ def _solve(path, losses):
         impeller=Impeller(
             n_blades=15,
             n_splitters=15,
-            backsweep_deg=-37.5,
+            # NASA Figure 18 (CR-2014-218114/REV1, PDF p.36), digitized, span-averaged.
+            # Supersedes -37.5 (unsourced midpoint of NASA's prose band). See
+            # docs/centrifugal/11-blade-angle-discrepancy.md. No inducer blade angle is
+            # supplied in this fixture, so le_blade_thickness would have no effect --
+            # not added here.
+            backsweep_deg=-36.0,
             r_te=R2,
             splitter_le_r=0.0675,
         ),

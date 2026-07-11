@@ -13,7 +13,7 @@ It could not be properly sourced. And on the physics — which is sourceable —
 
 ## 1. Sourcing: FAILED. We cannot source this model.
 
-CLAUDE.md: *"No magic numbers. Every empirical coefficient cites its source."* The two-zone
+docs/PHYSICS-RULES.md: *"No magic numbers. Every empirical coefficient cites its source."* The two-zone
 model cannot presently clear that bar. Here is the complete record of what was tried.
 
 ### What we hold
@@ -31,7 +31,7 @@ model cannot presently clear that bar. Here is the complete record of what was t
 **The architecture is sourceable. The closure is not.** Every route to the numbers that
 would make the model computable terminates in a paywall or a 403.
 
-Per CLAUDE.md, reconstructing χ and the wake velocity ratio from memory and presenting them
+Per docs/PHYSICS-RULES.md, reconstructing χ and the wake velocity ratio from memory and presenting them
 as sourced would be exactly the failure this project exists to prevent. **We are not doing that.**
 
 ### 1.1 The one equation we *do* hold is self-inconsistent
@@ -85,7 +85,7 @@ and the two deviation angles `δ2p`, `δ2s`. There is an entire ASME paper — *
 Two-Zone Model Parameters for Centrifugal Compressor Design* (GT2010) — whose subject is
 **how to fit these from data.**
 
-That is the whole ballgame for CLAUDE.md's validation rule:
+That is the whole ballgame for the validation doctrine (docs/PHYSICS-RULES.md):
 
 > **One coefficient set. All machines. No per-machine retuning.**
 
@@ -94,7 +94,7 @@ are modelling.** That is per-machine retuning by construction.
 
 ---
 
-## 2. Classification (CLAUDE.md rule 6): two-zone mixing is **INTERNAL**. Unambiguously.
+## 2. Classification (docs/PHYSICS-RULES.md rule 6): two-zone mixing is **INTERNAL**. Unambiguously.
 
 From the physics, not by analogy:
 
@@ -105,7 +105,7 @@ the mixing happened. Jet and wake mix at essentially **constant radius** (`r = r
 constant across the process and rothalpy reduces to enthalpy: `I = h0` is conserved. Mixing
 two streams of unequal velocity at constant total enthalpy generates entropy. Hence:
 
-    T0 UNCHANGED,  P0 DOWN,  s UP     ==>  INTERNAL  (CLAUDE.md rule 6)
+    T0 UNCHANGED,  P0 DOWN,  s UP     ==>  INTERNAL  (docs/PHYSICS-RULES.md rule 6)
 
 This is confirmed verbatim by the nomenclature of `zhang-2021-energies-loss-model-set.pdf`,
 which we hold locally:
@@ -258,7 +258,7 @@ Being adversarial, as instructed:
   Chung 2002) are paywalled and we do not have them.
 - The published practice — recorded verbatim in ETC2017-350 — is to derive the wake size
   **from CFD of the machine being modelled**. That is *per-machine calibration*, the precise
-  thing CLAUDE.md's validation rule forbids.
+  thing the validation doctrine (docs/PHYSICS-RULES.md) forbids.
 - The knob's span (±0.27 η points, or 0→1,716 J/kg depending on which reading of the equation
   you take) is a **substantial fraction of the very error it is being introduced to explain**.
   A free parameter whose range covers a quarter of your residual is not a model. It is a fit.

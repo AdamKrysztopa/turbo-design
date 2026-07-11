@@ -28,56 +28,147 @@ read from the code, not from a summary, and every load-bearing claim was re-run.
 
 ---
 
-## 1. The single most leveraged number in the model: `backsweep_deg`
+## 1. The single most leveraged number in the model: `backsweep_deg` — now SETTLED
 
 | Symbol | Value | Status | Primary source | Deviates from published? | Validated against | Notes / risk |
 |---|---|---|---|---|---|---|
-| `beta2b` (`Impeller.backsweep_deg`, `components.py:52`) | **−32.95°** (validation driver, `tests/unit/test_slice5_full_loss_set.py:54`) | **DERIVED** — span-average of the camber TE metal angle extracted from NASA's OWN Appendix C blade coordinates (`my_scripts/extract_hecc_blade_angles.py` → `data/hecc/blade_angles.csv`: 28.59° hub → 37.72° shroud, 11 sections, mean 32.95°) | NASA's *prose* states a 32–42° band. The extraction sits ~5° below it — **unresolved**, see §2 | HECC design point only. **The gate MISSES**: ψ = 0.8437 vs measured 0.81 ± 0.03 → recorded as a `strict=True` xfail, `test_slice5_full_loss_set.py:99` | **The model's largest known risk.** See below. |
-| `beta2b` — *legacy value still in three fixtures* | **−37.5°** (`tests/unit/test_slice3_internal_loss.py:63`, `test_slice4_parasitic_loss.py:62`, `test_loss_set_is_not_vacuous.py:62`; also `my_scripts/nasa-hecc.py:322,483,578`) | **UNVERIFIED — NOT GEOMETRIC** | **Yes, and it has no source at all.** `docs/centrifugal/06-fix-plan.md:107` states plainly that −37.5 is the collapse of NASA's PROSE band (32–42°) to its arithmetic midpoint | It is the ONLY value at which the ψ gate passes (ψ = 0.8135) | A number picked from a range, not measured from a machine. It must not be reintroduced into the slice-5 gate. |
+| `beta2b` (`Impeller.backsweep_deg`, `components.py:52`) | **−36.0°** | **DERIVED from a plot NASA published.** Figure 18 of NASA/CR-2014-218114/REV1 (PDF p. 36) plots *blade angle vs %chord at 5 spans* for this impeller. Digitized at 400 dpi: TE = 31.3 / 32.9 / 35.2 / 38.2 / 42.5° at 0/25/50/75/100 % span. At a **radial** TE, `dA = 2πr·dx` with r constant, so the area-average **is** the plain span-average = **36.0°** | No — this *is* NASA's value, and it confirms NASA's prose band (31.3–42.5 ≈ "32 to 42") | HECC design point + the 20-point speedline | Uncertainty ≈ **±0.5° (raster reading) + ~1° (span-weighting choice) ⇒ ≲2 % on work.** |
 
-**Why this row is first.** ψ is a one-parameter family in backsweep. Measured, on the current
-code (full `OhLossSet`, Wiesner slip, `Z_eff` from true camberline lengths):
+**Two superseded values, and why both were wrong.** Keep this history — it is the case study.
 
-| `backsweep_deg` | ψ | PR | η_poly | provenance of the angle |
+| value | status | what it was |
+|---|---|---|
+| **−37.5°** | **UNSOURCED** | The arithmetic midpoint of NASA's *prose* band (`06-fix-plan.md:107` admits it). It was the **only** value at which the ψ gate passed — which is exactly how it survived. |
+| **−32.95°** | **DERIVED, AND WRONG** | Span-average of the camber TE angle from NASA's Appendix C coordinates. **Correct machinery, corrupted input:** the impeller has a **rounded trailing edge** (Fig 17); Appendix C tabulates the as-built *surface loop*, so the loop **wraps the fillet**, and the camber angle **rolls over** in the last ~10 % of chord. The extraction's TE fit window (85–95 % chord) sat **inside** that zone. Error **−2.7° (hub) → −4.8° (shroud)** — a slope-times-lag signature, which is why it grows toward the shroud. |
+| **−36.0°** | **MEASURED BY NASA** | Figure 18. It also **confirms our LE angles to ~1°**, which independently **refutes** the rival hypothesis that NASA used a different angle convention — a convention change would have moved the LE too. See `docs/centrifugal/11-blade-angle-discrepancy.md`. |
+
+**Why this row is still first: ψ is a one-parameter family in backsweep, at ≈ 0.0066 ψ/degree.**
+Re-measured on the current code (full `OhLossSet`, Wiesner slip, `Z_eff` from true camberline
+lengths, throat-derived `le_blade_thickness`, **real-gas** η):
+
+| `backsweep_deg` | ψ | stage PR | η_poly (real-gas) | provenance |
 |---|---|---|---|---|
-| −28.59 | 0.8708 | — | — | extracted, hub |
-| −32.00 | 0.8498 | 5.434 | 0.900 | NASA prose band, low end |
-| **−32.95** | **0.8437** | **5.402** | **0.9013** | **extracted, span-average — the geometry the impeller actually has** |
-| −37.50 | 0.8135 | 5.240 | 0.911 | **unsourced** midpoint of the prose band |
-| −42.00 | 0.7808 | 5.054 | 0.920 | NASA prose band, high end |
+| −32.95 | 0.8427 (+4.0 %) | 5.0012 (+6.8 %) | 0.8538 (−0.2 %) | our extraction — **fillet-corrupted** |
+| **−36.00** | **0.8237 (+1.7 %)** | **4.9252 (+5.1 %)** | **0.8610 (+0.7 %)** | **NASA Fig 18 — in use** |
+| −37.50 | 0.8125 (+0.3 %) | 4.8653 (+3.9 %) | 0.8638 (+1.0 %) | **unsourced** prose midpoint |
 
-- Slope ≈ **0.0066 ψ per degree**. Across NASA's own 32–42° band ψ spans **0.069**; across the
-  extracted hub→shroud range (28.6–37.7°) it spans **0.059**; across the union, **0.090**.
-- The gate is ψ = 0.81 ± **0.03** (half-width). *Every one of those spans exceeds it.*
-  (The audit brief quoted a span of 0.081 — the reproducible figures are the three above; the
-  conclusion is unchanged and, at 0.069 over NASA's own band alone, already decisive.)
-- **The gate passes ONLY at the unsourced −37.5.** At the geometric value it misses by 0.034.
-  Passing at all requires |β₂b| ≳ 33.5°, which is above the span-average of NASA's own
-  coordinates.
-
-This is recorded, not repaired. `docs/PHYSICS-RULES.md`: *"Failures are reported, not tuned away."*
+> ### ⚠️ Read that table again before celebrating anything.
+>
+> **Correcting the geometry to NASA's own published figure made the agreement WORSE, not
+> better.** The unsourced −37.5 still gives the best ψ (+0.3 %) *and* the best PR (+3.9 %).
+>
+> That is not an argument for −37.5. It is the **signature of a compensating error**: −37.5
+> bought agreement on ψ by cancelling a structural error elsewhere in the model. With the angle
+> pinned to a plot NASA published, that error has nowhere left to hide, and it now shows as a
+> **+5.1 % pressure-ratio excess** and a **+1.7 % work excess** at the design point.
+>
+> The ψ gate (0.81 ± 0.03) **now passes** at −36.0. **That is not a validation.** ψ is precisely
+> the one scalar the old unsourced angle was implicitly tuned to. On the same geometry, PR misses
+> by +5.1 % and the model chokes **+9 %** high — a *loss-independent* error no coefficient can
+> absorb (§8). Passing one constraint of three, after correcting the input the pass depended on,
+> proves nothing on its own.
 
 ---
 
-## 2. The unresolved ~5° discrepancy (read before using any β₂b)
+## 2. The ~5° discrepancy — **RESOLVED, and it was OUR error**
 
-`my_scripts/extract_hecc_blade_angles.py:60-73` (docstring, verbatim finding):
+*(This section previously read "UNRESOLVED — do not tune this away." It is now closed — and it was
+closed by finding our own bug, not by choosing a value that validated better.)*
 
-- Derived TE metal angles: **28.6° (hub) → 37.7° (shroud)**. NASA's prose: **"32° to 42°"**.
-- **The SPREAD matches (10° vs 10°); the whole band sits ~5° LOW, uniformly.**
-- **Not a camber-averaging artefact** — the same offset appears on the raw surface points, with
-  no camber construction at all.
-- Cross-validation that the extraction itself is sound: derived LE diameters vs Table 2 —
-  hub 3.188 in (stated 3.190), shroud 8.502 in (stated 8.479); the independently extracted
-  flowpath curves reproduce the blade tables' LE radii to 1e-4 in; β₁b rises monotonically
-  hub→tip, as an inducer must.
-- Context, not resolution: **NASA's own sources disagree with each other.** On CC3 they differ
-  by 3° (Kulkarni Table 1: 50° backsweep from radial; Medic: "approximately 47°"). And NASA's
-  stated HECC **nominal** backsweep of **30°** agrees with the *extraction's* mid-span
-  (32.8°, and 31° near 30–40% span) — and disagrees with NASA's own quoted 32–42° band.
+NASA's prose ("32° to 42°") is **confirmed by NASA's own Figure 18** (31.3°–42.5°). The prose was
+right. **Our extraction was wrong, at the trailing edge only:**
 
-**Do not tune this away.** It is a data conflict in the primary source, and it sits directly on
-top of the most leveraged parameter in the model (§1).
+- The **front 45–85 %** of the camber agrees with Figure 18 to **~1° at every span** — including
+  the location and depth of the β minimum. The extraction machinery is sound.
+- Inside the TE fillet the two surface angles **diverge violently** (shroud, 98 %m → 99.5 %m:
+  surface A collapses 32.4° → 3.1°, surface B climbs 31.8° → 62.9°) — exactly as tabulated points
+  wrap a round cap. The mean-of-surfaces camber inherits a **roll-over**: it peaks, then falls back.
+- The extraction fitted β over **85–95 % chord** — *inside* that artefact — and returned the
+  plateau. **That is the entire 2.7–4.8° deficit.**
+- Moving the fit window clear of the fillet (65–88 %M) recovers the hub but overshoots the shroud
+  (46.4° vs 42.5°): a *repaired* extraction is good only to ~±3°. **Use Figure 18's digitized
+  values directly** — they are ±0.5°.
+
+The old note that NASA's sources disagree with each other (CC3: Kulkarni 50° vs Medic "≈47°")
+stands as a caution about NASA's *documents* — but it is **not** what was happening here, and it
+must no longer be cited as if it were.
+
+---
+
+## 2b. `le_blade_thickness` — a free knob, caught and pinned
+
+| Symbol | Value | Status | Primary source | Validated against | Notes / risk |
+|---|---|---|---|---|---|
+| `t_1xi` (`Impeller.le_blade_thickness`, `components.py:102`) | **0.00418982 m** (0.1650 in) | **DERIVED — but the DEFINITION is the number.** Tangential thickness `\|rθ_A − rθ_B\|` between NASA's two tabulated main-blade surfaces, at the **inducer throat** station, on the RMS streamline. `my_scripts/extract_hecc_le_thickness.py` | HECC design point | Implies inlet blockage `Z·t/(πD₁) = 12.3 %`; lifts Conrad's `β_opt` 45.46° → **49.19°**. |
+
+**This was very nearly the fifth free knob.** NASA's blade surfaces **meet at a point** at the
+tabulated LE: `t(m=0)` is **exactly 0**, and the blade then thickens like a wedge with **no
+plateau** — 0.100 in at 0.5 % chord, 0.124 at 1 %, 0.143 at 2 %, 0.159 at 5 %, 0.169 at 10 %.
+So "the LE thickness" **is not a measurement — it is a choice of station.**
+
+And it is a choice **no gate can see** (measured on the corrected model, β₂b = −36.0):
+
+| t₁ station | t₁ (in) | β_opt | design incidence | **Δh_incidence** | ψ | stage PR |
+|---|---|---|---|---|---|---|
+| 0 % (as tabulated) | 0.0000 | 45.46° | +7.35° | **260 J/kg** | 0.8227 | 4.9121 |
+| 0.5 % | 0.1004 | 47.67° | +5.14° | 125 J/kg | 0.8233 | 4.9189 |
+| 5 % | 0.1587 | 49.05° | +3.76° | 66 J/kg | 0.8235 | 4.9219 |
+| **throat (7.98 %)** | **0.1650** | **49.19°** | **+3.62°** | **61 J/kg** | **0.8235** | **4.9222** |
+
+The incidence loss moves **4.3×** across the station range while ψ moves **0.0008** and PR moves
+**0.1 %**. A parameter with a 4× lever on a first-order physical effect and **no signature** in any
+quantity the gates constrain is the shape of the four knobs that have already burned this project
+(`blockage`, `Z_eff`, `backsweep`, Oh recirculation).
+
+**It is pinned to the inducer throat** — the station where the passage blockage the incoming flow
+actually accelerates through is established, and the one near-LE station already located from
+NASA's coordinates (the same cut that yields `throat_area = 0.020525`). At the RMS streamline the
+throat sits at **7.98 % of meridional chord**; across span it ranges 3.9 % (hub) → 11.4 % (shroud),
+so it is genuinely a near-LE station and "LE thickness" is not a misnomer. An independent
+fixed-%-chord interpolation to 7.98 % gives 0.1648 in against the script's 0.1650 in — **0.2 %**.
+
+> **The value is not the contribution here. The definition is.** A reviewer can re-derive
+> 0.00418982 from NASA's coordinates; nobody could have re-derived a number chosen off a ramp.
+
+---
+
+## 2c. ⚠️ The bug that wiring t₁ exposed — **`Z_eff` used for INLET blockage**
+
+Wiring a real `t₁` for the first time made Conrad's blockage term *load-bearing* for the first
+time — and it immediately failed a sanity check. Hand-computing the inlet blockage with the 15
+main blades gave **12.3 %**; the model's own loss state reported **21.1 %**.
+
+**`losses.py` was blocking the inlet circumference with `Z_eff = 25.4` — the splitter-aware
+effective blade count.** But HECC's splitter leading edge sits at **r = 0.0675 m**, while the
+main-blade LE cut is at **r_hub = 0.0380 m**: **at the station where inlet blockage is evaluated,
+the splitters are not there.** `Stage.solve` passed the single `Z = Z_eff` into every loss state,
+and the incidence model — the only one that uses `Z` for an *inlet* quantity — inherited it.
+
+| | `Z_eff = 25.4` (as shipped) | `Z = 15` (blades that exist at the LE) |
+|---|---|---|
+| inlet blockage | 21.1 % | **12.3 %** |
+| Conrad β_opt | 52.17° | **49.19°** |
+| design incidence | **+0.64°** | **+3.62°** |
+| Δh_incidence | 2 J/kg | **61 J/kg** |
+| incidence minimum | **exactly on the design point** | **+10.6 % above it** |
+
+> **The bug manufactured its own validation.** With `Z_eff`, the impeller came out *shockless at
+> its design point* and the long-standing "incidence minimum sits 22 % above design" anomaly
+> appeared to be **resolved** — a result that would have been written up as a triumph. It was an
+> artefact of counting blades that do not exist at that station.
+>
+> The anomaly is **not** resolved. A real t₁ reduces it from **+22 % → +10.6 %**; the remaining
+> displacement is open, reported, and still unexplained.
+
+Fixed by giving `ImpellerLossState` an explicit **`Z_le`** (main blades only) and a `Z_inlet`
+accessor, with `Z` now documented as an **exit/passage** quantity that must never be used at the
+inlet. `Z` remains correct at lines 285 / 497 / 552 (diffusion factor, clearance, mixing — all
+exit) and 335 (skin friction, a passage average where the splitter genuinely is present).
+
+**Fifth instance of the same failure mode.** A term that is structurally inert cannot be caught
+being wrong: `t₁ = 0` made `beta_opt ≡ beta_1b`, so the `Z` in the blockage expression multiplied a
+zero and no one could see which blade count it used. The bug became visible the moment — and only
+the moment — the term could fire. *A model that returns zero is not conservative; it is untestable.*
 
 ---
 
@@ -99,8 +190,8 @@ Internal losses destroy P₀ and add no work; parasitic losses add work and no p
 | Mixing: `0.5`, Lieblein `D_eq = 2` threshold `losses.py:522,527` | 0.5, 2.0 | VERBATIM | Aungier (2000) via Zhang 2021 Eqs. (43)-(45) | **Model substitution, not a coefficient change:** Oh 1997's literal choice is Johnston & Dean (1966), which needs a two-zone jet/wake split this single-zone code cannot supply. The catalog's own guidance: *"If you are single-zone, prefer 7b"* | HECC DP; **2085 J/kg** | Documented deviation from the literal Oh set. Manufacturing ζ/λ from an unsourced correlation was the alternative — rejected. |
 | `A₂ ≈ 2πr₂b₂` inside mixing `losses.py:523` | — | PROXY | — | — | exact at `blockage = 0.0` (the default) | Loss state does not carry the configured blockage. |
 | `L_z` closure `2·r₂·(0.014 + 0.023·r₂/r1h + 1.58·φ)` and `L̃` `losses.py:249-254, 343-347` | 0.014, 0.023, 1.58, π/4 | **UNVERIFIED** | **None found.** CIMdes/Aungier-lineage, code-only (research notes 02 §5.0) | Unknown — cannot compare to a source that does not exist | Used by skin friction, mixing, AND leakage | **Debt D4.** Three of ten loss models depend on an empirical closure with no primary citation. |
-| `f_inc` (Conrad incidence) `losses.py:391` | 0.6 | VERBATIM (value) / **PHANTOM (effect)** | Conrad (1979); Zhang 2021 Eq. (13), "commonly 0.6" | No | HECC DP: **0.0 J/kg — EXACTLY ZERO** | **PHANTOM.** No inducer blade-metal-angle field exists, so `beta_opt := beta_1xi` ⇒ `W* ≡ 0` ⇒ `Δh_inc ≡ 0` at every point. The coefficient is unreachable. `blade_angles.csv` now HAS β₁b (31.5°→55.2°) — it is not yet wired in. |
-| Choke: `0.05`, 7th power, onset scale `10`, threshold `1.1` `losses.py:614-618` | as printed | VERBATIM (values) / **PHANTOM (effect)** | Aungier (2000) via Zhang 2021 Eqs. (19)-(21) | **Ratio INVERTED vs the catalog's literal transcription** (`losses.py:545-562`): the literal form fires deep subsonic (x = +6.5, Δh ≈ 5.5e7 J/kg at HECC — an obvious blow-up); the reciprocal matches the source's own prose and gives x = −11.1. **No published NUMBER changed.** | HECC DP: **0.0 J/kg** | **PHANTOM.** `A_th := A1` (no throat station exists — debt D5) ⇒ the driving difference is 0. Becomes load-bearing in slice 10 (sweep to choke). |
+| `f_inc` (Conrad incidence) `losses.py:391` | 0.6 | VERBATIM | Conrad (1979); Zhang 2021 Eq. (13), "commonly 0.6" | No | HECC DP: **~5 J/kg at design** (small BY DESIGN — the inducer is twisted to match the flow there); grows off-design, and **it is what makes η roll over on the surge side** | **NO LONGER A PHANTOM (item 5e).** It used to return **exactly 0.0 at every operating point**, because with no blade-metal-angle field `beta_opt := beta_1xi` ⇒ `W* ≡ 0`. β₁b (45.46°, RMS) and `t_1xi` (§2b) are now both supplied. ⚠️ Its magnitude is set by the `t_1xi` **station choice** — see §2b, a 65× lever. |
+| Choke: `0.05`, 7th power, onset scale `10`, threshold `1.1` `losses.py:614-618` | as printed | VERBATIM (values) | Aungier (2000) via Zhang 2021 Eqs. (19)-(21) | **Ratio INVERTED vs the catalog's literal transcription** (`losses.py:545-562`): the literal form fires deep subsonic (x = +6.5, Δh ≈ 5.5e7 J/kg at HECC — an obvious blow-up); the reciprocal matches the source's own prose. **No published NUMBER changed.** | ~0 at design (correctly — the machine is not choked there); **it is what collapses the map on the choke side** | **NO LONGER A PHANTOM (debt D5 closed).** A real throat now exists (0.020525 m², from Appendix C). ⚠️ **Wiring it exposed a DIMENSIONAL BUG IN OUR OWN CODE**: the shipped form returned `W·(0.05x + x⁷)/2`, i.e. **m/s, not J/kg — the square was missing.** It survived because `A_th := A1` made it structurally zero: **a loss that cannot fire cannot be caught being wrong.** |
 | Entrance diffusion: `0.4` (and unimplemented Kosuge `0.5`, `1.75`) `losses.py:657` | 0.4 | VERBATIM (value) / **PHANTOM (effect)** | Aungier (2000) via Zhang 2021 Eqs. (22)-(24) | No | HECC DP: **0.0 J/kg** | **PHANTOM.** Same `A_th := A1` stand-in ⇒ `W1xi − Wth ≡ 0`, and `Δh_inc ≡ 0`, so `max(0, 0−0) = 0`. |
 
 ### 3.2 Parasitic
@@ -133,9 +224,12 @@ The audit brief lists D7 as *"now fixed"* — **it is not.** `tests/unit/test_lo
 adds the guard, and the guard **fails**: `test_no_parasitic_loss_dominates` is a `strict=True`
 xfail at a 60% threshold (89–91% actual). `test_every_configured_loss_actually_contributes` is
 also a strict xfail (three loss models return exactly 0.0 — the phantoms of §3.1). The tests make
-the defect *visible and un-ignorable*. They do not remove it. Expected to resolve only with the
-Japikse two-zone model (fix-plan item 5c), which replaces recirculation *and* mixing — two proxies
-for the same missing jet/wake physics.
+the defect *visible and un-ignorable*. They do not remove it. **It has no known resolution in
+hand.** `docs/centrifugal/10-two-zone.md` investigated the Japikse two-zone model (fix-plan item
+5c) as a candidate fix and its verdict is *"do not implement"*: two-zone mixing is an INTERNAL
+loss (destroys pressure, adds no work) while recirculation is PARASITIC (adds work, no pressure);
+per PHYSICS-RULES rule 6 an internal model cannot substitute for a parasitic one at any
+coefficient value. D7 remains an open, reported defect.
 
 ---
 

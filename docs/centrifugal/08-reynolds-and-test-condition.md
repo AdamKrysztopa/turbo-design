@@ -249,7 +249,7 @@ machines of this class.** That kills the hypothesis that a Re-blind Cf is hiding
   Ra ~1–3 µm) is **# UNVERIFIED for this machine**. Do not adopt a closure that silently
   introduces a new unmeasured knob to close a gap — that is knob #4 (`STATUS.md` §8).
 - **Blasius is outside its fitted range** at HECC's Re (1.4–1.9e5 vs. a 1e5 ceiling). Per
-  CLAUDE.md ("a correlation outside its fitted range is an error, not an extrapolation") it is
+  docs/PHYSICS-RULES.md ("a correlation outside its fitted range is an error, not an extrapolation") it is
   disqualified. **The 0.046·Re^-0.2 form and Colebrook/Swamee–Jain are both in range.**
 - **The fixed Cf is only defensible *at this Re*.** The validation matrix (`03-validation-matrix.md`)
   runs 5 machines at 3 different inlet pressures (Eckardt ~1 atm, CC3 85.4 kPa, HECC 75.8 kPa)
@@ -488,7 +488,7 @@ so the choice remains immaterial here."
 
         Blasius (1913)          Cf = 0.0791*Re^-0.25  -> 0.00381   (Re range 4e3-1e5:
                                                                     HECC is ABOVE it -- do
-                                                                    not use, CLAUDE.md)
+                                                                    not use, docs/PHYSICS-RULES.md)
         Prandtl 1/7-power       Cf = 0.046 *Re^-0.2   -> 0.00406   (5e4-1e6: in range)
         Colebrook-White (1939),
         Swamee-Jain (1976) expl. Cf = f/4, f = 0.25/[log10(ks/(3.7 d_h) + 5.74/Re^0.9)]^2

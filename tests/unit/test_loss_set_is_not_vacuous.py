@@ -24,8 +24,8 @@ written to expose the current state, not to describe it.
 2. NO PARASITIC DOMINATOR: the existing ``test_no_single_loss_dominates`` guards ONLY the
    internal set. Its own docstring says a >60% share "is probably mis-scaled -- a units
    error in a correlation looks exactly like this." The PARASITIC side had no such guard,
-   which is how ImpellerRecirculationOh reached 89.5% of all parasitic work unremarked --
-   and the entire psi = 0.81 "pass" rests on it (delete it: psi -> 0.769, FAIL).
+   which is how ImpellerRecirculationOh reached 90.1% of all parasitic work unremarked --
+   and the entire psi = 0.81 "pass" rests on it (delete it: psi -> 0.776, FAIL).
    This is debt item D7.
 """
 
@@ -51,6 +51,11 @@ MDOT = 4.9269
 # ImpellerIncidenceConrad non-zero, and therefore what this file is checking.
 BETA1B_RMS = 45.46
 
+# LE blade thickness, pinned to the inducer throat station (same cut that gives
+# throat_area). Conrad's beta_opt collapses to the flow angle's identity when t1 = 0;
+# this value lifts it from 45.46 to 49.19 deg. my_scripts/extract_hecc_le_thickness.py.
+LE_BLADE_THICKNESS = 0.00418982
+
 
 @pytest.fixture(scope="module")
 def op(data_dir):
@@ -63,11 +68,15 @@ def op(data_dir):
         impeller=Impeller(
             n_blades=15,
             n_splitters=15,
-            backsweep_deg=-37.5,
+            # NASA Figure 18 (CR-2014-218114/REV1, PDF p.36), digitized, span-averaged.
+            # Supersedes -37.5 (unsourced midpoint of NASA's prose band). See
+            # docs/centrifugal/11-blade-angle-discrepancy.md.
+            backsweep_deg=-36.0,
             r_te=R2,
             splitter_le_r=0.0675,
             tip_clearance=0.000305,
             inducer_blade_angle_deg=BETA1B_RMS,
+            le_blade_thickness=LE_BLADE_THICKNESS,
         ),
         diffuser=None,
         slip=WiesnerSlip(),
@@ -106,11 +115,15 @@ def test_every_configured_loss_actually_contributes(op):
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "KNOWN DEFECT (debt D7), not a flake. ImpellerRecirculationOh is 89.5% of all "
+        "KNOWN DEFECT (debt D7), not a flake. ImpellerRecirculationOh is 90.1% of all "
         "parasitic work, and the psi = 0.81 'pass' rests entirely on it (remove it: psi "
-        "-> 0.769, FAIL). Expected to resolve with the Japikse two-zone model (item 5c), "
-        "which replaces recirculation and mixing -- two proxies for the same missing "
-        "jet/wake physics. strict=True: when it resolves, remove the marker."
+        "-> 0.776, FAIL). NOT expected to resolve via the Japikse two-zone model (item "
+        "5c): docs/centrifugal/10-two-zone.md investigated it and its verdict is 'do not "
+        "implement' -- two-zone mixing is INTERNAL (destroys pressure, no work term), "
+        "recirculation is PARASITIC (adds work, no pressure); per PHYSICS-RULES rule 6 an "
+        "internal model cannot substitute for a parasitic one at any coefficient value. "
+        "D7 has NO known resolution in hand -- it is an open, reported defect. "
+        "strict=True: when a real fix lands, remove the marker."
     ),
 )
 def test_no_parasitic_loss_dominates(op):
@@ -118,9 +131,9 @@ def test_no_parasitic_loss_dominates(op):
 
     Same threshold and same rationale as test_no_single_loss_dominates: a term taking
     >60% of its category is probably mis-scaled, and a units error looks exactly like
-    this. ImpellerRecirculationOh is at ~89.5% -- and it is an exponential amplifier,
-    sinh(3.5*alpha2**3), evaluated at sinh(8.26) = 1937, where a 1-degree error in a
-    COMPUTED angle swings it by 30-40%.
+    this. ImpellerRecirculationOh is at ~90.1% -- and it is an exponential amplifier,
+    sinh(3.5*alpha2**3), evaluated at alpha2 = 76.4 deg, sinh(8.30) = 2015, where a
+    1-degree error in a COMPUTED angle swings it by ~33%.
     """
     parasitic = op.losses.parasitic
     total = op.losses.parasitic_total

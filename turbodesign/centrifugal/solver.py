@@ -406,6 +406,9 @@ class Stage:
                 mdot=mdot,
                 omega=omega,
                 Z=Z_eff,
+                # MAIN blades only at the LE -- the splitters start downstream and cannot
+                # block the inducer eye (ImpellerLossState.Z_le).
+                Z_le=float(self.impeller.n_blades),
                 backsweep_deg=self.impeller.backsweep_deg,
                 r1h=r1h,
                 r1s=r1s,
@@ -538,6 +541,9 @@ class Stage:
                 mdot=mdot,
                 omega=omega,
                 Z=Z_eff,
+                # MAIN blades only at the LE -- the splitters start downstream and cannot
+                # block the inducer eye (ImpellerLossState.Z_le).
+                Z_le=float(self.impeller.n_blades),
                 backsweep_deg=self.impeller.backsweep_deg,
                 r1h=r1h,
                 r1s=r1s,

@@ -101,7 +101,8 @@ class ImpellerLossState:
     fluid: Air
     mdot: float
     omega: float
-    Z: float  # effective blade count, Impeller.Z_eff (splitter-aware)
+    Z: float  # effective blade count, Impeller.Z_eff (splitter-aware). AN EXIT/PASSAGE
+    # QUANTITY. Do NOT use it for anything evaluated at the INLET -- see Z_le.
     backsweep_deg: float  # beta2b, exit BLADE angle from meridional, negative = backswept
 
     # impeller inlet (station 1 / inducer eye): RMS streamline plus hub/shroud radii
@@ -130,9 +131,33 @@ class ImpellerLossState:
     # exactly the failure mode it used to have (see its docstring).
     beta1b_deg: Optional[float] = None
     t1: float = 0.0
+    # BLADE COUNT AT THE LEADING EDGE -- the MAIN blades only (Impeller.n_blades), NOT
+    # Z_eff.
+    #
+    # A splitter does not reach the inducer eye: HECC's splitter LE sits at r = 0.0675 m,
+    # while the main-blade LE cut is at r_hub = 0.0380 m. At the station where inlet
+    # blockage is evaluated, THE SPLITTERS ARE NOT THERE. Blocking the inlet circumference
+    # with Z_eff = 25.4 instead of Z = 15 overstates the blockage by 69% (21.1% vs 12.3%),
+    # which inflates Conrad's beta_opt from 49.19 to 52.17 deg and drives the design
+    # incidence to +0.64 deg -- a spuriously "shockless" impeller, and a 30x error in the
+    # incidence loss (2 J/kg where the geometry gives ~65).
+    #
+    # That is not a cosmetic difference: it is the difference between the incidence
+    # minimum landing ON the design point (which would look like a triumphant validation)
+    # and landing ABOVE it (which is the open anomaly this model actually has). A bug that
+    # manufactures agreement is the most dangerous kind.
+    #
+    # Defaults to Z (the old behaviour) ONLY so that a caller who never set it keeps
+    # working; every Impeller-driven path sets it explicitly in Stage.solve.
+    Z_le: Optional[float] = None
     # Inducer throat area, m^2 (Impeller.throat_area). None -> ImpellerChokeAungier falls
     # back to the A_th := A1 stand-in, which is inert (debt D5).
     A_th: Optional[float] = None
+
+    @property
+    def Z_inlet(self) -> float:
+        """Blade count present AT THE LE. Main blades only -- splitters start downstream."""
+        return self.Z if self.Z_le is None else self.Z_le
 
     @property
     def U1h(self) -> float:
@@ -426,11 +451,15 @@ class ImpellerIncidenceConrad:
         # the correct boundary case (NASA's tabulated sections meet at a point at the LE),
         # not a fudge.
         D_1xi = 2.0 * math.hypot(state.r1h, state.r1s) / math.sqrt(2.0)  # RMS diameter
-        blocked = math.pi * D_1xi - state.Z * state.t1
+        # Z_inlet, NOT Z. The splitters do not reach the inducer eye, so they cannot block
+        # it (ImpellerLossState.Z_le). Using the splitter-aware Z_eff here overstated the
+        # blockage by 69% and made the impeller look shockless at design.
+        Z_le = state.Z_inlet
+        blocked = math.pi * D_1xi - Z_le * state.t1
         if blocked <= 0.0:
             raise ValueError(
-                f"inlet blade blockage exceeds the full circumference: Z*t1 = "
-                f"{state.Z * state.t1:.4f} m >= pi*D_1xi = {math.pi * D_1xi:.4f} m"
+                f"inlet blade blockage exceeds the full circumference: Z_le*t1 = "
+                f"{Z_le * state.t1:.4f} m >= pi*D_1xi = {math.pi * D_1xi:.4f} m"
             )
         beta_opt = math.atan((math.pi * D_1xi / blocked) * math.tan(beta_1b))
 

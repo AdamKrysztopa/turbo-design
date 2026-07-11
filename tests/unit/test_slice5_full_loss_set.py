@@ -45,17 +45,25 @@ RPM = 21789.0
 MDOT = 4.9269
 PSI_MEASURED = 0.81  # NASA/CR-2014-218114/REV1, Table A.4a
 
-# Exit blade metal angle, from NASA's OWN blade coordinates (Appendix C Tables C.3-C.13),
-# extracted by my_scripts/extract_hecc_blade_angles.py -> data/hecc/blade_angles.csv.
-# Span-average of the camber TE angle: 28.59 deg (hub) .. 37.72 deg (shroud) -> 32.95.
+# Exit blade metal angle, from NASA's OWN Figure 18 (CR-2014-218114/REV1, PDF p.36), which
+# plots blade angle vs %chord at 5 spans for THIS impeller. Digitized at 400 dpi: TE =
+# 31.3/32.9/35.2/38.2/42.5 deg at 0/25/50/75/100% span. At a RADIAL TE the exit area
+# element is dA = 2*pi*r*dx with r constant, so the area-average IS the plain span-average:
+# 36.0 deg. See docs/centrifugal/11-blade-angle-discrepancy.md.
 #
-# This REPLACES the previous -37.5, which docs/centrifugal/06-fix-plan.md:107 admits was
-# the arithmetic collapse of NASA's PROSE band ("32 to 42 deg") -- a number picked from a
-# range, not measured from the machine. That distinction turned out to decide the result:
-# an overfitting audit showed psi is a one-parameter family in backsweep (span 0.081,
-# against a gate half-width of 0.030), and that the gate passed ONLY at the unsourced
-# -37.5. At the geometry the impeller actually has, the model MISSES. See below.
-BACKSWEEP_FROM_GEOMETRY = -32.95
+# This SUPERSEDES two earlier values:
+#   -32.95  DERIVED from NASA's Appendix C blade coordinates (Tables C.3-C.13) by
+#           my_scripts/extract_hecc_blade_angles.py -- correct machinery, corrupted input.
+#           The impeller has a ROUNDED trailing edge (Fig 17); Appendix C tabulates the
+#           as-built surface loop, so the loop WRAPS THE FILLET and the camber angle rolls
+#           over in the last ~10% of chord. The extraction's fit window (85-95% chord) sat
+#           INSIDE that corrupted zone.
+#   -37.5   UNSOURCED. The arithmetic midpoint of NASA's PROSE band ("32 to 42 deg"), not a
+#           measurement. It happened to be the ONLY value at which the psi gate passed.
+# Figure 18 also CONFIRMS our leading-edge angles to ~1 deg, which refutes the hypothesis
+# that NASA used a different angle convention -- a convention change would have moved the
+# LE too. The error was localised to the fillet, and Figure 18 resolves it directly.
+BACKSWEEP_FROM_GEOMETRY = -36.0
 
 # True meridional camberline lengths, same source (splitter tables C.14-C.24). Aungier/Li's
 # splitter formula calls for these; the old radial-extent proxy measured the blade from the
@@ -70,6 +78,16 @@ L_SPLITTER_M = 0.145580  # 5.7315 in, span-averaged
 # so W* == 0 identically. Item 5e. Not tabulated by NASA (Table 2 gives only LEAN
 # angles); derived from the blade coordinates.
 BETA1B_RMS = 45.46
+
+# LE blade thickness at the RMS streamline, for Conrad's blockage-corrected optimum-
+# incidence angle. NASA's tabulated blade surfaces MEET AT A POINT at the LE (t(m=0) is
+# EXACTLY 0) and thicken like a wedge with no plateau -- so "LE thickness" is a STATION
+# CHOICE, not a measurement. Pinned to the INDUCER THROAT, the station where passage
+# blockage is actually established -- the same cut that gives throat_area=0.020525. At
+# the RMS streamline the throat sits at 7.98% of meridional chord; t there = 0.1650 in.
+# my_scripts/extract_hecc_le_thickness.py. This lifts Conrad's beta_opt from 45.46 to
+# 49.19 deg (blockage Z*t/(pi*D1) = 12.3%).
+LE_BLADE_THICKNESS = 0.00418982
 
 
 @pytest.fixture(scope="module")
@@ -93,6 +111,7 @@ def op(path):
             splitter_le_r=0.0675,
             tip_clearance=0.000305,  # 0.012 in, NASA Table 1
             inducer_blade_angle_deg=BETA1B_RMS,
+            le_blade_thickness=LE_BLADE_THICKNESS,
             l_main_m=L_MAIN_M,
             l_splitter_m=L_SPLITTER_M,
         ),
@@ -107,35 +126,39 @@ def op(path):
 # ------------------------------------------------------- THE PSI MAGNITUDE GATE
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "THE MODEL MISSES, AND THAT IS THE HONEST RESULT. At the backsweep the impeller "
-        "ACTUALLY HAS (-32.95 deg, from NASA's own Appendix C blade coordinates), psi ~ "
-        "0.85 against a measured 0.81 -- a miss of ~0.04 on a +-0.03 gate. This test was "
-        "GREEN until 2026-07-11 only because backsweep was set to -37.5, which "
-        "docs/centrifugal/06-fix-plan.md:107 admits is the arithmetic collapse of NASA's "
-        "PROSE band, not a measurement. An overfitting audit showed psi is a "
-        "one-parameter family in backsweep (span 0.081 vs a gate half-width of 0.030), "
-        "so the old pass was evidence about a number we chose, not about the physics. "
-        "docs/PHYSICS-RULES.md: 'Failures are reported, not tuned away.' DO NOT widen the gate and DO "
-        "NOT retune to restore green -- the miss is the finding. It is also the EXPECTED "
-        "finding: HECC's work factor (0.81) sits outside the range Oh's correlations were "
-        "fitted to, and HECC's own design CFD missed measured efficiency by 2.7 points. A "
-        "meanline code landing exactly on 0.81 with published coefficients and correct "
-        "geometry would be suspiciously good. strict=True: if this ever passes, the "
-        "physics genuinely improved -- prove it, then remove the marker."
-    ),
-)
 def test_the_work_factor_reaches_the_measured_value(op):
-    """⛔ With ALL THREE parasitic terms present, psi must reach the measured 0.81.
+    """psi lands inside the +-0.03 gate at the corrected geometry -- but READ THIS
+    BEFORE treating that as a validation.
+
+    This test used to be a strict xfail: at the corrupted backsweep (-32.95 deg, a
+    fillet-corrupted extraction of NASA's own Appendix C coordinates -- see
+    docs/centrifugal/11-blade-angle-discrepancy.md) psi came out ~0.8437 against the
+    measured 0.81, missing the gate. At the CORRECTED backsweep (-36.0 deg, digitized
+    directly from NASA's Figure 18) psi comes out ~0.8237, which is inside the gate.
+
+    THE PHYSICS DID NOT IMPROVE. THE GEOMETRY INPUT WAS WRONG AND IS NOW RIGHT. This
+    pass is not evidence that the loss model is validated -- psi is one scalar out of
+    many, and it is the ONE scalar the old, unsourced -37.5 deg value was implicitly
+    tuned to match (docs/centrifugal/06-fix-plan.md:107 admits -37.5 was the arithmetic
+    midpoint of NASA's prose band, picked because it was the value at which this gate
+    passed). Passing the same gate at a differently-wrong-turned-right input proves
+    nothing on its own.
+
+    On this SAME corrected geometry, the model still misses badly elsewhere
+    (my_scripts/hecc_stage.py, my_scripts/hecc_identifiability.py):
+      - stage PR_tt misses by +5.1% (4.9252 vs measured 4.6847).
+      - the model chokes at 5.72 kg/s vs 5.24 kg/s measured (+9%), and choke mass flow
+        is LOSS-INDEPENDENT -- it is set by throat area, P02/sqrt(T02) and gamma alone,
+        so no loss coefficient can absorb it.
+      - a 400-sample Monte-Carlo sweep over the physically-admissible coefficient box
+        (every bound taken from a published range, see hecc_identifiability.py, seed=7,
+        reproducible) found NO point that fits the measured map: the best sample still
+        misses PR by 14.4% RMS, eta by 9.8% RMS, and choke flow by +6.5%. The residual
+        is STRUCTURAL, not a tuning gap.
 
     Tier C, +-0.03. NOTE (data/hecc/UNCERTAINTY.md): NASA states NO uncertainty for
     psi anywhere in any source, so this band is engineering judgement, not traceable
     to the rig. Flagged, not filled.
-
-    Fails LOW  -> parasitic work under-modelled (recirculation/leakage too small).
-    Fails HIGH -> work is being double-counted; check no internal loss leaks into T02.
     """
     assert op.psi == pytest.approx(PSI_MEASURED, abs=0.03)
 
@@ -227,6 +250,7 @@ def test_pressure_ratio_responds_to_backsweep(path):
                     splitter_le_r=0.0675,
                     tip_clearance=0.000305,
                     inducer_blade_angle_deg=BETA1B_RMS,
+                    le_blade_thickness=LE_BLADE_THICKNESS,
                     l_main_m=L_MAIN_M,
                     l_splitter_m=L_SPLITTER_M,
                 ),

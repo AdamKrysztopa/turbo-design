@@ -19,7 +19,6 @@ Outputs
 from __future__ import annotations
 
 import csv
-import math
 import warnings
 from pathlib import Path
 
@@ -61,21 +60,50 @@ IMPELLER = dict(
     l_main_m=0.209875,  # true meridional camberline length
     l_splitter_m=0.145580,
     throat_area=0.020525,  # min-distance between adjacent MAIN blades; 15 passages
+    # LE TANGENTIAL BLADE THICKNESS, for Conrad's blockage-corrected optimum-incidence
+    # angle. Read the definition before you trust the number.
+    #
+    # NASA's tabulated blade surfaces MEET AT A POINT at the LE: t(m=0) is EXACTLY 0, and
+    # the blade then thickens like a wedge with NO PLATEAU (t = 0.100 in at 0.5% chord,
+    # 0.159 at 5%, 0.169 at 10%). So "the LE thickness" is not a measurement -- it is a
+    # CHOICE OF STATION, and it is a free knob of exactly the kind this project has been
+    # burned by: across that range it moves the incidence loss 65x (260 -> 4 J/kg) while
+    # moving psi by 0.001 and eta by 0.0006. NO TEST CAN SEE IT.
+    #
+    # It is pinned to the INDUCER THROAT -- the station where the passage blockage the
+    # incoming flow accelerates through is actually established, and the one near-LE
+    # station we have ALREADY located from NASA's coordinates (it is the same cut that
+    # gives throat_area above). At the RMS streamline the throat sits at 7.98% of
+    # meridional chord. my_scripts/extract_hecc_le_thickness.py.
+    le_blade_thickness=0.00418982,  # 0.1650 in; blockage Z*t/(pi*D1) = 12.3%
 )
 
-# ⚠️ THE ONE NUMBER THAT IS NOT SETTLED.
+# THE EXIT BLADE ANGLE -- settled, and NOT by us choosing.
 #
-# Our extraction of NASA's Appendix C coordinates gives a span-averaged TE metal angle of
-# 32.95 deg. NASA's PROSE states 32-42 deg (nominal backsweep 30 deg). The spread matches
-# (10 vs 10) but the band sits ~5 deg low, uniformly -- and it is NOT a camber-averaging
-# artefact (the same offset appears on the raw surface points). UNRESOLVED; see
-# my_scripts/extract_hecc_blade_angles.py.
+# History, because it is the whole methodological point of this case. Three values have
+# stood here:
+#   -37.5  UNSOURCED. The arithmetic midpoint of NASA's PROSE band ("32 to 42 deg"). It was
+#          the ONLY value at which the psi gate passed -- which is how it survived.
+#   -32.95 DERIVED, and WRONG. Span-average of the TE metal angle extracted from NASA's own
+#          Appendix C coordinates. Correct machinery, corrupted input: the impeller has a
+#          ROUNDED trailing edge (Fig 17), Appendix C tabulates the surface loop, so the
+#          loop WRAPS THE FILLET and the camber angle rolls over in the last ~10% of chord.
+#          The extraction's TE fit window (85-95% chord) sits INSIDE that rolled-over zone.
+#   -36.0  MEASURED BY NASA. Figure 18 of CR-2014-218114/REV1 (PDF p. 36) plots exactly this
+#          quantity -- blade angle vs %chord at 5 spans -- for this impeller. Digitized at
+#          400 dpi, +-0.5 deg: TE = 31.3/32.9/35.2/38.2/42.5 deg at 0/25/50/75/100% span.
+#          At a RADIAL TE, dA = 2*pi*r*dx with r constant, so the area-average IS the plain
+#          span-average: 36.0 deg. See docs/centrifugal/11-blade-angle-discrepancy.md.
 #
-# It matters: psi has slope 0.0066/deg in backsweep. -37.5 is NASA's band midpoint and is
-# what the old (unsourced) model used; -32.95 is what NASA's own coordinates say.
-# BOTH are reported below. Neither is "chosen" to make the answer nice.
-BACKSWEEP_PROSE = -37.5
-BACKSWEEP_GEOMETRY = -32.95
+# Fig 18 also CONFIRMS our leading-edge angles to ~1 deg, which refutes the alternative
+# hypothesis (that NASA used a different angle convention) -- a convention change would have
+# moved the LE too. The error was localised to the fillet, and it is now gone.
+#
+# psi has slope 0.0066/deg here, so this is the most leveraged number in the model. It is
+# now the one number in it that NASA measured and published a plot of.
+BACKSWEEP = (
+    -36.0
+)  # NASA CR-2014-218114/REV1 Fig 18, span-averaged. +-0.5 deg read, ~1 deg span-weighting.
 
 
 def diffusion_system() -> list:
@@ -128,45 +156,60 @@ def nasa_speedline() -> list[tuple[float, float, float]]:
 
 
 def design_point_table() -> str:
+    """The design point, on the one geometry NASA published a plot of.
+
+    eta is reported REAL-GAS. The constant-cp polytropic exponent inflates eta by ~0.8
+    points, because eta is DEFINED through gamma and our internal solve freezes the gas at
+    288 K. A documented approximation is still an error when the measurement you compare
+    against did not make it.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
+
     lines = [
         "HECC DESIGN POINT -- model vs NASA measured",
         "",
-        "Every geometric input is sourced. No coefficient is tuned. Where it misses, it misses.",
+        f"backsweep = {BACKSWEEP} deg (NASA Fig 18, digitized). Every geometric input is",
+        "sourced. No coefficient is tuned. Where it misses, it misses, and the miss is printed.",
         "",
-        f"{'':24s}{'prose bs':>10}{'geometry bs':>13}{'NASA':>10}",
-        f"{'':24s}{'(-37.5)':>10}{'(-32.95)':>13}{'':>10}",
-        "-" * 60,
+        f"{'':24s}{'model':>10}{'NASA':>10}{'error':>10}",
+        "-" * 54,
     ]
-    ops = {}
-    for label, bs in (("prose", BACKSWEEP_PROSE), ("geom", BACKSWEEP_GEOMETRY)):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            ops[label] = build(bs).solve(
-                mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01)
-            )
-    for key, name, fmt in (
-        ("psi", "work factor psi", "{:.4f}"),
-        ("PR_tt", "stage PR_tt", "{:.4f}"),
-        ("eta_poly", "stage eta_poly", "{:.4f}"),
+    got = {
+        "psi": op.psi,
+        "PR_tt": op.stage_PR,
+        "eta_poly": op.stage_eta_poly_realgas,
+    }
+    for key, name in (
+        ("psi", "work factor psi"),
+        ("PR_tt", "stage PR_tt"),
+        ("eta_poly", "stage eta_poly"),
     ):
-        a = getattr(
-            ops["prose"], {"psi": "psi", "PR_tt": "stage_PR", "eta_poly": "stage_eta_poly"}[key]
-        )
-        b = getattr(
-            ops["geom"], {"psi": "psi", "PR_tt": "stage_PR", "eta_poly": "stage_eta_poly"}[key]
-        )
-        lines.append(f"{name:24s}{fmt.format(a):>10}{fmt.format(b):>13}{fmt.format(NASA[key]):>10}")
-        lines.append(
-            f"{'  error vs NASA':24s}{100 * (a / NASA[key] - 1):>+9.1f}%{100 * (b / NASA[key] - 1):>+12.1f}%{'':>10}"
-        )
+        a, n = got[key], NASA[key]
+        lines.append(f"{name:24s}{a:>10.4f}{n:>10.4f}{100 * (a / n - 1):>+9.1f}%")
+
     lines += [
         "",
-        "NOTE. NEITHER column is a validation. psi wants -37.5, PR wants -42, eta wants -30:",
-        "the three constraints DISAGREE, which means the model still has a real structural",
-        "error (~1.7 eta points of missing loss -- the vaned diffuser runs at a diffusion",
-        "factor of 1.07, beyond the range of every published cascade correlation, with no",
-        "separated-diffuser blockage model). Picking whichever backsweep makes one number",
-        "look good is how this project produced a meaningless 'pass' in the first place.",
+        f"(constant-cp eta_poly would read {op.stage_eta_poly:.4f} -- inflated by "
+        f"{100 * (op.stage_eta_poly - op.stage_eta_poly_realgas):.1f} points. Not reported.)",
+        "",
+        "WHAT IS STILL MISSING -- read before quoting any number above.",
+        "",
+        "  1. The vaned diffuser runs at a diffusion factor of Df = 1.07, which is beyond the",
+        "     fitted range of EVERY published cascade correlation. At Df >= 1 Lieblein's",
+        "     wake-thickness law contains ln(1 - Df) and is UNDEFINED. It is separated, and we",
+        "     have no sourced blockage model for a separated diffuser. That is worth roughly",
+        "     1 eta point, and it is NOT filled -- inventing a blockage coefficient here would",
+        "     be exactly the free knob this project has been burned by four times.",
+        "",
+        "  2. CAPACITY, not loss: the model chokes ~8% high in mass flow (see the speedline).",
+        "     No loss coefficient appears in the choke-flow expression -- it is set by throat",
+        "     area, P02/sqrt(T02) and gamma alone -- so this is a separate, loss-independent",
+        "     error and cannot be absorbed by any tuning.",
+        "",
+        "  3. The internal solve still uses constant cp (worth ~1.5 K on T02). The eta above",
+        "     is real-gas corrected at the reporting boundary, not in the solve.",
     ]
     return "\n".join(lines)
 
@@ -180,10 +223,10 @@ def main() -> None:
 
     # ---- speedline
     nasa = nasa_speedline()
-    stage = build(BACKSWEEP_PROSE)
+    stage = build(BACKSWEEP)
     flows, prs, etas = [], [], []
     m = 4.60
-    while m <= 5.70:
+    while m <= 5.90:
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
@@ -191,7 +234,7 @@ def main() -> None:
             if op.stage_PR and op.stage_PR > 1.0:
                 flows.append(m)
                 prs.append(op.stage_PR)
-                etas.append(op.stage_eta_poly)
+                etas.append(op.stage_eta_poly_realgas)  # NOT the constant-cp value
         except Exception:  # choked / no subsonic solution -- the map simply ends
             break
         m += 0.02
@@ -205,33 +248,69 @@ def main() -> None:
         print("\n(matplotlib not installed -- skipping the plot)")
         return
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.4))
-    nm = [p[0] for p in nasa]
-    ax1.plot(nm, [p[1] for p in nasa], "ko-", ms=4, label="NASA measured")
-    ax1.plot(flows, prs, "r-", lw=2, label="meanline model")
-    ax1.set_xlabel("corrected mass flow, kg/s")
-    ax1.set_ylabel("stage $PR_{tt}$")
-    ax1.set_title("Pressure ratio, 100% speed")
-    ax1.legend()
-    ax1.grid(alpha=0.3)
+    NASA_CHOKE = 5.24
+    m_choke = flows[-1]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dp = stage.solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
-    ax2.plot(nm, [p[2] for p in nasa], "ko-", ms=4, label="NASA measured")
-    ax2.plot(flows, etas, "r-", lw=2, label="meanline model")
-    ax2.set_xlabel("corrected mass flow, kg/s")
-    ax2.set_ylabel(r"stage $\eta_{poly}$")
-    ax2.set_title("Polytropic efficiency, 100% speed")
-    ax2.legend()
-    ax2.grid(alpha=0.3)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.0))
+    nm = [p[0] for p in nasa]
+
+    for ax, model_y, nasa_y, dp_y, ylab, title in (
+        (ax1, prs, [p[1] for p in nasa], dp.stage_PR, "stage $PR_{tt}$", "Pressure ratio"),
+        (
+            ax2,
+            etas,
+            [p[2] for p in nasa],
+            dp.stage_eta_poly_realgas,
+            r"stage $\eta_{poly}$",
+            "Polytropic efficiency (real-gas)",
+        ),
+    ):
+        ax.axvline(NASA_CHOKE, color="0.55", ls=":", lw=1.4, zorder=1)
+        ax.axvline(m_choke, color="crimson", ls=":", lw=1.4, zorder=1)
+        ax.plot(nm, nasa_y, "ko-", ms=5, lw=1.6, label="NASA measured", zorder=3)
+        ax.plot(flows, model_y, "-", color="crimson", lw=2.2, label="meanline model", zorder=3)
+        ax.plot(
+            [MDOT_DESIGN], [dp_y], "*", color="crimson", ms=15, mec="k", mew=0.6,
+            label="model, design point", zorder=4,
+        )
+        ax.set_xlabel("corrected mass flow, kg/s")
+        ax.set_ylabel(ylab)
+        ax.set_title(title, fontsize=11)
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8, loc="lower left")
+
+    # the capacity error, annotated on the PR panel -- it is the headline miss
+    y_arrow = 3.15
+    ax1.annotate(
+        "", xy=(m_choke, y_arrow), xytext=(NASA_CHOKE, y_arrow),
+        arrowprops=dict(arrowstyle="<->", color="crimson", lw=1.4),
+    )
+    ax1.text(
+        0.5 * (NASA_CHOKE + m_choke), y_arrow + 0.10,
+        f"+{100 * (m_choke / NASA_CHOKE - 1):.0f}% capacity error\n(loss-INDEPENDENT)",
+        ha="center", va="bottom", fontsize=8.5, color="crimson",
+    )
+    ax1.text(
+        NASA_CHOKE - 0.04, 4.62, "NASA\nchokes\n5.24",
+        ha="right", va="center", fontsize=8, color="0.35",
+    )
 
     fig.suptitle(
-        "NASA HECC — model vs measurement. The model reproduces the SHAPE "
-        "(rollover + choke) but is displaced in flow.",
-        fontsize=10,
+        f"NASA HECC, 100% speed — meanline model vs measurement.   "
+        f"backsweep {BACKSWEEP}° (NASA Fig 18); no coefficient tuned.\n"
+        f"Design point: ψ {dp.psi:.4f} (+{100 * (dp.psi / NASA['psi'] - 1):.1f}%),  "
+        f"PR {dp.stage_PR:.3f} (+{100 * (dp.stage_PR / NASA['PR_tt'] - 1):.1f}%),  "
+        f"η {dp.stage_eta_poly_realgas:.4f} (+{100 * (dp.stage_eta_poly_realgas / NASA['eta_poly'] - 1):.1f}%)"
+        f"   —   the SHAPE is right, the CAPACITY is not.",
+        fontsize=9.5,
     )
-    fig.tight_layout()
-    fig.savefig(OUT / "hecc_speedline.png", dpi=140)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(OUT / "hecc_speedline.png", dpi=150)
     print(f"\nwrote {(OUT / 'hecc_speedline.png').relative_to(REPO)}")
-    print(f"      model chokes near {flows[-1]:.2f} kg/s; NASA chokes at 5.24")
+    print(f"      model chokes near {m_choke:.2f} kg/s; NASA chokes at {NASA_CHOKE}")
 
 
 if __name__ == "__main__":

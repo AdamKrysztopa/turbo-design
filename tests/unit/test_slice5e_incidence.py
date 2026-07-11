@@ -28,12 +28,20 @@ impeller's shockless (minimum-incidence) point sits AT its design point -- that 
 "design" means. So the model believes HECC runs at ~8 deg of positive incidence at
 design, which is not credible.
 
-This is the SAME unresolved ~5 deg discrepancy that appears in the trailing-edge angles
-(derived 28.6-37.7 deg vs NASA's stated 32-42), now with a physical consequence instead
-of a paper one. Something is systematically low in the derived blade angles, or the inlet
-station/Vm1 is wrong (we solve with ZERO inlet blockage, which understates Vm1 and so
-overstates the flow angle). Until it is resolved, the incidence loss MAGNITUDE at design
-(259.7 J/kg) is not trustworthy -- only its SHAPE is.
+This was ONCE thought to be the same discrepancy as the trailing-edge angle miss
+(derived 28.6-37.7 deg vs NASA's stated 32-42). It is NOT: docs/centrifugal/11-blade-
+angle-discrepancy.md digitized NASA's own Figure 18 and RESOLVED the TE miss -- it was
+a fillet-corruption artefact in the Appendix C extraction, the TE metal angle is really
+-36.0 deg (span-average), and Figure 18 also CONFIRMS the LE angles used here to ~1 deg.
+So this incidence-minimum-off-design finding is a SEPARATE, still-open item: per
+docs/centrifugal/11-blade-angle-discrepancy.md section 5, "not in the blade coordinates"
+-- the candidate causes are the LE velocity triangle (we solve with ZERO inlet blockage,
+which understates Vm1 and so overstates the flow angle) or Conrad's beta_opt, which
+collapsed to the flow angle's identity because LE blade thickness t1 was 0. t1 is now
+sourced (le_blade_thickness=0.00418982 m, pinned to the inducer throat station -- see
+my_scripts/extract_hecc_le_thickness.py), which lifts beta_opt from 45.46 to 49.19 deg.
+Until the shockless point is verified to land at design, the incidence loss MAGNITUDE at
+design is not trustworthy -- only its SHAPE is.
 
 Reported, not tuned. Do not "fix" this by adjusting beta1b until the V lands on the
 design point: that would be fitting the geometry to the answer, which is exactly the
@@ -41,6 +49,8 @@ error that made slice 5's psi gate meaningless.
 """
 
 from __future__ import annotations
+
+import math
 
 import pytest
 
@@ -62,18 +72,35 @@ BETA1B_RMS = 45.46  # deg, data/hecc/blade_angles.csv, RMS streamline (60.8% spa
 L_MAIN_M = 0.209875
 L_SPLITTER_M = 0.145580
 
+# Exit blade metal angle: NASA Figure 18 (CR-2014-218114/REV1, PDF p.36), digitized,
+# span-averaged. Supersedes -32.95 (fillet-corrupted Appendix C extraction) and -37.5
+# (unsourced midpoint of NASA's prose band). See docs/centrifugal/11-blade-angle-
+# discrepancy.md.
+BACKSWEEP_DEG = -36.0
 
-def _stage(path, beta1b=BETA1B_RMS):
+# LE blade thickness, pinned to the inducer throat station (same cut that gives
+# throat_area). Conrad's beta_opt collapses to the flow angle's identity when t1 = 0;
+# this value lifts it from 45.46 to 49.19 deg. my_scripts/extract_hecc_le_thickness.py.
+LE_BLADE_THICKNESS = 0.00418982
+
+# MAIN blades only. The splitters start at r = 0.0675 m, downstream of the inducer eye
+# (r_hub = 0.0380 m), so THEY CANNOT BLOCK THE INLET. Conrad's inlet blockage must use
+# this, not Z_eff = 25.4 (ImpellerLossState.Z_le).
+N_BLADES = 15
+
+
+def _stage(path, beta1b=BETA1B_RMS, t1=LE_BLADE_THICKNESS):
     return Stage(
         path=path,
         impeller=Impeller(
-            n_blades=15,
+            n_blades=N_BLADES,
             n_splitters=15,
-            backsweep_deg=-32.95,
+            backsweep_deg=BACKSWEEP_DEG,
             r_te=R2,
             splitter_le_r=0.0675,
             tip_clearance=0.000305,
             inducer_blade_angle_deg=beta1b,
+            le_blade_thickness=t1,
             l_main_m=L_MAIN_M,
             l_splitter_m=L_SPLITTER_M,
         ),
@@ -123,21 +150,68 @@ def test_incidence_loss_rises_on_BOTH_sides_of_its_minimum(path):
     assert dh[-1] > 10.0 * dh[i_min] or dh[-1] > 100.0
 
 
-def test_incidence_is_zero_when_the_blade_matches_the_flow(path):
-    """The model's own boundary case: set the blade angle TO the relative flow angle and
-    the loss must vanish. This pins the sign/datum convention -- if beta1b were measured
-    from tangential rather than meridional, or with the opposite sign, this would fail.
+def test_incidence_is_zero_when_the_blade_matches_the_flow_AT_ZERO_BLOCKAGE(path):
+    """The model's own boundary case -- but ONLY at zero blade blockage.
+
+    Set the blade angle TO the relative flow angle, with t1 = 0, and the loss must vanish.
+    This pins the sign/datum convention: if beta1b were measured from tangential rather
+    than meridional, or with the opposite sign, this would fail.
+
+    THE ``t1 = 0`` IS LOad-BEARING, not incidental. Conrad's optimum-incidence angle is
+    BLOCKAGE-CORRECTED: beta_opt = arctan[tan(beta1b) / (1 - Z*t1/(pi*D1))]. The blades
+    block part of the inlet circumference, so the flow speeds up meridionally on entering
+    the passage, and a stream that arrives ALIGNED WITH THE METAL therefore ends up at
+    negative incidence inside it. The zero-loss direction is beta_opt, NOT beta1b -- they
+    coincide only when t1 = 0.
+
+    This test asserted the t1 = 0 identity while the fixture silently supplied a real
+    thickness, and it FAILED (190 J/kg) the moment a measured t1 was wired in. The test
+    was wrong, not the model: "blade matches flow => no incidence loss" is a zero-blockage
+    statement being smuggled in as a general one.
     """
-    op = _stage(path).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15))
-    import math
+    op = _stage(path, t1=0.0).solve(
+        mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15)
+    )
+    beta_flow_deg = math.degrees(math.atan2(op.stations.impeller_le.U, op.stations.impeller_le.Vm))
 
-    le = op.stations.impeller_le
-    beta_flow_deg = math.degrees(math.atan2(le.U, le.Vm))
-
-    op2 = _stage(path, beta1b=beta_flow_deg).solve(
+    op2 = _stage(path, beta1b=beta_flow_deg, t1=0.0).solve(
         mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15)
     )
     assert op2.losses.internal["ImpellerIncidenceConrad"] == pytest.approx(0.0, abs=1e-6)
+
+
+def test_with_blockage_the_zero_loss_direction_is_beta_opt_not_the_metal_angle(path):
+    """The general statement the test above is the t1 = 0 corner of.
+
+    With a real LE thickness the loss vanishes at ``beta_opt``, which sits ABOVE the metal
+    angle. Aligning the blade with the flow instead leaves a real, non-zero loss -- and
+    that is physically correct, not a defect.
+    """
+    op = _stage(path).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15))
+    beta_flow_deg = math.degrees(math.atan2(op.stations.impeller_le.U, op.stations.impeller_le.Vm))
+
+    # blade aligned with the flow, but WITH blockage -> NOT optimum, so NOT zero
+    aligned = _stage(path, beta1b=beta_flow_deg).solve(
+        mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15)
+    )
+    # ~62 J/kg at the throat-derived t1 (12.3% inlet blockage on the 15 MAIN blades).
+    # NB: this read 190 J/kg while the loss blocked the inlet with Z_eff = 25.4 -- counting
+    # splitters that do not reach the inducer eye. See ImpellerLossState.Z_le.
+    assert aligned.losses.internal["ImpellerIncidenceConrad"] > 20.0, (
+        "with inlet blade blockage, a blade aligned with the FLOW is not at optimum "
+        "incidence -- Conrad's beta_opt is blockage-corrected above the metal angle"
+    )
+
+    # the blade angle whose beta_opt EQUALS the flow angle -> loss must vanish
+    eye = path.inducer_eye()
+    D1 = 2.0 * math.hypot(eye.r_hub, eye.r_shroud) / math.sqrt(2.0)
+    blockage = N_BLADES * LE_BLADE_THICKNESS / (math.pi * D1)  # MAIN blades only at the LE
+    beta1b_star = math.degrees(math.atan(math.tan(math.radians(beta_flow_deg)) * (1.0 - blockage)))
+
+    at_opt = _stage(path, beta1b=beta1b_star).solve(
+        mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15)
+    )
+    assert at_opt.losses.internal["ImpellerIncidenceConrad"] == pytest.approx(0.0, abs=1e-6)
 
 
 def test_a_missing_blade_angle_RAISES_rather_than_returning_zero(path):
@@ -152,7 +226,7 @@ def test_a_missing_blade_angle_RAISES_rather_than_returning_zero(path):
         mdot=4.9,
         omega=2281.6,
         Z=25.4,
-        backsweep_deg=-32.95,
+        backsweep_deg=BACKSWEEP_DEG,
         r1h=0.0405,
         r1s=0.108,
         U1=186.0,

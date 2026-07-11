@@ -44,7 +44,6 @@ from turbodesign.centrifugal import (
     Impeller,
     InletState,
     MeridionalPath,
-    OhLossSet,
     Stage,
     WiesnerSlip,
 )
@@ -71,9 +70,16 @@ RPM, P01, T01 = 21789.0, 101325.0, 288.15
 #
 # EVERY bound is the parameter's OWN published range. None is widened to help the fit.
 BOX = {
-    # NASA's prose band is 32-42; our extraction of NASA's coordinates says 32.95.
-    # The union of what any source supports.
-    "backsweep": (-42.0, -30.0),
+    # SETTLED by NASA's own Figure 18 (CR-2014-218114/REV1, PDF p.36), which plots blade
+    # angle vs %chord at 5 spans for THIS impeller. Span-averaged TE = 36.0 deg; the
+    # uncertainty is +-0.5 deg (reading the raster) + ~1 deg (the span-weighting choice).
+    #
+    # This box USED to be (-42, -30) -- the union of NASA's prose band and our own
+    # (fillet-corrupted) extraction. Narrowing it is not a convenience: a SMALLER
+    # admissible box that STILL fails is a STRONGER falsification, because it removes the
+    # escape route "some legal backsweep would have fitted". We no longer get to plead
+    # ignorance about this angle -- NASA published a plot of it.
+    "backsweep": (-37.5, -34.5),
     # Galvas fixes Cf = 0.004; Blasius/Colebrook at HECC's Re give 0.0038-0.0041.
     # Published Cf for impeller passages spans 0.003-0.006.
     "Cf_imp": (0.003, 0.006),
@@ -130,6 +136,10 @@ def build(p) -> Stage:
             l_main_m=0.209875,
             l_splitter_m=0.145580,
             throat_area=0.020525,
+            # Pinned to the inducer throat (7.98% chord at the RMS streamline), because
+            # NASA's blade tapers to a POINT at the tabulated LE and t is otherwise a free
+            # station choice. my_scripts/extract_hecc_le_thickness.py.
+            le_blade_thickness=0.00418982,
         ),
         slip=WiesnerSlip(),
         losses=losses,
