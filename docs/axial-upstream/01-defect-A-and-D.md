@@ -36,10 +36,10 @@ over `Yp` until the solved row hits that target. That shape **already exists ins
 
 **F2 — the turbine and the compressor Enthalpy losses are in different currencies. Mirroring the
 turbine literally would be a new silent bug.**
-`turbine_spool.py:628` does `eta_total = float(row.loss_function(row, upstream))` — the turbine's
-Enthalpy losses return an **efficiency** (`loss/turbine/fixedefficiency.py:26` returns `0.89`-ish) or a
-**T0 drop in K** (`turbine_spool.py:1183`). Every OTAC compressor loss returns a **specific enthalpy
-loss Δh in J/kg** (`otac.py:737` — `dh = Cf * Wbar**2 / 2`, order 10³–10⁴). Feeding 15 000 J/kg into
+`turbine_spool.py:632` does `eta_total = float(row.loss_function(row, upstream))` — the turbine's
+Enthalpy losses return an **efficiency** (`loss/turbine/fixedefficiency.py:29` returns `self.efficiency`,
+`0.89`-ish) or a **T0 drop in K** (`turbine_spool.py:1183`). Every OTAC compressor loss returns a
+**specific enthalpy loss Δh in J/kg** (`otac.py:737` — `dh = Cf * (Wbar**2) / 2`, order 10³–10⁴). Feeding 15 000 J/kg into
 code that expects an efficiency of 0.89 is garbage in silence — precisely the class of failure Defect D
 *is*. **The compressor Enthalpy branch must define its own currency: Δh [J/kg].**
 
@@ -473,7 +473,8 @@ docs/PHYSICS-RULES.md, §Scope: *"Do not 'fix' the axial paths to make a radial 
 `compressor_math.py`. The justification must be stated in the PR, not assumed:
 
 Neither fix is made *to make HECC pass*. HECC is served by `turbodesign/centrifugal/`, which does not
-import `compressor_math` at all. These are fixed because they are **wrong for axial machines too**:
+import `compressor_math` at all. **This plan proposes them — nothing here is landed, and zero lines of
+`turbodesign/` have been changed** — because they are **wrong for axial machines too**:
 Defect A leaves T0R and P0R mutually inconsistent on any contracting annulus (§2.3 — ±1.9 % on the
 repo's own axial example), and Defect D means the compressor solver will accept a configured loss model
 and silently ignore it. Both are upstream defects worth contributing back. If the maintainers decline

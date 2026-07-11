@@ -19,7 +19,7 @@ materially understated**, and one of those changes the risk profile of the whole
 | F: `S/2*dx**2 + r*dx` adds m³ to m² | ✅ **Confirmed.** |
 | F: negative area on a decreasing-x cut | ✅ **Confirmed.** HECC exit: **−0.020972 m²**. |
 | F: "S must be the SLOPE (dr/dx)" | ✅ **Confirmed algebraically** (§2.2). |
-| G: `bounds=[0.01, 1]` at `compressor_math.py:329` | ⚠️ **Understated. There are THREE such sites, not one:** `:329`, `:336`, `:346`. Fixing only :329 leaves the Polytropic and Entropy loss paths still capped. |
+| G: `bounds=[0.01, 1]` at `compressor_math.py:329` | ⚠️ **Understated, and this document's own count was still wrong on first pass. There are SIX such sites, not one, not three:** `:329`, `:336`, `:346` in `rotor_calc` (caps `M_rel`), plus `:149`, `:156`, `:166` in `stator_calc` (caps the absolute exit Mach `M_guess`) — see §3.1. Fixing only :329 leaves five other paths still capped. |
 | **"F is invisible in an axial machine"** | ❌ **FALSE — and this is the most important finding in this document.** See §0.1. |
 | RCA §3.F: "Measured error on a mixed station: 2.2% low" | ⚠️ **Understated by ~8×** at realistic streamline counts. The error is O(span/n): −16.5% at n=2, −8.3% at n=3, −4.2% at n=5. 2.2% corresponds to n≈9. |
 | "cylinder (dr=0) is a killer test for F" | ❌ **FALSE. The buggy formula is EXACT when dr = 0.** A cylinder test passes against the bug. It is a necessary guard, not a discriminating one. The **cone** is the killer. See §2.4. |
@@ -406,7 +406,7 @@ to "−4 % to −16 %, scaling as O(span/n); and the branch is discontinuous by 
 
 ### 3.1 Verified state
 
-`turbodesign/compressor_math.py`, **three** sites, not one:
+`turbodesign/compressor_math.py`, **three** sites in `rotor_calc`, not one:
 
 - `:329` — `minimize_scalar(calculate_vm_func, bounds=[0.01, 1], method="bounded")` (default path)
 - `:336` — same bounds, inside the **Polytropic** loss objective
@@ -415,6 +415,16 @@ to "−4 % to −16 %, scaling as O(span/n); and the branch is discontinuous by 
 The optimisation variable is `M_rel` — the **relative** Mach at the rotor exit
 (`calculate_vm_func(M_rel, ...)`, docstring at :238). It is used at :251
 (`P_local = P0R_local / IsenP(M_rel, row.gamma)`) and the whole exit state is reconstructed from it.
+
+> ⚠ **Correction: this document itself undercounts — verified while re-checking against `main` for this
+> review.** `stator_calc` has the **identical** pattern at `:149`, `:156`, `:166` — same
+> `bounds=[0.01, 1]`, same `method="bounded"`. There the optimisation variable is `M_guess`, and it
+> **is** the stator's absolute exit Mach (`compressor_math.py:77`, `M_local = np.full_like(row.area,
+> M_guess, ...)`, feeding `V_local` directly at `:82`). So the rotor-side defect described below is
+> capping a *relative* Mach at 1 for the wrong reason (rule 5); the stator-side sites cap an *absolute*
+> Mach at 1 for the same wrong reason, on a different variable. Six sites total, not three. G2's fix
+> (a single named bracket constant) should cover both `calculate_vm_func`s, or the PR must explain why
+> a supersonic stator exit is out of scope while a supersonic rotor exit is not.
 
 So the cap is on **relative** Mach, and the brief's framing needs one correction: the code is not
 capping the *absolute* M₂ directly. But the substance of the objection stands and is arguably
@@ -460,21 +470,24 @@ demonstrates the failure is *silent*, which is the actual defect.
 Add `test_subsonic_rotor_solution_is_unchanged_by_wider_bounds` pinning a subsonic case
 (`M_rel ≈ 0.6`) to its current converged value — the axial-invisibility proof for G.
 
-#### Step G2 — widen the bracket, all three sites  *(commit 11)*
+#### Step G2 — widen the bracket, all six sites  *(commit 11)*
 
-`compressor_math.py:329`, `:336`, `:346` — introduce **one** module-level constant so the three
+`compressor_math.py:329`, `:336`, `:346` (rotor `M_rel`) **and** `:149`, `:156`, `:166` (stator
+`M_guess`, absolute Mach — see §3.1 correction) — introduce **one** module-level constant so the six
 cannot drift apart again:
 
 ```python
-# Relative-Mach search bracket for the rotor exit state. The upper bound is NOT a
-# choke limit: choke is Ma_m = 1 on the MERIDIONAL Mach, and a centrifugal exit
+# Mach search bracket shared by rotor_calc (M_rel) and stator_calc (absolute M). The upper
+# bound is NOT a choke limit: choke is Ma_m = 1 on the MERIDIONAL Mach, and a centrifugal exit
 # routinely runs M_rel > 1 unchoked (docs/PHYSICS-RULES.md rule 5). 2.5 brackets any real
-# impeller inducer (M_rel ~ 1.0-1.2) with margin; the T >= T0R guard at :258
-# rejects unphysical iterates.
-M_REL_SEARCH_BOUNDS = (0.01, 2.5)
+# impeller inducer (M_rel ~ 1.0-1.2) with margin; the T >= T0R guard at :258 (rotor) and the
+# T0_local >= T_local structure of stator_calc reject unphysical iterates.
+MACH_SEARCH_BOUNDS = (0.01, 2.5)
 ```
 
-and use `bounds=M_REL_SEARCH_BOUNDS` at all three call sites.
+and use `bounds=MACH_SEARCH_BOUNDS` at all six call sites. If a supersonic stator exit is judged
+genuinely out of scope for this PR, that must be a stated decision, not a silent omission — see the
+correction in §3.1.
 
 **Green after:** both G1 tests. **Stays green:** all 136 existing tests; and the subsonic pin
 proves a subsonic root converges to the identical value — `minimize_scalar(method="bounded")` on a
@@ -525,7 +538,7 @@ error, not an extrapolation. Guard and warn."*
 | 8 | `refactor(areas): single band_area helper; remove 3rd and 4th copies (inlet.py:186-220)` | `turbodesign/inlet.py`, `turbodesign/flow_math.py` |
 | 9 | `test(areas): re-baseline goldens; record axial deltas` | tests + this doc + `docs/centrifugal/00-root-cause-analysis.md` |
 | 10 | `test(compressor): pin transonic M_rel unreachable + silent residual (RED)` | test file |
-| 11 | `fix(compressor): widen M_rel bracket to 2.5 at all THREE sites (:329,:336,:346)` | `turbodesign/compressor_math.py` |
+| 11 | `fix(compressor): widen Mach search bracket to 2.5 at all SIX sites (:329,:336,:346 rotor; :149,:156,:166 stator)` | `turbodesign/compressor_math.py` |
 | 12 | `fix(compressor): warn when the M_rel search parks on a bound` | `turbodesign/compressor_math.py` + test |
 
 **Ordering constraint:** F0 (commit 4) must land before F2 (commit 6). E and G are independent of F

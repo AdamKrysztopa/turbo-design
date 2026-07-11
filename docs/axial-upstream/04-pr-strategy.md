@@ -107,7 +107,7 @@ Easiest and safest first; each commit is a failing-test-then-fix pair where a te
 | 4 | `ci: run pytest on push and pull_request` | The existing workflow builds Sphinx docs and never imports the library. Adds the first real CI job. |
 | 5 | `fix(compressor_math): build Vr from Vm, not W` **[E]** | One line, `:261`. Siblings `:85`, `:177`, `:365` **already** use `Vm·sin(φ)` — the fix restores the file's own convention. `φ ≡ 0` on axial ⇒ goldens **bit-identical**. |
 | 6 | `fix(compressor_math): bound choke on the meridional Mach number` **[G]** | `:329`, `bounds=[0.01, 1]`. Converged axial `M_rel ≈ 0.63`; the bound is never active ⇒ goldens **bit-identical**. |
-| 7 | `fix(compressor_math): dispatch LossType.Enthalpy; raise on unhandled loss type` **[D]** | `:200‑213`. Today an Enthalpy loss silently yields `Yp = 0` — a **loss-free rotor, no error, no warning**. `turbine_math.py:73` already implements the branch; the compressor path was never wired. No axial example uses an Enthalpy loss ⇒ goldens **bit-identical**. The `raise` converts silence into a crash. |
+| 7 | `fix(compressor_math): dispatch LossType.Enthalpy; raise on unhandled loss type` **[D]** | `:200‑213`. Today an Enthalpy loss silently yields `Yp = 0` — a **loss-free rotor, no error, no warning**. ⚠ **Correction (see `01-defect-A-and-D.md` Finding F1 — this claim was wrong and must not go to NASA):** `turbine_math.py:73-74` is *not* a working reference; it is a docstring inside a post-processing function that never calls `row.loss_function`. The real turbine-side Enthalpy dispatch lives in `turbine_spool.py:626-645` / `:1178-1194`, and even that is not a literal template (different currency — efficiency/ΔT₀ vs OTAC's Δh in J/kg, Finding F2). The fix instead reuses `compressor_math.py`'s own Polytropic/Entropy objective idiom (`:333-342`, `:343-352`). No axial example uses an Enthalpy loss ⇒ goldens **bit-identical**. The `raise` converts silence into a crash. |
 | 8 | `fix: <the 5 minors>` | **Only those verified inert against the goldens.** Any minor that moves a number gets bumped to PR 2. |
 
 **PR 1's acceptance criterion is mechanical:** commits 5–8 must leave every golden from commits 2–3
@@ -139,8 +139,11 @@ change and is the most likely to draw a "that's intentional" response.
 
 ## 5. How to frame it to NASA
 
-**We are not asking for anything. We found defects in their code and fixed them.** That is the whole
-posture. Concretely:
+**We are not asking for anything. We found defects in their code and are proposing fixes, in the PR
+itself, as commits.** That is the whole posture — note the tense: as of *this* document nothing in
+`turbodesign/` has been changed (see `docs/centrifugal/STATUS.md`, "avoided is not fixed"); "fixed" only
+becomes true of a given defect once its commit lands inside PR 1 or PR 2, and even then only for the
+maintainer's tree, not ours. Concretely:
 
 - **Lead with the dimensional bug.** `S/2 * dx**2` adds m³ to m². A reviewer verifies it in ten seconds
   with no centrifugal context, no physics debate, and no trust in us. It is the credibility anchor.
@@ -185,8 +188,8 @@ posture. Concretely:
 >    - `compressor_math.py:329` hard-caps the exit Mach at 1. Never binding on the current cases.
 >    - `compressor_math.py:200‑213` silently drops any loss model declaring `LossType.Enthalpy` to
 >      `Yp = 0` — **a loss-free rotor, with no error and no warning.** All 16 OTAC compressor models
->      declare it. `turbine_math.py:73` already handles the branch; the compressor path was never wired.
->      This wires it and raises on unhandled loss types.
+>      declare it, and the compressor solver has never had a branch for it. This wires one and raises on
+>      unhandled loss types.
 >
 > The area fix, and two further defects that *do* move numbers, follow in a second PR — where, thanks to
 > the tests here, you'll be able to see exactly which numbers and by how much.
@@ -232,3 +235,16 @@ Checked exhaustively on `main`:
   tripwire is pinned; prefer row `P0`/`T0`/`M`/`Yp`).
 - **OPEN:** decide whether to also report the 13 genuinely-broken examples as a separate issue. Probably
   yes, *after* PR 1 lands — it is free goodwill and costs us nothing.
+- **PLACEHOLDER — a possible new defect class, audit in progress, DO NOT ship against this section
+  until it resolves.** Our own `turbodesign/centrifugal/` module was found to reuse a blade count valid
+  at one station (the impeller exit, splitter-aware) at a different station (the inducer eye, where the
+  splitters do not physically reach) inside a blockage correlation, overstating inlet blockage and
+  manufacturing a spuriously "shockless" design point. A separate audit of upstream `otac.py` is checking
+  whether the same *class* of defect — a blade count computed/valid at one station silently reused at
+  another — exists in the upstream loss models this PR plan already touches (Defect D wiring, §3). That
+  audit was not complete at the time this document was written. **Do not fill in specific claims,
+  file:line citations, or magnitudes here until that audit lands and each claim has been independently
+  checked against `main`, the same way every other citation in these five documents was.** If/when it
+  lands, it should be enumerated with its own letter following I (the non-idempotence defect from
+  `03-defect-H-and-minors.md` §0.2 — note that document never labels it "Defect I"; it should, for
+  consistency with `docs/PHYSICS-RULES.md`'s and `docs/centrifugal/STATUS.md`'s nine-defect (A–I) count).

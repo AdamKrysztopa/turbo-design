@@ -301,11 +301,26 @@ must stop being an output) to be implementable at all.
 
 Locks in today's axial behaviour so the later steps can *prove* what they changed.
 
+> ⚠ **Reconcile before implementing — found while cross-checking this document set.** `build_mattingly_9_1()`
+> is not defined anywhere in this document; it is assumed to be a *new*, hand-built `num_streamlines=1`
+> reconstruction, and its `1.3019754226013789` PR was (per this doc's own header) actually executed against
+> some such helper. That is a **different** number from the one `00-baseline.md` §6 and
+> `01-defect-A-and-D.md` Step A0 pin for "Mattingly 9.1" — `1.3360587343032544` — because *that* golden comes
+> from running the **real** `examples/mattingly-axial-compressor/example9.1.py::main()` unmodified (verified
+> by direct execution against pristine `main` during this review: `Massflow: 22.680 kg/s`, `PR: 1.336`,
+> matching `00-baseline.md` exactly), and that script is **not** meanline/`num_streamlines=1` — its rotor/
+> stator arrays have 3 elements (hub/mean/shroud). **Two different fixtures, both casually called "Mattingly
+> 9.1", pin two different pressure ratios.** Before implementation: either (a) define `build_mattingly_9_1()`
+> here explicitly as a deliberate meanline simplification with a name that says so
+> (`build_mattingly_9_1_meanline()`), so it cannot be confused with the 3-streamline golden other documents
+> pin from the real example script, or (b) drop it and reuse the same `main()`-returns-a-spool refactor from
+> `01-defect-A-and-D.md` Step A0 so there is exactly one characterisation fixture per example, not two.
+
 **(a) Test** — new file `tests/axial/test_axial_characterisation.py`
 
 ```python
 def test_mattingly_9_1_pressure_ratio_characterisation():
-    spool = build_mattingly_9_1()          # meanline, num_streamlines=1
+    spool = build_mattingly_9_1()          # meanline, num_streamlines=1 -- see reconciliation note above
     spool.solve_balance_pressure()
     assert spool.overall_pressure_ratio() == pytest.approx(1.3019754226013789, rel=1e-9)
 ```
