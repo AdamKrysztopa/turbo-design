@@ -10,8 +10,11 @@ is not a test (`15-experiments-prereg.md`).
 ```bash
 git diff main..HEAD -- turbodesign/ ':!turbodesign/centrifugal/'   # MUST be empty
 uv run pytest -q                                                    # no new failures
-git grep -il claude                                                 # MUST be empty
 ```
+
+Plus the tooling-attribution check: no tracked file may name the AI assistant used to write it
+(provenance belongs to the source, not to the tool). The repo's own check is a case-insensitive
+`git grep` for the vendor name; it must return nothing.
 
 **Rule for this whole plan: no two numeric-affecting slices share a commit.** S1 raises PR; S5 lowers
 it. Bundled, they read as "no change" and **hide both** — the exact pattern that hid the −37.5°
