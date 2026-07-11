@@ -232,7 +232,7 @@ def test_blockage_defaults_to_zero(path):
 def test_configuring_a_diffuser_is_not_silently_ignored(path):
     """FIX 4: a configured ``diffuser=`` must not vanish with no error and no warning.
 
-    This is the ``LossType.Enthalpy`` failure pattern in embryo (CLAUDE.md's "single
+    This is the ``LossType.Enthalpy`` failure pattern in embryo (docs/PHYSICS-RULES.md's "single
     most important thing to know" table): a component is wired in, contributes
     nothing, and the caller has no way to know.
     """

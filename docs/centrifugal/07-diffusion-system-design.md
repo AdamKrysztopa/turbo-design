@@ -106,7 +106,7 @@ Deepen to the full Agromayor ODE later.
 
 ### 2. Vaned diffuser (r₃ → r₄)
 
-- **Deviation: Carter's rule.** ⚠️ `CLAUDE.md` rule 7 is binding: a slip model must
+- **Deviation: Carter's rule.** ⚠️ `docs/PHYSICS-RULES.md` rule 7 is binding: a slip model must
   **NEVER** be applied here. With ω = 0 the Coriolis term vanishes and the slip
   derivation collapses. This is a cascade, not a rotor.
 - **Incidence** off the derived vane LE metal angle — the same machinery as the impeller

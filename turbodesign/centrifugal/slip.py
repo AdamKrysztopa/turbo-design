@@ -1,6 +1,6 @@
 """Slip factor models -- the centrifugal analogue of axial deviation.
 
-``CLAUDE.md`` rule 7: slip is a VELOCITY DEFICIT, not an additive deviation angle. It
+``docs/PHYSICS-RULES.md`` rule 7: slip is a VELOCITY DEFICIT, not an additive deviation angle. It
 enters the impeller-exit velocity triangle as
 
     Vt2 = sigma*U2 + Cm2*tan(beta2b)          (beta2b < 0 for backsweep)
@@ -17,7 +17,7 @@ HECC/CC3 convention -- see ``components.Impeller``). The classical slip papers
 written in the meridional convention, so no caller needs to convert.
 
 Every coefficient below carries its source (author, year, equation). Anything not
-traceable to a primary source is marked ``# UNVERIFIED`` -- see ``CLAUDE.md``
+traceable to a primary source is marked ``# UNVERIFIED`` -- see ``docs/PHYSICS-RULES.md``
 ("no magic numbers") and ``research/notes/01-centrifugal-meanline-methodology.md`` S3,
 which is where every equation here was read from and verified (or not) against a PDF
 in ``research/papers/``.
@@ -34,7 +34,7 @@ class PhysicsError(Exception):
     """Raised when a physically meaningless computation is requested.
 
     The one case this module guards: applying a rotor slip model (driven by the
-    Coriolis-induced relative eddy) to a stationary row. ``CLAUDE.md`` rule 7 /
+    Coriolis-induced relative eddy) to a stationary row. ``docs/PHYSICS-RULES.md`` rule 7 /
     Qiu et al. 2011 S2 (quoted in ``research/notes/
     01-centrifugal-meanline-methodology.md`` S6): *"for a radial vaned diffuser, it is
     not correct to use any existing slip models developed for radial impellers ...

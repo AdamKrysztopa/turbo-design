@@ -7,7 +7,7 @@ name was a key in the results dict::
     assert "ImpellerIncidenceConrad" in op.losses.internal      # passes on 0.0 J/kg
 
 That is the upstream ``LossType.Enthalpy -> Yp = 0`` silent-zero failure mode
-(``CLAUDE.md`` defect D, ``docs/centrifugal/00-root-cause-analysis.md``) reproduced
+(``docs/PHYSICS-RULES.md`` defect D, ``docs/centrifugal/00-root-cause-analysis.md``) reproduced
 INSIDE the module written to prevent it -- with a test certifying the dead loss as
 present. A model that contributes nothing is worse than one that errors: it is a knob the
 tests believe in.
@@ -98,7 +98,7 @@ def test_every_configured_loss_actually_contributes(op):
     dead = sorted(name for name, dh in all_losses.items() if dh <= 0.0)
     assert not dead, (
         f"{len(dead)} configured loss model(s) contribute EXACTLY ZERO: {dead}. "
-        "This is the silent-zero failure mode (CLAUDE.md defect D). A model that "
+        "This is the silent-zero failure mode (docs/PHYSICS-RULES.md defect D). A model that "
         "cannot affect the answer must not be advertised as part of the loss set."
     )
 

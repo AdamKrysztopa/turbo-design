@@ -102,7 +102,7 @@ pressure difference, one leakage velocity. **None of the four sources specifies 
 measured at, and none defines an averaging rule.** There is no primary-sourced way to feed a
 three-point schedule into Jansen. Any weighting we invented (arithmetic mean, chord-length-weighted,
 loading-weighted) would be **unsourced** — a new free parameter, which is exactly what
-`CLAUDE.md` forbids.
+`docs/PHYSICS-RULES.md` forbids.
 
 Note also: at ε = 0.012 in and b₂ = 0.609 in, **ε/b₂ = 0.0197** — marginally *below* the low end of
 Jansen's stated 0.02–0.08 band. HECC is a tight-clearance machine by the correlation's own standard.
@@ -172,7 +172,7 @@ outside their fitted range; clearance is not.
 
 `tip_clearance` stays a scalar because **Jansen takes a scalar** and no source defines an averaging
 rule over a schedule. Building a schedule-aware clearance loss would mean inventing a weighting —
-a new untraceable free parameter, forbidden by `CLAUDE.md` ("No magic numbers"; "Anything not
+a new untraceable free parameter, forbidden by `docs/PHYSICS-RULES.md` ("No magic numbers"; "Anything not
 traceable to a primary source is marked `# UNVERIFIED`").
 
 **Keep `tip_clearance = 0.000305 m (0.012 in)`** in the HECC driver. Justification: it is NASA's own

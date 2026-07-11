@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import ClassVar
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,84 @@ class Air:
     # correlations (turbodesign.centrifugal.losses); slices 1/2 never reference it.
     mu: float = 1.81e-5
 
+    def viscosity(self, T: float) -> float:
+        """Dynamic viscosity at temperature T, by Sutherland's law, Pa*s.
+
+            mu(T) = mu_ref * (T/T_ref)**1.5 * (T_ref + S)/(T + S),    S = 110.4 K
+
+        Source: Sutherland, W. (1893), "The Viscosity of Gases and Molecular Force",
+        Phil. Mag. 5(36), 507-531. Air constants (mu_ref = 1.716e-5 Pa*s at T_ref =
+        273.15 K, S = 110.4 K) as tabulated in White, "Viscous Fluid Flow", 3rd ed.,
+        Eq. 1-36 / Table 1-2. VERIFIED. Valid 100-1900 K.
+
+        WHY THIS EXISTS. The constant ``mu`` above is the 288.15 K value, and it was
+        being used at EVERY station. But the impeller exit runs at T2 ~ 400 K, where air
+        is ~26% more viscous. Holding mu at its inlet value therefore OVER-PREDICTS the
+        exit Reynolds number by ~1.26x -- the SAME ORDER as the entire suppressed-inlet
+        effect (1/delta = 1.34x) that this model was separately criticised for ignoring.
+
+        The error hid inside a "consistent with the constant-cp simplification"
+        justification that was never true: cp varies a few percent over this range;
+        mu varies by 26%. Dimensional and range discipline applies to fluid properties
+        too, not just to the loss correlations that consume them.
+
+        Anchor: mu(288.15) = 1.789e-5 against the ISA value 1.81e-5 (1.2%; the residual
+        is Sutherland's own fit error at the reference point, not a coding error).
+        """
+        S, T_ref, mu_ref = 110.4, 273.15, 1.716e-5
+        return mu_ref * (T / T_ref) ** 1.5 * (T_ref + S) / (T + S)
+
+    # Air cp(T), J/(kg K). VERIFIED tabulated values -- Cengel & Boles, "Thermodynamics:
+    # An Engineering Approach", Table A-2b (dry air, ideal gas). Not a fit.
+    _CP_TABLE: ClassVar[tuple] = (
+        (250.0, 1003.0),
+        (300.0, 1005.0),
+        (350.0, 1008.0),
+        (400.0, 1013.0),
+        (450.0, 1020.0),
+        (500.0, 1029.0),
+        (550.0, 1040.0),
+        (600.0, 1051.0),
+    )
+
+    def cp_at(self, T: float) -> float:
+        """cp at temperature T, J/(kg K), by linear interpolation of the table above.
+
+        THE CONSTANT ``cp`` IS THE 288 K VALUE, AND THE MACHINE DOES NOT STAY AT 288 K.
+        HECC compresses to T02 ~ 484 K, where air's cp is 1026 -- 2.1% higher. That is not
+        a rounding error, because polytropic efficiency is DEFINED through the exponent:
+
+            eta_poly = [(gamma-1)/gamma] * ln(PR) / ln(T02/T01)
+
+        so an error in gamma lands in eta ONE-FOR-ONE, with no physics in between. The
+        mass-averaged cp over HECC's actual compression is 1012.8 (gamma = 1.3954, not
+        1.3997), which INFLATES the reported eta by 0.8 points -- roughly HALF of the
+        efficiency deficit this project spent a day hunting for in the loss models.
+
+        The constant-cp simplification was documented, and being documented made it feel
+        safe. It was not: a documented approximation is still an ERROR when the measurement
+        you compare against did not make it.
+        """
+        tab = self._CP_TABLE
+        if T <= tab[0][0]:
+            return tab[0][1]
+        for (T0, c0), (T1, c1) in zip(tab, tab[1:]):
+            if T0 <= T <= T1:
+                return c0 + (c1 - c0) * (T - T0) / (T1 - T0)
+        return tab[-1][1]
+
+    def cp_mean(self, T_a: float, T_b: float, n: int = 64) -> float:
+        """Mass-averaged cp over a compression from T_a to T_b -- the cp that belongs in
+        the polytropic exponent. Reduces to cp_at(T) as T_b -> T_a."""
+        if abs(T_b - T_a) < 1e-9:
+            return self.cp_at(T_a)
+        return sum(self.cp_at(T_a + (T_b - T_a) * i / n) for i in range(n + 1)) / (n + 1)
+
+    def gamma_mean(self, T_a: float, T_b: float) -> float:
+        """gamma from the mass-averaged cp. gamma = cp/(cp - R) -- the identity is preserved."""
+        cp = self.cp_mean(T_a, T_b)
+        return cp / (cp - self.R)
+
     @property
     def gamma(self) -> float:
         """gamma = cp/cv = cp/(cp - R). DERIVED -- never an independent input."""
@@ -87,7 +166,7 @@ class Air:
 class ThermoState:
     """The thermodynamic + kinematic state of the flow at one station.
 
-    Frame discipline (``CLAUDE.md`` rule 2): ``P0``/``T0`` are absolute-frame totals;
+    Frame discipline (``docs/PHYSICS-RULES.md`` rule 2): ``P0``/``T0`` are absolute-frame totals;
     ``P0R``/``T0R`` are relative-frame totals; ``P0R_is`` is the *ideal* (rothalpy-
     consistent, possibly loss-free) relative total pressure -- distinct from ``P0R``
     the moment a loss model subtracts something from it (slice 2+).
@@ -124,7 +203,7 @@ def entropy(T: float, P: float, T_ref: float, P_ref: float, fluid: Air) -> float
 def rothalpy(T: float, W: float, U: float, fluid: Air) -> float:
     """I = h + W**2/2 - U**2/2, with h = Cp*T for a constant-Cp ideal gas.
 
-    Conserved across a rotor (CLAUDE.md rule 3) -- the ``-U**2/2`` term is identically
+    Conserved across a rotor (docs/PHYSICS-RULES.md rule 3) -- the ``-U**2/2`` term is identically
     zero only when U is constant, i.e. only for an axial machine.
     """
     return fluid.cp * T + 0.5 * W**2 - 0.5 * U**2

@@ -1,6 +1,6 @@
 # Coefficient ledger — `turbodesign/centrifugal/`
 
-**Mandated by `CLAUDE.md`:** *"If a coefficient is changed from its published value, it goes in
+**Mandated by `docs/PHYSICS-RULES.md`:** *"If a coefficient is changed from its published value, it goes in
 `data/coefficients.md` with a justification and the cases it was validated against."* and
 *"One coefficient set. All machines. No per-machine retuning."*
 
@@ -55,7 +55,7 @@ code (full `OhLossSet`, Wiesner slip, `Z_eff` from true camberline lengths):
   Passing at all requires |β₂b| ≳ 33.5°, which is above the span-average of NASA's own
   coordinates.
 
-This is recorded, not repaired. `CLAUDE.md`: *"Failures are reported, not tuned away."*
+This is recorded, not repaired. `docs/PHYSICS-RULES.md`: *"Failures are reported, not tuned away."*
 
 ---
 
@@ -84,7 +84,7 @@ top of the most leveraged parameter in the model (§1).
 ## 3. Loss coefficients — `turbodesign/centrifugal/losses.py`
 
 Internal losses destroy P₀ and add no work; parasitic losses add work and no pressure
-(`CLAUDE.md` rule 6). Contributions below are at the HECC design point, β₂b = −32.95°,
+(`docs/PHYSICS-RULES.md` rule 6). Contributions below are at the HECC design point, β₂b = −32.95°,
 `OhLossSet()`, re-run 2026-07-11.
 
 ### 3.1 Internal
@@ -172,7 +172,7 @@ Numerics, not physics; listed for completeness. `brentq` `xtol = 1e-10` (`solver
 `residual_tol = 1e-8` relative to mdot, `max_iter = 200` (`solver.py:181-182`). The solver
 **raises `NotConverged`** rather than returning an unconverged answer. Choke is tested on the
 **meridional** Mach number (`solver.py:152`) — at the HECC exit M₂ ≈ 1.08 while Mm₂ ≈ 0.22
-(`CLAUDE.md` rule 5). No tunable coefficient lives here.
+(`docs/PHYSICS-RULES.md` rule 5). No tunable coefficient lives here.
 
 ---
 
@@ -197,7 +197,7 @@ coefficient set**. What actually exists today:
   free.**
 - Therefore: **one scalar, one point, ~15 coefficients, plus a slip model and a geometric angle.**
   Even if ψ hit exactly, that would be an underdetermined fit, not a validation. It is precisely
-  the situation `CLAUDE.md` warns about: *"A meanline code with ~10 loss correlations plus a slip
+  the situation `docs/PHYSICS-RULES.md` warns about: *"A meanline code with ~10 loss correlations plus a slip
   model has enough free parameters to hit any single design point by tuning. Hitting one point
   proves nothing."*
 - An overfitting audit (2026-07-11) reached the same conclusion independently: **the model is

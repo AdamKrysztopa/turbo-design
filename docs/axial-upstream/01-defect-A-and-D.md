@@ -17,7 +17,7 @@ Every cited file and line was opened. Verdict per claim:
 | A: correct form is `P0R1·(T0R2/T0R1)^(γ/(γ−1))` | ✅ Confirmed. `T0R2` is *already* computed correctly by rothalpy at `:249` and `:362`. Only the pressure closure is axial-only. |
 | A: "discards a ~2.79× term" | ✅ For HECC. **But see §2.3 — it is *not* identically 1.0 in an axial machine either.** |
 | D: solver dispatch at `compressor_math.py:200-213` drops Enthalpy to `Yp = 0` | ✅ **Confirmed, exact lines.** Also present, unmentioned, in `stator_calc` at **`:47-60`**. |
-| D: "16 OTAC models declare `LossType.Enthalpy`" | ✅ **16 is correct.** CLAUDE.md and `00-root-cause-analysis.md` §D both say **14**. They are wrong; the brief is right. Both docs need a one-word fix. |
+| D: "16 OTAC models declare `LossType.Enthalpy`" | ✅ **16 is correct.** `00-root-cause-analysis.md` §D says **14**. It is wrong; the brief is right. That doc needs a one-word fix. |
 | D: "`turbine_math.py:73-74` already does this — mirror it" | ❌ **FALSE. This is the plan's most important correction.** See §3.1. |
 
 ### Three findings that contradict the brief
@@ -44,14 +44,14 @@ code that expects an efficiency of 0.89 is garbage in silence — precisely the 
 *is*. **The compressor Enthalpy branch must define its own currency: Δh [J/kg].**
 
 **F3 — 4 of the 16 models are PARASITIC, and a naive Enthalpy→`Yp` branch mis-classifies them,
-violating CLAUDE.md rule 6.**
+violating docs/PHYSICS-RULES.md rule 6.**
 `ImpellerDiscFrictionDaily` (`otac.py:317`), `ImpellerRecirculationAungier` (`:590`),
 `ImpellerRecirculationOh` (`:628`), `ImpellerLeakageAungier` (`:454`) are parasitic: they **add shaft
 work** (raise T02) and **do not destroy P0**. Converting them to a pressure-loss `Yp` puts them in the
 numerator instead of the denominator of η. `ImpellerVarious` (`:742`) sums all eight of its submodels —
 three of them parasitic — into one number. A branch that wires *all* Enthalpy models to `Yp` would make
 `ImpellerVarious` *look* fixed while quietly reproducing the exact "unreproducible efficiency rollover"
-CLAUDE.md rule 6 warns about. **This plan therefore wires only the internal losses and hard-*errors* on
+docs/PHYSICS-RULES.md rule 6 warns about. **This plan therefore wires only the internal losses and hard-*errors* on
 the parasitic ones (§3.4, step D5) rather than silently mis-modelling them.**
 
 ### Finding 0 — THERE IS NO AXIAL TEST SUITE. The regression net does not exist.
@@ -296,7 +296,7 @@ impeller model) falls through.
 
 Count: **16** `super().__init__(LossType.Enthalpy)` in `otac.py` (lines 206, 229, 263, 293, 321, 364,
 411, 465, 510, 549, 577, 601, 641, 686, 722, 746) — one per class from `DiffuserVanelessStanitz`
-onward. CLAUDE.md's "14" and RCA §D's "14" are both undercounts.
+onward. RCA §D's "14" is an undercount.
 
 ### 3.2 The conversion (currency, defined once)
 
@@ -403,7 +403,7 @@ failure into a startup error. Everything above is a fix; this is the fix that ma
 
 ---
 
-**Step D5 — parasitic losses must REFUSE to be a `Yp`** ⚠️ *(the CLAUDE.md rule-6 guard; see F3)*
+**Step D5 — parasitic losses must REFUSE to be a `Yp`** ⚠️ *(the docs/PHYSICS-RULES.md rule-6 guard; see F3)*
 
 (a) `tests/unit/test_loss_currency.py::test_parasitic_otac_model_is_rejected_by_the_pressure_solver`
 Parametrise over `[ImpellerDiscFrictionDaily, ImpellerRecirculationOh, ImpellerRecirculationAungier,
@@ -434,13 +434,13 @@ new Enthalpy branch if the flag is set, with a message pointing at
 
 **Step D6 — the hook goes green, and note that it is weak**
 
-(a) Run `.claude/hooks/check_loss_wiring.py` (it exits 2 today). After D1 it exits 0.
+(a) Run the local `check_loss_wiring.py` pre-commit guard (it exits 2 today). After D1 it exits 0.
 
 (b) Expected before: `[physics guard] SILENT DEAD LOSS MODEL(S) DETECTED ... LossType.Enthalpy is
 DECLARED by 16 model(s) but is NOT handled by turbodesign/compressor_math.py`.
 
 (c) Change: **none** — the hook self-heals. But fix its docstring (`check_loss_wiring.py:7`, "14") and
-CLAUDE.md line 23 / RCA §D ("14 loss models") to **16**.
+RCA §D ("14 loss models") to **16**.
 
 (d) Caveat to record in the commit: the hook only regex-greps `LossType.(\w+)` in the solver file. It
 would go green if you merely wrote the *token* `LossType.Enthalpy` in a comment. It proves wiring
@@ -467,9 +467,9 @@ green by non-participation, not by verification):
 New and load-bearing: `tests/unit/test_axial_baseline.py` (the *only* thing that can catch an axial
 regression), `tests/unit/test_relative_frame.py`, `tests/unit/test_loss_currency.py`.
 
-## 5. Scope note — CLAUDE.md says "do not fix the axial paths"
+## 5. Scope note — docs/PHYSICS-RULES.md says "do not fix the axial paths"
 
-CLAUDE.md line 92: *"Do not 'fix' the axial paths to make a radial case work."* This plan does modify
+docs/PHYSICS-RULES.md, §Scope: *"Do not 'fix' the axial paths to make a radial case work."* This plan does modify
 `compressor_math.py`. The justification must be stated in the PR, not assumed:
 
 Neither fix is made *to make HECC pass*. HECC is served by `turbodesign/centrifugal/`, which does not

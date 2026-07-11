@@ -121,7 +121,7 @@ Gerard E. Welch and Edward P. Braunscheidel.
 > against the axial code — small and surgical, one defect per commit, each with a failing test.
 > Before I do: does the project have a contribution policy I should follow (there is no
 > `CONTRIBUTING.md`), and any position on AI-assisted contributions? I would rather ask than presume.
-> I use Claude Code as part of my workflow and will say so in the PR.
+> I use an AI coding assistant as part of my workflow and will say so in the PR.
 >
 > Best regards,
 >

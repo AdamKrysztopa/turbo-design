@@ -118,7 +118,7 @@ def op(path):
         "PROSE band, not a measurement. An overfitting audit showed psi is a "
         "one-parameter family in backsweep (span 0.081 vs a gate half-width of 0.030), "
         "so the old pass was evidence about a number we chose, not about the physics. "
-        "CLAUDE.md: 'Failures are reported, not tuned away.' DO NOT widen the gate and DO "
+        "docs/PHYSICS-RULES.md: 'Failures are reported, not tuned away.' DO NOT widen the gate and DO "
         "NOT retune to restore green -- the miss is the finding. It is also the EXPECTED "
         "finding: HECC's work factor (0.81) sits outside the range Oh's correlations were "
         "fitted to, and HECC's own design CFD missed measured efficiency by 2.7 points. A "

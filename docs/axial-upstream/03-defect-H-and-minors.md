@@ -155,7 +155,7 @@ Class is `ImpellerRecirculationOh` (`otac.py:628`), as claimed. Line 669:
 dh = 8e-5 * np.sinh(3.5 * (np.radians(_mean(row.alpha2)) ** 3)) * Df**2 * (_mean(row.U) ** 2)
 ```
 
-Oh (1997) defines this with **α₂ in radians**. `bladerow.alpha2` is already radians (CLAUDE.md,
+Oh (1997) defines this with **α₂ in radians**. `bladerow.alpha2` is already radians (docs/PHYSICS-RULES.md,
 and `compressor_spool.py:547-551` assigns it via `np.radians(...)`). At α₂ = 37.5° = 0.6545 rad:
 
 ```
@@ -182,7 +182,7 @@ df = 7.000e+07   (physical DF ~0.2-0.6)      Yp = [0.08]
 
 `Yp` saturates at `yp_at_max` for **every stator, always**, regardless of actual diffusion — the
 clip at `:59-60` hides the 1e7 blowup and returns a plausible-looking 0.08. This is exactly the
-"fails silently, returns plausible numbers" signature from CLAUDE.md. The correct cascade diffusion
+"fails silently, returns plausible numbers" signature from docs/PHYSICS-RULES.md. The correct cascade diffusion
 factor for a stator (Lieblein) uses the pitch/solidity term, not U:
 
 > DF = 1 − V₂/V₁ + |ΔVθ| / (2σV₁)
@@ -360,7 +360,7 @@ def test_oh_recirculation_treats_alpha2_as_radians():
 **(b) Expected failure BEFORE:** `assert 2.5257e-05 > 1.0` → **FAILED**. (Measured: `2.525744e-05`
 vs. the correct `5.5507` — a factor of **219,764**.)
 **(c) Code change:** `otac.py:669` — `np.radians(_mean(row.alpha2))` → `_mean(row.alpha2)`.
-Add a comment citing Oh, Krain & Yoon (1997), Eq. 12, and stating "alpha2 is radians (CLAUDE.md)".
+Add a comment citing Oh, Krain & Yoon (1997), Eq. 12, and stating "alpha2 is radians (docs/PHYSICS-RULES.md)".
 **(d) Stays green:** all. The model is `LossType.Enthalpy` ⇒ unreachable from the compressor
 solver, so no axial number moves. Also audit the sibling `ImpellerRecirculationAungier`
 (`otac.py:590`) for the same pattern while you are in the file — but fix it in its own commit if
@@ -429,13 +429,13 @@ def test_stator_loss_is_not_pinned_to_maximum():
 **(b) Expected failure BEFORE:**
 - test 1: `assert 7.0e+07 <= 1.0` → **FAILED** (measured DF = `7.000e+07`).
 - test 2: `assert 0.08 < 0.08` → **FAILED**. Both `light` and `heavy` return exactly `0.08`; the
-  loss is **totally insensitive to loading**. Per CLAUDE.md: *"when a model is insensitive to a
+  loss is **totally insensitive to loading**. Per docs/PHYSICS-RULES.md: *"when a model is insensitive to a
   first-order physical input, that is a bug signature."*
 
 **(c) Code change:** `diffusion.py:43-54`. Replace the `U = 0.0` stator branch with the Lieblein
 cascade DF, `DF = 1 − V₂/V₁ + |ΔVθ| / (2·σ·V₁)`, using the row's solidity (`row.pitch_to_chord`
 is already computed at `compressor_spool.py:236` — solidity = its reciprocal). Guard `σ ≤ 0` as an
-**error, not a 1e-6 floor** (CLAUDE.md: "a correlation outside its fitted range is an error").
+**error, not a 1e-6 floor** (docs/PHYSICS-RULES.md: "a correlation outside its fitted range is an error").
 Keep the rotor branch on `U` — for a rotor the existing form is the standard one. Cite
 Lieblein (1959) NACA. ~12 lines.
 
@@ -593,7 +593,7 @@ def test_outlet_bc_is_actually_attained():
   `residual(scale) = _march_rows(scale) − outlet.P0_bc` with `scipy.optimize.brentq`
   over a bracketed range, falling back to `minimize_scalar` on `residual**2` if the bracket does
   not straddle zero. **Raise, do not silently clamp,** if the BC is unattainable within the bracket
-  — an unreachable back-pressure is a design error the user must see (CLAUDE.md: guard and warn).
+  — an unreachable back-pressure is a design error the user must see (docs/PHYSICS-RULES.md: guard and warn).
   Route `balance_pressure` through it.
 
 - **7c (~30 lines).** Handle `OutletType.static_pressure` the same way (residual on exit static P),

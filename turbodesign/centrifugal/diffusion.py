@@ -14,7 +14,7 @@ A diffuser is therefore not "one more component": it is what makes the model FAL
 With a stage exit, PR, eta and psi become checkable SIMULTANEOUSLY, and a one-parameter
 family cannot satisfy three independent constraints.
 
-FRAME DISCIPLINE (CLAUDE.md rule 2)
+FRAME DISCIPLINE (docs/PHYSICS-RULES.md rule 2)
 -----------------------------------
 These are STATIONARY rows: U = 0, so the relative frame IS the absolute frame and rothalpy
 reduces to enthalpy. Consequently:
@@ -25,7 +25,7 @@ That is a strong, cheap invariant, and every component in this module is tested 
 it. A stationary component that changes T0 has a bug -- there is no physics that permits
 it. Losses show up in P0 only.
 
-SLIP MODELS ARE FORBIDDEN HERE (CLAUDE.md rule 7)
+SLIP MODELS ARE FORBIDDEN HERE (docs/PHYSICS-RULES.md rule 7)
 -------------------------------------------------
 A slip model must NEVER be applied to a vaned diffuser. Slip is the centrifugal analogue
 of deviation and its derivation rests on the Coriolis term; with omega = 0 that term
@@ -50,7 +50,7 @@ class FlowState:
 
     Deliberately NOT ``ThermoState``: that carries U, W, P0R, T0R and rothalpy, none of
     which mean anything where U = 0. Carrying them would invite exactly the frame confusion
-    CLAUDE.md rule 2 warns about. A stationary station has an absolute state and nothing else.
+    docs/PHYSICS-RULES.md rule 2 warns about. A stationary station has an absolute state and nothing else.
     """
 
     P0: float  # absolute total pressure, Pa
@@ -82,7 +82,7 @@ class FlowState:
         return self.V / fluid.speed_of_sound(self.T)
 
     def mach_meridional(self, fluid: Air) -> float:
-        """CLAUDE.md rule 5: choke is on the MERIDIONAL Mach number. The ABSOLUTE Mach
+        """docs/PHYSICS-RULES.md rule 5: choke is on the MERIDIONAL Mach number. The ABSOLUTE Mach
         routinely exceeds 1 at a centrifugal impeller exit WITHOUT choking."""
         return self.Vm / fluid.speed_of_sound(self.T)
 
@@ -108,7 +108,7 @@ def solve_vm_from_continuity(
 
     Takes the SUBSONIC (meridional) root -- bisection from the low side. The mass flux
     rho*Vm rises with Vm up to Ma_m = 1 and falls after, so there are two roots; the
-    subsonic one is the physical branch for an unchoked passage (CLAUDE.md rule 5: the
+    subsonic one is the physical branch for an unchoked passage (docs/PHYSICS-RULES.md rule 5: the
     criterion is on the MERIDIONAL Mach number, not the absolute one, which is routinely
     supersonic here without choking).
     """
@@ -242,7 +242,7 @@ def carters_deviation(camber_deg: float, solidity: float) -> float:
     Thermodynamics of Turbomachinery", 7th ed., Eq. 3.31 and Fig. 3.16).
 
     ⚠️ THIS -- NOT A SLIP MODEL -- IS THE DEVIATION RULE FOR A STATIONARY CASCADE
-    (CLAUDE.md rule 7). Slip rests on the Coriolis term; at omega = 0 that term vanishes
+    (docs/PHYSICS-RULES.md rule 7). Slip rests on the Coriolis term; at omega = 0 that term vanishes
     and the derivation collapses. Applying a slip factor to a vaned diffuser is a physics
     error that returns a plausible number.
 
@@ -334,7 +334,7 @@ class _Cascade:
 
         ⚠️ RANGE. At the HECC design point this diffuser runs at Df ~ 1.1, i.e. deep into
         separation and BEYOND THE RANGE OF EVERY PUBLISHED CASCADE CORRELATION (Lieblein's
-        wake-thickness law is undefined at Df >= 1). CLAUDE.md: "A correlation outside its
+        wake-thickness law is undefined at Df >= 1). docs/PHYSICS-RULES.md: "A correlation outside its
         fitted range is an error, not an extrapolation. Guard and warn." So this warns --
         loudly -- and reports the number rather than silently extrapolating. It does not
         pretend to be a validated prediction there.
@@ -388,7 +388,7 @@ class VanedDiffuser:
     """The vaned (channel) diffuser, r3 -> r4. A CASCADE -- never a rotor.
 
     Deviation by Carter's rule (:func:`carters_deviation`). ⚠️ A SLIP MODEL MUST NEVER BE
-    APPLIED HERE (CLAUDE.md rule 7): with omega = 0 the Coriolis term vanishes and the slip
+    APPLIED HERE (docs/PHYSICS-RULES.md rule 7): with omega = 0 the Coriolis term vanishes and the slip
     derivation collapses. This class accepts no slip model and there is no path to one.
 
     Losses (INTERNAL -- they destroy P0 and add no work, because a stationary row does no

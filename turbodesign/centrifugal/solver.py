@@ -27,7 +27,7 @@ from .state import Air, ThermoState, entropy, rothalpy
 class Choked(Exception):
     """Raised when a requested mass flow exceeds what a station can pass at Mm=1.
 
-    Choke is on the MERIDIONAL Mach number (``CLAUDE.md`` rule 5) -- never the
+    Choke is on the MERIDIONAL Mach number (``docs/PHYSICS-RULES.md`` rule 5) -- never the
     absolute Mach, which routinely exceeds 1 at a centrifugal impeller exit without
     choking. Slice 10 needs choke detection anyway; this comes free from bounding the
     continuity solve on ``[eps, V_star]`` (see ``_solve_for_meridional_velocity``).
@@ -72,7 +72,7 @@ class OperatingPoint:
 
     ``work_euler`` is the Euler turbomachinery work, ``U2*Vt2`` (no inlet swirl in this
     model). ``work_actual`` is what the shaft actually put into the fluid --
-    ``work_euler + losses.parasitic_total``, EXACTLY (CLAUDE.md rule 6: parasitic ADDS
+    ``work_euler + losses.parasitic_total``, EXACTLY (docs/PHYSICS-RULES.md rule 6: parasitic ADDS
     work). ``eta_poly`` is the standard polytropic efficiency,
     ``(gamma-1)/gamma * ln(PR) / ln(T02/T01)``, using the ACTUAL (post-loss) PR and
     T-ratio. ``eta_is`` is Oh, Yoon & Chung (1997)'s isentropic-efficiency split
@@ -97,7 +97,10 @@ class OperatingPoint:
     # confusion is precisely what let psi be the sole constrained output.
     stage_states: tuple = ()
     stage_PR: Optional[float] = None  # P0_exit / P01
-    stage_eta_poly: Optional[float] = None
+    stage_eta_poly: Optional[float] = None  # constant-cp exponent -- INFLATED ~0.8 pts
+    # Real-gas eta: polytropic exponent with cp mass-averaged over the actual compression.
+    # THIS is the value comparable to NASA's measurement. See Air.cp_at.
+    stage_eta_poly_realgas: Optional[float] = None
 
     @property
     def stage_exit(self):
@@ -162,7 +165,7 @@ def _solve_for_meridional_velocity(
     ``_sonic_meridional_velocity``). The mass-flux residual is monotone increasing on
     this interval, so it brackets a root IFF ``mdot <= mdot_choke`` -- no outward grid
     walk, no risk of stepping over both the subsonic and supersonic roots into
-    negative-temperature territory (CLAUDE.md rule 5: bound on the MERIDIONAL Mach,
+    negative-temperature territory (docs/PHYSICS-RULES.md rule 5: bound on the MERIDIONAL Mach,
     never on ``|V|`` -- at the impeller exit M2 can be ~1.08 while Mm2 is ~0.22, so
     bounding on |V| would reject perfectly valid, unchoked operating points).
 
@@ -242,7 +245,7 @@ class Stage:
     ``diffuser`` is likewise accepted but must be ``None`` here: silently ignoring a
     configured diffuser would return the impeller-only PR with no error and no
     warning, exactly the ``LossType.Enthalpy`` failure mode (a configured component
-    that contributes nothing -- ``CLAUDE.md``'s "single most important thing to know"
+    that contributes nothing -- ``docs/PHYSICS-RULES.md``'s "single most important thing to know"
     table). ``op.PR`` is the impeller-only pressure ratio until slice 3 fills this in.
     """
 
@@ -350,7 +353,7 @@ class Stage:
         Z_eff = self.impeller.Z_eff
 
         def _vt2(Cm2: float) -> float:
-            """Vt2 = sigma*U2 + Cm2*tan(beta2b) (CLAUDE.md rule 7): a velocity
+            """Vt2 = sigma*U2 + Cm2*tan(beta2b) (docs/PHYSICS-RULES.md rule 7): a velocity
             deficit, never an additive angle. ``sigma = 1`` (perfect blade guidance)
             when no slip model is configured -- slice 1's assumption, preserved
             exactly as the ``self.slip is None`` branch.
@@ -438,7 +441,7 @@ class Stage:
             and hence P2 and rho2, down from the loss-free (``_is``) value at THIS
             trial Cm2 -- so raising Cm2 to compensate for the lower density is exactly
             what the root-finder does by construction. Parasitic loss never appears
-            here (CLAUDE.md rule 6: it adds work, not pressure -- it must not touch
+            here (docs/PHYSICS-RULES.md rule 6: it adds work, not pressure -- it must not touch
             continuity/density; see the module docstring of
             ``turbodesign.centrifugal.losses``).
             """
@@ -524,7 +527,7 @@ class Stage:
         P2 = P0R2 * (T2 / T0R2) ** n
         rho2 = P2 / (R * T2)
         # Internal loss only: P02 uses T02_aero, never the parasitic-bumped T02 below --
-        # parasitic work adds NO pressure (CLAUDE.md rule 6), so P02 must be bit-for-bit
+        # parasitic work adds NO pressure (docs/PHYSICS-RULES.md rule 6), so P02 must be bit-for-bit
         # independent of which parasitic models are configured.
         P02 = P2 * (T02_aero / T2) ** n
 
@@ -562,7 +565,7 @@ class Stage:
                     raise ValueError(
                         f"{type(m).__name__}.kind={m.kind!r} is neither 'internal' nor "
                         "'parasitic' -- LossModel.kind has no default because guessing "
-                        "wrong inverts the physics (CLAUDE.md rule 6)."
+                        "wrong inverts the physics (docs/PHYSICS-RULES.md rule 6)."
                     )
         parasitic_total = sum(parasitic.values())
         losses_result = (
@@ -571,7 +574,7 @@ class Stage:
             else NO_LOSSES
         )
 
-        # Parasitic loss ADDS work with NO pressure benefit (CLAUDE.md rule 6): it
+        # Parasitic loss ADDS work with NO pressure benefit (docs/PHYSICS-RULES.md rule 6): it
         # raises the reported T02 only. rho2/P2/Cm2/W2/T2 above -- and hence rothalpy
         # and entropy below -- stay on the aerodynamic (parasitic-free) state: the
         # disc-friction/windage heat this bookkeeps is generated on the impeller BACK
@@ -640,8 +643,20 @@ class Stage:
 
         stage_PR = stage_exit.P0 / P01 if stage_exit is not None else None
         stage_eta_poly = None
+        stage_eta_poly_realgas = None
         if stage_exit is not None:
             stage_eta_poly = ((gamma - 1.0) / gamma) * math.log(stage_PR) / math.log(T02 / T01)
+            # REAL-GAS exponent, with cp mass-averaged over the ACTUAL compression.
+            # eta_poly is DEFINED through (gamma-1)/gamma, so an error in gamma lands in eta
+            # ONE-FOR-ONE, with no physics in between. Air's cp rises 1005 -> 1026 J/kgK from
+            # 288 to 484 K; mass-averaged over HECC's compression it is 1012.9, giving
+            # gamma = 1.3954, not 1.3997. The constant-cp value above is therefore INFLATED
+            # by ~0.8 eta points -- roughly HALF the efficiency deficit that was being hunted
+            # for in the loss models. THIS is the number comparable to NASA's measurement.
+            g_bar = fluid.gamma_mean(T01, T02)
+            stage_eta_poly_realgas = (
+                ((g_bar - 1.0) / g_bar) * math.log(stage_PR) / math.log(T02 / T01)
+            )
 
         return OperatingPoint(
             PR=PR,
@@ -655,4 +670,5 @@ class Stage:
             stage_states=tuple(stage_states),
             stage_PR=stage_PR,
             stage_eta_poly=stage_eta_poly,
+            stage_eta_poly_realgas=stage_eta_poly_realgas,
         )

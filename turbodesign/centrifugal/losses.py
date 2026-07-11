@@ -1,4 +1,4 @@
-"""Impeller loss models -- internal vs parasitic (CLAUDE.md rule 6, defect D).
+"""Impeller loss models -- internal vs parasitic (docs/PHYSICS-RULES.md rule 6, defect D).
 
 Upstream ships 16 centrifugal loss correlations in ``turbodesign/loss/compressor/otac.py``
 that all declare ``LossType.Enthalpy`` -- a currency ``compressor_math.py`` silently drops
@@ -7,11 +7,11 @@ what's broken, and upstream's own translations carry bugs on top of that (its
 ``ImpellerDiscFrictionDaily`` divides by an inlet relative-velocity magnitude instead of
 ``mdot``; its ``ImpellerSkinFrictionJansen`` drops the ``L/d_h`` term Jansen's own equation
 requires). This module does **not** import from ``otac.py`` (it depends on upstream
-``BladeRow``, which this package deliberately never imports -- ``CLAUDE.md``) and does not
+``BladeRow``, which this package deliberately never imports -- ``docs/PHYSICS-RULES.md``) and does not
 reuse its arithmetic -- it re-derives each correlation from the primary/verified secondary
 source in ``research/notes/02-loss-models-catalog.md``, cited inline below.
 
-THE CENTRAL PHYSICS (CLAUDE.md rule 6, research notes S0.1 -- Oh, Yoon & Chung 1997,
+THE CENTRAL PHYSICS (docs/PHYSICS-RULES.md rule 6, research notes S0.1 -- Oh, Yoon & Chung 1997,
 Zhang et al. 2021 Eq. 6)
 ------------------------------------------------------------------------------------
     INTERNAL  (incidence, skin friction, clearance, mixing, shock, choke):
@@ -166,7 +166,7 @@ class ImpellerLossState:
 class LossModel(Protocol):
     """The loss-model plugin seam. ``kind`` has NO default anywhere in this module --
     every concrete class below states it explicitly, because guessing it wrong
-    inverts the physics (CLAUDE.md rule 6).
+    inverts the physics (docs/PHYSICS-RULES.md rule 6).
     """
 
     kind: Literal["internal", "parasitic"]
@@ -231,7 +231,7 @@ class LossSet:
                 raise ValueError(
                     f"{name}.kind={model.kind!r} is neither 'internal' nor 'parasitic' -- "
                     "LossModel.kind has no default because guessing wrong inverts the "
-                    "physics (CLAUDE.md rule 6)."
+                    "physics (docs/PHYSICS-RULES.md rule 6)."
                 )
         return EvaluatedLosses(internal=internal, parasitic=parasitic)
 
@@ -384,7 +384,7 @@ class ImpellerIncidenceConrad:
     beta_1xi`` -- the blade angle set equal to the FLOW angle -- which makes
     ``beta_opt == beta_1xi`` identically, ``W* == 0``, and the loss EXACTLY ZERO at
     every operating point, forever. Its ``f_inc`` was a phantom parameter. That is the
-    same silent-zero defect (``CLAUDE.md`` defect D; upstream's ``LossType.Enthalpy ->
+    same silent-zero defect (``docs/PHYSICS-RULES.md`` defect D; upstream's ``LossType.Enthalpy ->
     Yp = 0``) that this module was written to avoid, reproduced inside it.
 
     The defence at the time was that a real inducer is twisted so the blade matches the
@@ -413,7 +413,7 @@ class ImpellerIncidenceConrad:
                 "(Impeller.inducer_blade_angle_deg). Without it, beta_opt collapses to "
                 "the flow angle, W* == 0, and this loss is identically zero at every "
                 "operating point -- a dead model that the tests would certify as present "
-                "(CLAUDE.md defect D). Derive it from the blade coordinates: see "
+                "(docs/PHYSICS-RULES.md defect D). Derive it from the blade coordinates: see "
                 "my_scripts/extract_hecc_blade_angles.py."
             )
         Vm1, U1 = state.Vm1, state.U1
@@ -663,7 +663,7 @@ class ImpellerChokeAungier:
         # file shipped until the throat was wired) reads `W1xi * (...)/2`, which is
         # DIMENSIONALLY IMPOSSIBLE: W is a velocity (m/s) and the bracket is
         # dimensionless, so it returns m/s, not J/kg = m^2/s^2. Every other loss in this
-        # module is 1/2 * V^2. CLAUDE.md rule 1.
+        # module is 1/2 * V^2. docs/PHYSICS-RULES.md rule 1.
         #
         # It survived precisely because it was STRUCTURALLY ZERO (A_th := A1 -> x < 0
         # always), so it never produced a number anyone could dimension-check -- the same
@@ -734,7 +734,7 @@ class ImpellerDiscFrictionDaily:
     Notes S8a flags the leading ``0.25 * (.../4)`` double factor as a possible
     transcription artefact in Zhang, but it is the number the notes box and this class
     reproduces it EXACTLY -- not tuned, not "fixed" against a second source, per
-    CLAUDE.md's "do not tune a coefficient to close a gap" rule. The laminar/turbulent
+    docs/PHYSICS-RULES.md's "do not tune a coefficient to close a gap" rule. The laminar/turbulent
     transition Reynolds number is ALSO inconsistent across the literature (Zhang: 3e4;
     radcomp/CIMdes: 3e5) -- flagged, not resolved; HECC's Re2 is ~3e7 either way (see
     below), so the choice is immaterial here.
@@ -816,7 +816,7 @@ class ImpellerRecirculationOh:
     # so a 1-DEGREE error in alpha2 near the HECC point swings the dominant parasitic
     # term by 30-40% -- roughly the entire slice-5 psi gate. And alpha2 is not an input:
     # it is a COMPUTED output of the exit triangle (slip x backsweep x blockage x Cm2),
-    # none of which is independently validated. CLAUDE.md: "A correlation outside its
+    # none of which is independently validated. docs/PHYSICS-RULES.md: "A correlation outside its
     # fitted range is an error, not an extrapolation. Guard and warn."
     #
     # 70 deg: # UNVERIFIED. Oh, Yoon & Chung (1997) state no validity range for alpha2,

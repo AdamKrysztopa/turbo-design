@@ -213,7 +213,7 @@ Four times now a plausible free parameter has appeared that could silently absor
 (`my_scripts/extract_hecc_throat_areas.py` → `data/hecc/throat_areas.csv`), and the model
 chokes.
 
-**And wiring it exposed a DIMENSIONAL BUG in our own choke loss** (`CLAUDE.md` rule 1):
+**And wiring it exposed a DIMENSIONAL BUG in our own choke loss** (`docs/PHYSICS-RULES.md` rule 1):
 
 ```python
 dh = W1xi * (0.05*x + x**7) / 2.0     # ImpellerChokeAungier, as shipped

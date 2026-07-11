@@ -76,8 +76,8 @@ Reference his own unmerged branch. Let him say yes before packaging.
 
 ### Never upstream
 
-`.claude/`, `CLAUDE.md`, `research/`, `my_scripts/`, `docs/centrifugal/STATUS.md`. That is our
-tooling and working material, not theirs.
+Assistant-tooling config (untracked, repo root), `research/`, `my_scripts/`,
+`docs/centrifugal/STATUS.md`. That is our tooling and working material, not theirs.
 
 ---
 
@@ -95,8 +95,8 @@ None exists today (§1).
 
 ### Scrub list — these currently leak and MUST be cleaned before any upstream branch
 
-**Source files citing `CLAUDE.md` in docstrings** (they reference physics rules by that filename —
-also just wrong for upstream, which will not have the file):
+**Physics-rule citations in docstrings.** ✅ **Resolved.** The rules now live in the committed
+`docs/PHYSICS-RULES.md`, and every source file cites that path — a file upstream *will* have:
 
 - `turbodesign/centrifugal/state.py`
 - `turbodesign/centrifugal/solver.py`
@@ -105,12 +105,12 @@ also just wrong for upstream, which will not have the file):
 - `turbodesign/centrifugal/slip.py`
 - `tests/unit/test_slice1_impeller.py`
 
-→ Repoint every `CLAUDE.md rule N` citation at the **primary literature** (Wiesner 1967, Oh 1997,
-Daily & Nece 1960, Cengel & Boles, Agromayor 2019) or at `docs/centrifugal/`. The rules all came
-from published sources anyway — cite those, which is better practice regardless.
+→ Optionally go further and repoint every `docs/PHYSICS-RULES.md rule N` citation at the
+**primary literature** (Wiesner 1967, Oh 1997, Daily & Nece 1960, Cengel & Boles, Agromayor 2019).
+The rules all came from published sources anyway — cite those, which is better practice regardless.
 
 **Commit history.** Every commit on `feat/nasa-hecc` carries `Co-Authored-By:` and
-`Claude-Session:` trailers. The upstream branch must therefore be built **fresh** — do not
+session-link trailers. The upstream branch must therefore be built **fresh** — do not
 cherry-pick these commits.
 
 ### Mechanics
@@ -126,10 +126,10 @@ git log --format='%an <%ae>'    # verify: author is you
 
 Then verify before pushing:
 ```
-git log upstream/main..HEAD --format='%B' | grep -iE 'claude|anthropic|co-authored|generated with'
-git grep -niE 'claude|anthropic' -- . ':!research'
+git log upstream/main..HEAD --format='%B' | grep -iE 'anthropic|co-authored|generated with|session'
+git grep -niE 'anthropic|assistant|co-authored' -- . ':!research'
 ```
-Both must return **nothing**.
+Both must return **nothing** — grep for the assistant product name as well.
 
 ---
 

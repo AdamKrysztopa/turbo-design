@@ -151,7 +151,7 @@ no error and no warning.
 > `ImpellerRecirculationOh`, `ImpellerRecirculationAungier`, `ImpellerLeakageAungier`. So "wire the
 > Enthalpy branch to `Yp`" is **not** the fix. A parasitic loss **adds work** (raises T₀₂) and adds
 > no pressure; routing it into a pressure-loss coefficient violates the internal/parasitic split
-> (CLAUDE.md rule 6) and makes the efficiency rollover unreproducible at any coefficient value.
+> (docs/PHYSICS-RULES.md rule 6) and makes the efficiency rollover unreproducible at any coefficient value.
 > The 16 must be **classified**, not uniformly wired.
 >
 > **2. `turbine_math.py:73-74` does NOT implement the Enthalpy branch.** That claim was false. Those

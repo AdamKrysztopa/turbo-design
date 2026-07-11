@@ -1,6 +1,6 @@
 """Meridional flow-path geometry -- where things are.
 
-Two rules, per ``docs/centrifugal/01-design.md`` S3.1 and ``CLAUDE.md`` rule 4:
+Two rules, per ``docs/centrifugal/01-design.md`` S3.1 and ``docs/PHYSICS-RULES.md`` rule 4:
 
 1. Parameterise by meridional arc length ``m``, never by ``x``. Differentiating
    ``x(m)`` and ``r(m)`` with respect to ``m`` is well-conditioned everywhere,
@@ -36,7 +36,7 @@ class Station:
 
     ``r_hub``/``x_hub`` and ``r_shroud``/``x_shroud`` are the endpoints of the cut.
     ``b`` is the passage width measured *along the cut* (``hypot(dx, dr)``), which is
-    the NASA-quoted blade height at a radial station (``CLAUDE.md`` rule 4) and the
+    the NASA-quoted blade height at a radial station (``docs/PHYSICS-RULES.md`` rule 4) and the
     ordinary annulus height at an axial one -- the same quantity, one formula.
     """
 
@@ -51,7 +51,7 @@ class Station:
 
     @property
     def area(self) -> float:
-        """area = 2*pi*r_mean*b*(1-blockage) -- valid at any phi (CLAUDE.md rule 4)."""
+        """area = 2*pi*r_mean*b*(1-blockage) -- valid at any phi (docs/PHYSICS-RULES.md rule 4)."""
         return 2.0 * math.pi * self.r_mean * self.b * (1.0 - self.blockage)
 
     def with_blockage(self, blockage: float) -> "Station":
@@ -185,7 +185,7 @@ class MeridionalPath:
         """The cut where hub and shroud both cross radius ``r``.
 
         Correct at any inclination: at the impeller exit (radial, phi ~ pi/2) hub and
-        shroud share the radius and are separated in x by b2 (CLAUDE.md rule 4); this
+        shroud share the radius and are separated in x by b2 (docs/PHYSICS-RULES.md rule 4); this
         is found by inverting each curve on r independently, so it needs no "is this
         station radial" branch and no shared-index assumption between the two curves.
         """
@@ -197,7 +197,7 @@ class MeridionalPath:
         """The cut where hub and shroud both cross axial location ``x`` (first crossing).
 
         The mirror of :meth:`station_at_radius`: at an axial cut hub and shroud share
-        ``x`` and differ in ``r`` (``CLAUDE.md`` rule 4's counterpart at the inlet).
+        ``x`` and differ in ``r`` (``docs/PHYSICS-RULES.md`` rule 4's counterpart at the inlet).
         """
         xh, rh, phih = self.hub.point_at_x(x, pick="first")
         xs, rs, phis = self.shroud.point_at_x(x, pick="first")

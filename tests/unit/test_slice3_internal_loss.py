@@ -14,7 +14,7 @@ And compressor_math.py:200-213 handles only Pressure / Polytropic / Entropy:
 So attaching ImpellerVarious() to a rotor produces a LOSS-FREE, ISENTROPIC impeller.
 No error. No warning. The entire centrifugal loss suite is dead code.
 
-(.claude/hooks/check_loss_wiring.py detects this on the live tree today.)
+(The local check_loss_wiring.py pre-commit guard detects this on the live tree today.)
 
 THE DEFINING INVARIANT OF THIS SLICE
 ------------------------------------

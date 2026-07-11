@@ -218,7 +218,7 @@ its midpoint, so `r̄ = (r₁ + r₂)/2`. Hence
 **Dimensions:** m · m = **m²**. Every term. ✅
 **Sign:** `√(·) ≥ 0` and `r₁, r₂ > 0` ⇒ **A ≥ 0 always**, for any ordering of x. ✅
 
-**Limit checks — (★) needs no branch at all** (CLAUDE.md rule 4: *"one formula, valid at any φ.
+**Limit checks — (★) needs no branch at all** (docs/PHYSICS-RULES.md rule 4: *"one formula, valid at any φ.
 Never branch on 'does this station look axial'"*):
 
 - **Axial station, dx = 0:** `A = π(r₁+r₂)·|dr| = π|r₂² − r₁²|` — **exactly** the annulus the
@@ -424,7 +424,7 @@ worse:
   impeller is **1.0–1.2**. `bounds=[0.01, 1]` makes the true root unreachable; `minimize_scalar`
   will park on the boundary at `M_rel = 1.0` and return a *converged-looking* wrong answer with no
   warning — a mass-flow residual that was never driven to zero.
-- **Neither M_rel = 1 nor M = 1 is the choke condition** (CLAUDE.md rule 5). Choke is at
+- **Neither M_rel = 1 nor M = 1 is the choke condition** (docs/PHYSICS-RULES.md rule 5). Choke is at
   `Ma_m = 1` on the **meridional** Mach. At a centrifugal exit M₂ ≈ 1.0–1.3 with M_m ≈ 0.3 — fully
   unchoked. A bound at M = 1 encodes a false physical statement in a place where it silently
   becomes a solver artefact.
@@ -468,7 +468,7 @@ cannot drift apart again:
 ```python
 # Relative-Mach search bracket for the rotor exit state. The upper bound is NOT a
 # choke limit: choke is Ma_m = 1 on the MERIDIONAL Mach, and a centrifugal exit
-# routinely runs M_rel > 1 unchoked (CLAUDE.md rule 5). 2.5 brackets any real
+# routinely runs M_rel > 1 unchoked (docs/PHYSICS-RULES.md rule 5). 2.5 brackets any real
 # impeller inducer (M_rel ~ 1.0-1.2) with margin; the T >= T0R guard at :258
 # rejects unphysical iterates.
 M_REL_SEARCH_BOUNDS = (0.01, 2.5)
@@ -493,7 +493,7 @@ if not np.isclose(res.x, M_REL_SEARCH_BOUNDS, rtol=1e-3).any() is False:  # on a
 (write it cleanly; the point is the warning, not this line)
 
 Add `test_rotor_warns_when_massflow_root_is_outside_the_bracket` — set an impossible area and
-assert `pytest.warns(UserWarning)`. Per CLAUDE.md: *"A correlation outside its fitted range is an
+assert `pytest.warns(UserWarning)`. Per docs/PHYSICS-RULES.md: *"A correlation outside its fitted range is an
 error, not an extrapolation. Guard and warn."*
 
 ### 3.3 Regression argument (G)

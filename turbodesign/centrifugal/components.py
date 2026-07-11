@@ -23,11 +23,11 @@ class Impeller:
 
     ``blockage`` is the fraction of the *geometric* exit area assumed blocked by
     boundary layers/wakes, applied as ``area = area_geom*(1-blockage)``
-    (``CLAUDE.md`` rule 4). Default is **0.0**: slice 1 is pure geometry, with no
+    (``docs/PHYSICS-RULES.md`` rule 4). Default is **0.0**: slice 1 is pure geometry, with no
     empirical corrections. Real impellers DO have exit blockage (~0.9-0.95 effective
     area) from boundary layers and wakes, but that is an *empirical loss-model*
     quantity -- it must arrive in a later slice WITH A PRIMARY-SOURCE CITATION
-    (``CLAUDE.md``: "no magic numbers"), not as a silent geometric fudge here.
+    (``docs/PHYSICS-RULES.md``: "no magic numbers"), not as a silent geometric fudge here.
 
     A previous version of this module defaulted ``blockage=0.05``, justified as
     "back-solved to match the exit area NASA's coordinates imply (A2 = 0.020018)".
@@ -82,7 +82,7 @@ class Impeller:
     # blade angle to compare the flow against, ImpellerIncidenceConrad had to define
     # beta_opt := beta_flow, which makes W* == 0 identically -- a loss that returns
     # EXACTLY 0.0 at every operating point, forever. That is the same silent-zero defect
-    # (CLAUDE.md defect D) this module exists to avoid, and it means efficiency cannot
+    # (docs/PHYSICS-RULES.md defect D) this module exists to avoid, and it means efficiency cannot
     # roll over on a speedline: incidence IS the surge-side rollover.
     #
     # It is NOT tabulated by NASA (Table 2 gives only LEAN angles, a different quantity)

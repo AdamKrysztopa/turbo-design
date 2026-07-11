@@ -15,7 +15,7 @@ that actually killed this codebase before: FRAME confusion and SILENT DEGENERACY
 3. ENTROPY MUST NOT FALL. Second law. It caught a manufactured-entropy bug in slice 1
    when nothing else did.
 
-4. DEVIATION IS NOT SLIP. Carter's rule must be what sets the exit angle. CLAUDE.md rule
+4. DEVIATION IS NOT SLIP. Carter's rule must be what sets the exit angle. docs/PHYSICS-RULES.md rule
    7: applying a slip model to a vaned diffuser is a physics error that returns a
    plausible number -- omega = 0 kills the Coriolis term the slip derivation rests on.
 """
@@ -38,7 +38,7 @@ FLUID = Air()
 MDOT = 4.9269
 
 # A representative HECC impeller-exit state: highly swirled, transonic in the ABSOLUTE
-# frame but comfortably subsonic meridionally (CLAUDE.md rule 5).
+# frame but comfortably subsonic meridionally (docs/PHYSICS-RULES.md rule 5).
 R2, B2 = 0.21581, 0.015467
 
 
@@ -201,7 +201,7 @@ def test_the_flow_does_not_leave_at_the_vane_metal_angle():
 
 
 def test_a_vaned_diffuser_takes_no_slip_model():
-    """CLAUDE.md rule 7, enforced structurally: there is no slip parameter to pass.
+    """docs/PHYSICS-RULES.md rule 7, enforced structurally: there is no slip parameter to pass.
 
     Slip rests on the Coriolis term; at omega = 0 it vanishes and the derivation collapses.
     A vaned diffuser is a CASCADE. This test exists so that a future 'helpful' refactor
@@ -211,7 +211,7 @@ def test_a_vaned_diffuser_takes_no_slip_model():
 
     fields = {f.name for f in dataclasses.fields(VanedDiffuser)}
     assert "slip" not in fields and not any("slip" in f.lower() for f in fields), (
-        "a slip model must NEVER be applicable to a vaned diffuser (CLAUDE.md rule 7)"
+        "a slip model must NEVER be applicable to a vaned diffuser (docs/PHYSICS-RULES.md rule 7)"
     )
 
 
