@@ -864,6 +864,122 @@ class ImpellerChokeAungier:
         return max(dh, 0.0)
 
 
+def throat_relative_velocity(state: ImpellerLossState) -> float:
+    """Inducer-throat relative velocity, ``Wth`` -- Meroni, Zuhlsdorf, Elmegaard &
+    Haglind (2018), *Applied Energy* 232:139-156, Eqs. (3)-(5): continuity + rothalpy
+    + isentropic LE -> throat, the same system Kosuge, Ito & Nakanishi (1982), *ASME
+    J. Eng. Power* 104(4):782-787, pose as "three nonlinear algebraic equations"
+    (Kosuge's own primary is PAYWALLED and NOT HELD -- cited here VIA Meroni 2018 /
+    Zhang et al. 2021 Eqs. (23)-(24)):
+
+        Wth    = mdot / (rho_th * A_th)                    # continuity at the throat
+        h_th   = h01 - 0.5*Wth**2 + 0.5*U1_rms**2           # rothalpy, LE -> throat
+        s_th   = s01                                        # isentropic, LE -> throat
+
+    For a constant-cp ideal gas, with ``U_th`` taken at the LE RMS radius (so the
+    rothalpy's ``-U**2/2`` term is UNCHANGED LE -> throat -- docs/PHYSICS-RULES.md
+    rule 3 would otherwise require carrying a separate ``U_th``), this collapses to a
+    1-D root solve for ``Wth``:
+
+        T0R1   = T1 + W1xi**2/(2*cp)              # relative stagnation temp at the LE
+        T_th   = T0R1 - Wth**2/(2*cp)
+        rho_th = rho1 * (T_th/T1)**(1/(gamma-1))  # isentropic: s_th = s01 = s1
+        residual(Wth) = rho_th*Wth*A_th - mdot
+
+    Two roots exist (the throat mass flux rises with ``Wth`` up to ``Ma_th = 1``, then
+    falls). This takes the SUBSONIC branch by bisection from the low side -- the SAME
+    discipline as ``solve_vm_from_continuity``/``_solve_for_meridional_velocity``
+    (``turbodesign.centrifugal.solver``/``diffusion``; docs/PHYSICS-RULES.md rule 5:
+    bound the search on the local Mach number, never hand-roll a Newton step that can
+    jump to the supersonic root).
+
+    Verified at the HECC design point: Wth = 217.4 m/s (independent solve,
+    docs/centrifugal/17-tdd-plan.md slice S3), against W1xi = 216.4 m/s -- the throat
+    is matched to 0.3%.
+
+    FALLBACK: when ``state.A_th`` is ``None``, returns ``W1xi`` -- mirroring
+    :class:`ImpellerChokeAungier`'s documented A_th-less fallback, so a caller that
+    has not supplied a throat area gets an inert (zero) entrance-diffusion loss
+    instead of a crash. This is NOT "the same approximation" the two classes used to
+    share: :class:`ImpellerChokeAungier` was given a real throat and no longer falls
+    back to this stand-in in practice; it survives here only for callers (bare unit
+    fixtures) that never populate ``A_th`` at all.
+    """
+    W1xi = math.hypot(state.Vm1, state.U1)
+    if state.A_th is None:
+        return W1xi
+
+    fluid = state.fluid
+    gamma, cp, R = fluid.gamma, fluid.cp, fluid.R
+    T1, rho1, A_th, mdot = state.T1, state.rho1, state.A_th, state.mdot
+
+    T0R1 = T1 + W1xi**2 / (2.0 * cp)
+
+    def flux(W: float) -> float:
+        T_th = T0R1 - W * W / (2.0 * cp)
+        if T_th <= 1.0:
+            return -1.0
+        rho_th = rho1 * (T_th / T1) ** (1.0 / (gamma - 1.0))
+        return rho_th * W * A_th - mdot
+
+    # Sonic (Ma_th = 1) relative velocity bounds the subsonic branch -- the same
+    # closed form as _sonic_meridional_velocity(T0_eff, k=1, fluid) in solver.py, not
+    # imported here (solver.py imports FROM this module, not the reverse).
+    W_star = math.sqrt(2.0 * gamma * R * T0R1 / (gamma + 1.0))
+    lo, hi = 1e-6, W_star
+    if flux(lo) * flux(hi) > 0.0:
+        raise ValueError(
+            f"no subsonic inducer-throat solution for mdot={mdot:.4f} kg/s through "
+            f"A_th={A_th:.6f} m2 (the throat is choked at this LE state, or A_th is "
+            "too small)"
+        )
+    for _ in range(300):
+        mid = 0.5 * (lo + hi)
+        if flux(lo) * flux(mid) <= 0.0:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+def kosuge_stall_ratio(state: ImpellerLossState) -> float:
+    """Kosuge, Ito & Nakanishi (1982) inducer-stall criterion, ``W1s/Wth`` -- cited
+    VIA Meroni 2018 / Zhang et al. 2021 Eqs. (23)-(24) (Kosuge's own primary is
+    PAYWALLED and NOT HELD; the 0.5/1.75 constants below are therefore CITED-ONLY,
+    not verified against the primary).
+
+    Stall is predicted when this ratio exceeds 1.75 (a 0.5 "recovery factor" scales
+    the corresponding loss in Kosuge's own model, which this module does not
+    implement). **Diagnostic only** -- docs/centrifugal/17-tdd-plan.md slice S3: FOR
+    FREE from the same throat solve as :func:`throat_relative_velocity`, NOT wired
+    into this or any other loss.
+
+    HECC, design point: W1s/Wth = 1.33 -- comfortably below the 1.75 stall
+    threshold; the ratio is predicted to cross 1.75 at roughly 72% of design mass
+    flow (docs/centrifugal/15-experiments-prereg.md E2).
+    """
+    return state.W1s / throat_relative_velocity(state)
+
+
+def inducer_choke_mdot(state: ImpellerLossState) -> float:
+    """Diagnostic: the mass flow at which the inducer throat first reaches
+    ``Ma_th = 1`` -- i.e. where :func:`throat_relative_velocity`'s subsonic and
+    supersonic branches merge -- holding the CURRENT LE relative-stagnation state
+    (``T0R1``, ``T1``, ``rho1``) fixed. FOR FREE from that same solve
+    (docs/centrifugal/17-tdd-plan.md slice S3); NOT wired into any loss.
+    """
+    if state.A_th is None:
+        raise ValueError("inducer_choke_mdot needs a throat area (Impeller.throat_area)")
+    fluid = state.fluid
+    gamma, cp, R = fluid.gamma, fluid.cp, fluid.R
+    W1xi = math.hypot(state.Vm1, state.U1)
+    T0R1 = state.T1 + W1xi**2 / (2.0 * cp)
+    W_star = math.sqrt(2.0 * gamma * R * T0R1 / (gamma + 1.0))
+    T_star = T0R1 - W_star**2 / (2.0 * cp)
+    rho_star = state.rho1 * (T_star / state.T1) ** (1.0 / (gamma - 1.0))
+    return rho_star * W_star * state.A_th
+
+
 @dataclass(frozen=True)
 class ImpellerEntranceDiffusionAungier:
     """Aungier entrance-diffusion loss -- Zhang et al. 2021 Eqs. (22)-(24) (verified
@@ -871,32 +987,71 @@ class ImpellerEntranceDiffusionAungier:
     the SAME reason as :class:`ImpellerChokeAungier` (Zhang 2021 S7.1's documented
     near-choke over-prediction). INTERNAL: corrects incidence models under-predicting
     loss at positive incidence, where the dominant effect is diffusion from the LE to
-    the inducer throat.
+    the inducer throat (Zhang 2021 section 3.1.3 prose: "the incidence equations
+    often underestimate the entrance loss at positive incidence angles ... the
+    entrance diffusion loss ... corrects this").
 
-        Δh_edf = max(0, 0.4*(W1xi - Wth)^2 - Δh_inc)
+        Δh_edf = max(0, 0.4*(W1xi - Wth)^2 - Δh_inc),   applied ONLY when W1xi > Wth
 
-    (Kosuge's stall branch, active when ``W1s/Wth > 1.75``, is not implemented --
-    under this class's throat approximation below, ``W1xi - Wth`` is already 0, so
-    the branch is moot at every point this slice tests.)
+    **UN-PHANTOMED, slice S3 (docs/centrifugal/17-tdd-plan.md).** This class used to
+    take ``Wth := W1xi`` -- "consistent with :class:`ImpellerChokeAungier`'s SAME
+    approximation (throat == LE annulus)". That justification EXPIRED the moment
+    ``ImpellerChokeAungier`` was given a real throat (``Impeller.throat_area =
+    0.020525 m2``, NASA Appendix C) and started using it: this class was left behind,
+    with ``state.A_th`` populated and sitting unused right next to it, making
+    ``W1xi - Wth`` identically 0 and this loss identically 0 at EVERY operating point,
+    forever -- the same silent-zero defect (docs/PHYSICS-RULES.md defect D) this
+    project keeps finding. A term that cannot fire cannot be caught being wrong.
 
-    Coefficients: 0.4; 0.5 and 1.75 for the (unimplemented) Kosuge branch (verified).
+    ``Wth`` now comes from :func:`throat_relative_velocity` -- Meroni et al. (2018)
+    Eqs. (3)-(5), needing only ``A_th``. **The design point is UNCHANGED.** HECC's
+    inducer throat is MATCHED to its design-point relative flow: the LE relative-flow
+    area ``A1*cos(beta1) = 0.02058 m2`` vs the measured throat ``A_th = 0.020525 m2``
+    -- a 0.3% difference. Solved: Wth = 217.4 m/s vs W1xi = 216.4 m/s ⇒
+    ``0.4*(216.4-217.4)^2 = 0.4 J/kg``, minus ``Δh_inc`` (61 J/kg) ⇒ clamped to zero.
+    NOT zero because of a stand-in any more -- zero because there is genuinely no
+    LE->throat diffusion to lose at this operating point. It is an OFF-DESIGN loss:
+    ~150 J/kg at 90% flow, ~460 at 80%, ~815 at 70% (Kosuge's stall branch active
+    there -- ``W1s/Wth > 1.75`` -- see :func:`kosuge_stall_ratio`).
 
-    **Approximation, flagged.** ``Wth`` (inducer-throat relative velocity) comes from
-    Kosuge's 3-equation nonlinear system in the general case (research notes 02 S3),
-    which needs an inducer throat area this module does not model. Consistent with
-    :class:`ImpellerChokeAungier`'s SAME approximation (throat == LE annulus), this
-    class takes ``Wth := W1xi`` (the LE RMS relative velocity). Combined with
-    ``Δh_inc == 0`` at this slice's design point (:class:`ImpellerIncidenceConrad`'s
-    docstring), this loss is IDENTICALLY ZERO everywhere this slice tests --
-    reported, not hidden. It stops being a good approximation once a real throat
-    station exists (slice 10).
+    **THE SIGN GUARD, added this slice, `# UNVERIFIED`.** Zhang Eq. (22) as printed is
+    unguarded on sign and therefore fires on ACCELERATION too (``Wth > W1xi``, i.e.
+    toward choke) -- checked numerically, ~1700 J/kg of spurious "diffusion" loss
+    above the design mdot, in a region :class:`ImpellerChokeAungier` already owns: a
+    double count. This class applies the loss ONLY when ``W1xi > Wth`` (genuine
+    LE->throat DECELERATION). Whether Aungier's own primary (Aungier 1995, *J.
+    Turbomach.* 117(3):360-366 -- PAYWALLED, NOT HELD) restricts it so is
+    UNVERIFIED; see data/coefficients.md.
+
+    **``- Δh_inc`` stays -- a DOUBLE-COUNT GUARD, not an addition.** Both losses model
+    the SAME LE->throat control volume: ``Δh_inc + Δh_edf = max(Δh_inc,
+    0.4*(W1xi-Wth)^2)`` (Zhang 2021 section 3.1.3 prose, quoted above). This class
+    instantiates its OWN ``ImpellerIncidenceConrad()`` (default ``f_inc=0.6``) to
+    compute that guard term -- FLAGGED, not fixed: if a caller ever configures a
+    ``LossSet`` with an ``ImpellerIncidenceConrad`` whose ``f_inc`` has been
+    overridden away from the default, this guard silently uses the WRONG (default)
+    ``f_inc`` and desynchronizes from the incidence loss actually being reported. A
+    one-line follow-up if it ever bites: thread the configured incidence model in
+    instead of constructing a fresh default one.
+
+    Coefficients: 0.4 (verified); 0.5 and 1.75 for Kosuge's stall criterion --
+    CITED-ONLY diagnostic (:func:`kosuge_stall_ratio`), not wired into this or any
+    other loss.
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
 
     def delta_h(self, state: ImpellerLossState) -> float:
         W1xi = math.hypot(state.Vm1, state.U1)
-        Wth = W1xi  # throat == LE annulus stand-in; see docstring
+        Wth = throat_relative_velocity(state)
+        if W1xi <= Wth:
+            # Sign guard: only a genuine LE->throat DECELERATION diffuses -- firing on
+            # acceleration (Wth > W1xi) would double-count against
+            # ImpellerChokeAungier's near-choke physics. # UNVERIFIED against
+            # Aungier's primary (paywalled) -- see class docstring.
+            return 0.0
+        # FLAG (not fixed): a fresh, default-f_inc incidence model -- may desync from
+        # a caller-configured ImpellerIncidenceConrad. See class docstring.
         dh_inc = ImpellerIncidenceConrad().delta_h(state)
         dh = 0.4 * (W1xi - Wth) ** 2 - dh_inc
         return max(dh, 0.0)

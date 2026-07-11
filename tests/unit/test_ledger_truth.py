@@ -59,14 +59,31 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # OPPOSITE directions, the signature docs/PHYSICS-RULES.md rule 6 predicts for one D_f
 # driving one internal and one parasitic term.
 #
+# Slice S3 (docs/centrifugal/17-tdd-plan.md; tests/unit/test_inducer_throat.py) moves
+# stage_PR AGAIN, from 5.0040 (+6.82%) to 4.9914 (+6.55%) -- BETTER this time, and NOT
+# pre-registered: the plan predicted the design point would be UNCHANGED (Delta h_edf =
+# 0 +- 50 J/kg, "the throat is matched to 0.3%"). That null is REFUTED --
+# ``ImpellerEntranceDiffusionAungier`` was un-phantomed (Meroni et al. 2018 Eqs. 3-5;
+# Wth solved from ``A_th = 0.020525 m2`` instead of the old ``Wth := W1xi`` stand-in)
+# and it fires a real 248.3 J/kg at design, not the predicted ~0. See
+# tests/unit/test_inducer_throat.py's module docstring for the full accounting: the
+# pre-registered numbers (Wth=217.4, Kosuge=1.33) reconstruct almost exactly if the
+# rothalpy's U1 term uses the MEAN of the hub/shroud blade speeds instead of the RMS
+# ("area-representative") radius this codebase has used for the identical symbol since
+# slice S1 -- a convention mismatch in the pre-registration's own independent solve,
+# not a defect in this implementation. This slice keeps the codebase's established RMS
+# convention (consistent with the guard and the ``- Delta h_inc`` term inside the SAME
+# ``delta_h``), and reports the disagreement rather than adjusting the code to hit the
+# predicted null.
+#
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S2 = 0.8268483079164586
-STAGE_PR_AFTER_S2 = 5.003970060577394
-STAGE_ETA_POLY_REALGAS_AFTER_S2 = 0.8670183506487277
+PSI_AFTER_S3 = 0.8258587715090169
+STAGE_PR_AFTER_S3 = 4.99139834714492
+STAGE_ETA_POLY_REALGAS_AFTER_S3 = 0.866484578755482
 
 
-def test_hecc_design_point_is_bit_identical_after_s2():
+def test_hecc_design_point_is_bit_identical_after_s3():
     with warnings.catch_warnings():
         # Same suppression as my_scripts/hecc_stage.py -- this fixture is deep in
         # ImpellerRecirculationOh's exponential-warning region by design (see
@@ -74,6 +91,6 @@ def test_hecc_design_point_is_bit_identical_after_s2():
         warnings.simplefilter("ignore")
         op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
-    assert op.psi == pytest.approx(PSI_AFTER_S2, rel=1e-12)
-    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S2, rel=1e-12)
-    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S2, rel=1e-12)
+    assert op.psi == pytest.approx(PSI_AFTER_S3, rel=1e-12)
+    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S3, rel=1e-12)
+    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S3, rel=1e-12)
