@@ -45,6 +45,25 @@ RPM = 21789.0
 MDOT = 4.9269
 PSI_MEASURED = 0.81  # NASA/CR-2014-218114/REV1, Table A.4a
 
+# Exit blade metal angle, from NASA's OWN blade coordinates (Appendix C Tables C.3-C.13),
+# extracted by my_scripts/extract_hecc_blade_angles.py -> data/hecc/blade_angles.csv.
+# Span-average of the camber TE angle: 28.59 deg (hub) .. 37.72 deg (shroud) -> 32.95.
+#
+# This REPLACES the previous -37.5, which docs/centrifugal/06-fix-plan.md:107 admits was
+# the arithmetic collapse of NASA's PROSE band ("32 to 42 deg") -- a number picked from a
+# range, not measured from the machine. That distinction turned out to decide the result:
+# an overfitting audit showed psi is a one-parameter family in backsweep (span 0.081,
+# against a gate half-width of 0.030), and that the gate passed ONLY at the unsourced
+# -37.5. At the geometry the impeller actually has, the model MISSES. See below.
+BACKSWEEP_FROM_GEOMETRY = -32.95
+
+# True meridional camberline lengths, same source (splitter tables C.14-C.24). Aungier/Li's
+# splitter formula calls for these; the old radial-extent proxy measured the blade from the
+# shaft centerline (r=0). Numerically within 1% (Z_eff 25.31 -> 25.41), so this is a
+# correctness fix, not a rescue.
+L_MAIN_M = 0.209875  # 8.2628 in, span-averaged
+L_SPLITTER_M = 0.145580  # 5.7315 in, span-averaged
+
 
 @pytest.fixture(scope="module")
 def path(data_dir):
@@ -62,10 +81,12 @@ def op(path):
         impeller=Impeller(
             n_blades=15,
             n_splitters=15,
-            backsweep_deg=-37.5,
+            backsweep_deg=BACKSWEEP_FROM_GEOMETRY,  # measured, NOT picked from a band
             r_te=R2,
             splitter_le_r=0.0675,
             tip_clearance=0.000305,  # 0.012 in, NASA Table 1
+            l_main_m=L_MAIN_M,
+            l_splitter_m=L_SPLITTER_M,
         ),
         diffuser=None,
         slip=WiesnerSlip(),
@@ -78,6 +99,26 @@ def op(path):
 # ------------------------------------------------------- THE PSI MAGNITUDE GATE
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "THE MODEL MISSES, AND THAT IS THE HONEST RESULT. At the backsweep the impeller "
+        "ACTUALLY HAS (-32.95 deg, from NASA's own Appendix C blade coordinates), psi ~ "
+        "0.85 against a measured 0.81 -- a miss of ~0.04 on a +-0.03 gate. This test was "
+        "GREEN until 2026-07-11 only because backsweep was set to -37.5, which "
+        "docs/centrifugal/06-fix-plan.md:107 admits is the arithmetic collapse of NASA's "
+        "PROSE band, not a measurement. An overfitting audit showed psi is a "
+        "one-parameter family in backsweep (span 0.081 vs a gate half-width of 0.030), "
+        "so the old pass was evidence about a number we chose, not about the physics. "
+        "CLAUDE.md: 'Failures are reported, not tuned away.' DO NOT widen the gate and DO "
+        "NOT retune to restore green -- the miss is the finding. It is also the EXPECTED "
+        "finding: HECC's work factor (0.81) sits outside the range Oh's correlations were "
+        "fitted to, and HECC's own design CFD missed measured efficiency by 2.7 points. A "
+        "meanline code landing exactly on 0.81 with published coefficients and correct "
+        "geometry would be suspiciously good. strict=True: if this ever passes, the "
+        "physics genuinely improved -- prove it, then remove the marker."
+    ),
+)
 def test_the_work_factor_reaches_the_measured_value(op):
     """⛔ With ALL THREE parasitic terms present, psi must reach the measured 0.81.
 
