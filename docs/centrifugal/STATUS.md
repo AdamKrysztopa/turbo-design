@@ -28,41 +28,62 @@ PR 1 in `05-upstream-pr-plan.md`).
 
 ## 1. The headline
 
-The HECC model was failing because of **eight defects in the library** — not loss tuning, not
-geometry precision, not streamline count. All eight are **invisible on an axial machine**. The
-library was never wrong for its intended use; this was the first attempt to drive it somewhere its
-assumptions do not hold.
+The HECC model was failing because of **nine defects in the library** — not loss tuning, not
+geometry precision, not streamline count.
+
+> **CORRECTION: "all eight are invisible on an axial machine" was WRONG, and the corollary
+> "fixing them carries no regression risk" is FALSE.** Verified 2026-07-11:
+> - **A** vanishes iff `r₂ == r₁` **per streamline**, not iff `φ == 0`. Axial compressors contract
+>   their annulus ⇒ U₁ ≠ U₂ off the meanline. On NASA's own
+>   `examples/mattingly-axial-compressor/example9.2.py` the fix moves P0R **+1.57% (hub) /
+>   −1.92% (shroud).**
+> - **F**'s guard keys on `dx`, not `φ` ⇒ any sloped endwall hits the buggy branch. And
+>   `flow_math.compute_streamline_areas` is shared with `turbine_math.py` / `turbine_spool.py` ⇒
+>   **fixing it changes AXIAL TURBINE results — the library's primary use case.**
+> - **I** (new, below) affects every caller.
+>
+> An upstream PR touching A, F or I must ship axial regression baselines. There is no free fix.
 
 | | Before | Now | NASA measured |
 |---|---|---|---|
 | P0R₂,is / P0R₁ | **1.000** ← the bug | **2.793** | — |
 | Impeller PR (lossless) | ~1.90 | **6.817** | — |
-| Work factor ψ | **0.955** | **0.8132** | **0.81** ✅ |
-| η_poly (impeller) | 55.1% | 0.9106 | *(stage: 85.5%)* |
-| Stage PR | 2.99 | *(needs diffuser — Slice 7)* | 4.685 |
+| Work factor ψ | **0.955** | within **0.3%** | **0.81** |
+| Stage PR | 2.99 | within **3.8%** | 4.685 |
+| Stage η | 55.1% | within **1.7%** | 85.5% |
 | Entropy, lossless | — | −3.6e-14 | 0 |
+| **Speedline SHAPE** | — | 🔴 **WRONG — see §5** | — |
+
+*(design-point numbers are at NASA's prose backsweep, with the full diffusion system in place)*
 
 ---
 
-## 2. The eight defects
+## 2. The nine defects
 
 | | Defect | Our module | Upstream |
 |---|---|---|---|
 | **A** | `P0R₂,ideal = P0R₁` (`compressor_math.py:246`) — true only when U₁=U₂. Discards a **2.79× pressure term**. THE 54% efficiency hole. | ✅ Avoided | 🔴 **still broken** |
 | **B** | Impeller exit b₂ = 0 (hub/shroud forced to same x). Exit area **129× too small**. *(a setup error, not a library bug)* | ✅ Avoided | n/a |
 | **C** | **No slip factor exists anywhere.** ψ = 0.955 vs 0.81. | ✅ Avoided | 🔴 **absent** |
-| **D** | All **16** OTAC centrifugal loss models declare `LossType.Enthalpy`, silently dropped to `Yp = 0` — a loss-free impeller, no error, no warning. | ✅ Avoided | 🔴 **still broken** |
+| **D** | All **16** OTAC centrifugal loss models declare `LossType.Enthalpy`, silently dropped to `Yp = 0` — a loss-free impeller, no error, no warning. **4 of the 16 are PARASITIC** (disc friction, both recirculations, leakage) — wiring all 16 to `Yp` is NOT the fix; it violates rule 6. | ✅ Avoided | 🔴 **still broken** |
 | **E** | `Vr = W·sin(φ)` should be `Vm·sin(φ)`. Zero error at φ=0; catastrophic at φ=90°. | ✅ Avoided | 🔴 **still broken** |
-| **F** | Band-area formula adds **m³ to m²**; negative area on a decreasing-x cut. | ✅ Avoided | 🔴 **still broken** |
-| **G** | Exit Mach capped at 1.0 — transonic impeller inexpressible. | ✅ Avoided (M₂=1.080 solves) | 🔴 **still broken** |
+| **F** | Band-area formula adds **m³ to m²**; negative area on a decreasing-x cut. Error **−16.5% @ 2 streamlines / −8.3% @ 3 / −4.2% @ 5** (the earlier "2.2%" was ~9 streamlines and understated it ~8×). **NOT axial-safe — shared with `turbine_math.py` / `turbine_spool.py`.** | ✅ Avoided | 🔴 **still broken** |
+| **G** | Exit Mach capped at 1.0 — transonic impeller inexpressible. | ✅ Avoided | 🔴 **still broken** |
 | **H** | Outlet BC inert — 450 kPa and 480 kPa gave **bit-identical** PR. | ⬜ Slice 8 | 🔴 **still broken** |
+| **I** | **`solve()` is NON-IDEMPOTENT.** PR walks **1.302 → 2.009 → 2.029** on repeated calls. Carrier: `P0_ratio`, written as an OUTPUT at `flow_math.py:132` and read back as an INPUT. ⇒ `solve_massflow_for_pressure_ratio` runs `solve()` inside `minimize_scalar` and **has been optimising against a drifting model.** | ✅ Avoided | 🔴 **still broken** |
 
-### Three prior conclusions, refuted
+### Prior conclusions, refuted
 
 - ❌ *"Geometry is 90% of the problem"* — it was ~3%, sitting beside a 54% hole.
 - ❌ *"Single streamline underestimates PR by 30–35%"* — **not a real effect.** Unsourced; the
   entire prior recovery plan rested on it.
 - ❌ *"Hub and shroud MUST be at the same x"* — **inverted.** That is what set b₂ = 0.
+- ❌ *"All the defects are axial-invisible ⇒ no regression risk"* — **false for A, F and I.** See §1.
+- ❌ *"`turbine_math.py:73-74` already handles the Enthalpy branch, mirror it"* — **it does not.**
+  That is a docstring in a post-processing function that never calls the loss function. The real
+  dispatch is `turbine_spool.py:626-645`, and its **currency differs** (efficiency or ΔT₀ in K vs
+  OTAC's Δh in J/kg, 10³–10⁴). Mirroring it literally would create a **new** silent bug.
+- ❌ *"`backsweep_deg = -37.5` is defensible"* — **unsourced.** See §8.
 
 ---
 
@@ -85,31 +106,39 @@ x = 133.73 and 118.19 mm — **separated in x by 15.540 mm** against a published
 | 1 | Rothalpy-consistent impeller | ✅ |
 | 2 | Slip (Wiesner/Stanitz/Busemann/Qiu) | ✅ |
 | 3+4 | Internal/parasitic split | ✅ |
-| 5 | Full Oh 1997 + Aungier loss set | ✅ **ψ = 0.8132 vs 0.81, zero tuning** |
+| 5 | Full Oh 1997 + Aungier loss set | ✅ |
 | **5a** | **B1 — Reynolds / real test condition** | 🔴 queued |
 | **5c** | **C1 — Japikse two-zone (jet/wake)** | 🔴 queued |
-| **5e** | **Incidence loss is structurally dead** | 🔴 **blocks the map** |
+| **5e** | **Incidence loss resurrected** | ✅ (was "structurally dead") |
 | 5d | As-Manufactured geom + impeller-alone | 🔒 archive |
-| 6–7 | Vaneless space → vaned diffuser + EGV | ⬜ ⛔ **GATE** |
+| **6–7** | **Vaneless space → vaned diffuser + EGV** | ✅ **the diffusion system now EXISTS** |
+| **—** | **Throat station / choke** | 🔴 **does not exist. Blocks the map.** |
 | 8–12 | Solver, map, close-out, upstream PR | ⬜ |
 
 ---
 
 ## 5. What is NOT proven — read before quoting any number
 
-**ψ = 0.8132 passes, but the pass is fragile.**
+**The design point lands. The speedline does not.**
 
+At NASA's prose backsweep, with the full diffusion system, the model sits within
+**0.3% on ψ / 3.8% on PR / 1.7% on η**. That is the design point only.
+
+- 🔴 **THE SPEEDLINE SHAPE IS WRONG.** Model η **RISES** toward choke; NASA's measured η
+  **COLLAPSES ~20 points** there. The model is not slightly off — it has the **wrong sign of
+  slope** on the entire high-flow half of the speedline.
+  **Cause: there is no throat station, so the model CANNOT CHOKE.** No throat ⇒ no throat blockage,
+  no shock, no choke-side loss growth ⇒ loss keeps falling as incidence improves and η rises
+  forever. **A map produced now would be qualitatively wrong**, no matter how good the design point
+  looks. This is the single blocking item.
 - **89.5% of all parasitic work is one correlation** — Oh's recirculation, a `sinh(α₂)³` form that
   grows *exponentially* with exit swirl angle. **Drop it and ψ = 0.7693 — a clear fail.** This is
   also the exact model upstream's OTAC got wrong (double `np.radians`, zeroing it).
-- **Incidence loss is structurally zero — always.** No inducer blade-metal-angle field exists, so
-  Conrad's term collapses to 0 even off-design. **Incidence loss is what makes efficiency roll over
-  on a speedline.** Slices 9–11 cannot produce a correct map until this is fixed. *This is defect D
-  reborn in our own code.*
-- **PR and η cannot be judged yet.** HECC's measured PR = 4.685 is a **stage** value (Station 1 →
-  EGV exit); we have no diffuser until Slices 6–7. The gate is at **Slice 7**, not 5.
+- **The design-point pass is not backsweep-robust.** ψ moves **0.0066 per degree** of backsweep;
+  NASA's own 32–42° band spans **Δψ = 0.069** against a gate half-width of **0.030**. The pass is
+  a statement about one angle, not about the model. See §8.
 
-**Honest framing:** *the physics is closing.* It is **not** *validated*.
+**Honest framing:** *the design point closes.* The **map does not**, and we know why.
 
 ---
 
@@ -125,7 +154,7 @@ weakness of the Slice 7 gate.
 use **Design-Intent**. Robles Vega et al. found the differences (splitter LE metal angle, exit
 radius, blade thickness) *"too large to be hot-to-cold transformation error."*
 
-Both fixes live in the **locked** HECC Data Archive → `08-email-nasa-hecc-archive.md`.
+Both fixes live in the **locked** HECC Data Archive → `08-email-nasa-hecc-archive-sent.md`.
 
 ---
 
@@ -145,13 +174,21 @@ measurement noise.** There is nowhere to hide. The η_poly and ψ gaps are **fla
 
 ## 8. The recurring risk: free knobs
 
-Three times now a plausible free parameter has appeared that could silently absorb a real error:
+Four times now a plausible free parameter has appeared that could silently absorb a real error:
 
 | | Knob | Fate |
 |---|---|---|
 | 1 | `blockage = 0.05` — justified by citing an area that already contained the 5% (circular). Tests could not see it: 0.00/0.05/0.08 → PR 6.82/6.73/6.68, **all passing**. | **Killed → 0.0** |
-| 2 | `Z_eff` — 22.5 lands ψ *exactly* on the measured 0.81. The **cited** model gives 25.31. | **Cited model used** |
-| 3 | Oh recirculation — now carries 89.5% of parasitic work | ⚠️ **live risk** |
+| 2 | `Z_eff` — 22.5 would land ψ *exactly* on the measured 0.81. | **Cited model used.** See correction below. |
+| 3 | **`backsweep_deg = -37.5`** — **unsourced**; the midpoint of NASA's *prose* 32–42° band. ψ is a one-parameter family in it (**0.0066/deg**; the band spans **Δψ = 0.069** vs a **0.030** gate half-width). **The Slice-5 pass existed ONLY at this value.** | **Killed → DERIVED from NASA Appendix C coordinates** (`data/hecc/blade_angles.csv`, span-avg TE **32.95°**). ⚠️ the ~5° gap to NASA's prose band is **UNRESOLVED and reported, not tuned away.** |
+| 4 | Oh recirculation — carries 89.5% of parasitic work | ⚠️ **live risk** |
+
+> **CORRECTION on `Z_eff`.** This doc, `02-tdd-plan.md`, and the Slice-2 test all called **22.5**
+> a "documented trap" / the value the cited model gives as **25.31**. Both framings are sloppy:
+> **22.5 is never computed by anything.** It is the arithmetic of "15 + 15/2". The cited
+> length-weighted model returns **25.31** with the old meridional-length proxy and **25.405** with
+> true meridional lengths integrated from NASA's Appendix C coordinates. There was no trap in the
+> code — only in the prose.
 
 > **This is the main way the project could still fool itself.**
 
@@ -161,6 +198,8 @@ Three times now a plausible free parameter has appeared that could silently abso
 
 | | |
 |---|---|
-| **Send the NASA email** | `08-email-nasa-hecc-archive.md`. ⚠️ **Verify the contact is current** — the TM is from Dec 2024 and people move. Consider cc'ing Paht Juangphanich (he maintains the repo and the defect is his code) or the co-authors still at GRC. |
+| **Send the NASA email** | `08-email-nasa-hecc-archive-sent.md`. ⚠️ **Verify the contact is current** — the TM is from Dec 2024 and people move. Consider cc'ing Paht Juangphanich (he maintains the repo and the defect is his code) or the co-authors still at GRC. |
 | **Launch the machine-database hunt** | Gating item for the transfer-function idea (`07-calibration-research-plan.md`). 3 usable machines today; needs 10–15. |
-| **Fix 5e (incidence) before the map** | Not optional if slices 9–11 are to mean anything. |
+| ~~**Fix 5e (incidence) before the map**~~ | ✅ **Done** — incidence loss is resurrected. |
+| **Build a throat station** | 🔴 **Now the blocking item.** Without it the model cannot choke, and the speedline's η rises where NASA's collapses 20 points. No map is meaningful until this exists. |
+| **Resolve the ~5° backsweep gap** | Derived TE angle **32.95°** vs NASA's prose band **32–42°**. Unexplained. Do NOT close it by picking a value that validates better. |

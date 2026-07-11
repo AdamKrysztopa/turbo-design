@@ -143,8 +143,22 @@ else:
 ```
 
 Attaching `ImpellerVarious()` to a rotor produces a **loss-free, isentropic impeller** with
-no error and no warning. (`turbine_math.py:73-74` *does* implement the Enthalpy branch — the
-compressor path was simply never wired.)
+no error and no warning.
+
+> **CORRECTION (verified 2026-07-11) — two things above are wrong.**
+>
+> **1. The count is 16, not 14** — and **4 of the 16 are PARASITIC**: `ImpellerDiscFrictionDaily`,
+> `ImpellerRecirculationOh`, `ImpellerRecirculationAungier`, `ImpellerLeakageAungier`. So "wire the
+> Enthalpy branch to `Yp`" is **not** the fix. A parasitic loss **adds work** (raises T₀₂) and adds
+> no pressure; routing it into a pressure-loss coefficient violates the internal/parasitic split
+> (CLAUDE.md rule 6) and makes the efficiency rollover unreproducible at any coefficient value.
+> The 16 must be **classified**, not uniformly wired.
+>
+> **2. `turbine_math.py:73-74` does NOT implement the Enthalpy branch.** That claim was false. Those
+> lines are a **docstring inside a post-processing function that never calls the loss function**.
+> The real dispatch is `turbine_spool.py:626-645`. And the **currencies differ**: turbine Enthalpy
+> losses return an efficiency or a ΔT₀ in K; the OTAC compressor losses return Δh in J/kg (10³–10⁴).
+> **Mirroring `turbine_math.py` literally would create a new silent bug** — a ΔT₀ of 10⁴ K.
 
 ### E — `Vr = W·sin(φ)` should be `Vm·sin(φ)`
 
@@ -169,9 +183,18 @@ streamline_area[j] = 2*np.pi*C*(S/2 * dx**2 + row.r[j-1]*dx)
 
 `S` must be the **slope** `(r[j]−r[j−1])/dx`, giving the correct frustum band `2π·r_mean·ds`.
 As written the area is biased low by (r_mean/r_hub) at any slanted station — i.e. everywhere
-through the bend. Measured error on a mixed station: **2.2% low**. Additionally `C·dx` is
-**negative** when the hub→shroud cut has decreasing x — which is the natural ordering at a
-centrifugal exit — yielding a **negative area**.
+through the bend. Additionally `C·dx` is **negative** when the hub→shroud cut has decreasing x
+— which is the natural ordering at a centrifugal exit — yielding a **negative area**.
+
+> **CORRECTION — "2.2% low" was wrong, and it understated the defect by ~8×.**
+> The error is a function of streamline count (band width). 2.2% corresponds to ~**9** streamlines.
+> At realistic counts the area is low by **−16.5% at 2 streamlines, −8.3% at 3, −4.2% at 5.**
+>
+> **And this is not axial-invisible.** The guard keys on `dx`, not `φ`, so **any axial station with
+> a sloped endwall takes the buggy branch.** `flow_math.compute_streamline_areas` is shared with
+> `turbine_math.py` and `turbine_spool.py` — **fixing it changes axial turbine results**, which is
+> the library's primary use case. This defect cannot be fixed "for free"; it needs axial regression
+> baselines first.
 
 ### G — Exit Mach hard-capped at 1.0
 
@@ -185,13 +208,43 @@ outlet total pressure with the last row's value. `Outlet.init_total(P0=...)` is 
 as a residual. Evidence: the 450 kPa and 480 kPa runs produced **bit-identical**
 PR = 2.9869270806803803.
 
+### I — `solve()` is NON-IDEMPOTENT (added 2026-07-11; on no earlier list)
+
+Calling `solve()` twice on the same spool with the same inputs gives different answers.
+PR walks **1.302 → 2.009 → 2.029** over three successive calls.
+
+The carrier is **`P0_ratio`**: it is written as an **output** at `flow_math.py:132` and then read
+back as an **input** on the next call. The object accumulates state across solves.
+
+**The consequence is not cosmetic.** `solve_massflow_for_pressure_ratio` calls `solve()` from
+inside `minimize_scalar` — so every published result from that path was **optimised against a
+model that was drifting under the optimiser.** The objective function is not a function.
+
+This is not axial-only or radial-only. It affects every caller.
+
 ---
 
 ## 4. The pattern
 
-**A, E, F, and G are all invisible in an axial machine** and only bite when U₁ ≠ U₂ or φ ≠ 0.
-The library was never wrong for its intended use, which is why these survived. The HECC work
-was the first attempt to drive it somewhere its assumptions do not hold.
+**E and G are invisible in an axial machine** and only bite when U₁ ≠ U₂ or φ ≠ 0.
+
+> **CORRECTION — we previously wrote "A, E, F and G are all invisible in an axial machine",**
+> and from that concluded elsewhere that "all six upstream defects are invisible on an axial
+> machine, so fixing them carries no regression risk." **That is FALSE for A and F.**
+>
+> - **A** vanishes iff `r₂ == r₁` **per streamline**, not iff `φ == 0`. Real axial compressors
+>   contract the annulus, so U₁ ≠ U₂ away from the meanline. On NASA's own
+>   `examples/mattingly-axial-compressor/example9.2.py` the fix moves P0R by **+1.57% at the hub,
+>   −1.92% at the shroud.**
+> - **F** guards on `dx`, not `φ`. Any sloped endwall — axial or not — takes the buggy branch, and
+>   `compute_streamline_areas` is shared with `turbine_math.py` / `turbine_spool.py`, so **fixing
+>   it changes axial turbine results.**
+> - **I** (above) affects everything.
+>
+> **There is no free fix.** An upstream PR touching A, F or I must carry axial regression baselines.
+
+The library was never *visibly* wrong for its intended use, which is why these survived. The HECC
+work was the first attempt to drive it somewhere its assumptions do not hold.
 
 Note also that all six PDFs in `references/Compressor/` (Koch & Smith, Schobeiri, Banjac ×2,
 Miller, Schwenk) are **axial-cascade loss papers** — none is centrifugal.

@@ -14,7 +14,7 @@ different responses.
 
 | Category | Nature | Response |
 |---|---|---|
-| **A** — wrong equations / broken code | 8 defects, 7 in the library, 1 in the setup | ✅ **Fixed** (7 of 8; H remains at Slice 8) |
+| **A** — wrong equations / broken code | **9** defects (was 8; **I — non-idempotent `solve()`** added), 8 in the library, 1 in the setup | ⚠️ **AVOIDED, not fixed** — our module routes around them; upstream is untouched. H at Slice 8; I is new. |
 | **B** — wrong configuration | We are solving the wrong problem | 🔧 **Fix these. Highest value.** |
 | **C** — method limits | 1D cannot represent a 3D effect | 📋 Some are fixable. Some are not. Be honest about which. |
 | **D** — implementation debt | Known approximations we chose | 🔧 Pay before they bite |
@@ -104,7 +104,7 @@ demands it. The archive has HECC's measured clearance data.
 | | Effect | Fixable at meanline? |
 |---|---|---|
 | **C1 — jet/wake exit flow** | Real impeller exits are strongly non-uniform (low-momentum wake + clean jet). We assume mixed-out uniform. | ✅ **YES.** The **Japikse two-zone model** is a published meanline method for exactly this. Not implemented. **This is the biggest fixable item in category C.** |
-| **C2 — spanwise backsweep 32–42°** | We collapse it to a single −37.5°. | ⚠️ **Partly.** A mass-averaged effective angle is defensible; a true spanwise distribution is not representable in 1D. |
+| **C2 — spanwise backsweep 32–42°** | We collapse it to a single −37.5°. | ❌ **SUPERSEDED — see below. "Defensible" was wrong; −37.5° was never sourced.** |
 | **C3 — −29° TE blade lean** | Entirely unmodelled. | ❌ **No.** No meanline correlation exists. State it as a limit. |
 | **C4 — correlations fitted at ψ ≈ 0.6** | HECC runs at ψ = **0.81** — we are extrapolating. | ⚠️ **Partly.** Try Zhang 2021's set No. 2137 (brute-forced over 4608 combinations). It is a *cited alternative*, not tuning. |
 | **C5 — 1D vs 3D** | Secondary flows, shock structure. | ❌ **No.** This is what meanline *is*. |
@@ -112,6 +112,23 @@ demands it. The archive has HECC's measured clearance data.
 > **Calibration point:** HECC's own **3D CFD missed measured efficiency by 2.7 points.** If a full
 > RANS calculation misses by that much, a 1D meanline landing inside ±2 points would be
 > *suspiciously good*, and I would want to know why before believing it.
+
+### ⚠️ C2 SUPERSEDED — `backsweep_deg = -37.5` was an unsourced free knob
+
+The row above called the mass-averaged −37.5° "defensible". **It was not.** −37.5° is the midpoint
+of NASA's *prose* band (32–42°) and appears in **no** source. An overfitting audit showed that
+**ψ is a one-parameter family in backsweep**: slope **0.0066 per degree**, so NASA's own 10° band
+spans **Δψ = 0.069** against a validation gate half-width of **0.030**. The band is 2.3× wider than
+the gate. **The Slice-5 pass (ψ = 0.8132) existed only at that one unsourced value** — it was the
+knob doing the work, exactly like `blockage` and `Z_eff` before it.
+
+**Replacement:** blade metal angles are now **DERIVED from NASA's Appendix C blade coordinates**
+(NASA/CR-2014-218114/REV1) → `data/hecc/blade_angles.csv`. **Span-averaged TE angle: 32.95°.**
+
+**⚠️ UNRESOLVED:** the derived 32.95° sits ~5° from the middle of NASA's prose 32–42° band and at
+its very edge. **We do not know why.** Candidate explanations (blade-angle convention, hot vs cold,
+metal vs camber-line at TE) are untested. **This discrepancy is reported, not tuned away.** Do not
+pick a value inside the band because it validates better.
 
 ---
 

@@ -100,6 +100,19 @@ class Impeller:
     # LE thickness genuinely IS zero. A real blade has a finite (elliptical) nose; supply
     # it if known. Second-order next to the blade angle itself.
     le_blade_thickness: float = 0.0
+    # INDUCER THROAT AREA, m^2 -- the minimum passage between adjacent MAIN blades near
+    # the LE. Debt D5 closed: ImpellerChokeAungier used to stand A_th in as A1 (the LE
+    # annulus), which OVERSTATES the real throat by 53% and made the choke loss
+    # structurally inert -- the model could not choke at all, so its speedline stayed flat
+    # where NASA's collapses 20 efficiency points.
+    #
+    # HECC: 0.020525 m^2 (31.81 in^2), from NASA Appendix C by minimum-distance between
+    # adjacent blade surfaces (my_scripts/extract_hecc_throat_areas.py; cross-checked
+    # against the textbook o = pitch*cos(beta1b) - t_LE to within 1-6% at every span).
+    # 15 passages -- the SPLITTERS DO NOT BLOCK THIS THROAT (verified geometrically: the
+    # throat cut clears the splitter by 1.4-2.6 in at every span). Assuming "15+15=30"
+    # would halve the area and double-count blockage.
+    throat_area: Optional[float] = None
 
     @property
     def Z_eff(self) -> float:

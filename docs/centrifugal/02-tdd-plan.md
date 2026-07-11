@@ -156,6 +156,13 @@ def test_wiesner_slip_factor_for_hecc():
     assert WiesnerSlip().sigma(beta2b=-37.5, Z=15) == approx(0.866, abs=0.005)
 ```
 
+> ⚠️ **`-37.5` is unsourced** — the midpoint of NASA's *prose* 32–42° band, in no source. ψ is a
+> one-parameter family in backsweep (**0.0066/deg**; NASA's band spans **Δψ = 0.069** vs a gate
+> half-width of **0.030**). Blade metal angles are now **derived from NASA's Appendix C
+> coordinates** (`data/hecc/blade_angles.csv`, span-averaged TE **32.95°**); see `06-fix-plan.md`
+> § C2 SUPERSEDED. Keep −37.5 only as a *fixed numeric input to a σ unit test*, never as HECC's
+> geometry.
+
 **GREEN:** `SlipModel` protocol; Wiesner; slip as a **velocity deficit**
 (`Vθ2 = σ·U2 + Cm2·tan β2b`), not an additive angle.
 
@@ -193,11 +200,18 @@ a free knob that can absorb anything:
 | Z_eff | σ | ψ_euler | +parasitic ≈ |
 |---|---|---|---|
 | 15 (main only) | 0.866 | 0.738 | 0.79 |
-| 22.5 (length-weighted) | 0.899 | 0.771 | **0.81** ← hits the measured value exactly |
+| 22.5 (naive "half a splitter") | 0.899 | 0.771 | **0.81** ← would hit the measured value exactly |
 | 30 (main+splitter) | 0.918 | 0.790 | 0.83 |
 
-All three sound defensible and the middle one lands dead on NASA's measured ψ. **Z_eff must come
-from a CITED model, never from whichever value makes ψ land.**
+**Z_eff must come from a CITED model, never from whichever value makes ψ land.**
+
+> **CORRECTION — this doc (and the Slice-2 test) called `Z_eff = 22.5` a "documented trap". It is
+> not a trap the code ever fell into: 22.5 is never computed by anything.** The cited
+> length-weighted model actually returns **25.31** (with the old meridional-length proxy) and
+> **25.405** (with true meridional lengths integrated from NASA's Appendix C coordinates). 22.5 is
+> the arithmetic of "15 + 15/2", not the output of any model. Treat the row above as an
+> *illustration of the knob's range*, not as a value anything produced. Any text implying the code
+> computes or once computed 22.5 is wrong.
 
 **Proves:** defect C.
 
@@ -217,6 +231,16 @@ def test_internal_loss_destroys_pressure_without_changing_work():
 **GREEN:** `LossModel` protocol with `kind: Literal["internal","parasitic"]` and
 `delta_h() -> J/kg`. Adapt the existing OTAC classes — they already declare `LossType.Enthalpy`,
 which is exactly the right currency; upstream simply never consumed it.
+
+> **Two corrections to how defect D has been described:**
+> **(a)** Of the **16** dead OTAC models, **4 are PARASITIC** (`ImpellerDiscFrictionDaily`,
+> `ImpellerRecirculationOh`, `ImpellerRecirculationAungier`, `ImpellerLeakageAungier`). The
+> `kind` field is therefore **load-bearing, not decoration** — wiring all 16 into a single `Yp`
+> would violate rule 6 and is not a fix.
+> **(b)** The claim "`turbine_math.py:73-74` already handles the Enthalpy branch, mirror it" is
+> **FALSE**. Those lines are a docstring in a post-processing function that never calls the loss
+> function; the real dispatch is `turbine_spool.py:626-645`, and its currency is an efficiency or
+> a ΔT₀ in K — **not** Δh in J/kg (10³–10⁴). Mirroring it literally creates a **new** silent bug.
 
 **Proves:** defect D. The `check_loss_wiring.py` hook already flags the 16 dead models.
 

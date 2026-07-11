@@ -414,6 +414,22 @@ class VanedDiffuser:
     # it is estimated from the radial extent and the mean metal angle -- a fallback, since
     # the real chord IS tabulated and should be used.
     chord: Optional[float] = None
+    # VANED-DIFFUSER THROAT AREA, m^2 -- the minimum passage between adjacent MAIN vanes.
+    # THIS IS THE ELEMENT THAT CHOKES THE MACHINE. NASA's measured speedline chokes at
+    # 5.24 kg/s; the inducer throat (0.020525 m^2) cannot be responsible -- it rotates, so
+    # its capacity is set by relative-frame stagnation and is a hard, back-pressure-
+    # independent ceiling at 5.92 kg/s. The diffuser's capacity is NOT fixed: it scales
+    # with P02/sqrt(T02), and P02 collapses as the machine opens up. Evaluated at the P02
+    # that exists AT choke it passes 5.18 kg/s against 5.24 measured.
+    #
+    # HECC: 0.005983 m^2 (9.27 in^2), 20 passages, from NASA Appendix C by minimum-distance
+    # between adjacent vane surfaces (my_scripts/extract_hecc_throat_areas.py). The
+    # SPLITTERS DO NOT BLOCK IT: the main->main throat cut makes ZERO crossings of the
+    # splitter body (0.54 in clearance), and the two-piece cut through the splitter channels
+    # is LONGER (0.928 vs 0.829 in) -- the HECC diffuser splitters begin downstream of the
+    # throat. Assuming "20+20 = 40 passages" would HALVE the area and double the implied
+    # choke margin, in the direction that looks like plausible blockage and gets tuned around.
+    throat_area: Optional[float] = None
     name: str = "VanedDiffuser"
 
     @property
@@ -431,6 +447,39 @@ class VanedDiffuser:
             Cf=self.Cf,
             f_inc=self.f_inc,
         )
+
+    def _choke_loss(self, inlet: FlowState, mdot: float, fluid: Air) -> float:
+        """Aungier's choke-onset loss, applied to the DIFFUSER throat.
+
+            Δh_ch = V_in**2 * (0.05*x + x**7) / 2,   x = 10*(1.1 - A_th/A*_th),  x > 0
+
+        Same correlation and same published coefficients (0.05, the 7th power, the onset
+        scale 10, the threshold 1.1) as :class:`ImpellerChokeAungier` (Zhang et al. 2021
+        Eqs. (19)-(21), verified transcription of Aungier 2000) -- applied here, where the
+        machine ACTUALLY chokes, instead of only at the inducer.
+
+        ``A*_th`` is the standard 1-D critical (sonic) area for this mass flow at the
+        diffuser inlet stagnation state:
+
+            A*_th = mdot / (rho0 * a0) * [(gamma+1)/2] ** ((gamma+1)/(2*(gamma-1)))
+
+        The loss switches on when the available throat falls to ~1.1x the area the flow
+        needs to pass sonically, and rises as the 7th power thereafter -- which is what
+        turns a flat speedline into the observed collapse. Returns 0 (and does NOT raise)
+        when the throat is comfortably open: this is an onset loss, not a barrier.
+        """
+        if self.throat_area is None:
+            return 0.0  # no throat supplied -> inert, exactly as before (debt D5)
+        g = fluid.gamma
+        rho0 = inlet.P0 / (fluid.R * inlet.T0)
+        a0 = fluid.speed_of_sound(inlet.T0)
+        A_star = (mdot / (rho0 * a0)) * ((g + 1.0) / 2.0) ** ((g + 1.0) / (2.0 * (g - 1.0)))
+        x = 10.0 * (1.1 - self.throat_area / A_star)
+        if x <= 0.0:
+            return 0.0
+        # V SQUARED -- see ImpellerChokeAungier. The published transcription omits the
+        # square, which is dimensionally impossible (m/s, not J/kg).
+        return inlet.V**2 * (0.05 * x + x**7) / 2.0
 
     def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
         cas = self._cascade
@@ -461,7 +510,12 @@ class VanedDiffuser:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)  # warn once, after convergence
                 dh_load = cas.loading_loss(inlet, V4, Vt4, r_mean)
-            dh_total = dh_inc + cas.friction_loss(inlet, V4, d_h) + dh_load
+            dh_total = (
+                dh_inc
+                + cas.friction_loss(inlet, V4, d_h)
+                + dh_load
+                + self._choke_loss(inlet, mdot, fluid)
+            )
             T4 = T0 - V4 * V4 / (2.0 * fluid.cp)
             P0_new = inlet.P0 * math.exp(-(dh_total / T4) / fluid.R)
             P0_new = P0 + 0.5 * (P0_new - P0)  # under-relax: the Df feedback is stiff

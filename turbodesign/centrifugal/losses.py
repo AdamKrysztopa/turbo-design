@@ -130,6 +130,9 @@ class ImpellerLossState:
     # exactly the failure mode it used to have (see its docstring).
     beta1b_deg: Optional[float] = None
     t1: float = 0.0
+    # Inducer throat area, m^2 (Impeller.throat_area). None -> ImpellerChokeAungier falls
+    # back to the A_th := A1 stand-in, which is inert (debt D5).
+    A_th: Optional[float] = None
 
     @property
     def U1h(self) -> float:
@@ -640,9 +643,12 @@ class ImpellerChokeAungier:
         a0R1s = math.sqrt(gamma * R * T0R1s)
 
         A1 = state.mdot / (state.rho1 * Vm1)  # exact, from LE continuity
-        A_th = A1  # throat stand-in; see docstring
+        # The REAL throat, when the caller supplies it (Impeller.throat_area). The old
+        # A_th := A1 stand-in overstates the HECC inducer throat by 53% and makes this
+        # loss structurally inert -- the model could not choke (debt D5).
+        A_th = A1 if state.A_th is None else state.A_th
         beta_1xi = math.atan2(U1, Vm1)
-        Cr = math.sin(beta_1xi)  # = A1*sin(beta_1xi)/A_th, with A_th := A1
+        Cr = A1 * math.sin(beta_1xi) / A_th  # exact; reduces to sin(beta_1xi) iff A_th==A1
 
         bracket = (2.0 + (gamma - 1.0) * (U1s / a0) ** 2) / (gamma + 1.0)
         A_star_th = (
@@ -653,7 +659,17 @@ class ImpellerChokeAungier:
         if x <= 0.0:
             return 0.0
         W1xi = math.hypot(Vm1, U1)
-        dh = W1xi * (0.05 * x + x**7) / 2.0
+        # W1xi SQUARED. The transcription in research/notes 02 S2a (and the version this
+        # file shipped until the throat was wired) reads `W1xi * (...)/2`, which is
+        # DIMENSIONALLY IMPOSSIBLE: W is a velocity (m/s) and the bracket is
+        # dimensionless, so it returns m/s, not J/kg = m^2/s^2. Every other loss in this
+        # module is 1/2 * V^2. CLAUDE.md rule 1.
+        #
+        # It survived precisely because it was STRUCTURALLY ZERO (A_th := A1 -> x < 0
+        # always), so it never produced a number anyone could dimension-check -- the same
+        # way the upstream defects survived. Wiring the real throat made it produce 367
+        # J/kg where ~18,000 is needed at choke: 50x low, and dimensionally impossible.
+        dh = W1xi**2 * (0.05 * x + x**7) / 2.0
         return max(dh, 0.0)
 
 
