@@ -428,6 +428,14 @@ class Stage:
                 # None -> ImpellerLossState's own fallbacks (the corrected closure).
                 L_blade=self.impeller.l_blade_m,
                 L_meridional=self.impeller.l_main_m,
+                # slice S2 (docs/centrifugal/17-tdd-plan.md): the diffusion factor's
+                # OWN blade count/K_BL, sourced from Galvas (Eq. B59 + FORTRAN
+                # CONST1/SPLT branch) -- an INTEGER exit count (both blade rows reach
+                # the TE), NOT Z_eff. n_splitters == 0 -> Z_exit == n_blades == Z_eff
+                # and has_splitters == False, so an unsplittered impeller (Eckardt
+                # O/A) is bit-identical (ImpellerLossState.Z_exit's docstring).
+                Z_exit=float(self.impeller.n_blades + self.impeller.n_splitters),
+                has_splitters=self.impeller.n_splitters > 0,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,
@@ -569,6 +577,15 @@ class Stage:
                 # None -> ImpellerLossState's own fallbacks (the corrected closure).
                 L_blade=self.impeller.l_blade_m,
                 L_meridional=self.impeller.l_main_m,
+                # slice S2 (docs/centrifugal/17-tdd-plan.md): SAME reasoning as the
+                # internal-loss construction site above -- this is the SECOND of the
+                # two ImpellerLossState sites this slice must populate. Missing one
+                # would silently split blade-loading (uses the first site's state via
+                # the coupled trial) and recirculation (uses THIS state) onto two
+                # different D_f's, which is exactly the bug class this project keeps
+                # finding (Z_le landed on only one site once too).
+                Z_exit=float(self.impeller.n_blades + self.impeller.n_splitters),
+                has_splitters=self.impeller.n_splitters > 0,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,

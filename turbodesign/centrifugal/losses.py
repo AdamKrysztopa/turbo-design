@@ -182,6 +182,37 @@ class ImpellerLossState:
     L_blade: Optional[float] = None
     L_meridional: Optional[float] = None
 
+    # ---- slice S2 (docs/centrifugal/17-tdd-plan.md) -- the Galvas K_BL/Z fix ----
+    #
+    # Galvas, NASA TN D-7487 (1973), Eq. (B59) + p. 5-6: D_f's own K_BL is 0.75 for a
+    # "conventional" impeller and 0.6 "for impellers with splitters" (FORTRAN listing:
+    # ``CONST1=0.75; IF(SPLT.EQ.1) CONST1=0.6``), and his Z is an INTEGER blade count
+    # ("number of impeller blades at exit, Z3") -- never a splitter-weighted fraction.
+    # The shipped code used the unconditional 0.75 together with ``Z = Z_eff``
+    # (Aungier's FRACTIONAL, wetted-area-sense count) -- a hybrid that appears in no
+    # source (data/coefficients.md S3.1, "D_f prefactor" row).
+    #
+    # Both fields default to the OLD (pre-slice-S2) behaviour when not supplied, exactly
+    # like Z_le/A_th/L_blade above: a caller that never sets them keeps getting
+    # K_BL = 0.75 and Z = state.Z (fractional Z_eff) -- see :func:`_diffusion_factor`.
+    # ``Stage.solve`` sets both explicitly at BOTH ``ImpellerLossState`` construction
+    # sites (the internal-loss trial state and the parasitic-block state) -- missing
+    # one is the exact bug class this project keeps finding (Z_le, slice before this
+    # one).
+    #
+    # Z_exit: the INTEGER blade count actually present at the impeller EXIT
+    # (Impeller.n_blades + Impeller.n_splitters -- both blade rows reach the TE).
+    # None -> _diffusion_factor falls back to state.Z (Z_eff, fractional).
+    Z_exit: Optional[float] = None
+    # has_splitters: selects Galvas's K_BL branch (0.6 if True, 0.75 if False/None).
+    # For an UNSPLITTERED impeller (n_splitters == 0) this stays False and Z_exit
+    # equals n_blades, which already equals Z_eff -- so D_f is BIT-IDENTICAL to the
+    # pre-slice-S2 code on Eckardt rotors O/A (test_unsplittered_impeller_is_bit_identical,
+    # tests/unit/test_diffusion_factor_provenance.py). That bit-identity matters: Zhang
+    # et al. 2021 validated this loss set against Eckardt with K_BL = 0.75, and this
+    # slice must not silently change the physics being arbitrated against it.
+    has_splitters: bool = False
+
     @property
     def Z_inlet(self) -> float:
         """Blade count present AT THE LE. Main blades only -- splitters start downstream."""
@@ -389,25 +420,51 @@ def _camberline_length(state: ImpellerLossState) -> float:
 
 def _diffusion_factor(state: ImpellerLossState) -> float:
     """Coppage/Galvas impeller diffusion factor D_f (research notes 02 S4a; Galvas
-    NASA TN D-7487 (1973) "Blade loading loss"; Zhang et al. 2021 Eq. (26), verified).
-    Drives BOTH the Coppage blade-loading loss (S4a) and Oh's own recirculation loss
-    (S9b) -- research notes 01 S4.2's table caption: "Diffusion factor D_f (drives #4
-    and #9)". Computed once here, shared, rather than re-derived per class.
+    NASA TN D-7487 (1973) "Blade loading loss", Eq. (B59); Zhang et al. 2021 Eq. (26),
+    verified). Drives BOTH the Coppage blade-loading loss (S4a) and Oh's own
+    recirculation loss (S9b) -- research notes 01 S4.2's table caption: "Diffusion
+    factor D_f (drives #4 and #9)". Computed once here, shared, rather than re-derived
+    per class.
 
-        D_f = 1 - W2/W1s + (0.75*dh_Euler/U2^2) /
+        D_f = 1 - W2/W1s + (K_BL*dh_Euler/U2^2) /
               [ (W1s/W2) * ( (Z/pi)*(1-D1s/D2) + 2*D1s/D2 ) ]
 
     ``dh_Euler = U2*Vt2`` (no inlet swirl anywhere in this module's velocity
     triangles, matching ``turbodesign.centrifugal.solver.Stage.solve``).
+
+    ``K_BL`` and ``Z`` -- SOURCED, slice S2 (docs/centrifugal/17-tdd-plan.md;
+    data/coefficients.md S3.1). Galvas, Eq. (B59) + p. 5-6, verbatim:
+
+        "a value of 0.75 is used for K_BL for conventional impellers and a value of
+         0.6 is used for impellers with splitters ... A parametric study of
+         calculated diffusion factors with a variation in the number of blades
+         indicated that changing the constant to 0.6 would compensate for the
+         changing solidity near the exit."
+
+    and his FORTRAN listing: ``CONST1=0.75`` ... ``IF(SPLT.EQ.1) CONST1=0.6``, read
+    directly into ``DF=``. His own input list defines Z as "number of impeller blades
+    at exit, Z3" -- an INTEGER count. He *considered* varying Z to represent
+    splitters and REJECTED it in favour of the K_BL constant; nowhere in Galvas does
+    a fractional blade count appear inside D_f.
+
+    The code this replaces was a hybrid that appears in NO source: Coppage/Galvas's
+    D_f + the NO-SPLITTER constant 0.75, unconditionally, + Aungier's fractional
+    ``Z_eff`` (``state.Z``) from a DIFFERENT loss framework (wetted area / hydraulic
+    diameter -- ``Impeller.Z_eff``'s own docstring). ``state.Z_exit``/
+    ``state.has_splitters`` (``ImpellerLossState``, slice S2) select the sourced
+    (Z, K_BL) pair; both default to the OLD values (``state.Z``, 0.75) so a caller
+    that does not populate them is UNCHANGED -- see ``ImpellerLossState.Z_exit``'s
+    docstring for why that makes an unsplittered impeller (Eckardt O/A) bit-identical.
     """
     W2, W1s = state.W2, state.W1s
     U2, Vt2 = state.U2, state.Vt2
     D2, D1s = 2.0 * state.r2, 2.0 * state.r1s
-    Z = state.Z
+    Z = state.Z if state.Z_exit is None else state.Z_exit
+    K_BL = 0.6 if state.has_splitters else 0.75
 
     dh_euler = U2 * Vt2
     denom = (W1s / W2) * ((Z / math.pi) * (1.0 - D1s / D2) + 2.0 * D1s / D2)
-    return 1.0 - W2 / W1s + (0.75 * dh_euler / U2**2) / denom
+    return 1.0 - W2 / W1s + (K_BL * dh_euler / U2**2) / denom
 
 
 @dataclass(frozen=True)

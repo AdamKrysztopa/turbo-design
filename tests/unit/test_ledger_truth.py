@@ -44,14 +44,29 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # wide) was inflating Jansen skin friction (2580 -> 1160 J/kg) and MASKING ~1.5 points of
 # the true pressure-ratio gap. The missing internal loss is ~6-7 kJ/kg, not ~4.75.
 #
+# Slice S2 (docs/centrifugal/17-tdd-plan.md; data/coefficients.md S3.1) moves stage_PR AGAIN,
+# from 4.9930 (+6.58%) to 5.0040 (+6.82%) -- WORSE AGAIN, and pre-registered as such
+# (docs/centrifugal/15-experiments-prereg.md E4). ``_diffusion_factor``'s K_BL/Z were an
+# unsourced hybrid: Coppage/Galvas's D_f + the NO-SPLITTER constant 0.75, applied
+# unconditionally, + Aungier's FRACTIONAL Z_eff (25.4048) borrowed from a DIFFERENT loss
+# framework (wetted area / hydraulic diameter). Galvas himself (NASA TN D-7487 (1973), Eq.
+# B59 + FORTRAN ``CONST1=0.75; IF(SPLT.EQ.1) CONST1=0.6``) prescribes K_BL = 0.6 for a
+# SPLITTERED impeller and an INTEGER blade count at the exit (Z_exit = n_blades +
+# n_splitters = 30 for HECC's 15+15) -- never a fractional count. The sourced
+# (Z_exit=30, K_BL=0.6) pair lowers D_f (0.546 -> 0.529), which lowers the internal
+# blade-loading loss (3618.4 -> 3397.7 J/kg, raising PR) and lowers the parasitic
+# recirculation loss (12411.2 -> 11775.2 J/kg, lowering psi) -- psi and PR move in
+# OPPOSITE directions, the signature docs/PHYSICS-RULES.md rule 6 predicts for one D_f
+# driving one internal and one parasitic term.
+#
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S1 = 0.8291880538968849
-STAGE_PR_AFTER_S1 = 4.9929650360112445
-STAGE_ETA_POLY_REALGAS_AFTER_S1 = 0.8638996163090581
+PSI_AFTER_S2 = 0.8268483079164586
+STAGE_PR_AFTER_S2 = 5.003970060577394
+STAGE_ETA_POLY_REALGAS_AFTER_S2 = 0.8670183506487277
 
 
-def test_hecc_design_point_is_bit_identical_after_s1():
+def test_hecc_design_point_is_bit_identical_after_s2():
     with warnings.catch_warnings():
         # Same suppression as my_scripts/hecc_stage.py -- this fixture is deep in
         # ImpellerRecirculationOh's exponential-warning region by design (see
@@ -59,6 +74,6 @@ def test_hecc_design_point_is_bit_identical_after_s1():
         warnings.simplefilter("ignore")
         op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
-    assert op.psi == pytest.approx(PSI_AFTER_S1, rel=1e-12)
-    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S1, rel=1e-12)
-    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S1, rel=1e-12)
+    assert op.psi == pytest.approx(PSI_AFTER_S2, rel=1e-12)
+    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S2, rel=1e-12)
+    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S2, rel=1e-12)
