@@ -331,3 +331,46 @@ statement of the model's accuracy today is:
    the diffuser's actual Cp directly.
 
 Option 2 is the most tractable and is a genuine primary source, not a fit.
+
+---
+
+# THE SPEEDLINE — the model reproduces a point, not a machine
+
+NASA's measured 100% speedline (`data/hecc/map_vaned.csv`, 20 points) against the model:
+
+| mdot | PR model | PR NASA | η model | η NASA |
+|---|---|---|---|---|
+| 4.700 | 4.908 | 4.824 | 0.8575 | 0.8608 |
+| 4.927 | 4.865 | 4.685 | 0.8706 | 0.8553 |
+| 5.100 | 4.831 | 4.513 | 0.8787 | 0.8396 |
+| 5.200 | 4.810 | 4.204 | 0.8828 | 0.8050 |
+| 5.300 | 4.789 | 3.900 | 0.8864 | 0.7627 |
+
+**NASA's efficiency collapses 20 points toward choke. The model's RISES.** NASA's PR falls
+off a cliff (4.82 → 3.90). The model's drifts down 3%. The model peaks at 5.5 kg/s — past
+the flow at which the real machine has already choked.
+
+**The model reproduces a design point. It does not reproduce a machine.** A design point
+was never going to reveal this; only the map could.
+
+## Both causes are already-named defects, now quantified
+
+1. **No throat station — the model CANNOT CHOKE.** (Debt D5: `A_th ≈ A1`.) NASA chokes at
+   5.24 kg/s; the model runs happily past 5.5. This is why PR does not collapse and why η
+   keeps climbing. **This is the single thing standing between us and a map.**
+
+   The throat that matters is almost certainly the **vaned-diffuser throat**, not the
+   inducer: at 5.2 kg/s the diffuser inlet is already at M ≈ 0.9 and the vanes are the
+   narrowest passage. Its area is computable from the Appendix C vane coordinates (the
+   minimum passage between adjacent vanes at the LE) — sourced geometry, like everything
+   else here.
+
+2. **The incidence minimum is misplaced by +22% in mass flow** — the open ~5° blade-angle
+   question. That is why η peaks at the wrong flow rather than near 4.7 kg/s.
+
+## What this means for the validation claim
+
+The design-point agreement (0.3% / 3.8% / 1.7% on ψ/PR/η) is **necessary but nowhere near
+sufficient**, and this table is the proof. Any claim that the model is "validated against
+HECC" on the strength of the design point would be false. Report the design point WITH the
+speedline, always, or the reader is being misled.
