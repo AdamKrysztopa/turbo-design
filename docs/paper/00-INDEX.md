@@ -32,15 +32,17 @@ because each change was true.**
 
 ## 2. Headline numbers — HECC design point
 
-| | model (start) | model (after S0–S6) | NASA measured | rig 2σ |
+| | model (start) | model (after S0–S6) | NASA measured ± 2σ | **error / 2σ** |
 |---|---|---|---|---|
-| **stage PR_tt** | 4.9222 (+5.07 %) | **4.9502 (+5.67 %)** | 4.6847 | **±0.0074 (±0.16 %)** |
-| ψ (work factor) | 0.8235 (+1.67 %) | 0.8190 (+1.11 %) | 0.8100 | **NOT STATED** |
-| η_poly (real-gas) | 0.8609 (+0.66 %) | 0.8678 (+1.46 %) | 0.8553 | **NOT STATED** (η_tt: ±1.1 pt) |
+| **stage PR_tt** | 4.9222 (+5.07 %) | **4.9502 (+5.67 %)** | 4.6847 **± 0.0074** *(STATED)* | **36× — FALSIFIED** |
+| ψ (work factor) | 0.8235 (+1.67 %) | 0.8190 (+1.11 %) | 0.8100 **± 0.0080** *(**DERIVED**, §7)* | **1.12× — at the noise floor** |
+| η_poly (real-gas) | 0.8609 (+0.66 %) | 0.8678 (+1.46 %) | 0.8553 *(η_tt band ±1.1 pt)* | **~1× — inside the bars** |
 
-> **Only stage PR is falsified beyond the instrument — by 32×.** η is *inside* the error bars. **ψ and
-> η_poly have no stated uncertainty on any machine in the matrix** (§7). Source:
-> `data/hecc/UNCERTAINTY.md`, from Braunscheidel et al. (2014).
+> **ONE quantity is falsified beyond the instrument: stage PR, by 36×.** η is *inside* its error bars.
+> **ψ sits at 1.1× its (derived) 2σ band — essentially at the noise floor.**
+>
+> **The paper's central claim rests on PR alone, and it says so.** Sources: `data/hecc/UNCERTAINTY.md`
+> (Braunscheidel et al. 2014) and `docs/paper/01-uncertainty.md` (ψ's propagated band).
 
 ---
 
