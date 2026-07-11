@@ -46,6 +46,10 @@ from turbodesign.centrifugal import (
 R2 = 0.21581
 RPM = 21789.0
 MDOT = 4.9269
+# Inducer blade metal angle at the RMS streamline, from NASA's Appendix C blade
+# coordinates (data/hecc/blade_angles.csv). Item 5e -- this is what makes
+# ImpellerIncidenceConrad non-zero, and therefore what this file is checking.
+BETA1B_RMS = 45.46
 
 
 @pytest.fixture(scope="module")
@@ -63,6 +67,7 @@ def op(data_dir):
             r_te=R2,
             splitter_le_r=0.0675,
             tip_clearance=0.000305,
+            inducer_blade_angle_deg=BETA1B_RMS,
         ),
         diffuser=None,
         slip=WiesnerSlip(),

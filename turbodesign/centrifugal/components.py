@@ -75,6 +75,31 @@ class Impeller:
     # the true meridional lengths above are supplied, this is not consulted. HECC hub LE:
     # 0.040485 m (1.5939 in), NASA Appendix C Table C.3.
     r_le_hint: Optional[float] = None
+    # Inducer BLADE METAL ANGLE at the RMS inlet streamline, degrees from meridional,
+    # positive in the same sense as the LE relative flow angle atan2(U1, Vm1).
+    #
+    # This is the field whose ABSENCE made the incidence loss structurally zero. With no
+    # blade angle to compare the flow against, ImpellerIncidenceConrad had to define
+    # beta_opt := beta_flow, which makes W* == 0 identically -- a loss that returns
+    # EXACTLY 0.0 at every operating point, forever. That is the same silent-zero defect
+    # (CLAUDE.md defect D) this module exists to avoid, and it means efficiency cannot
+    # roll over on a speedline: incidence IS the surge-side rollover.
+    #
+    # It is NOT tabulated by NASA (Table 2 gives only LEAN angles, a different quantity)
+    # but it IS derivable from NASA's own blade coordinates -- see
+    # my_scripts/extract_hecc_blade_angles.py and data/hecc/blade_angles.csv. HECC at the
+    # RMS streamline (60.8% span): 45.46 deg.
+    #
+    # Evaluate it at the RMS streamline, because that is where the loss state's U1/Vm1
+    # live. A spanwise distribution is not representable in a 1-D meanline model.
+    inducer_blade_angle_deg: Optional[float] = None
+    # LE blade TANGENTIAL thickness, m -- the ``t_1xi`` of Conrad's blockage-corrected
+    # optimum-incidence angle. Default 0.0 collapses the blockage correction to the
+    # identity (beta_opt == beta1b), which is the correct BOUNDARY CASE, not a fudge: in
+    # NASA's tabulated sections the two blade surfaces meet at the LE, so the tabulated
+    # LE thickness genuinely IS zero. A real blade has a finite (elliptical) nose; supply
+    # it if known. Second-order next to the blade angle itself.
+    le_blade_thickness: float = 0.0
 
     @property
     def Z_eff(self) -> float:

@@ -123,6 +123,14 @@ class ImpellerLossState:
     T2: float  # static temperature
     rho2: Optional[float] = None  # None until the internal-loss pressure solve resolves it
 
+    # Inducer blade metal angle at the RMS streamline, deg from meridional, and the LE
+    # tangential blade thickness (Impeller.inducer_blade_angle_deg / .le_blade_thickness).
+    # ``beta1b_deg`` is None when the caller's Impeller does not carry one --
+    # ImpellerIncidenceConrad then RAISES rather than silently returning zero, which is
+    # exactly the failure mode it used to have (see its docstring).
+    beta1b_deg: Optional[float] = None
+    t1: float = 0.0
+
     @property
     def U1h(self) -> float:
         """Hub blade speed at the LE, omega*r1h -- exact, from geometry+omega."""
@@ -368,32 +376,61 @@ class ImpellerIncidenceConrad:
     of the published 0.5-0.7 range -- selected by Oh 1997 and by Zhang's best sets
     1759/2042/2137.
 
-    **A structural finding, not a tuned zero.** This module carries no independent
-    inducer blade-metal-angle field (``Impeller`` has none) and no LE blade-thickness
-    field -- it already assumes shockless entry at the impeller LE for the skin-
-    friction hydraulic diameter (:class:`ImpellerSkinFrictionJansen`'s docstring:
-    "the LE relative-flow angles stand in for [blade angles] exactly -- not an extra
-    approximation on top of the model's own assumptions, the SAME one"). Applying
-    that SAME, already-established stand-in here (``beta_tilde_1xi := beta_1xi``,
-    ``t_1xi := 0``, since neither is a field this module carries) makes
-    ``beta_opt == beta_1xi`` identically, so ``W* = 0`` and this loss evaluates to
-    EXACTLY ZERO at every operating point this slice tests -- reported here, not
-    hidden by returning a literal ``0.0``. This is not merely an artefact of the
-    missing field either: real inducers are twisted precisely so the blade matches
-    the local relative-flow angle at the design point, so a near-zero incidence loss
-    AT a design point (every test in this slice) is the textbook-expected result. It
-    stops being a good approximation the moment this model is swept OFF-DESIGN
-    (slices 9-11) without also giving the impeller an independent inlet blade angle
-    -- flagged for that slice, not resolved here.
+    **RESURRECTED (item 5e).** This model used to be structurally dead. With no inducer
+    blade-metal-angle field on ``Impeller``, it had to define ``beta_tilde_1xi :=
+    beta_1xi`` -- the blade angle set equal to the FLOW angle -- which makes
+    ``beta_opt == beta_1xi`` identically, ``W* == 0``, and the loss EXACTLY ZERO at
+    every operating point, forever. Its ``f_inc`` was a phantom parameter. That is the
+    same silent-zero defect (``CLAUDE.md`` defect D; upstream's ``LossType.Enthalpy ->
+    Yp = 0``) that this module was written to avoid, reproduced inside it.
+
+    The defence at the time was that a real inducer is twisted so the blade matches the
+    flow at design, so a near-zero incidence loss AT a design point is expected. True --
+    but it made the loss zero at EVERY point, including off-design, and incidence is
+    precisely what makes efficiency roll over on a speedline. A model that cannot be
+    wrong cannot be evidence.
+
+    ``beta_1b`` is now supplied (``Impeller.inducer_blade_angle_deg``). It is not
+    tabulated by NASA -- Table 2 gives only LEAN angles -- but it is DERIVABLE from
+    NASA's own Appendix C blade coordinates: see ``my_scripts/extract_hecc_blade_angles.py``
+    and ``data/hecc/blade_angles.csv`` (HECC, RMS streamline: 45.46 deg).
+
+    If no blade angle is supplied this now RAISES. It does not fall back to the
+    flow-angle stand-in, because that fallback is indistinguishable from "no loss" and
+    a loss model that cannot affect the answer is worse than one that errors.
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
     f_inc: float = 0.6  # Zhang 2021 Eq. (13); Oh 1997's / Zhang's best-sets choice
 
     def delta_h(self, state: ImpellerLossState) -> float:
+        if state.beta1b_deg is None:
+            raise ValueError(
+                "ImpellerIncidenceConrad needs an inducer blade metal angle "
+                "(Impeller.inducer_blade_angle_deg). Without it, beta_opt collapses to "
+                "the flow angle, W* == 0, and this loss is identically zero at every "
+                "operating point -- a dead model that the tests would certify as present "
+                "(CLAUDE.md defect D). Derive it from the blade coordinates: see "
+                "my_scripts/extract_hecc_blade_angles.py."
+            )
         Vm1, U1 = state.Vm1, state.U1
-        beta_1xi = math.atan2(U1, Vm1)  # shockless-entry stand-in; see docstring
-        beta_opt = beta_1xi  # t_1xi absent -> blockage correction collapses to identity
+        beta_1xi = math.atan2(U1, Vm1)  # LE relative FLOW angle, from meridional
+        beta_1b = math.radians(state.beta1b_deg)  # LE relative BLADE angle -- independent
+
+        # Galvas/Stanitz blockage-corrected optimum-incidence angle. The blades block part
+        # of the inlet circumference, so the flow that enters cleanly is turned slightly
+        # more than the metal angle. With t1 = 0 this collapses to beta_opt == beta_1b --
+        # the correct boundary case (NASA's tabulated sections meet at a point at the LE),
+        # not a fudge.
+        D_1xi = 2.0 * math.hypot(state.r1h, state.r1s) / math.sqrt(2.0)  # RMS diameter
+        blocked = math.pi * D_1xi - state.Z * state.t1
+        if blocked <= 0.0:
+            raise ValueError(
+                f"inlet blade blockage exceeds the full circumference: Z*t1 = "
+                f"{state.Z * state.t1:.4f} m >= pi*D_1xi = {math.pi * D_1xi:.4f} m"
+            )
+        beta_opt = math.atan((math.pi * D_1xi / blocked) * math.tan(beta_1b))
+
         W1xi = math.hypot(Vm1, U1)
         W_star = W1xi * math.sin(abs(beta_opt - beta_1xi))
         dh = self.f_inc * 0.5 * W_star**2

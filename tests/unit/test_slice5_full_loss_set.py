@@ -64,6 +64,13 @@ BACKSWEEP_FROM_GEOMETRY = -32.95
 L_MAIN_M = 0.209875  # 8.2628 in, span-averaged
 L_SPLITTER_M = 0.145580  # 5.7315 in, span-averaged
 
+# Inducer BLADE metal angle at the RMS inlet streamline (60.8% span), same source. This
+# is the field whose absence made ImpellerIncidenceConrad return EXACTLY ZERO at every
+# operating point -- with no blade angle, beta_opt had to be defined as the flow angle,
+# so W* == 0 identically. Item 5e. Not tabulated by NASA (Table 2 gives only LEAN
+# angles); derived from the blade coordinates.
+BETA1B_RMS = 45.46
+
 
 @pytest.fixture(scope="module")
 def path(data_dir):
@@ -85,6 +92,7 @@ def op(path):
             r_te=R2,
             splitter_le_r=0.0675,
             tip_clearance=0.000305,  # 0.012 in, NASA Table 1
+            inducer_blade_angle_deg=BETA1B_RMS,
             l_main_m=L_MAIN_M,
             l_splitter_m=L_SPLITTER_M,
         ),
@@ -218,6 +226,9 @@ def test_pressure_ratio_responds_to_backsweep(path):
                     r_te=R2,
                     splitter_le_r=0.0675,
                     tip_clearance=0.000305,
+                    inducer_blade_angle_deg=BETA1B_RMS,
+                    l_main_m=L_MAIN_M,
+                    l_splitter_m=L_SPLITTER_M,
                 ),
                 diffuser=None,
                 slip=WiesnerSlip(),
