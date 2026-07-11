@@ -1,143 +1,166 @@
 # Status Report — Centrifugal Compressor Support
 
 **Date:** 2026-07-11
-**Branch:** `feat/nasa-hecc`
-**Tests:** 39 green (Slice 2 in flight)
+**Branch:** `feat/nasa-hecc` (16 commits ahead of origin)
+**Tests:** **136 green**
+**Upstream `turbodesign/`:** **untouched — zero lines changed**
+
+---
+
+## ⚠️ Read this first: "avoided" is not "fixed"
+
+**Zero lines of NASA's `turbodesign/` have been modified.** `compressor_math.py:246` still reads:
+
+```python
+P0R_local = upstream.P0R - row.Yp * (upstream.P0R - upstream.P)
+```
+
+— the defect, in place, exactly as written.
+
+We **avoid** all eight defects by construction in a new `turbodesign/centrifugal/` module that
+routes around `compressor_math.py` entirely. **The upstream fixes are not written yet** (they are
+PR 1 in `05-upstream-pr-plan.md`).
+
+> **Never tell NASA these are "fixed."** They can open the file and see otherwise. The correct
+> claim is: *diagnosed, demonstrated by a working module, fixes proposed.*
 
 ---
 
 ## 1. The headline
 
-The HECC model was failing because of **eight defects in the upstream library**, not because of
-loss tuning, geometry precision, or streamline count. Five are now closed, in a new module, with
-the upstream axial code untouched.
+The HECC model was failing because of **eight defects in the library** — not loss tuning, not
+geometry precision, not streamline count. All eight are **invisible on an axial machine**. The
+library was never wrong for its intended use; this was the first attempt to drive it somewhere its
+assumptions do not hold.
 
-| | HECC model, before | Now (Slice 1, no losses yet) | NASA measured |
+| | Before | Now | NASA measured |
 |---|---|---|---|
 | P0R₂,is / P0R₁ | **1.000** ← the bug | **2.793** | — |
-| Impeller PR | ~1.90 | **6.817** | — |
-| Stage PR | 2.99 | *(needs losses)* | **4.685** |
-| η_poly | 55.1% | *(needs losses)* | **85.5%** |
-| Work factor ψ | 0.955 | 0.872 (no slip yet) | **0.81** |
-| Entropy, lossless | — | **−3.6e-14** | 0 |
+| Impeller PR (lossless) | ~1.90 | **6.817** | — |
+| Work factor ψ | **0.955** | **0.8132** | **0.81** ✅ |
+| η_poly (impeller) | 55.1% | 0.9106 | *(stage: 85.5%)* |
+| Stage PR | 2.99 | *(needs diffuser — Slice 7)* | 4.685 |
+| Entropy, lossless | — | −3.6e-14 | 0 |
 
 ---
 
-## 2. What was actually wrong
+## 2. The eight defects
 
-All eight defects share one property: **they are invisible on an axial machine.** The library was
-never wrong for its intended use. The HECC work was the first attempt to drive it somewhere its
-assumptions do not hold.
+| | Defect | Our module | Upstream |
+|---|---|---|---|
+| **A** | `P0R₂,ideal = P0R₁` (`compressor_math.py:246`) — true only when U₁=U₂. Discards a **2.79× pressure term**. THE 54% efficiency hole. | ✅ Avoided | 🔴 **still broken** |
+| **B** | Impeller exit b₂ = 0 (hub/shroud forced to same x). Exit area **129× too small**. *(a setup error, not a library bug)* | ✅ Avoided | n/a |
+| **C** | **No slip factor exists anywhere.** ψ = 0.955 vs 0.81. | ✅ Avoided | 🔴 **absent** |
+| **D** | All **16** OTAC centrifugal loss models declare `LossType.Enthalpy`, silently dropped to `Yp = 0` — a loss-free impeller, no error, no warning. | ✅ Avoided | 🔴 **still broken** |
+| **E** | `Vr = W·sin(φ)` should be `Vm·sin(φ)`. Zero error at φ=0; catastrophic at φ=90°. | ✅ Avoided | 🔴 **still broken** |
+| **F** | Band-area formula adds **m³ to m²**; negative area on a decreasing-x cut. | ✅ Avoided | 🔴 **still broken** |
+| **G** | Exit Mach capped at 1.0 — transonic impeller inexpressible. | ✅ Avoided (M₂=1.080 solves) | 🔴 **still broken** |
+| **H** | Outlet BC inert — 450 kPa and 480 kPa gave **bit-identical** PR. | ⬜ Slice 8 | 🔴 **still broken** |
 
-| | Defect | Status |
-|---|---|---|
-| **A** | `P0R₂,ideal = P0R₁` (`compressor_math.py:246`) — true only when U₁=U₂. Discards a **2.79× pressure term**. THE 54% efficiency hole. | ✅ Closed |
-| **B** | Impeller exit b₂ = 0 — hub/shroud forced to the same x. Exit area **129× too small**. | ✅ Closed |
-| **E** | `Vr = W·sin(φ)` should be `Vm·sin(φ)`. Zero error at φ=0; catastrophic at φ=90°. | ✅ Closed |
-| **F** | Band-area formula adds **m³ to m²**. Negative area on a decreasing-x cut. | ✅ Closed |
-| **G** | Exit Mach capped at 1.0 — a transonic impeller was inexpressible. | ✅ Closed (M₂=1.080 now solves) |
-| **C** | **No slip factor exists anywhere.** ψ = 0.955 vs 0.81. | 🟡 Slice 2, in flight |
-| **D** | All **16** OTAC centrifugal loss models declare `LossType.Enthalpy`, which the compressor solver silently drops to `Yp = 0` — a loss-free impeller, no error, no warning. | ⬜ Slice 3 |
-| **H** | Outlet BC is inert. 450 kPa and 480 kPa gave **bit-identical** PR. | ⬜ Slice 8 |
+### Three prior conclusions, refuted
 
-### Three prior conclusions that were refuted
-
-- ❌ *"Geometry is 90% of the problem"* — it was ~3%, sitting next to a 54% hole.
-- ❌ *"Single streamline underestimates PR by 30–35%"* — **not a real effect.** Unsourced;
-  reverse-engineered to close the gap. The entire prior recovery plan rested on it.
-- ❌ *"Hub and shroud MUST be at the same x"* — **inverted.** That is what set b₂ = 0. NASA's own
-  coordinates put them at the **same radius, separated in x by exactly b₂**.
+- ❌ *"Geometry is 90% of the problem"* — it was ~3%, sitting beside a 54% hole.
+- ❌ *"Single streamline underestimates PR by 30–35%"* — **not a real effect.** Unsourced; the
+  entire prior recovery plan rested on it.
+- ❌ *"Hub and shroud MUST be at the same x"* — **inverted.** That is what set b₂ = 0.
 
 ---
 
 ## 3. Independent confirmation
 
-**The b₂ stop-gate cleared against NASA's own published coordinates:**
-
-| | |
-|---|---|
-| Hub crosses r₂ = 215.81 mm at | x = 133.73 mm |
-| Shroud crosses r₂ at | x = 118.19 mm |
-| **Separation in x** | **15.540 mm** |
-| NASA's published b₂ | **15.47 mm** |
-| **Error** | **+0.07 mm (0.45%)** |
-
-Confirmed by two independent methods (interpolation, and cross-check against the impeller-blade
-coordinate table). The diagnosis holds at the source.
+**Stop-gate cleared against NASA's own coordinates:** hub and shroud cross r₂ = 215.81 mm at
+x = 133.73 and 118.19 mm — **separated in x by 15.540 mm** against a published b₂ of **15.47 mm**.
+**Error: +0.07 mm (0.45%).** Two independent methods agreed.
 
 **A frozen oracle** (independent meanline calc, not using `turbodesign`) reaches PR 4.14 /
 η_poly 83.2% / ψ 0.751 with *un-tuned* losses, where `turbodesign` returns 2.99 / 55.1% / 0.955.
-The physics closes; the library was broken.
 
 ---
 
-## 4. Validation data — all real, nothing invented
+## 4. Slices
 
-| | Status |
-|---|---|
-| HECC geometry | ✅ 350 hub + 310 shroud pts (NASA Appendix C) |
-| HECC measured design point | ✅ PR 4.685, η_tt 82.17%, η_poly 85.53% |
-| HECC measured 100% Nc | ✅ 20 tabulated pts |
-| **HECC map, all 7 speeds** | ✅ **121 pts, vector-digitized, cross-validated to RMS 0.0007 (0.019% of full scale)** |
-| CC3 geometry + speedline | ✅ (hub radius & inducer angle **derived**, cross-checked, flagged) |
-| SRV2 geometry + 3 speeds | ✅ (raster, ±2%, PR only) |
-| Eckardt | ❌ Unobtainable — slip gate deleted and **replaced** |
-
-### Traps avoided
-- HECC's 85–105% Nc tables are **CFD, not measured**, and over-predict (PR 4.83/η 86% vs measured
-  4.68/82.2%). Calibrating to them would have tuned the code to someone else's error.
-- HECC's **vaneless config was never physically tested** — it is a recommendation for future work.
-- CC3's rig runs a **suppressed inlet at 85,360 Pa**, not 101,325.
-- The digitizer excluded the "Design Intent" marker, distinguished adiabatic from polytropic
-  symbols (and *proved* it), and rejected SRV2 Figs. 14/15 as **CFD-vs-CFD**.
+| # | Slice | Status |
+|---|---|---|
+| 0 | Ground truth (5 rigs) | ✅ |
+| 1 | Rothalpy-consistent impeller | ✅ |
+| 2 | Slip (Wiesner/Stanitz/Busemann/Qiu) | ✅ |
+| 3+4 | Internal/parasitic split | ✅ |
+| 5 | Full Oh 1997 + Aungier loss set | ✅ **ψ = 0.8132 vs 0.81, zero tuning** |
+| **5a** | **B1 — Reynolds / real test condition** | 🔴 queued |
+| **5c** | **C1 — Japikse two-zone (jet/wake)** | 🔴 queued |
+| **5e** | **Incidence loss is structurally dead** | 🔴 **blocks the map** |
+| 5d | As-Manufactured geom + impeller-alone | 🔒 archive |
+| 6–7 | Vaneless space → vaned diffuser + EGV | ⬜ ⛔ **GATE** |
+| 8–12 | Solver, map, close-out, upstream PR | ⬜ |
 
 ---
 
-## 5. The recurring risk: free knobs
+## 5. What is NOT proven — read before quoting any number
 
-Twice now, a plausible-looking free parameter has appeared that could silently absorb a real
-error and make the model look calibrated while being wrong.
+**ψ = 0.8132 passes, but the pass is fragile.**
 
-**`blockage = 0.05`** — justified by citing an exit area that already contained the 5%
-(circular). The tests could not see it: blockage 0.00/0.05/0.08 → PR 6.817/6.734/6.679, **all
-passing**. Slip would have absorbed the error. **Killed: set to 0.0.**
+- **89.5% of all parasitic work is one correlation** — Oh's recirculation, a `sinh(α₂)³` form that
+  grows *exponentially* with exit swirl angle. **Drop it and ψ = 0.7693 — a clear fail.** This is
+  also the exact model upstream's OTAC got wrong (double `np.radians`, zeroing it).
+- **Incidence loss is structurally zero — always.** No inducer blade-metal-angle field exists, so
+  Conrad's term collapses to 0 even off-design. **Incidence loss is what makes efficiency roll over
+  on a speedline.** Slices 9–11 cannot produce a correct map until this is fixed. *This is defect D
+  reborn in our own code.*
+- **PR and η cannot be judged yet.** HECC's measured PR = 4.685 is a **stage** value (Station 1 →
+  EGV exit); we have no diffuser until Slices 6–7. The gate is at **Slice 7**, not 5.
 
-**`Z_eff`** (splitter-effective blade count) — HECC has 15 main + 15 splitter:
+**Honest framing:** *the physics is closing.* It is **not** *validated*.
 
-| Z_eff | σ | ψ_euler | +parasitic |
+---
+
+## 6. Two corrections to earlier reporting
+
+**HECC's vaneless config WAS tested.** I previously reported it was never run (Medic's 2017 report
+lists it as future work). The **HECC Data Archive** (Harrison TM §7, published 2023–24) contains a
+full vaneless dataset — experimental data, impeller-exit surveys, tip clearance — and states *"the
+impeller is unchanged."* **⇒ the impeller CAN be validated alone**, which removes the biggest known
+weakness of the Slice 7 gate.
+
+**We are comparing two different machines.** All HECC experimental data is **As-Manufactured**; we
+use **Design-Intent**. Robles Vega et al. found the differences (splitter LE metal angle, exit
+radius, blade thickness) *"too large to be hot-to-cold transformation error."*
+
+Both fixes live in the **locked** HECC Data Archive → `08-email-nasa-hecc-archive.md`.
+
+---
+
+## 7. Measurement uncertainty (extracted — Braunscheidel 2014, Table 5)
+
+| Quantity | Rig uncertainty | Our band | Ratio |
 |---|---|---|---|
-| 15 | 0.866 | 0.738 | 0.79 |
-| **22.5** | 0.899 | 0.771 | **0.81** ← lands *exactly* on the measured value |
-| 30 | 0.918 | 0.790 | 0.83 |
+| **PR_tt** | **±0.0074** (±0.16%) | ±0.15 | **20× looser** |
+| **η_tt** | **±1.1 pts** (2σ) | ±2 pts | 1.8× — well matched |
+| η_poly | **not stated** | ±2 pts | no traceable floor |
+| ψ | **not stated** | ±0.03 | no traceable floor |
 
-All defensible; the middle hits NASA dead on. **Z_eff must come from a cited model, never from
-whichever value makes ψ land.** This is now an explicit constraint in the Slice 2 spec.
-
-> **This is the main way the project could still fool itself.** Watch every remaining slice for it.
+**The rig resolves PR 20× tighter than we validate to — so a PR miss is a real model miss, not
+measurement noise.** There is nowhere to hide. The η_poly and ψ gaps are **flagged, not filled**.
 
 ---
 
-## 6. Open items
+## 8. The recurring risk: free knobs
 
-| | Impact |
+Three times now a plausible free parameter has appeared that could silently absorb a real error:
+
+| | Knob | Fate |
+|---|---|---|
+| 1 | `blockage = 0.05` — justified by citing an area that already contained the 5% (circular). Tests could not see it: 0.00/0.05/0.08 → PR 6.82/6.73/6.68, **all passing**. | **Killed → 0.0** |
+| 2 | `Z_eff` — 22.5 lands ψ *exactly* on the measured 0.81. The **cited** model gives 25.31. | **Cited model used** |
+| 3 | Oh recirculation — now carries 89.5% of parasitic work | ⚠️ **live risk** |
+
+> **This is the main way the project could still fool itself.**
+
+---
+
+## 9. Open decisions
+
+| | |
 |---|---|
-| **HECC measurement uncertainties not extracted** | 🔴 The Tier-C bands (PR ±0.15, η ±2 pts) are **engineering judgement, not traceable to the rig.** You cannot validate tighter than the instrument measures. Load-bearing at the Slice 5 gate. |
-| Only **Design-Intent Hot** coordinates exist | ⚠️ We validate *measured* data against *design-intent* geometry — conflates two error sources. Standing caveat on every HECC result. |
-| HECC has **no vaneless config** | ⚠️ The impeller cannot be validated *alone*. A Slice 5 pass could in principle be two errors cancelling. Mitigate by checking intermediate stations, not just stage PR. |
-| HECC Data Archive (spanwise surveys) | ⬜ Locked (403). Not needed for slices 1–11. Worth an email to NASA *only if* the gate passes. |
-
----
-
-## 7. What happens next
-
-**Slices 3 → 4 → 5 run autonomously. Then I stop.**
-
-At the gate, the question is binary: **does the fixed physics reproduce HECC's measured
-performance?** — PR 4.685 ±0.15, η_poly 85.5% ±2 pts, ψ 0.81 ±0.03, **all three simultaneously**.
-
-- **Pass** → diagnosis confirmed end-to-end. Slices 6–12 become extension, not discovery.
-- **Fail** → stop and re-diagnose. Do **not** reach for coefficients.
-
-**HECC is expected to be hard.** Its work factor (0.81) sits outside the range the published
-slip/loss correlations were fitted to, and **its own design CFD missed measured efficiency by
-2.7 points.** A miss may be a physics-regime finding, not a bug.
+| **Send the NASA email** | `08-email-nasa-hecc-archive.md`. ⚠️ **Verify the contact is current** — the TM is from Dec 2024 and people move. Consider cc'ing Paht Juangphanich (he maintains the repo and the defect is his code) or the co-authors still at GRC. |
+| **Launch the machine-database hunt** | Gating item for the transfer-function idea (`07-calibration-research-plan.md`). 3 usable machines today; needs 10–15. |
+| **Fix 5e (incidence) before the map** | Not optional if slices 9–11 are to mean anything. |
