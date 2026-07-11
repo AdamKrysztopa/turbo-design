@@ -164,3 +164,5 @@ python.td3/references/~$TD2 Solution Procedure.pptx
 ~$*.xlsx
 examples/EEE-HPT/convergence.png
 /examples/EEE-HPT/csv
+# Local research scratch (ignored)
+research/

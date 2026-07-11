@@ -30,9 +30,21 @@ Reference Targets Used in Script
 
 The HECC script currently tracks these reference design values:
 
-- Mass flow: 4.54 kg/s
+- Mass flow: 4.95 kg/s (10.85 lbm/s inlet corrected)
 - Total pressure ratio (tt): 4.68
 - Polytropic efficiency: 85.5%
+- Isentropic efficiency: 82.2%
+- Work factor: 0.81
+
+.. warning::
+
+   This driver is being rebuilt on ``turbodesign.centrifugal``. The current
+   ``turbodesign`` compressor path assumes an **axial** machine (``U1 == U2``,
+   ``phi == 0``) and cannot model a centrifugal correctly -- it discards a factor
+   of ~2.87 in relative total pressure and has no slip-factor model.
+
+   See ``docs/centrifugal/00-root-cause-analysis.md`` and the plan of record,
+   ``docs/centrifugal/02-tdd-plan.md``.
 
 The script writes:
 

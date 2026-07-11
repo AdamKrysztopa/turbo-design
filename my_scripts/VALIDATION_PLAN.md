@@ -1,3 +1,21 @@
+> # ⚠️ SUPERSEDED — 2026-07-11
+>
+> **This document's diagnosis was refuted.** It is retained as the audit trail of how the real
+> root cause was found. **Do not act on its conclusions.**
+>
+> Specifically refuted:
+> - ❌ *"Geometry is 90% of the problem"* — it was ~3%. The real hole was a **2.87× discarded
+>   relative-total-pressure term** (`compressor_math.py:246`).
+> - ❌ *"Hub and shroud MUST be at the same x-location"* — **inverted.** At a radial exit, b₂ is
+>   measured along **x**. Following this advice set **b₂ = 0** and made the exit area 129× too small.
+> - ❌ *"Single streamline underestimates PR by 30–35%"* — **not a real effect.** Unsourced.
+> - ❌ *"Loss tuning will close the gap"* — it never could; the model wasn't connected to its inputs.
+>
+> **Current, correct analysis:** `docs/centrifugal/00-root-cause-analysis.md`
+> **Plan of record:** `docs/centrifugal/02-tdd-plan.md`
+
+---
+
 # NASA HECC Validation Plan
 
 **Document:** Validation Plan — Actionable Steps  
