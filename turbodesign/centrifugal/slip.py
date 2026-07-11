@@ -253,14 +253,45 @@ class QiuSlip:
        point 3 above, for the sibling term ``dsigma_passage``): a term this model
        cannot evaluate is dropped, not proxied.
 
-       **``Z`` here is the EXIT blade count** (30 for HECC, both main and splitter
-       rows -- ``Delta_theta = 2*pi/Z2`` in Qiu's own derivation is the angle between
+       **``Z`` in Qiu's OWN derivation is the EXIT blade count** (30 for HECC, both
+       main and splitter rows -- ``Delta_theta = 2*pi/Z2`` is the angle between
        ADJACENT blades at the impeller EXIT, and at HECC's TE adjacent blades
-       alternate main/splitter). This is the SAME ``Z`` this method's ``d_radial``
-       term already uses; there is only one ``Z`` in this class, and it is an exit
-       quantity throughout -- unlike ``_diffusion_factor``'s ``Z_exit`` vs. the
-       inlet-only ``Z_le`` split in ``losses.py`` (a DIFFERENT station, a DIFFERENT
-       loss model, not this one).
+       alternate main/splitter). It is the SAME ``Z`` this method's ``d_radial``
+       term already uses; there is only one ``Z`` in this class's OWN formula, and
+       it is an exit quantity throughout -- unlike ``_diffusion_factor``'s
+       ``Z_exit`` vs. the inlet-only ``Z_le`` split in ``losses.py`` (a DIFFERENT
+       station, a DIFFERENT loss model, not this one).
+
+       **BUT: the ``Z`` this class is actually CALLED with is not 30.** R6
+       (``docs/centrifugal/20-review-fixes.md``): the only production caller
+       (``Stage.solve``, ``turbodesign/centrifugal/solver.py``) passes
+       ``Z=Impeller.Z_eff`` -- the SAME length-weighted, wetted-area/hydraulic-
+       diameter blade count that ``ImpellerSkinFrictionJansen`` uses and that
+       ``WiesnerSlip`` (the shipped default) is itself called with, **not** the
+       exit count 30 this docstring's formula derivation is stated in terms of
+       (data/coefficients.md SS5, "knob #6"). For HECC, ``Z_eff = 25.4048``.
+
+       This is a DELIBERATE, DOCUMENTED choice (option (a) of R6), not an
+       oversight left unresolved: threading the physically-correct exit count
+       (``Z=30``) into ``Stage.solve``'s ``self.slip.sigma(...)`` call would
+       change ``WiesnerSlip``'s own sigma too (it is the SAME call site, the
+       SAME ``Z`` kwarg, for whichever model is configured) -- from 0.9066 to
+       0.9168 at the HECC design point, verified numerically to move psi and
+       stage PR. ``WiesnerSlip`` is the shipped default in every validation
+       fixture, so that is a real regression, not a latent one. ``Z_eff`` is
+       therefore RETAINED for the slip call, exactly as it is for
+       ``ImpellerSkinFrictionJansen``'s hydraulic diameter -- it is knob #6,
+       reported, not turned.
+
+       **Consequence for THIS class, since it is not yet the default:**
+       ``sigma_qiu(Z=Z_eff=25.4048, real dbeta_dm=-4.8255) = 0.9265`` at the HECC
+       design point -- NOT ``0.9361``, which is ``sigma_qiu`` at the physically-
+       defensible ``Z=30`` (diagnostic only; data/coefficients.md SS5a). The
+       18%-larger pitch ``s2 = 2*pi*r2/Z`` this produces is LATENT today only
+       because Wiesner is the default slip model; it fires the moment ``QiuSlip``
+       is substituted in (as it already is for the speedline candidate, slice 9).
+       Both numbers are recorded, and neither is silently "the" value -- always
+       state which ``Z`` a quoted ``sigma_qiu`` was computed at.
 
        **THE DELETED PROXY, for the record.** Before this slice, the unavailable
        ``dbeta/dm`` was stood in for by ``F*phi2*tan(beta2b)/4`` -- treating "total
@@ -288,12 +319,17 @@ class QiuSlip:
 
     Wiesner remains the DEFAULT slip model for this library despite QiuSlip's greater
     physical content (docs/centrifugal/17-tdd-plan.md S6; data/coefficients.md S5):
-    with the real, measured ``dbeta_dm``, Qiu gives a HECC design-point sigma
-    (~0.93-0.94) further from the shipped model's headline than Wiesner's own sigma
-    (0.9066) -- *worse* agreement, not better, the fourth time an honest input has
-    moved this model away from the measurement. No model is adopted or rejected for
-    what it does to the answer; QiuSlip remains the candidate for a SPEEDLINE (slice
-    9), where it is the only model that responds to the operating point at all.
+    with the real, measured ``dbeta_dm`` and ``Z`` AS ACTUALLY WIRED by
+    ``Stage.solve`` (``Z_eff = 25.4048``, R6 above), Qiu gives a HECC design-point
+    sigma of **0.9265** -- further from the shipped model's headline (Wiesner,
+    0.9066 at the same ``Z_eff``) than a naive read might suggest, and still
+    *worse* agreement, not better: the fourth time an honest input has moved this
+    model away from the measurement. (At the physically-defensible exit blade
+    count ``Z=30`` -- not what is wired -- sigma rises further, to 0.9361;
+    diagnostic only, data/coefficients.md S5a.) No model is adopted or rejected
+    for what it does to the answer; QiuSlip remains the candidate for a
+    SPEEDLINE (slice 9), where it is the only model that responds to the
+    operating point at all.
     """
 
     def sigma(

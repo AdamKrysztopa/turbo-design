@@ -824,10 +824,14 @@ class ImpellerChokeAungier:
     INTERNAL: onset loss as the inducer throat approaches sonic.
 
         Δh_ch = W1xi * (0.05*x + x^7) / 2     if x > 0,  else 0
-        x = 10 * (1.1 - Cr*A_th / A*_th),     Cr = A1*sin(beta_1xi) / A_th
+        x = 10 * (1.1 - Cr*A_th / A*_th),     Cr = sqrt(A1*sin(beta_1xi) / A_th)
 
-    Coefficients: 0.05; the 7th power; onset scale 10; onset threshold 1.1 (verified,
-    Zhang 2021 Eq. (21)).
+    Coefficients: 0.05; the 7th power; onset scale 10; onset threshold 1.1; the
+    SQUARE ROOT in ``Cr`` (verified, R7 (``docs/centrifugal/20-review-fixes.md``),
+    against the held PDF ``research/papers/zhang-2021-energies-loss-model-set.pdf``,
+    Eq. (21): ``Cr = sqrt(A1 sin(beta~1xi) / Ath)`` -- the square root is present in
+    the source and had been DROPPED here. See the note below the reciprocal-ratio
+    discussion.
 
     ⚠ **Ratio inverted relative to the catalog's literal transcription, flagged --
     not a coefficient change.** Research notes 02 S2a prints
@@ -848,6 +852,22 @@ class ImpellerChokeAungier:
     HECC design point, which is correctly subsonic. This class uses the reciprocal
     form. Every published NUMBER (0.05, 10, 1.1, the 7th power) is unchanged.
 
+    ⚠ **R7, docs/centrifugal/20-review-fixes.md: the square root in ``Cr`` had been
+    DROPPED, under the claim above that "every published NUMBER is unchanged."**
+    Zhang 2021 Eq. (21), verified against the held PDF
+    (``research/papers/zhang-2021-energies-loss-model-set.pdf``): ``Cr = sqrt(A1 *
+    sin(beta_1xi) / A_th)``. The code had ``Cr = A1*sin(beta_1xi)/A_th`` -- no
+    ``sqrt`` -- which is not a coefficient error but a dropped operator. Restored.
+    **Verified inert either way** (see the module-level sweep note referenced by
+    ``data/coefficients.md``): with or without the square root, ``x < 0`` (loss =
+    0) at every mass flow this model can reach on HECC (3.45-5.82 kg/s swept,
+    including the model's OWN choke flow, ``inducer_choke_mdot`` -- the
+    **diffuser** throat chokes first at 5.86 kg/s, before the inducer criterion
+    ever crosses zero). A term that never fires still cannot be caught being
+    wrong by this project's own test suite -- restoring the square root is
+    therefore, and will remain, output-invariant on every case this repository
+    currently validates against, not evidence the fix was unnecessary.
+
     ``A*_th`` (sonic/critical throat area) is the standard 1-D choking relation,
     evaluated at the SHROUD (research notes 01 S1: the shroud is "what chokes"),
     using the relative-frame stagnation state there and the absolute stagnation
@@ -861,7 +881,7 @@ class ImpellerChokeAungier:
     (research notes 01 S1 calls "station 1th" "a sub-station, not always exposed").
     ``A1``, the LE annulus geometric area, is recovered EXACTLY from LE continuity
     (``A1 = mdot/(rho1*Vm1)``, since that is how Vm1 was solved for) and stands in
-    for ``A_th`` -- which makes ``Cr = sin(beta_1xi)`` exactly. The SAME throat-less
+    for ``A_th`` -- which makes ``Cr = sqrt(sin(beta_1xi))`` exactly. The SAME throat-less
     simplification is used by :class:`ImpellerEntranceDiffusionAungier`. Away from
     choke (every operating point this slice tests) ``x < 0`` and the loss is zero by
     construction -- the expected result AT a design point, not evidence of a broken
@@ -894,7 +914,9 @@ class ImpellerChokeAungier:
         # loss structurally inert -- the model could not choke (debt D5).
         A_th = A1 if state.A_th is None else state.A_th
         beta_1xi = math.atan2(U1, Vm1)
-        Cr = A1 * math.sin(beta_1xi) / A_th  # exact; reduces to sin(beta_1xi) iff A_th==A1
+        # Zhang 2021 Eq. (21) (R7, docs/centrifugal/20-review-fixes.md): the sqrt was
+        # dropped here previously -- restored. Reduces to sqrt(sin(beta_1xi)) iff A_th==A1.
+        Cr = math.sqrt(A1 * math.sin(beta_1xi) / A_th)
 
         bracket = (2.0 + (gamma - 1.0) * (U1s / a0) ** 2) / (gamma + 1.0)
         A_star_th = (
@@ -920,16 +942,30 @@ class ImpellerChokeAungier:
 
 
 def throat_relative_velocity(state: ImpellerLossState) -> float:
-    """Inducer-throat relative velocity, ``Wth`` -- Meroni, Zuhlsdorf, Elmegaard &
-    Haglind (2018), *Applied Energy* 232:139-156, Eqs. (3)-(5): continuity + rothalpy
-    + isentropic LE -> throat, the same system Kosuge, Ito & Nakanishi (1982), *ASME
-    J. Eng. Power* 104(4):782-787, pose as "three nonlinear algebraic equations"
-    (Kosuge's own primary is PAYWALLED and NOT HELD -- cited here VIA Meroni 2018 /
-    Zhang et al. 2021 Eqs. (23)-(24)):
+    """Inducer-throat relative velocity, ``Wth`` -- continuity + rothalpy + isentropic
+    LE -> throat, the same system Kosuge, Ito & Nakanishi (1982), *ASME J. Eng. Power*
+    104(4):782-787, pose as "three nonlinear algebraic equations".
 
-        Wth    = mdot / (rho_th * A_th)                    # continuity at the throat
-        h_th   = h01 - 0.5*Wth**2 + 0.5*U1_rms**2           # rothalpy, LE -> throat
-        s_th   = s01                                        # isentropic, LE -> throat
+    ⚠ **R8, docs/centrifugal/20-review-fixes.md -- PROVENANCE, not physics.** This
+    closure had cited "Meroni, Zuhlsdorf, Elmegaard & Haglind (2018), *Applied
+    Energy* 232:139-156, Eqs. (3)-(5)" for the three equations below, and Kosuge
+    (1982) "via Meroni 2018 / Zhang et al. 2021 Eqs. (23)-(24)". **This project does
+    not hold the Meroni 2018 paper** (``research/papers/`` has no Meroni PDF or
+    text extraction, and no ``research/notes/`` file mentions it), and Kosuge's own
+    primary is separately PAYWALLED and NOT HELD -- so a claim was being cited
+    "via" a source that is *itself* unheld, and specific equation numbers (3)-(5)
+    were asserted for a paper never opened. **The equation numbers below are
+    therefore marked `# UNVERIFIED -- paper NOT HELD`, not removed**: the physics
+    itself (continuity, rothalpy conservation across a rotor per
+    docs/PHYSICS-RULES.md rule 3, isentropic LE->throat) is elementary and is
+    independently verified by this module's OWN subsonic-branch bisection agreeing
+    to 1e-6 with an independently-coded ``brentq`` solve of the identical system
+    (``tests/unit/test_inducer_throat.py``) -- that agreement, not the Meroni
+    citation, is what this closure's correctness rests on.
+
+        Wth    = mdot / (rho_th * A_th)                    # continuity at the throat  # UNVERIFIED -- paper NOT HELD (cited as Meroni 2018 Eq. (3))
+        h_th   = h01 - 0.5*Wth**2 + 0.5*U1_rms**2           # rothalpy, LE -> throat    # UNVERIFIED -- paper NOT HELD (cited as Meroni 2018 Eq. (4))
+        s_th   = s01                                        # isentropic, LE -> throat  # UNVERIFIED -- paper NOT HELD (cited as Meroni 2018 Eq. (5))
 
     For a constant-cp ideal gas, with ``U_th`` taken at the LE RMS radius (so the
     rothalpy's ``-U**2/2`` term is UNCHANGED LE -> throat -- docs/PHYSICS-RULES.md
@@ -1065,8 +1101,12 @@ class ImpellerEntranceDiffusionAungier:
     forever -- the same silent-zero defect (docs/PHYSICS-RULES.md defect D) this
     project keeps finding. A term that cannot fire cannot be caught being wrong.
 
-    ``Wth`` now comes from :func:`throat_relative_velocity` -- Meroni et al. (2018)
-    Eqs. (3)-(5), needing only ``A_th``.
+    ``Wth`` now comes from :func:`throat_relative_velocity` -- continuity + rothalpy
+    + isentropic LE -> throat, needing only ``A_th`` (R8, docs/centrifugal/
+    20-review-fixes.md: that function's docstring previously cited specific Meroni
+    et al. (2018) equation numbers for a paper this project does not hold; see its
+    docstring for the correction -- the physics is unchanged, the citation is not
+    asserted past what is verified).
 
     **PRE-REGISTERED NULL, REFUTED (docs/centrifugal/15-experiments-prereg.md E2).**
     The plan predicted the design point would be UNCHANGED: HECC's inducer throat
