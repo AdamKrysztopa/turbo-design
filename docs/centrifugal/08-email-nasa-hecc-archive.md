@@ -1,34 +1,34 @@
 # Email draft — HECC Data Archive request
 
-> ## ⚠️ ADDRESSES — read before sending
+> ## ⚠️ ADDRESSES — every one below is VERIFIED. None is guessed.
 >
-> **I originally put `paht.juangphanich@nasa.gov` here. That address is INVENTED.** It appears
-> **zero times** in 218 upstream commits. I pattern-guessed it. Do not use it.
->
-> **Verified from his own commit history:**
->
-> | Address | Commits | Most recent |
+> | Address | Where it is documented | Confidence |
 > |---|---|---|
-> | `paht.juangphanich@gmail.com` | **217** | **Feb 2026** |
-> | `PahtNASA@nasa.gov` | 1 | — |
+> | `paht.juangphanich@nasa.gov` | **`pyproject.toml`** (the package's own author metadata) **and `docs/conf.py:49`**, committed by him Feb 2026 | ✅ **His published project contact — use this** |
+> | `paht.juangphanich@gmail.com` | 217 of 218 of his git commits | ✅ Verified (personal; his commit address) |
+> | `herbert.harrison@nasa.gov` | Printed verbatim **3×** in NASA/TM-20240003692/REV1 | ⚠️ Documented, but the TM is 19 months old — **liveness unverified** |
 >
-> **`herbert.harrison@nasa.gov` is documented** — printed verbatim three times in
-> NASA/TM-20240003692/REV1. But the TM is 19 months old, **and the data host it references is
-> dead**: the archive URL in the TM (`storage.googleapis.com/heccdata/…`) returns **404
-> NoSuchBucket** (verified). The bucket NTRS now points at (`hecc-data`, hyphenated) returns
-> **403 AccessDenied**. So the bucket was renamed and its public-read access was lost in the move.
+> **THE DATA HOST IS DEAD — verified independently:**
 >
-> **That reframes the whole ask.** This is not *"please send me your data archive."* It is
+> | URL | Result |
+> |---|---|
+> | `storage.googleapis.com/heccdata` — **the URL printed in the TM** | **404 `NoSuchBucket`** |
+> | `storage.googleapis.com/hecc-data` — where NTRS now points | **403 `AccessDenied`** |
+>
+> The bucket was renamed and its public-read access did not survive the move.
+>
+> **This reframes the ask entirely.** It is not *"please send me your data archive."* It is
 > *"a published NASA TM points at a dead link — one object needs re-sharing."* That is a favour
-> to them, not a request from them. **Lead with it.**
+> **to** them, not a request **from** them, and far cheaper to say yes to. **The draft now leads
+> with it.**
 >
-> **If Harrison's mailbox is gone, do NOT guess a replacement.** Non-guessing routes: Paht
-> (verified addresses above), the GRC co-authors (Welch, Braunscheidel), the NASA STI/NTRS help
-> desk (this is a *records* problem — a published report with a broken link), or a public issue on
-> `github.com/nasa/turbo-design`, which reaches Paht directly and creates a visible record.
+> **If Harrison's mailbox bounces, do NOT guess a replacement.** Non-guessing routes: Paht (above),
+> the GRC co-authors (Welch, Braunscheidel), the NASA STI/NTRS help desk — this is a *records*
+> problem, a published report with a broken link — or a public issue on
+> `github.com/nasa/turbo-design`, which reaches Paht directly and leaves a visible record.
 
-**To:** herbert.harrison@nasa.gov *(documented in the TM; may be stale — see above)*
-**Cc:** PahtNASA@nasa.gov, paht.juangphanich@gmail.com *(both verified from his commits)*
+**To:** herbert.harrison@nasa.gov *(documented in the TM; liveness unverified)*
+**Cc:** paht.juangphanich@nasa.gov *(his published project contact — `pyproject.toml`)*
 **Subject:** Broken link in NASA/TM-20240003692 (HECC Data Archive) — and a defect in turbo-design's compressor path
 
 ---

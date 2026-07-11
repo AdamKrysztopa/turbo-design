@@ -1,3 +1,19 @@
+> ## ⚠️ THIS DOCUMENT CONTAINS A FALSE CLAIM — corrected 2026-07-11
+>
+> It states that `paht.juangphanich@nasa.gov` is "almost certainly wrong — never used by
+> him." **That is false.** It is his own published project contact, appearing in
+> **`pyproject.toml`** (the package author metadata) and **`docs/conf.py:49`**, which he
+> committed himself in Feb 2026. The claim came from checking only git commit *trailers*
+> and never looking at the project metadata.
+>
+> It also asserts that a v1 email "bounced." **No email was ever sent.** Treat every
+> bounce claim in this document as unverified.
+>
+> **Use `08-email-nasa-hecc-archive.md` instead.** What IS verified here: the TM's archive
+> URL returns 404 NoSuchBucket, and the hyphenated bucket returns 403.
+
+---
+
 # Email v2 — after the v1 bounce
 
 **Date:** 2026-07-11
