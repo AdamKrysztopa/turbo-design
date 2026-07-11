@@ -357,6 +357,12 @@ class Stage:
             deficit, never an additive angle. ``sigma = 1`` (perfect blade guidance)
             when no slip model is configured -- slice 1's assumption, preserved
             exactly as the ``self.slip is None`` branch.
+
+            ``dbeta_dm``/``r2`` (docs/centrifugal/17-tdd-plan.md slice S6) are passed
+            ONLY through the ``SlipModel`` protocol's ``**kw`` seam: every model
+            except ``QiuSlip`` ignores them via its own ``**kw``, so this is
+            output-INVARIANT for ``WiesnerSlip`` -- the default in every fixture
+            (``tests/unit/test_qiu_slip.py::test_shipped_outputs_are_bit_identical``).
             """
             if self.slip is None:
                 return U2 + Cm2 * tan_b2b
@@ -365,6 +371,8 @@ class Stage:
                 Z=Z_eff,
                 Cm2_over_U2=Cm2 / U2,
                 omega=omega,
+                dbeta_dm=self.impeller.dbeta_dm_te,
+                r2=self.impeller.r_te,
             )
             return sigma * U2 + Cm2 * tan_b2b
 
@@ -513,7 +521,12 @@ class Stage:
             # true trial Cm2 on every call -- the bracket only needs to contain the
             # root, not equal it.
             sigma_ref = self.slip.sigma(
-                beta2b_deg=self.impeller.backsweep_deg, Z=Z_eff, Cm2_over_U2=None, omega=omega
+                beta2b_deg=self.impeller.backsweep_deg,
+                Z=Z_eff,
+                Cm2_over_U2=None,
+                omega=omega,
+                dbeta_dm=self.impeller.dbeta_dm_te,
+                r2=self.impeller.r_te,
             )
             a = sigma_ref * U2
             C0 = T01 + U2 * a / cp - a**2 / (2.0 * cp)

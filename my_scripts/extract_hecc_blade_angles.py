@@ -91,6 +91,7 @@ import csv
 import math
 import re
 from pathlib import Path
+from typing import Optional
 
 IN_TO_M = 0.0254
 REPO = Path(__file__).resolve().parent.parent
@@ -321,6 +322,145 @@ def blade_length_estimates(lines: list[str], secs: dict[int, tuple[int, int]]) -
     }
 
 
+# -------------------------------------------------------------- slice S6: dbeta/dm
+#
+# The fit window for Qiu 2011 Eq. (10b)'s blade-turning-rate (dbeta/dm)_2 at the TE.
+# DIFFERENT from FIT_LO/FIT_HI above: that window sits just downstream of the LE/TE
+# NOSE ROUNDING (5-15% chord) to extrapolate the metal angle AT the LE/TE. This one
+# needs the SLOPE of beta(m) near the TE, and the last ~10% of chord is corrupted by
+# the TE FILLET -- the SAME artefact that produced the wrong -32.95 deg backsweep
+# extraction (docs/centrifugal/11-blade-angle-discrepancy.md; data/coefficients.md
+# S1: "moving the fit window clear of the fillet (65-88% chord) recovers the hub").
+DBETA_DM_FIT_LO, DBETA_DM_FIT_HI = 0.65, 0.88
+
+# The RMS streamline this project already evaluates beta1b/t1 on (my_scripts/
+# extract_hecc_le_thickness.py); the two tabulated sections that bracket it.
+RMS_SPAN_PCT = 60.8
+RMS_LO_SEC, RMS_HI_SEC = 7, 8  # 60% / 70% span
+
+
+def _signed_beta_series(cam: list[tuple[float, float, float]]) -> list[tuple[float, float]]:
+    """[(m, beta_rad), ...] from a camber trace, SIGNED -- i.e. NOT abs'd, unlike
+    ``_beta_extrapolated``'s final return value. This is the SAME raw sign
+    ``tan(beta) = r*dtheta/dm`` produces: positive throughout for this blade (matching
+    the LE angle / ``inducer_blade_angle_deg`` convention). ``Impeller.dbeta_dm_te``
+    is reported in the OPPOSITE convention (``backsweep_deg`` -- negative for
+    backsweep), so any slope taken from this series must be SIGN-FLIPPED before use;
+    see ``dbeta_dm_te_estimate``.
+    """
+    out = []
+    for i in range(1, len(cam) - 1):
+        m0, th0, _ = cam[i - 1]
+        m1, th1, _ = cam[i + 1]
+        dm = m1 - m0
+        if dm <= 0:
+            continue
+        beta = math.atan(cam[i][2] * (th1 - th0) / dm)
+        out.append((cam[i][0], beta))
+    return out
+
+
+def _window_slope(
+    series: list[tuple[float, float]], lo_frac: float, hi_frac: float, L: float
+) -> Optional[float]:
+    """Least-squares slope of beta(m) (rad per inch) over [lo_frac*L, hi_frac*L] --
+    same regression machinery as ``_beta_extrapolated``, but returning the SLOPE, not
+    the m=0-extrapolated intercept."""
+    win = [(mm, b) for (mm, b) in series if lo_frac * L <= mm <= hi_frac * L]
+    n = len(win)
+    if n < 3:
+        return None
+    ms = [p[0] for p in win]
+    bs = [p[1] for p in win]
+    mbar, bbar = sum(ms) / n, sum(bs) / n
+    den = sum((mm - mbar) ** 2 for mm in ms)
+    if den == 0.0:
+        return None
+    return sum((ms[i] - mbar) * (bs[i] - bbar) for i in range(n)) / den
+
+
+def _secant_slope(
+    series: list[tuple[float, float]], lo_frac: float, hi_frac: float, L: float
+) -> Optional[float]:
+    """2-point secant slope (rad per inch) over the same window -- an INDEPENDENT
+    cross-check of the regression fit above, same discipline as the TE-blockage
+    independent-read cross-check (data/coefficients.md S3.1a)."""
+
+    def interp(m_target: float) -> float:
+        for i in range(len(series) - 1):
+            m0, b0 = series[i]
+            m1, b1 = series[i + 1]
+            if m0 <= m_target <= m1:
+                t = 0.0 if m1 == m0 else (m_target - m0) / (m1 - m0)
+                return b0 + t * (b1 - b0)
+        return series[-1][1]
+
+    span = (hi_frac - lo_frac) * L
+    if span == 0.0:
+        return None
+    return (interp(hi_frac * L) - interp(lo_frac * L)) / span
+
+
+def dbeta_dm_te_estimate(lines: list[str], secs: dict[int, tuple[int, int]]) -> dict:
+    """Signed ``(dbeta/dm)_2`` at the impeller TE, Qiu 2011 Eq. (10b),
+    docs/centrifugal/17-tdd-plan.md slice S6.
+
+    ADOPTED: least-squares fit of the signed camber-angle series over the
+    fillet-clear 65-88% chord window (``DBETA_DM_FIT_LO/HI``), evaluated at the RMS
+    streamline (``RMS_SPAN_PCT`` = 60.8%, interpolated between the two tabulated
+    sections that bracket it) -- the same streamline ``inducer_blade_angle_deg`` and
+    ``le_blade_thickness`` are evaluated on. Sign-flipped from the raw (LE-angle-
+    convention, positive) series into this codebase's ``backsweep_deg`` convention
+    (negative for backsweep) -- see ``_signed_beta_series``'s docstring.
+
+    CROSS-CHECKED: an independent 2-point secant over the identical window (NOT a
+    least-squares fit -- a simple two-point rate), same discipline as the TE-metal-
+    blockage independent read (data/coefficients.md S3.1a).
+
+    ALSO REPORTED: window sensitivity, span-averaged over several window choices
+    that all stay clear of the fillet -- so the choice of exactly "65-88%" is not
+    hidden as the one number that was tried.
+    """
+    frac = (RMS_SPAN_PCT - 60.0) / 10.0
+    IN_TO_M = 0.0254
+
+    def slope_at(sec: int, fitter) -> float:
+        pts = parse_section(lines, *secs[sec])
+        cam, L = _camber(pts)
+        series = _signed_beta_series(cam)
+        return fitter(series, DBETA_DM_FIT_LO, DBETA_DM_FIT_HI, L)
+
+    reg_lo, reg_hi = slope_at(RMS_LO_SEC, _window_slope), slope_at(RMS_HI_SEC, _window_slope)
+    sec_lo, sec_hi = slope_at(RMS_LO_SEC, _secant_slope), slope_at(RMS_HI_SEC, _secant_slope)
+    reg_rms_in = reg_lo + frac * (reg_hi - reg_lo)
+    sec_rms_in = sec_lo + frac * (sec_hi - sec_lo)
+
+    # sign flip: raw series is in the beta1b (positive) convention (see
+    # _signed_beta_series); dbeta_dm_te is reported in the beta2b_deg convention
+    # (negative for backsweep).
+    adopted_m = -(reg_rms_in / IN_TO_M)
+    cross_check_m = -(sec_rms_in / IN_TO_M)
+
+    windows = [(0.55, 0.80), (0.60, 0.85), (0.65, 0.88), (0.65, 0.80), (0.70, 0.90), (0.75, 0.88)]
+    sensitivity: dict[tuple[float, float], float] = {}
+    for lo, hi in windows:
+        vals = []
+        for sec in sorted(secs):
+            pts = parse_section(lines, *secs[sec])
+            cam, L = _camber(pts)
+            series = _signed_beta_series(cam)
+            s = _window_slope(series, lo, hi, L)
+            if s is not None:
+                vals.append(s)
+        sensitivity[(lo, hi)] = -(sum(vals) / len(vals) / IN_TO_M)
+
+    return {
+        "dbeta_dm_te_rad_per_m": adopted_m,  # ADOPTED -- Impeller.dbeta_dm_te
+        "dbeta_dm_te_secant_cross_check": cross_check_m,
+        "window_sensitivity_span_avg": sensitivity,
+    }
+
+
 def main() -> None:
     if not RAW.exists():
         raise SystemExit(
@@ -384,6 +524,26 @@ def main() -> None:
         "REJECTED: divides the whole blade by the cosine of the"
     )
     print("                            LEADING-EDGE angle -- a one-station quantity. +23%.")
+
+    print("\n--- dbeta_dm_te (Qiu 2011 Eq. 10b turning term, slice S6) ---")
+    dbdm = dbeta_dm_te_estimate(lines, secs)
+    print(
+        f"ADOPTED (RMS span {RMS_SPAN_PCT}%, window "
+        f"{DBETA_DM_FIT_LO:.2f}-{DBETA_DM_FIT_HI:.2f} chord, least-squares fit):"
+    )
+    print(f"  dbeta_dm_te = {dbdm['dbeta_dm_te_rad_per_m']:+.4f} rad/m  <-- Impeller.dbeta_dm_te")
+    print(
+        f"  cross-check (2-point secant, same window/span): "
+        f"{dbdm['dbeta_dm_te_secant_cross_check']:+.4f} rad/m"
+    )
+    print("  window sensitivity (span-averaged, NOT RMS-span-specific):")
+    for (lo, hi), val in dbdm["window_sensitivity_span_avg"].items():
+        print(f"    {lo:.2f}-{hi:.2f} chord: {val:+.4f} rad/m")
+    print(
+        "  pre-registered figure (docs/centrifugal/15-experiments-prereg.md E5): "
+        "-3.5 +- 1.5 rad/m -- ADOPTED value differs in magnitude by ~30%, same sign, "
+        "within the +-1.5 band. Reported honestly, not forced to match."
+    )
 
 
 if __name__ == "__main__":

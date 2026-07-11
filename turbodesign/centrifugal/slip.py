@@ -217,11 +217,12 @@ class QiuSlip:
     "A Unified Slip Factor Model for Axial and Radial Impellers", J. Turbomachinery
     133(4):041018, Appendix.
 
-    ⚠ REDUCED IMPLEMENTATION for this slice. ``sigma()``'s signature (matching
-    ``SlipModel``) is ``(beta2b_deg, Z, Cm2_over_U2, omega)`` -- it does not carry
-    ``dbeta/dm`` (blade-turning rate) or ``d(rho*b)/dm`` (passage-area gradient),
-    because ``Impeller`` does not yet carry per-station blade-camber geometry (that
-    arrives with later slices' loss models). Two documented simplifications stand in:
+    ⚠ REDUCED IMPLEMENTATION, still. ``sigma()``'s core signature (matching
+    ``SlipModel``) is ``(beta2b_deg, Z, Cm2_over_U2, omega)``; two more terms are
+    carried through the protocol's ``**kw`` seam (``dbeta_dm``, ``r2`` -- see
+    ``dsigma_turn`` below), and ``d(rho*b)/dm`` (passage-area gradient) is still not
+    carried at all, because ``Impeller`` does not carry per-station passage-width
+    geometry. Documented simplifications:
 
     1. ``gamma2 = 90deg`` (purely radial discharge, ``sin(gamma2) = 1``) -- true for
        HECC/CC3 and every case this library currently validates against; overridable
@@ -237,34 +238,62 @@ class QiuSlip:
        magnitude is negligible regardless (``|dsigma_passage| <= 0.006`` at the design
        point), but the point is not the size of the number -- it is that dropping it
        reproduces the primary source's methodology, not a simplification of it.
-    4. ``dsigma_turn`` is approximated as ``F*phi2*tan(beta2b)/4`` -- i.e. the blade-
-       turning-rate-times-pitch product ``s2*(dbeta/dm)_2/cos(beta2b)`` is replaced by
-       ``tan(beta2b)``, treating "total turning experienced" as the exit blade angle
-       itself (zero for a radial blade -> zero flow-coefficient sensitivity, growing
-       with backsweep -> more sensitivity). ⚠ UNVERIFIED -- this specific proxy is NOT
-       in Qiu 2011; it exists only to give this slice's flow-coefficient dependence
-       (``test_qiu_varies_with_operating_point``) a documented, non-arbitrary shape
-       instead of a bare fitted constant. Replace with the real ``dbeta/dm`` the
-       moment true blade-camber geometry is available (a later slice).
+    4. ``dsigma_turn`` -- **RESOLVED, docs/centrifugal/17-tdd-plan.md slice S6.** Qiu
+       2011 Eq. (10b), verbatim::
 
-       ⚠ THIS ONE REMAINS A REAL DEFECT, UNLIKE #3 ABOVE -- and it is WORSE than
-       "unverified": for HECC's S-shaped blade (|beta| has a mid-chord minimum and
-       *rises* toward the TE, NASA Fig. 18) the true signed ``(dbeta/dm)_2`` is
-       **negative** (approx -3.5 rad/m, extracted from Appendix C), while this proxy's
-       ``tan(beta2b)`` term is driven by the (positive-magnitude) backsweep and gives
-       the WRONG SIGN -- it *inverts* how sigma responds to the exit flow coefficient
-       (Qiu S3.2: negative ``dbeta/dm`` should make sigma *increase* with phi2; the
-       proxy makes it fall). Not fixed here -- that is slice S6, which deletes the
-       proxy outright rather than patching its sign.
+           dsigma_turn = F*s2*phi2*(dbeta/dm)_2 / (4*cos(beta2b))
+           s2          = 2*pi*r2/Z     (Qiu's Nomenclature: "pitch at the blade exit")
+
+       ``dbeta_dm`` (the SIGNED ``(dbeta/dm)_2``, rad/m, in THIS module's
+       ``beta2b_deg`` sign convention -- negative for backsweep, see the module
+       docstring) and ``r2`` (the exit radius, needed to form ``s2``) are accepted as
+       kwargs, absorbed by every other model's ``**kw`` seam and therefore invisible
+       to them. Absent ``dbeta_dm`` (the default, ``None``), ``dsigma_turn = 0`` --
+       this is Qiu's OWN treatment of an unavailable gradient term (S3.3, quoted in
+       point 3 above, for the sibling term ``dsigma_passage``): a term this model
+       cannot evaluate is dropped, not proxied.
+
+       **``Z`` here is the EXIT blade count** (30 for HECC, both main and splitter
+       rows -- ``Delta_theta = 2*pi/Z2`` in Qiu's own derivation is the angle between
+       ADJACENT blades at the impeller EXIT, and at HECC's TE adjacent blades
+       alternate main/splitter). This is the SAME ``Z`` this method's ``d_radial``
+       term already uses; there is only one ``Z`` in this class, and it is an exit
+       quantity throughout -- unlike ``_diffusion_factor``'s ``Z_exit`` vs. the
+       inlet-only ``Z_le`` split in ``losses.py`` (a DIFFERENT station, a DIFFERENT
+       loss model, not this one).
+
+       **THE DELETED PROXY, for the record.** Before this slice, the unavailable
+       ``dbeta/dm`` was stood in for by ``F*phi2*tan(beta2b)/4`` -- treating "total
+       turning experienced" as the (positive-MAGNITUDE) exit blade angle itself. That
+       proxy is not merely unverified: for HECC's S-shaped blade (Fig. 18: ``|beta|``
+       has a mid-chord minimum and *rises* toward the TE) the TRUE signed
+       ``(dbeta/dm)_2`` is **negative** (measured ≈ -4.8 rad/m at the RMS streamline,
+       fillet-clear 65-88% chord window -- ``Impeller.dbeta_dm_te``'s own docstring;
+       data/coefficients.md S5), while the magnitude-driven proxy has the WRONG SIGN
+       and *inverts* how sigma responds to the exit flow coefficient (Qiu S3.2:
+       negative ``dbeta/dm`` should make sigma *increase* with phi2; the proxy made it
+       fall). Its ``sigma = 0.8854`` (HECC, as coded) landing near the "wanted" ≈0.89
+       was a COMPENSATING ERROR, not agreement -- exactly why it is deleted outright,
+       with no fallback, rather than patched.
 
     Sanity check preserved exactly: with ``Cm2_over_U2 = None`` (``phi2 -> 0``,
-    ``dsigma_turn -> 0``) and the defaults above, this reduces to
-    ``sigma = 1 - F*pi*cos(beta2b)/Z`` -- Stodola scaled by the (thickness-free,
-    radial-discharge) shape factor ``F``, matching the paper's own
-    ``gamma2=pi/2, F=1 -> Stodola`` sanity check once ``F`` is further set to 1.
+    ``dsigma_turn -> 0`` regardless of ``dbeta_dm``) and the defaults above, this
+    reduces to ``sigma = 1 - F*pi*cos(beta2b)/Z`` -- Stodola scaled by the
+    (thickness-free, radial-discharge) shape factor ``F``, matching the paper's own
+    ``gamma2=pi/2, F=1 -> Stodola`` sanity check once ``F`` is further set to 1 (the
+    ``Z -> infinity`` limit).
 
     Validity limit (Qiu 2011 S3.1, verified): ``r1/r2 < F``. Not checked here --
     ``Impeller`` does not carry ``r1`` in this slice's minimal signature.
+
+    Wiesner remains the DEFAULT slip model for this library despite QiuSlip's greater
+    physical content (docs/centrifugal/17-tdd-plan.md S6; data/coefficients.md S5):
+    with the real, measured ``dbeta_dm``, Qiu gives a HECC design-point sigma
+    (~0.93-0.94) further from the shipped model's headline than Wiesner's own sigma
+    (0.9066) -- *worse* agreement, not better, the fourth time an honest input has
+    moved this model away from the measurement. No model is adopted or rejected for
+    what it does to the answer; QiuSlip remains the candidate for a SPEEDLINE (slice
+    9), where it is the only model that responds to the operating point at all.
     """
 
     def sigma(
@@ -275,6 +304,8 @@ class QiuSlip:
         omega: Optional[float] = None,
         gamma2_deg: float = 90.0,
         t2_over_s2: float = 0.0,
+        dbeta_dm: Optional[float] = None,
+        r2: Optional[float] = None,
         **kw: object,
     ) -> float:
         _guard_rotating(omega)
@@ -293,6 +324,19 @@ class QiuSlip:
         )
 
         d_radial = F * math.pi * math.cos(beta2b) * math.sin(gamma2) / Z
-        d_turn = F * phi2 * math.tan(beta2b) / 4.0  # UNVERIFIED proxy -- see class docstring
+
+        if dbeta_dm is None:
+            # Qiu's own treatment of an unavailable gradient term (S3.3) -- NO
+            # fallback, NOT the deleted tan(beta2b) proxy. See class docstring point 4.
+            d_turn = 0.0
+        else:
+            if r2 is None:
+                raise ValueError(
+                    "QiuSlip.sigma: dbeta_dm was supplied without r2 -- Eq. (10b)'s "
+                    "pitch s2 = 2*pi*r2/Z cannot be formed without the exit radius. "
+                    "Supply both or neither."
+                )
+            s2 = 2.0 * math.pi * r2 / Z  # Qiu's Nomenclature: pitch at the blade exit
+            d_turn = F * s2 * phi2 * dbeta_dm / (4.0 * math.cos(beta2b))  # Eq. (10b)
 
         return 1.0 - d_radial - d_turn

@@ -117,6 +117,19 @@ IMPELLER = dict(
     # answer. my_scripts/extract_hecc_te_blockage.py; independent (quadratic-
     # interpolation) cross-check agrees to 0.3%.
     blockage=0.015837,
+    # SIGNED (dbeta/dm)_2 at the TE, rad/m -- docs/centrifugal/17-tdd-plan.md slice
+    # S6. Feeds QiuSlip's dsigma_turn (Qiu 2011 Eq. 10b) ONLY -- WiesnerSlip (the
+    # slip model configured below) ignores this field entirely via its **kw seam, so
+    # populating it here is OUTPUT-INVARIANT (tests/unit/test_qiu_slip.py::
+    # test_shipped_outputs_are_bit_identical).
+    #
+    # DERIVED, not the plan's pre-registered -3.5 rad/m: least-squares fit of the
+    # signed camber angle over the fillet-clear 65-88% chord window, at the RMS
+    # streamline (60.8% span), my_scripts/extract_hecc_blade_angles.py. Cross-checked
+    # by an independent 2-point secant over the same window: -4.4779 rad/m (7% lower
+    # magnitude, same sign). See Impeller.dbeta_dm_te's own docstring for the window
+    # sensitivity and the honest disagreement with the pre-registered figure.
+    dbeta_dm_te=-4.8255,
 )
 
 # THE EXIT BLADE ANGLE -- settled, and NOT by us choosing.

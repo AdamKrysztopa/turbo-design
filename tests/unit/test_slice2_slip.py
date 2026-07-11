@@ -143,16 +143,25 @@ def test_more_blades_means_less_slip():
 
 
 def test_qiu_varies_with_operating_point():
-    """Qiu et al. (2011) is the DEFAULT precisely because it is the only model that
-    responds to the operating point (via the exit flow coefficient).
+    """Qiu et al. (2011) is the only model of the four here that is CAPABLE of
+    responding to the operating point (via the exit flow coefficient, through the
+    blade-turning term, Eq. 10b) -- which is why it remains the candidate for
+    SPEEDLINES (slices 9-11), not just a design point. It is NOT the shipped default;
+    Wiesner is (docs/centrifugal/17-tdd-plan.md S6; data/coefficients.md S5).
 
     Wiesner/Stanitz/Busemann are functions of geometry alone -- they return the same
-    sigma at choke as at surge, which is wrong and matters once we validate SPEEDLINES
-    (slices 9-11), not just a design point.
+    sigma at choke as at surge, which is wrong for a speedline.
+
+    docs/centrifugal/17-tdd-plan.md slice S6: the phi2-dependence used to come from a
+    wrong-signed PROXY that fired even with no ``dbeta_dm`` supplied. That proxy is
+    DELETED -- absent ``dbeta_dm``, Qiu is now (correctly) geometry-only too, exactly
+    like the other three (``tests/unit/test_qiu_slip.py::
+    test_absent_gradient_makes_sigma_independent_of_flow_coefficient``). Supplying
+    the real ``dbeta_dm``/``r2`` is what makes Qiu respond to phi2, per Eq. (10b).
     """
     q = QiuSlip()
-    s_low = q.sigma(beta2b_deg=BETA2B, Z=N_BLADES, Cm2_over_U2=0.10)
-    s_high = q.sigma(beta2b_deg=BETA2B, Z=N_BLADES, Cm2_over_U2=0.35)
+    s_low = q.sigma(beta2b_deg=BETA2B, Z=N_BLADES, Cm2_over_U2=0.10, dbeta_dm=-3.5, r2=R2)
+    s_high = q.sigma(beta2b_deg=BETA2B, Z=N_BLADES, Cm2_over_U2=0.35, dbeta_dm=-3.5, r2=R2)
     assert s_low != pytest.approx(s_high, rel=1e-6), "Qiu must respond to flow coefficient"
 
     w = WiesnerSlip()

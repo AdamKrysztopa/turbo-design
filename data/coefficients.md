@@ -351,7 +351,96 @@ turn it.**
 | Stanitz `0.63` `slip.py:152` | 0.63 | CITED-ONLY (consistent across every secondary source; Stanitz 1952 itself not obtained) | Stanitz (1952) | No | not used in any validation fixture | Validity ≈ −45° ≤ β₂b ≤ +45°. |
 | `BusemannSlip` | delegates to Wiesner's basic form `slip.py:179` | PROXY | Busemann (1928) is published as CHARTS only | — | not used | **Debt D4 (fix-plan's numbering):** cosmetic, but say so — this class is not Busemann. |
 | Qiu `F`-factor leading **`2`** `slip.py:258` | 2 | **VERBATIM (Appendix) — RESOLVED, slice S0 §0** | Qiu, Japikse, Zhao & Anderson (2011), *J. Turbomachinery* 133(4):041018: the paper's **body (Eq. 6) omits the 2; the Appendix includes it**. This is not a coin flip — the Appendix's own DERIVATION produces the `2` step by step (`OC = R₂[1 − 2·sin(π/Z₂)·sin(π/Z₂+β₂b)·cos β₂b·sin γ₂]`), so the body's Eq. (6) is a **typo**, not an alternative reading | **Confirmed by the primary source's own derivation**, not merely by matching CIMdes (though it does) — this code uses the **2**, reproducing the paper's own Stodola-reduction sanity check | not used in any validation fixture (Wiesner is the default everywhere) | **Debt D3 RESOLVED.** No longer an open discrepancy — the primary source does not actually contradict itself once the Appendix's derivation is followed rather than just its printed line. Bites at slice 9 (speedlines), where Qiu is meant to become the default *because* it varies with operating point. |
-| Qiu `Δσ_turn ≈ F·φ₂·tan(β₂b)/4` `slip.py:267` | — | **PROXY, UNVERIFIED — and now known WRONG-SIGNED** | **Not in Qiu 2011.** Substitutes `tan(β₂b)` for `s₂·(dβ/dm)₂/cos β₂b` | **Yes** — the real model needs `dβ/dm`, which `Impeller` does not carry. Qiu §3.2: negative `dβ/dm` should make σ **increase** with φ₂; HECC's S-shaped blade gives signed `(dβ/dm)₂ ≈ −3.5 rad/m` (Appendix C), but the proxy's sign is set by backsweep magnitude and gives **+0.028** where the true geometry gives **−0.008** — wrong sign, ~3× wrong magnitude, **inverts** σ(φ₂) | — | **Debt D1 — HALF RESOLVED, slice S0 §0.** `Δσ_passage` (needs `d(ρb)/dm`) is **dropped entirely**, and that half is now known to be **CONSISTENT with Qiu's own practice**: §3.3 states *"it will always be assumed to be zero in all of our validation studies"* (HECC: `\|Δσ_passage\| ≤ 0.006` anyway). The `Δσ_turn` proxy is the half that **remains OPEN**, and is now confirmed **wrong-signed**, not merely unverified. Not fixed here — slice S6 deletes the proxy outright (no fallback), it does not patch its sign. `γ₂ = 90°` and `t₂/s₂ = 0` are further documented stand-ins. |
+| Qiu `Δσ_turn = F·s₂·φ₂·(dβ/dm)₂ / (4·cos β₂b)` `slip.py` (`QiuSlip.sigma`) — **RESOLVED, slice S6** | `s₂ = 2π·r₂/Z` | **VERBATIM (Eq. 10b)** | Qiu, Japikse, Zhao & Anderson (2011), *J. Turbomachinery* 133(4):041018, Eq. (10b); `s` = "pitch at the blade exit; `s = 2πR₂/Z`" (paper's own Nomenclature) | **Formula now VERBATIM** — the proxy this row used to describe is **DELETED, not patched** (see §5a below) | HECC DP, formula-level (§5a) | `dβ/dm` and `r₂` are threaded through the `SlipModel` protocol's `**kw` seam — absorbed and ignored by every OTHER model (`WiesnerSlip`, `StanitzSlip`, `BusemannSlip`), so wiring them into `Stage.solve` is **output-invariant**. Absent `dβ/dm` (the default), `Δσ_turn = 0` — Qiu's own treatment of an unavailable gradient (§3.3), not a fallback formula. |
+| `Impeller.dbeta_dm_te` — signed `(dβ/dm)₂` at the TE, NEW slice S6 | **−4.8255 rad/m** (HECC) | **DERIVED — GEOMETRY, per-machine, NOT a coefficient** | NASA/CR-2014-218114/REV1 Appendix C, Tables C.3–C.13. `my_scripts/extract_hecc_blade_angles.py::dbeta_dm_te_estimate` | Yes — see §5a: **disagrees with the plan's own pre-registered −3.5 ± 1.5 rad/m** by ~30% in magnitude (same sign, inside the ±1.5 band) | HECC DP | Least-squares fit of the SIGNED camber angle over the fillet-clear 65–88% chord window, at the RMS streamline (60.8% span, interpolated between the 60%/70% tabulated sections) — same window discipline as the corrected backsweep extraction (§2). Independent 2-point-secant cross-check over the identical window: −4.4779 rad/m (7% lower magnitude, same sign). |
+
+### 5a. Slice S6 — Qiu's real dβ/dm: the proxy is deleted, and Qiu is still NOT adopted
+
+**THE DEFECT, restated.** `QiuSlip.sigma`'s `Δσ_turn` used to substitute `F·φ₂·tan(β₂b)/4`
+for Qiu's actual Eq. (10b) term. That proxy is driven by the (positive) **magnitude** of
+backsweep, not by the blade's real turning rate, and for HECC's S-shaped blade (NASA Fig.
+18: `|β|` has a mid-chord minimum and **rises** toward the TE) it has the **wrong sign**:
+Qiu §3.2, verbatim, *"if the blade angle decreases toward the impeller exit, dβ/dm < 0, …
+causes the slip factor to increase with the exit flow coefficient."* HECC's real,
+**signed** `(dβ/dm)₂` (this codebase's `β₂b` convention — negative for backsweep) is
+**negative**, so σ must **rise** with φ₂; the proxy made it **fall**. Its `σ = 0.8842–0.8854`
+landing near the "wanted" ≈0.89 was a **compensating error**, not agreement — exactly why
+it is **deleted outright, with no fallback**, rather than sign-corrected in place.
+
+**THE DERIVATION.** `my_scripts/extract_hecc_blade_angles.py::dbeta_dm_te_estimate` fits the
+signed camber angle β(m) over the **65–88% chord window** — clear of the TE fillet that
+corrupted the last ~10% of chord and produced the wrong −32.95° backsweep extraction (§2;
+`docs/centrifugal/11-blade-angle-discrepancy.md`) — at the RMS streamline (60.8% span,
+interpolated between the 60%/70% tabulated sections, the same streamline `beta1b`/`t1` are
+evaluated on). **Adopted: −4.8255 rad/m** (least-squares fit). **Cross-checked** by an
+independent 2-point secant over the identical window: **−4.4779 rad/m** (7% lower
+magnitude, same sign — comparable rigor to this project's other independent-read
+cross-checks). **Window sensitivity** (span-averaged, six window choices from 55–80% to
+75–88% chord, all clear of the fillet): **−4.01 to −4.82 rad/m** — the sign never changes.
+
+> **This DISAGREES with the plan's own pre-registered figure of −3.5 ± 1.5 rad/m** (E5) by
+> about 30% in magnitude, though it lands inside the stated ±1.5 rad/m band (−5.0 to −2.0)
+> and carries the identical sign. Reported honestly and **used as measured**, not adjusted
+> to the pre-registered point value — `docs/centrifugal/17-tdd-plan.md`'s own rule: *"the
+> plan can be wrong."*
+
+**THE OUTPUT-INVARIANCE CHECK.** `dbeta_dm`/`r2` are now populated on the HECC fixture
+(`my_scripts/hecc_stage.py`, `Impeller.dbeta_dm_te = -4.8255`) and threaded through
+`Stage.solve`'s `_vt2` **unconditionally**, via the `SlipModel` protocol's `**kw` seam.
+`WiesnerSlip` — the shipped default in every driver and fixture — ignores both kwargs
+entirely. **Verified: every shipped HECC number is bit-for-bit unchanged**
+(`tests/unit/test_ledger_truth.py`, unmodified and passing;
+`tests/unit/test_qiu_slip.py::test_shipped_outputs_are_bit_identical`).
+
+**σ comparison at the HECC design point** (φ₂ = 0.18714, the converged value):
+
+| model | `Z` | σ |
+|---|---|---|
+| Wiesner (shipped default) | 25.4048 (`Z_eff`) | **0.9066** |
+| Qiu, deleted proxy (historical, for the record) | 25.4048 | 0.8842 |
+| Qiu, real geometry, plan's pre-registered `dβ/dm = −3.5` | 30 (`Z_exit`) | 0.9330 |
+| **Qiu, real geometry, MEASURED `dβ/dm = −4.8255`** | 30 (`Z_exit`) | **0.9361** |
+
+`Z = 30` for Qiu (both the pre-registered and the measured rows) is **deliberate, not a
+typo against Wiesner's 25.4048**: Qiu's own derivation builds `Δθ = 2π/Z₂` as the angle
+between **adjacent** blades at the impeller **exit**, and at HECC's TE adjacent blades
+alternate main/splitter — both rows are physically present there. This is a **different**
+quantity from Wiesner's `Z_eff` (a length-weighted, wetted-area/hydraulic-diameter count
+borrowed from a different loss framework, §6) — the two models are not required to agree
+on which blade count they take, any more than `_diffusion_factor`'s `Z_exit` and the
+slip model's `Z_eff` were required to (§3.1, S2). **Diagnostic only** (illustrative,
+**not** re-wired into `Stage.solve`, which still threads one shared `Z_eff` to whichever
+slip model is configured — churning that wiring is a candidate for slice 9, not this one):
+substituting `QiuSlip` for `WiesnerSlip` with the *current* shared-`Z_eff` wiring gives —
+
+| slip model | ψ | stage PR |
+|---|---|---|
+| Wiesner (shipped) | 0.8190 (+1.11 %) | 4.9502 (+5.67 %) |
+| Qiu, pre-registered `dβ/dm = −3.5` | 0.8434 (+4.12 %) | 5.0559 (+7.92 %) |
+| **Qiu, MEASURED `dβ/dm = −4.8255`** | **0.8487 (+4.78 %)** | **5.0786 (+8.41 %)** |
+
+Both Qiu rows are **substantially worse than Wiesner** on the current (post-S5) baseline —
+qualitatively exactly what the pre-registration (E5) predicted, though the exact magnitude
+has shifted because the baseline itself moved through slices S1–S5 since E5 was written
+(E5's own figures, ψ +6.4 %/PR +8.9 %, were computed on an earlier, pre-S1 baseline).
+
+> **No model is adopted or rejected because of what it does to the answer. Qiu-with-real-
+> geometry is now available, honest, and it reports a WORSE σ. That is the FOURTH time
+> honest inputs have moved this model away from the HECC measurement (after the
+> Figure-18 backsweep, slip's Z, and the camberline length). WIESNER REMAINS THE DEFAULT.**
+> Qiu remains the candidate for the speedline (slice 9) because it is the only model that
+> responds to the operating point — and that claim is now testable rather than proxied
+> (`tests/unit/test_qiu_slip.py::test_sigma_rises_with_flow_coefficient_when_dbeta_dm_is_negative`,
+> independent of HECC: Eckardt rotor A's *measured* slip factor rises with φ₂, and Qiu 2011
+> reports Wiesner's and Stodola's models both failed badly for that case).
+
+**FLAGGED — the highest-value outstanding acquisition.** Harrison, Lou & Key (2021),
+*Journal of Propulsion and Power* 37(1):3–12: on five modern high-speed impellers, **ALL**
+slip models **OVERPREDICT** σ, worst near design speed. This is the only piece of
+literature found so far pointing in the **direction** the HECC residual actually needs
+(this project's σ values are all high, and the model over-delivers work). Their
+replacement is **work-input-based**, not a drop-in `σ(geometry)` — not evaluated here,
+not held in `research/papers/`, and not implemented; flagged for acquisition before slice 9.
 
 ---
 
@@ -450,7 +539,7 @@ misses*.**
 
 | # | Debt | Where | Status today |
 |---|---|---|---|
-| D1 | `QiuSlip` lacks `dβ/dm` and `d(ρb)/dm`; `tan(β₂b)` proxy | `slip.py:267` | **HALF-RESOLVED, slice S0 §0.** `Δσ_passage = 0` is now known to be **Qiu's own validated practice** (§3.3), not a simplification of it. `Δσ_turn`'s `tan(β₂b)` proxy **remains OPEN and is now known WRONG-SIGNED** against HECC's real `(dβ/dm)₂ ≈ −3.5 rad/m` (inverts σ(φ₂)). Bites at slice 9; deleted (not fixed) in slice S6. |
+| D1 | `QiuSlip` lacks `dβ/dm` and `d(ρb)/dm`; `tan(β₂b)` proxy | `slip.py` (`QiuSlip.sigma`) | **RESOLVED, slice S6, for the `Δσ_turn` half.** The proxy is **DELETED, not fixed** — `Δσ_turn` now implements Qiu's real Eq. (10b), with `dβ/dm`/`r₂` threaded through the `SlipModel` protocol's `**kw` seam and output-invariant for every model except `QiuSlip` itself (§5a). `Δσ_passage` remains dropped (Qiu's own validated practice, §3.3 — unchanged, not a defect). Qiu still not adopted as the default; bites at slice 9. |
 | D2 | Wiesner limiting radius-ratio constants 8.16 / exponent 3 | `slip.py:123,127` | **Open** — UNVERIFIED, source paywalled. Inert (never invoked) today. |
 | D3 | Qiu F-factor: factor-of-2, paper body vs appendix | `slip.py:256-264` | **RESOLVED, slice S0 §0.** The Appendix's own derivation produces the `2` step by step — the body's Eq. (6) is a typo, not an alternative reading. Status: VERBATIM (Appendix). |
 | D4 | Blade camberline length `L̃` — code-only closure, no primary source | `losses.py: _axial_length_Lz`, `_camberline_length` | **CLOSED for HECC, slice S1.** Lineage FOUND, slice S0 §0 — Gambini & Vellini, Springer (2021) Ch. 6 (paywalled; equation number UNVERIFIED). The code's transcription of that source WAS wrong (`phi = Vm1/U1` instead of the source's global `φ_t`, 12.5× too large) — **fixed in place, slice S1** (unreachable now). **AND** the closure itself is no longer consulted for HECC: skin friction/mixing now use measured `Impeller.l_blade_m` (0.237875 m), leakage uses measured `Impeller.l_main_m` (0.209875 m) — two DIFFERENT quantities, previously conflated. The UNVERIFIED closure survives only as a fallback for a machine with unknown geometry. |

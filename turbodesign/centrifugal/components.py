@@ -146,6 +146,40 @@ class Impeller:
     # throat cut clears the splitter by 1.4-2.6 in at every span). Assuming "15+15=30"
     # would halve the area and double-count blockage.
     throat_area: Optional[float] = None
+    # SIGNED (dbeta/dm)_2, rad/m, at the impeller EXIT -- docs/centrifugal/
+    # 17-tdd-plan.md slice S6, feeding QiuSlip's dsigma_turn (Qiu 2011 Eq. 10b). SAME
+    # sign convention as backsweep_deg (negative for backsweep): Qiu S3.2 states that
+    # a blade angle DECREASING toward the exit (signed dbeta/dm < 0, in this
+    # convention) makes sigma INCREASE with the exit flow coefficient -- HECC's own
+    # S-shaped blade (|beta| minimum mid-chord, RISING toward the TE, NASA Fig 18)
+    # satisfies exactly that: signed beta becomes MORE negative toward the TE.
+    #
+    # Default None -- QiuSlip's own treatment of an absent gradient (Qiu S3.3's own
+    # practice for the sibling dsigma_passage term): dsigma_turn = 0, NOT the deleted
+    # tan(beta2b) proxy this slice removes (turbodesign.centrifugal.slip.QiuSlip).
+    # WiesnerSlip (the DEFAULT slip model for every fixture) ignores this field
+    # entirely via its **kw seam, so populating it is output-INVARIANT.
+    #
+    # HECC: -4.8255 rad/m (my_scripts/extract_hecc_blade_angles.py, RMS streamline
+    # (60.8% span, interpolated between the 60%/70% tabulated sections), least-squares
+    # fit of the SIGNED camber angle over the 65-88% chord window -- clear of the TE
+    # FILLET that corrupted the last ~10% of chord and produced the wrong -32.95 deg
+    # backsweep extraction (docs/centrifugal/11-blade-angle-discrepancy.md;
+    # data/coefficients.md S1). Cross-checked by an independent 2-point secant over
+    # the SAME window: -4.4779 rad/m (7% lower magnitude, same sign -- comparable
+    # rigor to this project's other independent-read cross-checks, e.g. the TE metal
+    # blockage's 0.3%/1% reads and l_blade_m's ~19% cross-check). Window sensitivity
+    # (span-averaged, not RMS-span-specific): -4.01 to -4.82 rad/m across six window
+    # choices from 55-80% to 75-88% chord, all clear of the fillet.
+    #
+    # THIS DISAGREES WITH THE PRE-REGISTERED FIGURE of -3.5 +- 1.5 rad/m
+    # (docs/centrifugal/15-experiments-prereg.md E5) by about 30% in MAGNITUDE, though
+    # it is inside the stated +-1.5 rad/m band (-5.0 to -2.0) and has the SAME SIGN --
+    # the sign is what the falsifiable claim (Qiu S3.2; test_qiu_slip.py) depends on,
+    # and it is not in question. Reported honestly rather than adjusted to the
+    # pre-registered point value (docs/centrifugal/17-tdd-plan.md's own rule: "the
+    # plan can be wrong").
+    dbeta_dm_te: Optional[float] = None
 
     @property
     def Z_eff(self) -> float:
