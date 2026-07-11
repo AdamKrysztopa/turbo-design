@@ -66,6 +66,7 @@ independent of which parasitic models are configured.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, field
 from typing import ClassVar, Dict, Literal, Optional, Protocol, Sequence, runtime_checkable
 
@@ -749,10 +750,51 @@ class ImpellerRecirculationOh:
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
 
+    # Warn above this exit swirl angle. sinh(3.5*alpha2**3) is an EXPONENTIAL amplifier
+    # and this term is the largest parasitic contributor by far (89.5% of parasitic work
+    # at the HECC design point). Its argument grows as the CUBE of alpha2:
+    #
+    #     alpha2      3.5*alpha2**3      sinh(.)     vs the HECC design point
+    #      60 deg          4.02             27.7          0.014x
+    #      70 deg          6.39            296.5          0.153x
+    #      76.3 deg        8.26           1931.3          1.000x   <- HECC design point
+    #      80 deg          9.19           4877.3          2.525x
+    #
+    # so a 1-DEGREE error in alpha2 near the HECC point swings the dominant parasitic
+    # term by 30-40% -- roughly the entire slice-5 psi gate. And alpha2 is not an input:
+    # it is a COMPUTED output of the exit triangle (slip x backsweep x blockage x Cm2),
+    # none of which is independently validated. CLAUDE.md: "A correlation outside its
+    # fitted range is an error, not an extrapolation. Guard and warn."
+    #
+    # 70 deg: # UNVERIFIED. Oh, Yoon & Chung (1997) state no validity range for alpha2,
+    # and the paper's own impeller set is not tabulated in any source we hold. This
+    # threshold is ENGINEERING JUDGEMENT, chosen as the angle beyond which sinh has
+    # clearly left its near-linear region (sinh(x)/x = 46 at 70 deg, 234 at 76.3 deg) --
+    # NOT a published bound. It is a tripwire, not a physical limit. Do not cite it as Oh's.
+    alpha2_warn_deg: float = 70.0
+
     def delta_h(self, state: ImpellerLossState) -> float:
         Df = _diffusion_factor(state)
         alpha2 = math.atan2(state.Vt2, state.Cm2)  # radians already -- no further
         # math.radians()/np.radians() call (see the otac.py bug noted above).
+
+        if math.degrees(alpha2) > self.alpha2_warn_deg:
+            x = 3.5 * alpha2**3
+            # d(sinh x)/d(alpha2) / sinh x = 3*x/alpha2 * coth(x) ~ 3*x/alpha2 for x >> 1
+            per_deg = 100.0 * (3.0 * x / alpha2) * math.radians(1.0) / math.tanh(x)
+            warnings.warn(
+                f"ImpellerRecirculationOh evaluated at alpha2 = {math.degrees(alpha2):.1f} deg "
+                f"(> {self.alpha2_warn_deg} deg): sinh argument = {x:.2f}, sinh = "
+                f"{math.sinh(x):.0f}. This is deep in the correlation's EXPONENTIAL "
+                f"region, where a 1-degree error in alpha2 changes this loss by "
+                f"~{per_deg:.0f}%. alpha2 is a computed output, not a measurement, and "
+                f"this term dominates the parasitic budget -- treat the resulting work "
+                f"factor as weakly constrained. (Threshold is UNVERIFIED engineering "
+                f"judgement, not a published bound; Oh 1997 states no validity range.)",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+
         dh = 8e-5 * math.sinh(3.5 * alpha2**3) * Df**2 * state.U2**2
         return max(dh, 0.0)
 
