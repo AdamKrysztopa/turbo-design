@@ -16,8 +16,8 @@ it collapses Conrad's blockage correction to the identity (``beta_opt == beta_1b
 component.py's own comment calls this "the correct BOUNDARY CASE, not a fudge").
 
 But the blade is a real wedge with a finite nose an instant downstream, and t(m) grows
-FAST: measured at the RMS span in an earlier pass (claude-mem observation "LE blade
-thickness measured and verified...", 2026-07-11 13:32), t = 0.1004 in @0.5% chord,
+FAST: measured at the RMS span from NASA Appendix C Tables C.3-C.13 (re-derivable by
+running this script), t = 0.1004 in @0.5% chord,
 0.1238 @1%, 0.1432 @2%, 0.1587 @5%, 0.1689 @10%. "LE thickness" is therefore
 inescapably a STATION CHOICE -- there is no chord position at which both "t is
 nonzero" and "t is the tabulated LE value" are simultaneously true. That earlier pass
