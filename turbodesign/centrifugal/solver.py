@@ -436,6 +436,16 @@ class Stage:
                 # O/A) is bit-identical (ImpellerLossState.Z_exit's docstring).
                 Z_exit=float(self.impeller.n_blades + self.impeller.n_splitters),
                 has_splitters=self.impeller.n_splitters > 0,
+                # slice S4 (docs/centrifugal/17-tdd-plan.md): the SAME blockage the
+                # velocity triangle already applied to te_geom.area above
+                # (`te_geom = self.path.station_at_radius(...).with_blockage(
+                # self.impeller.blockage)`). Without this, ImpellerMixingAungier's own
+                # A2 = 2*pi*r2*b2 is UNBLOCKED while Cm2 was solved against a BLOCKED
+                # area -- the exact silent decoupling this slice exists to close. Site
+                # ONE of TWO -- the parasitic-block construction below is the other;
+                # missing either is the bug class this project keeps finding (Z_le,
+                # then Z_exit/has_splitters, now this).
+                blockage2=self.impeller.blockage,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,
@@ -586,6 +596,14 @@ class Stage:
                 # finding (Z_le landed on only one site once too).
                 Z_exit=float(self.impeller.n_blades + self.impeller.n_splitters),
                 has_splitters=self.impeller.n_splitters > 0,
+                # slice S4 (docs/centrifugal/17-tdd-plan.md): SITE TWO of TWO -- see the
+                # internal-loss construction site's comment above for why both must be
+                # populated (ImpellerMixingAungier is internal-only today and reads
+                # only the first site's state, but the SAME two-site discipline this
+                # project already enforces for Z_exit/has_splitters applies here: a
+                # field silently missing from one site is exactly how Z_le landed on
+                # only one once).
+                blockage2=self.impeller.blockage,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,

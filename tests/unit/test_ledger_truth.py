@@ -76,14 +76,48 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # ``delta_h``), and reports the disagreement rather than adjusting the code to hit the
 # predicted null.
 #
+# Slice S4 (docs/centrifugal/17-tdd-plan.md; tests/unit/test_exit_blockage.py) moves
+# stage_PR AGAIN, from 4.9914 (+6.55%) to 4.9798 (+6.30%) -- BETTER again, and this time
+# TOWARD the measurement by CONSTRUCTION, not by tuning: two changes shipped in one
+# commit, because shipping the first without the second would silently decouple them
+# (docs/centrifugal/12-model-as-implemented.md S7.4's exact prediction). (1) A real,
+# GEOMETRIC trailing-edge metal blockage (B = 0.015837, both blade rows' own tangential
+# thickness at the true exit plane, derived from NASA Appendix C by the same method
+# already accepted for the LE thickness t1 -- my_scripts/extract_hecc_te_blockage.py).
+# (2) ``ImpellerMixingAungier`` had been computing its own exit area as the UNBLOCKED
+# ``2*pi*r2*b2``, hardcoded, while the velocity triangle itself was already using the
+# BLOCKED area (``Impeller.blockage`` existed and fed ``te_geom`` but ``ImpellerLossState``
+# never carried it) -- a silent decoupling the instant blockage != 0.
+# ``ImpellerLossState.blockage2``, populated from ``Impeller.blockage`` at BOTH
+# ``Stage.solve`` construction sites, closes it.
+#
+# The pre-registered prediction (docs/centrifugal/17-tdd-plan.md S4) was psi ~ -0.27 pt,
+# stage PR ~ -0.36 pt (+6.55% -> ~+6.2%). What was MEASURED: PR moved -0.25 pt
+# (+6.55% -> +6.30%, matching the prediction closely) but psi moved -0.85 pt
+# (+1.96% -> +1.11%) -- about 3x the predicted magnitude, though in the SAME direction
+# (both toward the measurement). REPORTED, not adjusted to match the prereg: psi is not
+# directly touched by an INTERNAL loss (docs/PHYSICS-RULES.md rule 6 -- internal losses
+# do not add a work term), but the mixing loss's larger A2-driven delta_h feeds into the
+# coupled continuity solve's Cm2, which -- via ``Vt2 = sigma*U2 + Cm2*tan(beta2b)`` on a
+# BACKSWEPT blade -- moves Vt2, and hence Euler work and T02, more than the prereg's
+# order-of-magnitude estimate anticipated. That indirect channel is real physics (the
+# same mechanism ``_internal_losses_at``'s docstring documents), not a sign of a bug;
+# the direction (toward the measurement, on BOTH psi and PR) is exactly the prereg's
+# qualifying condition ("REFUTED IF a zero-blockage run is not bit-identical... or the
+# mixing loss does not respond to blockage"), and both hold.
+#
+# ``blockage=0.0`` reproduces the S3 numbers above BIT-FOR-BIT
+# (test_exit_blockage.py::test_zero_blockage_is_bit_identical, and verified directly
+# against a full Stage.solve with Impeller.blockage forced to 0.0).
+#
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S3 = 0.8258587715090169
-STAGE_PR_AFTER_S3 = 4.99139834714492
-STAGE_ETA_POLY_REALGAS_AFTER_S3 = 0.866484578755482
+PSI_AFTER_S4 = 0.8189773721629675
+STAGE_PR_AFTER_S4 = 4.97982454148359
+STAGE_ETA_POLY_REALGAS_AFTER_S4 = 0.8709848786574335
 
 
-def test_hecc_design_point_is_bit_identical_after_s3():
+def test_hecc_design_point_is_bit_identical_after_s4():
     with warnings.catch_warnings():
         # Same suppression as my_scripts/hecc_stage.py -- this fixture is deep in
         # ImpellerRecirculationOh's exponential-warning region by design (see
@@ -91,6 +125,6 @@ def test_hecc_design_point_is_bit_identical_after_s3():
         warnings.simplefilter("ignore")
         op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
-    assert op.psi == pytest.approx(PSI_AFTER_S3, rel=1e-12)
-    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S3, rel=1e-12)
-    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S3, rel=1e-12)
+    assert op.psi == pytest.approx(PSI_AFTER_S4, rel=1e-12)
+    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S4, rel=1e-12)
+    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S4, rel=1e-12)

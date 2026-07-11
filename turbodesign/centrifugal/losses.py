@@ -213,6 +213,42 @@ class ImpellerLossState:
     # slice must not silently change the physics being arbitrated against it.
     has_splitters: bool = False
 
+    # ---- slice S4 (docs/centrifugal/17-tdd-plan.md) -- the exit metal blockage ----
+    #
+    # blockage2: Impeller.blockage, the SAME fraction the velocity-triangle solve
+    # already applies to the exit area (``te_geom.with_blockage(...)`` in
+    # ``Stage.solve``; ``docs/PHYSICS-RULES.md`` rule 4, ``area = 2*pi*r*b*(1-blockage)``).
+    #
+    # Before this slice, ``ImpellerLossState`` did not carry it at all:
+    # :class:`ImpellerMixingAungier` computed its own ``A2 = 2*pi*r2*b2`` -- the
+    # UNBLOCKED geometric area -- hardcoded, independent of whatever blockage the
+    # triangle itself used. The moment ``Impeller.blockage != 0``, that is a silent
+    # decoupling: the velocity triangle sees a BLOCKED exit area, the mixing loss sees
+    # an UNBLOCKED one, and the two disagree about the geometry of the SAME station.
+    # This field closes that gap by giving the loss model the one number it was
+    # missing; :func:`ImpellerMixingAungier.delta_h` uses
+    # ``A2 = 2*pi*r2*b2*(1-blockage2)`` instead.
+    #
+    # THIS IS GEOMETRIC (metal) blockage, not the aerodynamic (boundary-layer/wake)
+    # blockage this project already killed once for being a circular free knob
+    # (``Impeller.blockage``'s own docstring; ``data/coefficients.md``) -- see that
+    # field's docstring and ``data/coefficients.md`` for the citations (Oh, Yoon &
+    # Chung 1997 carries no blockage anywhere; Eckardt TM-75232's wake is
+    # momentum-RICH, so a one-zone aerodynamic blockage over-corrects work by
+    # construction). That door stays CLOSED; this field only ever carries the
+    # GEOMETRIC (blade-metal) fraction ``Impeller.blockage`` was already given.
+    #
+    # Defaults to 0.0 -- the pre-slice-S4 behaviour -- so a caller that does not set
+    # it (or an Impeller with ``blockage=0.0``, the field default) is BIT-IDENTICAL:
+    # ``A2 = 2*pi*r2*b2*(1-0.0) == 2*pi*r2*b2`` exactly
+    # (test_zero_blockage_is_bit_identical, tests/unit/test_exit_blockage.py).
+    # ``Stage.solve`` sets it explicitly at BOTH ``ImpellerLossState`` construction
+    # sites (the internal-loss trial state and the parasitic-block state) -- missing
+    # one is the exact bug class this project keeps finding (Z_le, then Z_exit/
+    # has_splitters, now this) --
+    # test_both_loss_state_construction_sites_carry_blockage guards it directly.
+    blockage2: float = 0.0
+
     @property
     def Z_inlet(self) -> float:
         """Blade count present AT THE LE. Main blades only -- splitters start downstream."""
@@ -729,12 +765,23 @@ class ImpellerMixingAungier:
     term used the wrong (LE, not global) flow coefficient, 12.5x too large -- see
     :func:`_axial_length_Lz`.
 
-    Coefficients: 0.5; the ``D_eq = 2`` (Lieblein) stall threshold (verified). ``A2``
-    is approximated as the ideal (blockage-free) exit area ``2*pi*r2*b2`` -- this
-    loss state does not carry the impeller's configured blockage fraction; at zero
-    blockage (this slice's ``Impeller.blockage`` default) it is exact, and at
-    ``A2 = pi*D2*b2`` the ``Cm2*A2/(pi*D2*b2)`` term reduces to ``Cm2`` exactly, left
-    unsimplified below so the formula stays traceable to the catalog.
+    Coefficients: 0.5; the ``D_eq = 2`` (Lieblein) stall threshold (verified).
+
+    ``A2`` -- **BLOCKED, slice S4 (docs/centrifugal/17-tdd-plan.md).** Before this
+    slice this was hardcoded as the ideal (blockage-free) geometric area
+    ``2*pi*r2*b2``, independent of whatever exit blockage the velocity-triangle solve
+    itself used (``Stage.solve``'s ``te_geom.with_blockage(self.impeller.blockage)``).
+    That is a silent decoupling the moment ``Impeller.blockage != 0``: the triangle
+    computes ``Cm2`` against a BLOCKED area, this loss re-inflates it back to the
+    UNBLOCKED one for ``W_out``, and the two disagree about the area of the SAME
+    station. ``A2 = 2*pi*r2*b2*(1 - blockage2)`` (``ImpellerLossState.blockage2``,
+    populated from ``Impeller.blockage`` at BOTH ``Stage.solve`` construction sites)
+    closes that gap. At ``blockage2 = 0.0`` (the field default, and the pre-slice-S4
+    behaviour) this is bit-for-bit the old ``2*pi*r2*b2``
+    (test_zero_blockage_is_bit_identical, tests/unit/test_exit_blockage.py). At
+    ``A2 = pi*D2*b2*(1-blockage2)`` the ``Cm2*A2/(pi*D2*b2)`` term reduces to
+    ``Cm2*(1-blockage2)`` exactly, left unsimplified below so the formula stays
+    traceable to the catalog.
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
@@ -752,7 +799,10 @@ class ImpellerMixingAungier:
         Deq = W_max / W2
         W_sep = W2 if Deq <= 2.0 else W2 * Deq / 2.0
 
-        A2 = 2.0 * math.pi * r2 * b2
+        # BLOCKED area, slice S4 -- see class docstring. blockage2 defaults to 0.0, so
+        # this is bit-identical to the old `2*pi*r2*b2` whenever a caller (or an
+        # Impeller with blockage=0.0) does not populate it.
+        A2 = 2.0 * math.pi * r2 * b2 * (1.0 - state.blockage2)
         Wu1xi = state.U1
         W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), Wu1xi)
 

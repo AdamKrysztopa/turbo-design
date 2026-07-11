@@ -96,6 +96,27 @@ IMPELLER = dict(
     # gives throat_area above). At the RMS streamline the throat sits at 7.98% of
     # meridional chord. my_scripts/extract_hecc_le_thickness.py.
     le_blade_thickness=0.00418982,  # 0.1650 in; blockage Z*t/(pi*D1) = 12.3%
+    # EXIT (TE) METAL BLOCKAGE -- docs/centrifugal/17-tdd-plan.md slice S4. SOLID METAL,
+    # not the aerodynamic (boundary-layer/wake) blockage this project already killed
+    # once (data/coefficients.md) -- see Impeller.blockage's own docstring.
+    #
+    # Both blade rows (15 main + 15 splitter) reach the trailing edge and both have a
+    # nonzero TANGENTIAL thickness there -- exactly like the vaned diffuser's own
+    # already-accepted TE-thickness blockage below (blockage=0.031). Derived from NASA
+    # Appendix C by the SAME method already accepted for the LE thickness t1
+    # (my_scripts/extract_hecc_le_thickness.py):
+    #
+    #   B_geom = (Z_main*t_main_TE + Z_splitter*t_splitter_TE) / (2*pi*r2)
+    #          = (15*0.032200 + 15*0.024164) / (2*pi*8.4965)   [inches]
+    #          = 0.015837
+    #
+    # STATION CHOICE, exactly like t1's: NASA's tabulated surfaces close to a
+    # near-point at the TE (t_theta ~ 0.032 in at 100% chord, but 0.138 in at 99% and
+    # 0.171 in at 98% -- a >5x lever). 100% chord (the true exit plane) is ADOPTED
+    # because there is no metal downstream of r2 -- not because of what it does to the
+    # answer. my_scripts/extract_hecc_te_blockage.py; independent (quadratic-
+    # interpolation) cross-check agrees to 0.3%.
+    blockage=0.015837,
 )
 
 # THE EXIT BLADE ANGLE -- settled, and NOT by us choosing.
