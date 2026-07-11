@@ -1,0 +1,63 @@
+# ============================================================================
+# WARNING — UNVERIFIED. SECONDARY LITERATURE ONLY. DO NOT USE FOR MAP VALIDATION.
+# See README.md in this directory before using ANY value below.
+# Every field is tagged `unverified: true`. No number here has been confirmed
+# against a primary (Eckardt 1976/1980) or a single citable authoritative source.
+# ============================================================================
+#
+# Eckardt Rotor O — 0 deg backsweep (radial-bladed) impeller. DLR, 1970s.
+#
+# The two original Eckardt papers are paywalled ASME publications and were NOT
+# accessible in this session:
+#   - Eckardt, D. (1976), "Detailed Flow Investigations Within a High-Speed
+#     Centrifugal Compressor Impeller", ASME J. Fluids Engineering 98(3), 390.
+#   - Eckardt, D. (1980), "Flow Field Analysis of Radial and Backswept
+#     Centrifugal Compressor Impellers, Part 1", ASME.
+# All values below are transcribed from research/notes/03-validation-cases.md,
+# which surveyed "commonly-cited values" circulating in secondary literature
+# (ResearchGate figure tables, theses, CFD-validation papers) and explicitly
+# could not identify one authoritative open citation for a complete table.
+# A further web search in this session (2026-07-11) failed to locate a
+# fetchable, text-extractable primary or secondary source with a full
+# numeric geometry table either (attempted: NASA TM-4481 — different impeller,
+# only cites Eckardt 1976; a Ural Federal University CFD-validation paper,
+# CEUR-WS Vol-2298 paper14 — geometry given only as an unlabeled figure image,
+# not as text/table). This reinforces, rather than resolves, the "no single
+# authoritative source" finding already in the survey note.
+
+unverified: true
+
+impeller:
+  n_blades: 20              # unverified: true — no splitters (radial/O and backswept/A
+                              # both reported as 20 full blades, no splitters).
+  n_splitters: 0             # unverified: true
+  backsweep_deg: 0           # unverified: true — "Rotor O" = radial-bladed by definition.
+
+  r_te_m: 0.200               # unverified: true — "D2 ~ 400 mm (R2 ~ 200 mm)".
+  b2_m: 0.026                 # unverified: true — "b2 ~ 26 mm".
+
+  r_le_hub_m: null            # MISSING — not in the survey note or any source found.
+  r_le_shroud_m: null         # MISSING — not in the survey note or any source found.
+  inducer_tip_blade_angle_deg: null   # MISSING.
+  tip_clearance_mm: null      # MISSING.
+
+design_point:
+  rpm: 14000                  # unverified: true — corroborated across multiple secondary
+                                # sources per the survey note (the one number treated as
+                                # "least uncertain" of this set), but still not primary.
+  mdot_kgs: 5.31               # unverified: true — "Rotor O design mass flow ~5.31 kg/s".
+  PR_tt: 2.1                   # unverified: true — "Pressure ratio ~2.1 (O)".
+  U2_ms: 293                   # unverified: true — from research/notes/03-validation-cases.md
+                                # cross-case summary table, common to O and A (same rpm,
+                                # same r2 assumption -> same U2).
+  eta: null                    # MISSING — not located.
+  inlet:
+    P0_Pa: null                # MISSING — not located.
+    T0_K: null                 # MISSING — not located.
+
+usage_restriction: >
+  Use ONLY for the slip-model O-vs-A relative A/B comparison (backsweep 0 vs 30 deg at
+  matched rpm/geometry assumptions). The RELATIVE difference between Rotor O and Rotor A
+  behavior is considered more robust than either rotor's absolute geometry, because most
+  secondary sources at least agree on the O/A pairing and the backsweep delta even where
+  they disagree elsewhere. NEVER use this file for absolute compressor-map validation.

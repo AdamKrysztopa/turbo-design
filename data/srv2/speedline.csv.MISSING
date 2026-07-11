@@ -1,0 +1,22 @@
+Krain/SRV2 — speedline.csv is MISSING. Do not fabricate.
+
+What was searched:
+- research/papers/srv2_optimization_GT2011-46505.pdf (Zangeneh, Amarel, Daneshkhah,
+  Krain 2011): Fig. 4 — predicted pressure ratio vs. mass flow characteristics at 50,000 /
+  40,000 / 30,000 rpm (100/80/60% Nc), original SRV2AB impeller vs. inverse-designed
+  impeller. PLOT ONLY — pdftotext extracts axis labels/legend but no data-point table.
+  Figs. 14-15 similarly show stage efficiency and pressure ratio vs. mass flow at the same
+  three speeds as plots, comparing original vs. inverse-designed impeller performance —
+  also plot-only, and these are CFD predictions being compared to EACH OTHER, not
+  necessarily to test data (the paper's test-data comparison is qualitative, "the
+  prediction matches the experimentally measured performance quite well at all operating
+  speeds", no numbers).
+
+What would be needed:
+- Krain, H., Hofmann, W. (1998) or Eisenlohr, G. et al. (2002) or Krain, H. et al. (2007)
+  — the original DLR L2F/performance-test papers. research/notes/03-validation-cases.md
+  states these are paywalled and were not retrieved into research/papers/.
+- Alternatively, a digitization pass (WebPlotDigitizer) on GT2011-46505 Fig. 4/14/15,
+  explicitly tagged as digitized/approximate — not done here per the "do not invent
+  numbers" rule (digitizing a plot without being asked to would silently manufacture data
+  masquerading as tabulated ground truth).

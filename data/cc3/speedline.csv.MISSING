@@ -1,0 +1,36 @@
+NASA CC3 — speedline.csv is MISSING. Do not fabricate.
+
+What was searched:
+- research/papers/cc3_skoch_computational_2014.pdf (Kulkarni, Beach, Skoch 2014):
+  * Fig. 2 — vaned-diffuser config, total-to-static PR vs inlet corrected flow (lbm/s),
+    design speed, "Data" + 3 CFD curves. PLOT ONLY. pdftotext extracts axis tick labels
+    and legend text but the data-point coordinates are not present as text in the PDF
+    (the curves are vector/raster graphics, not a table).
+  * Fig. 8 — vaneless-diffuser config, three stacked plots (total pressure ratio, total
+    temperature ratio, adiabatic efficiency, all vs inlet corrected flow lbm/s), design
+    speed, "Data" + 3 CFD curves. PLOT ONLY, same situation as Fig. 2.
+  * Fig. 9 — shroud static pressure distribution vs axial/meridional position at the
+    near-peak-efficiency operating point. PLOT ONLY.
+  * Fig. 10 — spanwise flow angle / total pressure profiles at R/RTE=1.10. PLOT ONLY.
+  * The text DOES give relative deltas at the "near-peak-efficiency" operating point
+    (e.g. "the refined k-epsilon result was 8.3 points lower in efficiency and 8% lower
+    in total pressure ratio than the [near-peak-efficiency] data point") but NEVER states
+    the absolute PR/eta/mdot of that data point as numbers in the text. Only the plot axes
+    bound it (inlet corrected flow ~7-12 lbm/s on Fig. 8's x-axis; adiabatic efficiency
+    axis spans ~70-88%; total pressure ratio axis spans ~3.1-4.5).
+- research/papers/cc3_mckain_holbrook_CR-204134_coordinates.pdf (McKain & Holbrook 1997):
+  scanned PDF, no embedded text layer, not searched for tabulated performance data (it is
+  a coordinates report, not a performance report) — not expected to contain a speedline.
+
+What would be needed to fill this in:
+1. Either a plot-digitization pass (e.g. WebPlotDigitizer) on Kulkarni Fig. 2 and Fig. 8,
+   explicitly tagged as digitized/approximate data, OR
+2. Access to the underlying NASA GRC test data (not located as a public tabulated source
+   in this search — CC3, unlike HECC, does not have a known public "Data Archive" with
+   CSV exports; see research/notes/03-validation-cases.md, which flags this same gap),
+   OR
+3. The single near-peak-efficiency operating point's absolute values, which may exist in
+   an earlier CC3-specific NASA report (e.g. the original Skoch experimental papers cited
+   as refs 7-9 in Kulkarni et al.) not yet retrieved into research/papers/.
+
+Per the "do not invent numbers" rule, no digitized or interpolated values are written here.

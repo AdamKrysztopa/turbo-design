@@ -1,0 +1,70 @@
+# NASA CC3 — Design point, SI units.
+# Primary source: Kulkarni, S., Beach, T.A., Skoch, G.J. (2014), "Computational Study of
+#   the CC3 Impeller and Vaneless Diffuser Experiment" (research/papers/
+#   cc3_skoch_computational_2014.pdf), Table 1 + body text. Verified against PDF text
+#   2026-07-11.
+# Cross-check source: Medic, G. et al. (2017), NASA/CR-2014-218114/REV1 (research/papers/
+#   hecc_medic_2017_CR-2014-218114-REV1.pdf), Table 1, "CC3 (Existing rig)" column.
+
+rpm: 21789               # Design corrected speed. Kulkarni Table 1.
+
+mdot_inlet_corrected_kgs: 4.54    # 10.0 lbm/s. Kulkarni Table 1 ("Design inlet corrected
+                                   # flow rate") and Introduction ("a 4.54 kg/s (10 lbm/s)
+                                   # machine").
+mdot_exit_corrected_kgs: 1.36     # 3.0 lbm/s per Kulkarni Table 1 ("Design exit corrected
+  # flow rate") and Introduction text. NOTE DISCREPANCY: Medic et al. Table 1, CC3 column,
+  # "Exit corrected flow" lists 3.1 lbm/s (= 1.406 kg/s), not 3.0. Both sources are cited
+  # verbatim here; Kulkarni (the CC3-specific paper) is treated as authoritative for CC3
+  # geometry/design-point numbers. See README.
+
+U2_ms: 492                # Impeller exit tip speed. Kulkarni Table 1.
+
+PR_tt: 4.0                 # Stage total-to-total pressure ratio, design intent.
+  # Medic et al. Table 1, CC3 column, "Stage pressure ratio" = 4 (exact). Kulkarni's
+  # Introduction and title refer to CC3 generically as the "4:1 Pressure Ratio" compressor;
+  # note the vaned-diffuser speedline plot (Kulkarni Fig. 2) shows measured total-to-static
+  # PR spanning roughly 2.9-4.4 depending on operating point (no tabulated numbers, see
+  # speedline.csv.MISSING) — 4.0 is the nominal DESIGN point, not a measured constant.
+
+eta_poly_tt: 0.86           # Polytropic efficiency, total-to-total, design intent, "≥86%".
+  # Medic et al. Table 1, CC3 column, "Polytropic efficiency, TT, %" = "≥86". Recorded here
+  # as a floor/nominal value, not a measured point estimate.
+eta_adiabatic_tt: null      # NOT given as a single design-point number in either source.
+  # Kulkarni Fig. 8 plots "Adiabatic Efficiency" vs inlet corrected flow (data curve) for
+  # the vaneless config at design speed, and states the near-peak-efficiency CFD deltas
+  # (e.g. "refined k-epsilon result was 8.3 points lower in efficiency ... than the [near-
+  # peak-efficiency] data point") but never states the absolute efficiency value of that
+  # data point in the text. Digitizing Fig. 8 was out of scope for this transcription
+  # (plots, not tables) — see speedline.csv.MISSING. Left null; do not infer.
+
+work_factor_dH0_U2sq: 0.60   # Medic et al. Table 1, CC3 column, "Work factor, dH0/U2^2".
+
+exit_swirl_angle_deg: 60     # Medic et al. Table 1, CC3 column, "Exit swirl angle, deg."
+exit_mach: 0.15              # Medic et al. Table 1, CC3 column, "Exit Mach number".
+exit_temperature_K: 491.48   # 425 degF design. Medic et al. Table 1, CC3 column,
+                              # "Compressor exit temperature, degF" = 425.
+                              # SI conversion: (425-32)*5/9 + 273.15 = 491.48 K.
+
+inlet:
+  P0_Pa: 85360    # "Suppressed inlet" test condition (rig runs below standard-day ambient).
+    # Most precise value located: Kulkarni et al., Sec. IV ("Results"), p.5: "The data
+    # have been normalized by the plenum pressure of 85,360 Pa". The same paper also
+    # states the test inlet pressure as "approximately 86,000 Pa" (p.2, Sec. I) and
+    # "reduced inlet pressures on the order of 85,500 Pa" (p.4, Sec. III) — all three are
+    # the same physical quantity described at different levels of rounding in different
+    # passages of the same source; 85,360 Pa is used here as the most precise figure
+    # given. The CFD in the same paper was run at ambient 101,325 Pa for comparison —
+    # DO NOT use 101,325 Pa as the CC3 test condition.
+  T0_K: 288.15    # Kulkarni et al., Sec. III: "Inlet total temperature was assumed
+    # constant 288.15 Kelvin" (standard-day temperature; only inlet PRESSURE is
+    # suppressed on this rig, not temperature).
+
+tip_clearance_design_mm: 0.305   # 12 mil design/nominal tip clearance. Medic et al.
+  # Table 1, CC3 column, "Tip clearance, mil" = 12. This is DISTINCT from the Kulkarni
+  # measured MINIMUM clearance schedule (LE 0.1524 / knee 0.6096 / TE 0.2032 mm) recorded
+  # in geometry.yaml — that schedule is the as-measured minimum at the design speed test
+  # point, this is the nominal/design clearance spec.
+
+blade_fillets_mil: [50, 150]   # Medic et al. Table 1, CC3 column, "Fillets, mil" = "50/150".
+                                 # Units and exact meaning of the two numbers (LE/TE? main/
+                                 # splitter?) not stated in the source; recorded verbatim.

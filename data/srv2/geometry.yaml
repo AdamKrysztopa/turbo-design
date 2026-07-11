@@ -1,0 +1,37 @@
+# Krain/SRV2 (SRV2-AB, "Baseline Impeller") — DLR Cologne, 6.2:1 transonic centrifugal
+# compressor. Meanline geometry, SI units.
+#
+# Source: Zangeneh, M., Amarel, N., Daneshkhah, K., Krain, H. (2011), "Optimization of
+#   6.2:1 Pressure Ratio Centrifugal Compressor Impeller by 3D Inverse Design", ASME
+#   GT2011-46505 (research/papers/srv2_optimization_GT2011-46505.pdf), Table 1
+#   ("Rotor Design Parameters"). Verified directly against PDF text (pdftotext) on
+#   2026-07-11 — this is the ONE case in this batch where the source table gives the
+#   inducer tip blade angle directly (no derivation needed).
+
+impeller:
+  n_blades: 13           # full blades. GT2011-46505 Table 1, "Blade count full/splitter".
+  n_splitters: 13         # splitter blades. Same row.
+  backsweep_deg: 52       # from radial, at TE. Table 1, "Blade angle TE".
+
+  r_le_hub_m: 0.030        # 30 mm. Table 1, "LE hub radius".
+  r_le_shroud_m: 0.078     # 78 mm. Table 1, "LE tip radius".
+  inducer_tip_blade_angle_deg: 26.5   # Table 1, "Blade angle LE tip" ("26,5 deg." in the
+                                       # source — European decimal comma, = 26.5 deg).
+
+  r_te_m: 0.112             # 112 mm. Table 1, "Impeller Tip radius, r2".
+  b2_m: 0.0087              # 8.7 mm. Table 1, "Exit blade height".
+
+  tip_clearance_mm:
+    inlet: 0.5   # Table 1, "Tip clearance": "0.5 mm at inlet to 0.3 mm at exit".
+    exit: 0.3
+
+  material: "Ti-6Al-4V"   # Table 1, "Material": "Titanium Alloy TiV6A14V".
+
+diffuser:
+  type: vaneless
+  inclination_from_radial_deg: 13   # Table 1, "Diffuser inclination against radial".
+  note: >
+    SRV2AB tested in two configs per research/notes/03-validation-cases.md:
+    SRV2AB-unb (vaneless, this file) and SRV2ABD1 (vaned diffuser). GT2011-46505's
+    CFD analysis in Table 1 / body text describes the vaneless ("unb") configuration
+    (impeller + vaneless diffuser only, no vaned-diffuser geometry given in this paper).
