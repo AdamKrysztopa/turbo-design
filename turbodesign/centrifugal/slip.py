@@ -29,6 +29,8 @@ import math
 from dataclasses import dataclass
 from typing import Optional, Protocol, runtime_checkable
 
+from .coefficients import FROZEN
+
 
 class PhysicsError(Exception):
     """Raised when a physically meaningless computation is requested.
@@ -106,6 +108,14 @@ class WiesnerSlip:
     Wiesner (1967), Dixon & Hall S7, or Aungier (2000) before using it in anger.
     """
 
+    exponent: float = FROZEN["slip.wiesner.exponent"]
+    limiting_radius_ratio_c: float = FROZEN[
+        "slip.wiesner.limiting_radius_ratio_c"
+    ]  # UNVERIFIED: 8.16
+    limiting_radius_ratio_power: float = FROZEN[
+        "slip.wiesner.limiting_radius_ratio_power"
+    ]  # UNVERIFIED
+
     def sigma(
         self,
         beta2b_deg: float,
@@ -117,14 +127,14 @@ class WiesnerSlip:
     ) -> float:
         _guard_rotating(omega)
         beta2b = math.radians(abs(beta2b_deg))
-        sigma_b = 1.0 - math.sqrt(math.cos(beta2b)) / Z**0.7
+        sigma_b = 1.0 - math.sqrt(math.cos(beta2b)) / Z**self.exponent
         if r1_over_r2 is None:
             return sigma_b
-        eps_lim = math.exp(-8.16 * math.cos(beta2b) / Z)  # UNVERIFIED: 8.16
+        eps_lim = math.exp(-self.limiting_radius_ratio_c * math.cos(beta2b) / Z)  # UNVERIFIED: 8.16
         if r1_over_r2 <= eps_lim:
             return sigma_b
         return sigma_b * (
-            1.0 - ((r1_over_r2 - eps_lim) / (1.0 - eps_lim)) ** 3
+            1.0 - ((r1_over_r2 - eps_lim) / (1.0 - eps_lim)) ** self.limiting_radius_ratio_power
         )  # UNVERIFIED: exponent 3
 
 
@@ -140,6 +150,8 @@ class StanitzSlip:
     Validity: ``-45deg <= beta2b <= +45deg`` approximately, best at ``beta2b ~ 0``.
     """
 
+    k: float = FROZEN["slip.stanitz.k"]
+
     def sigma(
         self,
         beta2b_deg: float,
@@ -149,7 +161,7 @@ class StanitzSlip:
         **kw: object,
     ) -> float:
         _guard_rotating(omega)
-        return 1.0 - 0.63 * math.pi / Z
+        return 1.0 - self.k * math.pi / Z
 
 
 @dataclass(frozen=True)
@@ -166,6 +178,10 @@ class BusemannSlip:
     Wiesner's own two-branch extension, not part of the Busemann fit being cited).
     """
 
+    exponent: float = FROZEN[
+        "slip.wiesner.exponent"
+    ]  # delegated copy of Wiesner's basic correlation
+
     def sigma(
         self,
         beta2b_deg: float,
@@ -176,7 +192,7 @@ class BusemannSlip:
     ) -> float:
         _guard_rotating(omega)
         beta2b = math.radians(abs(beta2b_deg))
-        return 1.0 - math.sqrt(math.cos(beta2b)) / Z**0.7
+        return 1.0 - math.sqrt(math.cos(beta2b)) / Z**self.exponent
 
 
 @dataclass(frozen=True)
@@ -332,6 +348,11 @@ class QiuSlip:
     operating point at all.
     """
 
+    f_leading_factor: float = FROZEN[
+        "slip.qiu.f_leading_factor"
+    ]  # Qiu et al. (2011) Appendix, verbatim
+    turn_denominator: float = FROZEN["slip.qiu.turn_denominator"]  # Qiu et al. (2011) Eq. (10b)
+
     def sigma(
         self,
         beta2b_deg: float,
@@ -351,7 +372,7 @@ class QiuSlip:
 
         F = (
             1.0
-            - 2.0
+            - self.f_leading_factor
             * math.sin(math.pi / Z)
             * math.sin(math.pi / Z + beta2b)
             * math.cos(beta2b)
@@ -373,6 +394,8 @@ class QiuSlip:
                     "Supply both or neither."
                 )
             s2 = 2.0 * math.pi * r2 / Z  # Qiu's Nomenclature: pitch at the blade exit
-            d_turn = F * s2 * phi2 * dbeta_dm / (4.0 * math.cos(beta2b))  # Eq. (10b)
+            d_turn = (
+                F * s2 * phi2 * dbeta_dm / (self.turn_denominator * math.cos(beta2b))
+            )  # Eq. (10b)
 
         return 1.0 - d_radial - d_turn

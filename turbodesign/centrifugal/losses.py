@@ -70,6 +70,7 @@ import warnings
 from dataclasses import dataclass, field
 from typing import ClassVar, Dict, Literal, Optional, Protocol, Sequence, runtime_checkable
 
+from .coefficients import FROZEN
 from .state import Air
 
 
@@ -406,7 +407,10 @@ def _axial_length_Lz(state: ImpellerLossState) -> float:
     """
     r1h, r2 = state.r1h, state.r2
     phi_t = _global_flow_coefficient(state)
-    return 2.0 * r2 * (0.014 + 0.023 * r2 / r1h + 1.58 * phi_t)
+    c0 = FROZEN["impeller.axial_length.gambini_c0"]
+    c1 = FROZEN["impeller.axial_length.gambini_c1"]
+    c2 = FROZEN["impeller.axial_length.gambini_c2"]
+    return 2.0 * r2 * (c0 + c1 * r2 / r1h + c2 * phi_t)
 
 
 def _camberline_length(state: ImpellerLossState) -> float:
@@ -499,7 +503,11 @@ def _diffusion_factor(state: ImpellerLossState) -> float:
     U2, Vt2 = state.U2, state.Vt2
     D2, D1s = 2.0 * state.r2, 2.0 * state.r1s
     Z = state.Z if state.Z_exit is None else state.Z_exit
-    K_BL = 0.6 if state.has_splitters else 0.75
+    K_BL = (
+        FROZEN["impeller.diffusion_factor.k_bl_splittered"]
+        if state.has_splitters
+        else FROZEN["impeller.diffusion_factor.k_bl_unsplittered"]
+    )
 
     dh_euler = U2 * Vt2
     denom = (W1s / W2) * ((Z / math.pi) * (1.0 - D1s / D2) + 2.0 * D1s / D2)
@@ -554,7 +562,9 @@ class ImpellerSkinFrictionJansen:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
-    Cf: float = 0.004  # Galvas TN D-7487 (1973), verified verbatim; see class docstring.
+    Cf: float = FROZEN[
+        "impeller.skin_friction.cf"
+    ]  # Galvas TN D-7487 (1973), verified verbatim; see class docstring.
 
     def delta_h(self, state: ImpellerLossState) -> float:
         r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
@@ -623,7 +633,9 @@ class ImpellerIncidenceConrad:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
-    f_inc: float = 0.6  # Zhang 2021 Eq. (13); Oh 1997's / Zhang's best-sets choice
+    f_inc: float = FROZEN[
+        "impeller.incidence.f_inc"
+    ]  # Zhang 2021 Eq. (13); Oh 1997's / Zhang's best-sets choice
 
     def delta_h(self, state: ImpellerLossState) -> float:
         if state.beta1b_deg is None:
@@ -677,10 +689,11 @@ class ImpellerBladeLoadingCoppage:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+    k: float = FROZEN["impeller.blade_loading.k"]  # Galvas TN D-7487 (1973), verified verbatim
 
     def delta_h(self, state: ImpellerLossState) -> float:
         Df = _diffusion_factor(state)
-        dh = 0.05 * Df**2 * state.U2**2
+        dh = self.k * Df**2 * state.U2**2
         return max(dh, 0.0)
 
 
@@ -720,6 +733,9 @@ class ImpellerClearanceJansen:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+    jansen_coeff: float = FROZEN[
+        "impeller.clearance.jansen_coeff"
+    ]  # Jansen (1967); four confirmations
 
     def delta_h(self, state: ImpellerLossState) -> float:
         assert state.rho2 is not None, (
@@ -741,7 +757,7 @@ class ImpellerClearanceJansen:
             * abs(Cu2)
             * Cm1xi
         )
-        dh = 0.6 * (eps / b2) * abs(Cu2) * math.sqrt(max(inner, 0.0))
+        dh = self.jansen_coeff * (eps / b2) * abs(Cu2) * math.sqrt(max(inner, 0.0))
         return max(dh, 0.0)
 
 
@@ -808,6 +824,10 @@ class ImpellerMixingAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+    mixing_k: float = FROZEN["impeller.mixing.k"]  # Aungier (2000) via Zhang 2021 Eqs. (43)-(45)
+    deq_threshold: float = FROZEN[
+        "impeller.mixing.lieblein_deq_threshold"
+    ]  # Lieblein stall threshold
 
     def delta_h(self, state: ImpellerLossState) -> float:
         r2, b2 = state.r2, state.b2
@@ -821,7 +841,7 @@ class ImpellerMixingAungier:
         dW = 2.0 * math.pi * D2 * Cu2 / (Z * L_tilde)
         W_max = (W1xi + W2 + dW) / 2.0
         Deq = W_max / W2
-        W_sep = W2 if Deq <= 2.0 else W2 * Deq / 2.0
+        W_sep = W2 if Deq <= self.deq_threshold else W2 * Deq / self.deq_threshold
 
         # BLOCKED area, slice S4 -- see class docstring. blockage2 defaults to 0.0, so
         # this is bit-identical to the old `2*pi*r2*b2` whenever a caller (or an
@@ -830,7 +850,7 @@ class ImpellerMixingAungier:
         Wu1xi = state.U1
         W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), Wu1xi)
 
-        dh = 0.5 * (W_sep - W_out) ** 2
+        dh = self.mixing_k * (W_sep - W_out) ** 2
         return max(dh, 0.0)
 
 
@@ -909,6 +929,10 @@ class ImpellerChokeAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+    k_low: float = FROZEN["impeller.choke.k_low"]  # Aungier (2000) via Zhang 2021 Eqs. (19)-(21)
+    high_power: float = FROZEN["impeller.choke.high_power"]
+    onset_scale: float = FROZEN["impeller.choke.onset_scale"]
+    onset_threshold: float = FROZEN["impeller.choke.onset_threshold"]
 
     def delta_h(self, state: ImpellerLossState) -> float:
         fluid = state.fluid
@@ -942,7 +966,9 @@ class ImpellerChokeAungier:
             state.mdot / (rho0R1s * a0R1s) * bracket ** (-(gamma + 1.0) / (2.0 * (gamma - 1.0)))
         )
 
-        x = 10.0 * (1.1 - (Cr * A_th) / A_star_th)  # reciprocal ratio -- see docstring
+        x = self.onset_scale * (
+            self.onset_threshold - (Cr * A_th) / A_star_th
+        )  # reciprocal ratio -- see docstring
         if x <= 0.0:
             return 0.0
         W1xi = math.hypot(Vm1, U1)
@@ -956,7 +982,7 @@ class ImpellerChokeAungier:
         # always), so it never produced a number anyone could dimension-check -- the same
         # way the upstream defects survived. Wiring the real throat made it produce 367
         # J/kg where ~18,000 is needed at choke: 50x low, and dimensionally impossible.
-        dh = W1xi**2 * (0.05 * x + x**7) / 2.0
+        dh = W1xi**2 * (self.k_low * x + x**self.high_power) / 2.0
         return max(dh, 0.0)
 
 
@@ -1173,6 +1199,9 @@ class ImpellerEntranceDiffusionAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+    k: float = FROZEN[
+        "impeller.entrance_diffusion.k"
+    ]  # Aungier (2000) via Zhang 2021 Eqs. (22)-(24)
 
     def delta_h(self, state: ImpellerLossState) -> float:
         W1xi = math.hypot(state.Vm1, state.U1)
@@ -1186,7 +1215,7 @@ class ImpellerEntranceDiffusionAungier:
         # FLAG (not fixed): a fresh, default-f_inc incidence model -- may desync from
         # a caller-configured ImpellerIncidenceConrad. See class docstring.
         dh_inc = ImpellerIncidenceConrad().delta_h(state)
-        dh = 0.4 * (W1xi - Wth) ** 2 - dh_inc
+        dh = self.k * (W1xi - Wth) ** 2 - dh_inc
         return max(dh, 0.0)
 
 
@@ -1229,7 +1258,22 @@ class ImpellerDiscFrictionDaily:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
-    clearance_ratio: float = 0.05  # G = 2*eps/D2; UNVERIFIED for HECC -- see class docstring
+    clearance_ratio: float = FROZEN[
+        "impeller.disc_friction.back_face_clearance_ratio"
+    ]  # G = 2*eps/D2; UNVERIFIED for HECC -- see class docstring
+    re_transition: float = FROZEN[
+        "impeller.disc_friction.re_transition"
+    ]  # laminar/turbulent Re2 boundary
+    laminar_c: float = FROZEN[
+        "impeller.disc_friction.laminar_c"
+    ]  # Daily & Nece (1960) via Zhang 2021 Eq. (52)
+    turbulent_c: float = FROZEN[
+        "impeller.disc_friction.turbulent_c"
+    ]  # Daily & Nece (1960) via Zhang 2021 Eq. (53)
+    g_exponent: float = FROZEN["impeller.disc_friction.g_exponent"]
+    re_exponent: float = FROZEN["impeller.disc_friction.re_exponent"]
+    leading_factor: float = FROZEN["impeller.disc_friction.leading_factor"]
+    denominator: float = FROZEN["impeller.disc_friction.denominator"]
     mu: Optional[float] = None  # Pa*s; None -> state.fluid.mu (ISA constant, state.py)
 
     def delta_h(self, state: ImpellerLossState) -> float:
@@ -1246,12 +1290,12 @@ class ImpellerDiscFrictionDaily:
 
         Re2 = max(abs(U2) * D2 * state.rho2 / mu, 1.0)
         G = self.clearance_ratio
-        if Re2 <= 3.0e4:
-            Kf = 3.7 * G**0.1 / math.sqrt(Re2)
+        if Re2 <= self.re_transition:
+            Kf = self.laminar_c * G**self.g_exponent / math.sqrt(Re2)
         else:
-            Kf = 0.102 * G**0.1 / Re2**0.2
+            Kf = self.turbulent_c * G**self.g_exponent / Re2**self.re_exponent
 
-        dh = 0.25 * Kf * rho_bar * D2**2 * U2**3 / (4.0 * state.mdot)
+        dh = self.leading_factor * Kf * rho_bar * D2**2 * U2**3 / (self.denominator * state.mdot)
         return max(dh, 0.0)
 
 
@@ -1281,6 +1325,9 @@ class ImpellerRecirculationOh:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
+    k: float = FROZEN["impeller.recirculation.k"]  # Oh, Yoon & Chung (1997) via Zhang 2021 Eq. (49)
+    sinh_arg_coeff: float = FROZEN["impeller.recirculation.sinh_arg_coeff"]
+    alpha2_power: float = FROZEN["impeller.recirculation.alpha2_power"]
 
     # Warn above this exit swirl angle. sinh(3.5*alpha2**3) is an EXPONENTIAL amplifier
     # and this term is the largest parasitic contributor by far (89.5% of parasitic work
@@ -1303,7 +1350,7 @@ class ImpellerRecirculationOh:
     # threshold is ENGINEERING JUDGEMENT, chosen as the angle beyond which sinh has
     # clearly left its near-linear region (sinh(x)/x = 46 at 70 deg, 234 at 76.3 deg) --
     # NOT a published bound. It is a tripwire, not a physical limit. Do not cite it as Oh's.
-    alpha2_warn_deg: float = 70.0
+    alpha2_warn_deg: float = FROZEN["impeller.recirculation.alpha2_warn_deg"]
 
     def delta_h(self, state: ImpellerLossState) -> float:
         Df = _diffusion_factor(state)
@@ -1311,9 +1358,9 @@ class ImpellerRecirculationOh:
         # math.radians()/np.radians() call (see the otac.py bug noted above).
 
         if math.degrees(alpha2) > self.alpha2_warn_deg:
-            x = 3.5 * alpha2**3
+            x = self.sinh_arg_coeff * alpha2**self.alpha2_power
             # d(sinh x)/d(alpha2) / sinh x = 3*x/alpha2 * coth(x) ~ 3*x/alpha2 for x >> 1
-            per_deg = 100.0 * (3.0 * x / alpha2) * math.radians(1.0) / math.tanh(x)
+            per_deg = 100.0 * (self.alpha2_power * x / alpha2) * math.radians(1.0) / math.tanh(x)
             warnings.warn(
                 f"ImpellerRecirculationOh evaluated at alpha2 = {math.degrees(alpha2):.1f} deg "
                 f"(> {self.alpha2_warn_deg} deg): sinh argument = {x:.2f}, sinh = "
@@ -1327,7 +1374,12 @@ class ImpellerRecirculationOh:
                 stacklevel=2,
             )
 
-        dh = 8e-5 * math.sinh(3.5 * alpha2**3) * Df**2 * state.U2**2
+        dh = (
+            self.k
+            * math.sinh(self.sinh_arg_coeff * alpha2**self.alpha2_power)
+            * Df**2
+            * state.U2**2
+        )
         return max(dh, 0.0)
 
 
@@ -1402,6 +1454,9 @@ class ImpellerLeakageAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
+    discharge_coeff: float = FROZEN[
+        "impeller.leakage.discharge_coeff"
+    ]  # Aungier gap discharge coeff, sqrt(2/3)
 
     def delta_h(self, state: ImpellerLossState) -> float:
         assert state.rho2 is not None, (
@@ -1425,7 +1480,7 @@ class ImpellerLeakageAungier:
         bbar = (b1 + b2) / 2.0
         dP_cl = state.mdot * (D2 * Cu2) / (Z * Dbar * bbar * Lm)  # Cu1xi = 0
 
-        Ucl = 0.816 * math.sqrt(max(2.0 * dP_cl / state.rho2, 0.0))
+        Ucl = self.discharge_coeff * math.sqrt(max(2.0 * dP_cl / state.rho2, 0.0))
         mdot_cl = (state.rho1 + state.rho2) * Z * state.tip_clearance * Lm * Ucl / 2.0
 
         # BROKEN -- dimensionally m/s, not J/kg. DO NOT TRUST. See class docstring

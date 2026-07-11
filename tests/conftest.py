@@ -19,10 +19,20 @@ def data_dir() -> Path:
 
 
 def pytest_collection_modifyitems(config, items):
-    """Skip validation tests unless -m validation is given."""
+    """Skip tests MARKED ``validation`` unless ``-m validation`` is given.
+
+    ⚠ This used to test ``"validation" in item.keywords``, which also matches the *directory
+    name*: every test in ``tests/validation/`` was silently skipped whether or not it carried the
+    marker. ``tests/validation/test_frozen_coefficients.py`` -- the guard that closes the
+    coefficient freeze -- was collected, skipped, and reported green on its first run.
+
+    A guard that does not run is not a guard. Same failure class as the eight "a term that cannot
+    fire cannot be caught being wrong" bugs in this project's record (``docs/PHYSICS-RULES.md``),
+    one level up: a TEST that cannot fire cannot catch anything being wrong. Key on the marker.
+    """
     if config.getoption("-m"):
         return
     skip = pytest.mark.skip(reason="validation: run with `-m validation`")
     for item in items:
-        if "validation" in item.keywords:
+        if item.get_closest_marker("validation") is not None:
             item.add_marker(skip)

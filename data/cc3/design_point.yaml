@@ -3,14 +3,26 @@
 #   the CC3 Impeller and Vaneless Diffuser Experiment" (research/papers/
 #   cc3_skoch_computational_2014.pdf), Table 1 + body text. Verified against PDF text
 #   2026-07-11.
+# Secondary source: McKain, T.F., Holbrook, G.J., "Coordinates for a High Performance 4:1
+#   Pressure Ratio Centrifugal Compressor", NASA CR-204134 (research/papers/
+#   cc3_mckain_holbrook_CR-204134_coordinates.pdf) -- the 1982 DDA design report. SCANNED,
+#   no text layer, OCR'd + visually read 2026-07-11 (Wave A4). Used for independent
+#   cross-checks of rpm/mdot (agree) and to source the design-basis (not as-tested) inlet
+#   conditions. See research/notes/09-cc3.md.
 # Cross-check source: Medic, G. et al. (2017), NASA/CR-2014-218114/REV1 (research/papers/
 #   hecc_medic_2017_CR-2014-218114-REV1.pdf), Table 1, "CC3 (Existing rig)" column.
 
 rpm: 21789               # Design corrected speed. Kulkarni Table 1.
+                          # CROSS-CHECK (2026-07-11): McKain, printed p.7, streamline-
+                          # curvature analysis input list: "Corrected speed = 21789 rpm" --
+                          # an INDEPENDENT confirmation from the original 1982 DDA design
+                          # analysis, not copied from Kulkarni.
 
 mdot_inlet_corrected_kgs: 4.54    # 10.0 lbm/s. Kulkarni Table 1 ("Design inlet corrected
                                    # flow rate") and Introduction ("a 4.54 kg/s (10 lbm/s)
                                    # machine").
+                                   # CROSS-CHECK (2026-07-11): McKain, printed p.7, same input
+                                   # list: "Corrected flow = 10 lbm/sec" -- independent match.
 mdot_exit_corrected_kgs: 1.36     # 3.0 lbm/s per Kulkarni Table 1 ("Design exit corrected
   # flow rate") and Introduction text. NOTE DISCREPANCY: Medic et al. Table 1, CC3 column,
   # "Exit corrected flow" lists 3.1 lbm/s (= 1.406 kg/s), not 3.0. Both sources are cited
@@ -35,11 +47,24 @@ eta_adiabatic_tt: null      # NOT given as a single design-point number in eithe
   # (e.g. "refined k-epsilon result was 8.3 points lower in efficiency ... than the [near-
   # peak-efficiency] data point") but never states the absolute efficiency value of that
   # data point in the text. Digitizing Fig. 8 was out of scope for this transcription
-  # (plots, not tables) — see speedline.csv.MISSING. Left null; do not infer.
+  # (plots, not tables) — see speedline_digitized.csv, which DOES carry this curve digitized.
+  # Left null here; do not infer.
+  # DO NOT USE McKain's 83.3% figure for this. That number (McKain, printed p.2, Summary) is
+  # the ORIGINAL UNSCALED 3.655 lbm/s 404-III engine compressor's demonstrated total-to-
+  # static design efficiency at 8% surge margin -- explicitly NOT carried over to the scaled
+  # 10 lbm/s CC3 rig. McKain's own text (printed p.19): the scaled compressor's "estimated
+  # performance map" had "allowance ... made to overall efficiency levels to account for the
+  # geometrical changes, i.e. reduced area ratio diffuser and the 90° annular bend" -- the
+  # diffuser was not a pure scale-up (see geometry.yaml scale_note). Checked 2026-07-11.
 
 work_factor_dH0_U2sq: 0.60   # Medic et al. Table 1, CC3 column, "Work factor, dH0/U2^2".
 
 exit_swirl_angle_deg: 60     # Medic et al. Table 1, CC3 column, "Exit swirl angle, deg."
+                              # CHECKED (2026-07-11): this remains a SINGLE-SOURCE number.
+                              # McKain & Holbrook CR-204134 was searched in full (82-page
+                              # OCR, `grep -i swirl`) and has ZERO mentions of exit swirl
+                              # anywhere. Kulkarni 2014 also does not state an exit swirl
+                              # angle. Do not treat 60° as multiply-confirmed.
 exit_mach: 0.15              # Medic et al. Table 1, CC3 column, "Exit Mach number".
 exit_temperature_K: 491.48   # 425 degF design. Medic et al. Table 1, CC3 column,
                               # "Compressor exit temperature, degF" = 425.
@@ -55,9 +80,19 @@ inlet:
     # passages of the same source; 85,360 Pa is used here as the most precise figure
     # given. The CFD in the same paper was run at ambient 101,325 Pa for comparison —
     # DO NOT use 101,325 Pa as the CC3 test condition.
+    # DESIGN-BASIS CONTRAST (2026-07-11, NEW): McKain & Holbrook CR-204134's own 1982
+    # streamline-curvature aerodynamic design analysis was run at standard-day inlet
+    # conditions, NOT the suppressed test condition above: printed p.7, "Inlet pressure =
+    # 14.7 psia" = 101,325 Pa exactly. This independently confirms (from the primary 1982
+    # design document, not just Kulkarni's aside about the CFD reference condition) that
+    # 101,325 Pa is a real, distinct DESIGN-INTENT/analysis-basis value, and 85,360 Pa is the
+    # AS-TESTED value. Do not average or otherwise combine them. P0_Pa above stays 85360 --
+    # that is the correct value for validating against the rig data.
   T0_K: 288.15    # Kulkarni et al., Sec. III: "Inlet total temperature was assumed
     # constant 288.15 Kelvin" (standard-day temperature; only inlet PRESSURE is
     # suppressed on this rig, not temperature).
+    # DESIGN-BASIS CONTRAST: McKain printed p.7, "Inlet temperature = 518.7°R" = 288.2 K --
+    # same standard-day value, independent confirmation, different unit/rounding path.
 
 tip_clearance_design_mm: 0.305   # 12 mil design/nominal tip clearance. Medic et al.
   # Table 1, CC3 column, "Tip clearance, mil" = 12. This is DISTINCT from the Kulkarni
@@ -68,3 +103,36 @@ tip_clearance_design_mm: 0.305   # 12 mil design/nominal tip clearance. Medic et
 blade_fillets_mil: [50, 150]   # Medic et al. Table 1, CC3 column, "Fillets, mil" = "50/150".
                                  # Units and exact meaning of the two numbers (LE/TE? main/
                                  # splitter?) not stated in the source; recorded verbatim.
+
+# UNCERTAINTY -- checked 2026-07-11 (Wave A4). NEITHER held CC3 source publishes a
+# measurement uncertainty analysis for PR, mdot, eta, or psi.
+#   - Kulkarni 2014: full 645-line text searched (grep -in "uncertain|error band|confidence|
+#     95%|2-sigma"). ONE hit, and it is informal, applied only to a flow-angle comparison
+#     plot: "The uncertainty of the measured flow angle is not obvious, so measured flow
+#     angles are shown with both +/-1° and +/-3° error bars for reference." (p.5). NOT a
+#     formal PR/mdot/eta/psi uncertainty analysis.
+#   - McKain & Holbrook CR-204134: full 82-page OCR searched, same terms. ZERO hits (it's a
+#     pre-test 1982 design report; there is no test data in it to have an uncertainty on).
+# Per docs/paper/01-uncertainty.md Sec.3, the band below is SCALED from HECC (Braunscheidel
+# et al. 2014, Table 5 + Sec.IV.B) -- same rig (NASA GRC CE-18), same shared hardware, same
+# instrumentation family, same design speed (21,789 rpm). This is the strongest scaling
+# relationship in the project's matrix, but it is STILL an assumption, not a measurement.
+# THE RULES (restated here because this block must obey them, not just cite them):
+#   1. A SCALED band may only WIDEN, never narrow. (Nothing here narrows HECC's own band.)
+#   2. A SCALED band may NEVER be used to claim CC3 PASSED -- only to judge whether a MISS
+#      is significant. This block draws no pass/fail verdict.
+#   3. Every SCALED number is tagged `# SCALED -- UNVERIFIED` with its donor rig named.
+#   4. Any conclusion resting on this band is SUSPENDED until the real number is found.
+# See research/notes/09-cc3.md Sec.6 for the full discussion.
+uncertainty:
+  PR_tt_2sigma_frac: 0.0016      # SCALED -- UNVERIFIED (donor: HECC). +/-0.16% (2-sigma),
+                                   # from HECC's stated +/-0.0074 abs on 4.6847 (Braunscheidel
+                                   # et al. 2014, Table 5).
+  eta_tt_2sigma_points: 1.1      # SCALED -- UNVERIFIED (donor: HECC). +/-1.1 percentage
+                                   # points (2-sigma), HECC's stated eta_tt uncertainty.
+  psi_2sigma_frac: 0.010          # SCALED -- UNVERIFIED (donor: HECC). +/-1.0% (2-sigma).
+                                   # NOTE: this is itself a DERIVED number on the HECC side
+                                   # (docs/paper/01-uncertainty.md Sec.2 propagates it from
+                                   # HECC's stated T0/speed uncertainties, not a directly
+                                   # published psi band), then SCALED again to CC3 -- two
+                                   # layers of assumption stacked. Widen accordingly if used.

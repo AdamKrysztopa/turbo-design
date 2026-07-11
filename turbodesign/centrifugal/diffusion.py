@@ -41,6 +41,7 @@ import warnings
 from dataclasses import dataclass
 from typing import Optional, Protocol, runtime_checkable
 
+from .coefficients import FROZEN
 from .state import Air, entropy
 
 
@@ -194,7 +195,7 @@ class VanelessSpace:
     r3: float  # vane leading-edge radius, m
     b3: float  # channel height at r3, m (may differ from b2 -- HECC has a pinch)
     blockage: float = 0.0
-    Cf: float = 0.005  # see docstring; # UNVERIFIED
+    Cf: float = FROZEN["diffuser.vaneless.cf"]  # see docstring; # UNVERIFIED
     n_steps: int = 50
     name: str = "VanelessSpace"
 
@@ -252,7 +253,7 @@ def carters_deviation(camber_deg: float, solidity: float) -> float:
     """
     if solidity <= 0.0:
         raise ValueError(f"solidity must be > 0, got {solidity}")
-    return 0.26 * camber_deg / math.sqrt(solidity)
+    return FROZEN["diffuser.carter.m"] * camber_deg / math.sqrt(solidity)
 
 
 def _with_entropy(out: FlowState, inlet: FlowState, fluid: Air) -> FlowState:
@@ -289,8 +290,12 @@ class _Cascade:
     # fractional.
     n_vanes: float
     chord: float  # m
-    Cf: float = 0.005
-    f_inc: float = 0.6  # incidence loss coefficient, same basis as the impeller's Conrad
+    Cf: float = FROZEN["diffuser.cascade.cf"]
+    f_inc: float = FROZEN[
+        "diffuser.cascade.f_inc"
+    ]  # incidence loss coefficient, same basis as the impeller's Conrad
+    blade_loading_k: float = FROZEN["diffuser.cascade.blade_loading_k"]
+    df_warn_threshold: float = FROZEN["diffuser.cascade.df_warn_threshold"]
 
     def solidity(self, r_mean: float) -> float:
         pitch = 2.0 * math.pi * r_mean / self.n_vanes
@@ -361,7 +366,7 @@ class _Cascade:
         consistent state rather than evaluating Df once on a loss-free guess.
         """
         Df = self.diffusion_factor(inlet, V_out, Vt_out, r_mean)
-        if Df > 0.6:
+        if Df > self.df_warn_threshold:
             warnings.warn(
                 f"cascade diffusion factor Df = {Df:.2f} exceeds Lieblein's separation "
                 f"limit of 0.6 (V_in/V_out = {inlet.V / V_out:.2f}; real vaned diffusers "
@@ -380,7 +385,7 @@ class _Cascade:
                 RuntimeWarning,
                 stacklevel=2,
             )
-        return 0.05 * Df * Df * inlet.V * inlet.V
+        return self.blade_loading_k * Df * Df * inlet.V * inlet.V
 
     def incidence_loss(self, inlet: FlowState) -> float:
         """Δh_inc = f_inc * (V * sin|alpha_in - beta_le|)**2 / 2.
@@ -447,8 +452,14 @@ class VanedDiffuser:
     beta_te_deg: float  # derived, Appendix C
     n_splitters: int = 0
     blockage: float = 0.0
-    Cf: float = 0.005
-    f_inc: float = 0.6
+    Cf: float = FROZEN["diffuser.vaned.cf"]
+    f_inc: float = FROZEN["diffuser.vaned.f_inc"]
+    choke_k_low: float = FROZEN[
+        "diffuser.choke.k_low"
+    ]  # Aungier choke constants, reused at the diffuser throat
+    choke_high_power: float = FROZEN["diffuser.choke.high_power"]
+    choke_onset_scale: float = FROZEN["diffuser.choke.onset_scale"]
+    choke_onset_threshold: float = FROZEN["diffuser.choke.onset_threshold"]
     # True vane chord, m, from NASA Appendix C (main vane 2.097 in = 0.053264 m). If None,
     # it is estimated from the radial extent and the mean metal angle -- a fallback, since
     # the real chord IS tabulated and should be used.
@@ -611,12 +622,12 @@ class VanedDiffuser:
         rho0 = inlet.P0 / (fluid.R * inlet.T0)
         a0 = fluid.speed_of_sound(inlet.T0)
         A_star = (mdot / (rho0 * a0)) * ((g + 1.0) / 2.0) ** ((g + 1.0) / (2.0 * (g - 1.0)))
-        x = 10.0 * (1.1 - self.throat_area / A_star)
+        x = self.choke_onset_scale * (self.choke_onset_threshold - self.throat_area / A_star)
         if x <= 0.0:
             return 0.0
         # V SQUARED -- see ImpellerChokeAungier. The published transcription omits the
         # square, which is dimensionally impossible (m/s, not J/kg).
-        return inlet.V**2 * (0.05 * x + x**7) / 2.0
+        return inlet.V**2 * (self.choke_k_low * x + x**self.choke_high_power) / 2.0
 
     def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
         # TWO cascade views, deliberately (docs/centrifugal/17-tdd-plan.md slice S5;
@@ -755,8 +766,8 @@ class ExitGuideVanes:
     beta_le_deg: float
     beta_te_deg: float
     blockage: float = 0.0
-    Cf: float = 0.005
-    f_inc: float = 0.6
+    Cf: float = FROZEN["diffuser.egv.cf"]
+    f_inc: float = FROZEN["diffuser.egv.f_inc"]
     name: str = "ExitGuideVanes"
 
     def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:

@@ -213,7 +213,7 @@ Internal losses destroy P₀ and add no work; parasitic losses add work and no p
 | **The 5.44→5.82 kg/s dead band — documented here, R7** | — | — | — | — | Entrance-diffusion loss (`ImpellerEntranceDiffusionAungier`) falls to 0 by its own `W1xi>Wth` sign guard between mdot=5.40 (3.31 J/kg) and 5.50 (0.00 J/kg); choke is 0.0 across the whole swept range | **Verified NOT a double count**: the guard and the choke term never overlap (choke is 0 even where entrance-diffusion is still nonzero, below 5.44 kg/s) — but from ≈5.44/5.50 kg/s up to the highest solvable flow (5.82 kg/s) HECC's inducer contributes **zero loss of any kind** (incidence still fires; skin friction/clearance/mixing are downstream-station losses and unaffected) while total internal loss keeps falling smoothly (7471→6209 J/kg over the full 4.93→5.82 kg/s sweep) — a **dead band in the inducer's own loss physics that no test previously named.** |
 | Entrance diffusion: `0.4` `losses.py` (`ImpellerEntranceDiffusionAungier`) | 0.4 | **VERBATIM (value) / LIVE, slice S3** (was PHANTOM) | Aungier (2000) via Zhang 2021 Eqs. (22)-(24) | No | HECC DP: **248.3 J/kg** (was 0.0 J/kg pre-S3) | **NO LONGER A PHANTOM (debt D5 closed, entrance-diffusion half).** `Wth` now comes from `throat_relative_velocity` (continuity + rothalpy + isentropic, solved on `A_th = 0.020525 m²`), same subsonic-branch bisection discipline as `solve_vm_from_continuity`. **R8 (`docs/centrifugal/20-review-fixes.md`): the specific citation "Meroni, Zühlsdorf, Elmegaard & Haglind (2018), *Applied Energy* 232:139-156, Eqs. (3)-(5)" that stood here and in `losses.py` is a PROVENANCE defect, not a physics one — `research/papers/` holds no Meroni PDF or text extraction and no `research/notes/` file mentions it, so specific equation numbers were asserted for a paper never opened (the same docstring correctly marked Kosuge's own primary PAYWALLED/NOT HELD, then cited it *via* the equally-unheld Meroni). The equation numbers are now marked `# UNVERIFIED — paper NOT HELD` in `losses.py` rather than asserted; the physics is untouched and independently verified by this module's own bisection agreeing to 1e-6 with an independently-coded `brentq` solve of the identical system (`tests/unit/test_inducer_throat.py`). **The pre-registered NULL (Δh_edf ≈ 0 at design, `docs/centrifugal/15-experiments-prereg.md` E2) is CONVENTION-SENSITIVE, not cleanly REFUTED** (R11, `docs/centrifugal/20-review-fixes.md` — downgraded from an earlier, too-strong "REFUTED"). Under this codebase's established RMS ("area-representative") blade-speed convention — `state.U1`, the SAME quantity `ImpellerIncidenceConrad`/`ImpellerMixingAungier`/`ImpellerChokeAungier` already read for "W1" — `Wth = 202.3 m/s` vs `W1xi = 230.1 m/s`, a real 27.8 m/s LE→throat deceleration: raw `0.4*(W1xi-Wth)²` = **309.2 J/kg**, net (after the `-Δh_inc` double-count guard) = **248.3 J/kg** at design. Under the ARITHMETIC-MEAN hub/shroud blade-speed convention instead (`U1_mean = 165.4 m/s`, which reproduces the pre-registration's own quoted `Wth=217.4 m/s`/Kosuge=1.33 almost exactly), the identical formula gives raw ≈**9 J/kg**, which the same guard clamps to ≈**0** — the null HOLDS. **The plan's own 200 J/kg refutation bar sits INSIDE this 0–309 J/kg convention band.** The RIGHT convention (RMS) was KEPT — not chosen to manufacture 248.3 J/kg: it is what every OTHER term in this SAME `delta_h` already reads for "W1", and swapping conventions for just this one closure would itself be the cross-station proxy conflation this project keeps finding. **This is the SAME fact commit `4fdb518`/`docs/centrifugal/13-literature-review.md` §1.1 describe as "bad brief velocities"** — the brief's independent check used a mean-radius-like U1, not this codebase's RMS one; `tests/unit/test_inducer_throat.py`'s module docstring is the canonical, fully-worked account (both `13-literature-review.md` and `tests/unit/test_ledger_truth.py` now point here rather than re-deriving it). **What IS robust, convention-independent, and load-bearing:** the OFF-DESIGN growth — 665.7 J/kg at 90% flow, 1155.2 at 80%, 1708.9 at 70% (verified against `tests/unit/test_inducer_throat.py::test_entrance_diffusion_fires_off_design`, still passing) — that is what makes this term load-bearing for the surge-side speedline, not the single convention-sensitive design-point number. Design point moves: ψ 0.8268→0.8259, stage PR 5.0040→**4.9914** (+6.82%→+6.55%, i.e. slightly BETTER — not tuned, a genuine consequence of a previously-dead internal loss finally firing). |
 | Entrance-diffusion sign guard: apply `Δh_edf` only when `W1xi > Wth` `losses.py` (`ImpellerEntranceDiffusionAungier.delta_h`) | — | **UNVERIFIED, slice S3** | Zhang 2021 Eq. (22) as printed is unguarded on sign | Yes — an ADDED restriction, not in the transcription | Prevents ~1700 J/kg of spurious loss above design mdot (double-count against `ImpellerChokeAungier`'s already-owned near-choke physics); `tests/unit/test_inducer_throat.py::test_entrance_diffusion_does_not_fire_on_acceleration` | **`# UNVERIFIED` against Aungier's own primary** (Aungier 1995, *J. Turbomach.* 117(3):360-366 — PAYWALLED, NOT HELD): whether Aungier himself restricts the term to `W1xi > Wth` is unknown; this guard is this project's own addition. **FLAGGED, not fixed:** `delta_h` instantiates its own `ImpellerIncidenceConrad()` at the default `f_inc=0.6` for the `− Δh_inc` double-count guard — if a caller ever configures a `LossSet` with a non-default `f_inc`, this guard desynchronizes from the incidence loss actually reported. |
-| Kosuge stall criterion `0.5`, `1.75` `losses.py` (`kosuge_stall_ratio`) | 0.5, 1.75 | **CITED-ONLY diagnostic, slice S3** (was "unimplemented") | Kosuge, Ito & Nakanishi (1982), *ASME J. Eng. Power* 104(4):782-787, via Meroni 2018 / Zhang 2021 Eqs. (23)-(24) | — | HECC DP: `W1s/Wth` = **1.390** (RMS-consistent; reconstructs to 1.330, matching the pre-registered 1.33, under the mean-radius convention above) | **Diagnostic only — NOT wired into any loss.** Kosuge's own primary is PAYWALLED and NOT HELD; the 0.5/1.75 constants are cited via Meroni/Zhang, not verified against Kosuge directly. Stall threshold (1.75) crosses at roughly 72% of design flow. |
+| Kosuge stall criterion `0.5`, `1.75` — cited in `losses.py`'s `kosuge_stall_ratio` docstring, **NOT present as code literals — CORRECTED, freeze audit** | 0.5, 1.75 | **CITED-ONLY diagnostic, slice S3** (was "unimplemented") | Kosuge, Ito & Nakanishi (1982), *ASME J. Eng. Power* 104(4):782-787, via Meroni 2018 / Zhang 2021 Eqs. (23)-(24) | — | HECC DP: `W1s/Wth` = **1.390** (RMS-consistent; reconstructs to 1.330, matching the pre-registered 1.33, under the mean-radius convention above) | **Diagnostic only — NOT wired into any loss.** Kosuge's own primary is PAYWALLED and NOT HELD; the 0.5/1.75 constants are cited via Meroni/Zhang, not verified against Kosuge directly. Stall threshold (1.75) crosses at roughly 72% of design flow. **CORRECTED, freeze audit:** this row's own Symbol cell previously read as though `0.5`/`1.75` were code literals living at `losses.py` (`kosuge_stall_ratio`). They are not. The function's entire body is `return state.W1s / throat_relative_velocity(state)` — a raw ratio, no constants of any kind, wired or otherwise. The 0.5 "recovery factor" and the 1.75 stall threshold exist ONLY in the docstring's prose (citing Kosuge via Meroni/Zhang) and are applied, if at all, BY A HUMAN reading the returned ratio and comparing it to 1.75 by eye — not by any code path. The diagnostic status, the citation, and the 1.390/1.330 measurement are otherwise unchanged from slice S3; only the false code-location implication is amended. |
 | Inducer choke mass flow (diagnostic) `losses.py` (`inducer_choke_mdot`) | — | **NEW, slice S3, diagnostic only** | Same Meroni 2018 closure, evaluated at `Ma_th = 1` | — | HECC DP: **5.864 kg/s** — an ANALYTIC criterion that is UNREACHABLE in practice (R13, `docs/centrifugal/20-review-fixes.md`, correcting an earlier version of this row that called it "the diffuser-row choke... within ~0.1%, apparently coincidentally" — that was a mislabelling, not a coincidence). **These are TWO DIFFERENT quantities.** The machine's ACTUAL limiting element is the vaned diffuser's own solver, which fails FIRST: `mdot = 5.83 kg/s` raises `"the row is CHOKED at this state"` (`diffusion.py::_vm_at_angle`, R7 above) — on a 0.01 kg/s grid swept from 3.45 kg/s, the last SOLVABLE point is **5.82 kg/s**. The inducer's own analytic criterion (this row, 5.864 kg/s) is never reached because the diffuser halts the sweep 0.03–0.04 kg/s upstream of it — verified directly: re-solving at 5.82 succeeds, at 5.83 fails, on both a 0.01 kg/s grid (3.45→) and `my_scripts/hecc_stage.py`'s own 0.02 kg/s speedline grid (4.60→), which independently lands on the SAME last-solvable point, 5.82 kg/s, and fails at 5.84. | FOR FREE from `throat_relative_velocity`'s own subsonic-branch solve; not wired into any loss or into the reported stage choke flow. **Reconciles the ledger's 5.86 kg/s (this row — the inducer's own unreachable analytic ceiling) against `hecc_stage.py`'s printed 5.82 kg/s (the diffuser row's actual, solver-observed choke point, `hecc_stage.py:280` and `:298-314`)** — one is a diagnostic that never fires, the other is where the model's own solve actually stops. |
 
 ### 3.1b The S4 ψ overshoot — the MECHANISM OF RECORD. The first two we wrote down were WRONG.
@@ -413,9 +413,31 @@ success** — it would mean a fix is manufacturing a compensating error to absor
 excess, the exact pattern that hid the -37.5° backsweep. `tests/unit/test_diffuser_vane_count.py::
 test_diffuser_p0_loss_does_not_exceed_the_measurement` asserts the cap.
 
----
+### 3.5 The diffusion system's own coefficients — ELEVEN OF THEM, AND THE LEDGER HAD NONE OF THEM (found by the freeze audit)
 
-## 4. The parasitic budget is one term (debt D7 — documented, NOT fixed)
+This is what the freeze was for. Rule "No magic numbers — every empirical coefficient cites
+its source" (`docs/PHYSICS-RULES.md`) was being ENFORCED ON THE IMPELLER — §3.1/§3.2 above run to dozens
+of rows, each with a value, a status, a primary, a risk — AND NOT ON THE DIFFUSER, and nobody
+noticed, because no test could see the difference. That is the same failure mode as every
+other bug in this project's record (the four root-cause-analysis bugs, R7's dropped
+square root, R9's wired `Z`, R10's flipped `d_h` convention): a thing that cannot be checked is
+not checked. An exhaustive literal-by-literal audit of `turbodesign/centrifugal/diffusion.py`
+(712 lines of this ledger, before this section) found that the strings `"0.005"` and `"0.26"`
+occur ZERO times anywhere in it, and `"Carter"` occurs exactly twice — both times as the
+CONSUMER of a blade count in a `Z`-bookkeeping row, never once with Carter's own coefficient.
+Numbers over adjectives — here are the eleven.
+
+| Symbol | Value | Status | Primary source | Deviates? | Validated against | Notes / risk |
+|---|---|---|---|---|---|---|
+| `carters_deviation`'s `m` `diffusion.py:255` (docstring 236-251) | 0.26 | **UNVERIFIED** (self-marked in code) | Carter, A.D.S. (1950), "The Low Speed Performance of Related Aerofoils in Cascade," ARC CP 29, as tabulated in Dixon & Hall, *Fluid Mechanics and Thermodynamics of Turbomachinery*, 7th ed., Eq. 3.31 / Fig. 3.16 | No — the standard circular-arc value quoted everywhere | Sets the exit flow angle for BOTH `VanedDiffuser` and `ExitGuideVanes` — every downstream diffuser/EGV state depends on it | **THE MOST CONSEQUENTIAL of the eleven.** It is the ONLY deviation rule for both stationary cascades. Neither Carter (1950) nor Dixon & Hall (7th ed.) is held in `research/papers/` — checked (`ls research/papers/`), absent. `m` is properly a function of stagger, read off a chart; 0.26 is one point standing in for a curve. **This is NOT a slip model** (`docs/PHYSICS-RULES.md` rule 7) — Carter's rule is the physically correct choice at ω = 0; the flag here is about provenance, not about the physics being wrong. |
+| `VanelessSpace.Cf` `diffusion.py:197` | 0.005 | **UNVERIFIED** | Japikse, *Centrifugal Compressor Design and Performance*, 1996, Ch. 4 (order-of-magnitude cross-check against Aungier's 0.005 for a vaneless space, per the docstring) | No | `Cf = 0.0` exactly recovers `r·Vt = const`, `P0 = const` (tested) | Japikse 1996 is **NOT held** in `research/papers/` — checked. (Only "Qiu, Japikse, Zhao & Anderson 2011" — a different work by a co-author — is held, `qiu-2011-unified-slip-factor-model.pdf`; not the same citation.) Code already self-marks `# UNVERIFIED against a primary tabulation`. **OPEN QUESTION, not resolved here:** the impeller's own Jansen skin-friction `Cf` is **0.004** (§3.1, row 185) — a *different* value for what is nominally the same smooth-wall skin-friction quantity, one component apart, and nothing in the code sources the difference. |
+| `_Cascade.Cf` `diffusion.py:292` | 0.005 | **UNVERIFIED** | No independent citation in `_Cascade`'s own docstring — inherits the vaneless space's Japikse/Aungier order-of-magnitude justification only by numeric reuse | No | Shared base-class default for `VanedDiffuser` and `ExitGuideVanes` | Base-class default; see the four-knobs row below for the full inventory of where this number is independently re-settable. |
+| `_Cascade.f_inc` `diffusion.py:293` | 0.6 | **UNVERIFIED / INFERENCE** | None. Code comment: "incidence loss coefficient, same basis as the impeller's Conrad" — `ImpellerIncidenceConrad` (§3.1, row 210), Conrad (1979) via Zhang 2021 Eq. (13), "commonly 0.6" | — | — | Conrad (1979) is a **rotating**-row inducer-incidence correlation. Reusing its coefficient for a **stationary** cascade is an INFERENCE by this codebase, not a citation — Conrad's own primary says nothing about a fixed vaned diffuser or EGV. Flagged, not fixed. |
+| The **four** independently-settable `Cf` fields: `VanelessSpace.Cf` (197), `_Cascade.Cf` (292), `VanedDiffuser.Cf` (450), `ExitGuideVanes.Cf` (758) | 0.005 in all four, currently | **UNVERIFIED** (all four route back to the same Japikse/Aungier justification, row above) | — | No | HECC DP — `VanedDiffuser.Cf` feeds the friction term inside the dominant loading-loss iteration (§3.4a) | **FOUR independent knobs holding one value, not one coefficient with four call sites.** `VanedDiffuser`/`ExitGuideVanes` each build their own `_Cascade` internally (`diffusion.py:562-586, 763-770`) from their OWN `Cf` field — nothing in the code keeps the four in sync. Pinning "`Cf = 0.005`" at the freeze pins four separate dataclass fields, not one number. |
+| The **three** independently-settable `f_inc` fields: `_Cascade.f_inc` (293), `VanedDiffuser.f_inc` (451), `ExitGuideVanes.f_inc` (759) | 0.6 in all three, currently | **UNVERIFIED / INFERENCE** (row above) | — | — | HECC DP | Same structure as the `Cf` row: three independent dataclass fields, not one coefficient. |
+| `_Cascade.loading_loss`'s `0.05` `diffusion.py:383` | 0.05 | **VERBATIM** (held) | Galvas, NASA TN D-7487 (1973), "Blade loading loss," Δh_BL = 0.05·D_f²·u3² — the SAME coefficient already VERBATIM at the impeller (§3.1, row 187, `ImpellerBladeLoadingCoppage`) | **Yes, in APPLICATION, not value** — Galvas wrote this for a ROTATING row (`u3` = blade speed at the diffuser vane's radius); here the cascade's own inlet velocity `V_in` is substituted for `u3`, because a stationary row has no blade speed. The coefficient 0.05 itself is unchanged. | HECC DP — **THE DOMINANT LOSS in the diffusion system**: per `diffusion.py`'s own module docstring, without it the diffusion system destroyed only 1.8% of P0 (5.4 kPa) where it needs ~12%, and stage PR overshot NASA by 13% | §3.3 above discusses this loss only in PROSE (the `Df~1.1` out-of-range warning); this is its first table row. The value is held/VERBATIM; the `V_in`-for-`u3` substitution is this codebase's own extension of Galvas's form to a stationary row and is not itself in Galvas. |
+| `_Cascade.loading_loss`'s separation-warning guard, `Df > 0.6` `diffusion.py:364` | 0.6 | **UNVERIFIED** — a GUARD, not a fitted term | Lieblein's own data, and every descendant correlation, stop being fitted near `Df ~ 0.6` (§3.3 above); NACA RM E53D01 (Lieblein, Schwenk & Broderick, 1953) is **NOT held** in `research/papers/` | N/A — a warn-and-continue guard, not a physics term | Fires at the HECC DP (`Df ~ 1.1`, well past 0.6) | §3.3 discusses the RETRACTED `ln(1-Df)` claim at length but never previously tabulated the 0.6 cutoff itself — this is that row. Per `docs/PHYSICS-RULES.md`: "a correlation outside its fitted range is an error, not an extrapolation. Guard and warn" — this is the guard. It does not by itself validate anything past `Df = 0.6`; nothing published does, at HECC's diffuser operating point. |
+| `VanedDiffuser._choke_loss`'s reuse of Aungier's choke constants: 0.05, the 7th power, onset scale 10.0, threshold 1.1 `diffusion.py:591-619` | as printed — bit-identical to the impeller's own copy | **VERBATIM** (held) — same citation as §3.1's `ImpellerChokeAungier` row (line 211) | Aungier (2000) via Zhang et al. 2021 Eqs. (19)-(21) — held, `research/papers/zhang-2021-energies-loss-model-set.pdf` | No — same `V²` form (with the same missing-square fix noted in §3.1 already applied), applied at a DIFFERENT station: the diffuser throat, not the inducer throat | HECC DP and speedline sweep | **LOAD-BEARING.** Per this ledger's own R7/R13 rows (§3.1, lines 212/217): the INDUCER's copy of these same four constants is INERT at every achievable HECC flow (3.45→5.82 kg/s swept at 0.01 kg/s) because the vaned diffuser's own solver halts the sweep FIRST, at 5.82 kg/s, before the inducer's own analytic criterion (5.864 kg/s) is ever reached. **This copy — at the diffuser throat — is the one that actually fires and is what collapses the speedline on the choke side for HECC**, and it was the undocumented one, while the inert impeller copy had a full ledger row. |
 
 At the HECC design point (post-slice-S2 numbers; §3.2 above): recirculation **11 775.2 J/kg**,
 disc friction **1261.6**, leakage **1.9**. `ImpellerRecirculationOh` is **90.3% of all parasitic
@@ -650,7 +672,17 @@ see the closed-proxy row in §3.1), and it is per-machine geometry, never a coef
 | `Air.cp` `state.py:62` | 1005.0 J/(kg·K) | VERBATIM | standard air | No | all | |
 | `Air.R` `state.py:63` | 287.0 J/(kg·K) | VERBATIM | standard air | No | all | |
 | `Air.gamma` `state.py:73` | **1.39972 — DERIVED, never an input** | **DERIVED** | `γ = cp/(cp − R)` | — | `test_entropy_does_not_decrease` | Supplying cp=1005, γ=1.4, R=287 **over-determines the gas** and manufactures ds = +0.185 J/(kg·K) across a *lossless* impeller. **Do not "restore" γ as an input field.** |
-| `Air.mu` `state.py:70` | 1.81e-5 Pa·s | VERBATIM | ISA @ 288.15 K (ISO 2533:1975; White, *Viscous Fluid Flow*, Table 1.3) | No | HECC DP | Held **constant** (consistent with constant cp/R). Feeds Jansen + Daily & Nece Reynolds numbers. |
+| `Air.mu` `state.py:70` | 1.81e-5 Pa·s | VERBATIM | ISA @ 288.15 K (ISO 2533:1975; White, *Viscous Fluid Flow*, Table 1.3) | No | HECC DP | Held **constant** (consistent with constant cp/R). Feeds Jansen + Daily & Nece Reynolds numbers. See §6b for the T-dependent Sutherland's-law calculation that supersedes this constant off the 288.15 K reference station. |
+
+#### 6b. The gas model — Sutherland's law and the real-gas cp table
+
+Also absent from the ledger before this freeze audit. Both feed `turbodesign/centrifugal/state.py`'s
+`Air` class and both were self-documented in code but never carried a row here.
+
+| Symbol | Value | Status | Primary source | Deviates? | Validated against | Notes / risk |
+|---|---|---|---|---|---|---|
+| `Air.viscosity`'s Sutherland-law constants: `S = 110.4` K, `T_ref = 273.15` K, `mu_ref = 1.716e-5` Pa·s, exponent `1.5` `state.py:97-98` | as printed | **UNVERIFIED** (primary not held) — though the code's own docstring self-labels this "VERIFIED" | Sutherland, W. (1893), "The Viscosity of Gases and Molecular Force," Phil. Mag. 5(36):507-531; air constants as tabulated in White, *Viscous Fluid Flow*, 3rd ed., Eq. 1-36 / Table 1-2, valid 100-1900 K | No — the textbook Sutherland form and the textbook air constants | The docstring's own anchor check: `mu(288.15 K) = 1.789e-5` Pa·s vs the existing constant `Air.mu = 1.81e-5` Pa·s (ISA @ 288.15 K, row above) — a **1.2%** gap the docstring attributes to Sutherland's own fit error at the reference point, not a coding error | Neither Sutherland (1893) nor White's *Viscous Fluid Flow* (3rd ed.) is held in `research/papers/` — checked (`ls research/papers/`), absent. Per this ledger's own R8 discipline (Meroni 2018: never assert an equation number for a paper not held, §3.1 row 214), the "Eq. 1-36 / Table 1-2" citation is UNVERIFIED here, however widely-quoted the constants are — the code's "VERIFIED" tag overstates what this ledger can confirm. **This T-dependent law SUPERSEDES the constant `Air.mu = 1.81e-5`** at every station but the one it was measured at: the impeller exit runs at T2 ~ 400 K, where the constant OVER-predicts Reynolds number by ~1.26x (per the docstring) — the same order as the suppressed-inlet effect (1.34x) this model was separately criticised for ignoring. A primary that would settle this: White, *Viscous Fluid Flow*, 3rd ed. |
+| `Air._CP_TABLE` — 8 tabulated `(T, cp)` pairs, 250-600 K `state.py:102-111` | 250 K/1003, 300 K/1005, 350 K/1008, 400 K/1013, 450 K/1020, 500 K/1029, 550 K/1040, 600 K/1051 J/(kg K) | **UNVERIFIED** (primary not held) | Cengel & Boles, *Thermodynamics: An Engineering Approach*, Table A-2b (dry air, ideal gas) — TABULATED DATA, explicitly NOT a curve fit, per the code's own comment | No | Feeds `cp_at`/`cp_mean`/`gamma_mean` and hence `stage_eta_poly_realgas` | Cengel & Boles is **NOT held** in `research/papers/` — checked, absent (the entropy relation in `state.py:197` cites the same book and is equally unheld). **SAY THIS PLAINLY:** the real-gas polytropic efficiency — the ONLY efficiency this project reports against NASA's measurement (0.8681 computed vs 0.8553 measured, `STAGE_ETA_POLY_REALGAS_AFTER_S5` pin, §3.4a above) — rests on eight tabulated points from a textbook this repository does not hold a copy of. Per `cp_at`'s own docstring, the constant-cp value (1005 J/(kg K), the 288 K point) INFLATES reported eta by ~0.8 points relative to HECC's actual mass-averaged compression — roughly HALF of the efficiency deficit this project spent a day hunting for in the loss models. A primary that would settle this: Cengel & Boles, *Thermodynamics: An Engineering Approach*, Table A-2b (any edition carrying that table). |
 
 ## 7. Solver settings — `turbodesign/centrifugal/solver.py`
 
@@ -710,3 +742,103 @@ misses*.**
 | D7 | No parasitic dominance guard | `tests/unit/test_loss_set_is_not_vacuous.py:101-129` | **Guard EXISTS and FAILS (strict xfail).** The defect is *documented*, **not fixed**: recirculation is 90.3% (post-slice-S2; was 91.3%) against a 60% threshold. |
 | — | Incidence loss structurally zero | `losses.py:392-399` | **Open** — β₁b now exists in `data/hecc/blade_angles.csv` (31.5°→55.2°) but is not wired into `Impeller`. |
 | — | ψ gate misses at the true geometry | `test_slice5_full_loss_set.py:99` | **Reported as a strict xfail. Do not widen the gate; do not retune.** |
+
+---
+
+## 10. THE FROZEN SET — machine-readable, and the ONLY definition of the freeze
+
+**This block IS the frozen coefficient set.** `tests/validation/test_frozen_coefficients.py` parses it
+and compares it, key by key and byte for byte, against `turbodesign/centrifugal/coefficients.py`. The
+test carries **no coefficient values of its own** — it imports one side and parses the other, because a
+guard that *copies* the configuration it guards cannot fail for the reason it exists (this project
+shipped exactly that bug: `docs/paper/00-INDEX.md` §6.3).
+
+Four ways this fails, and each is a different defect:
+
+1. a value here disagrees with the code → **COEFFICIENT DRIFT**;
+2. a coefficient exists in the code but has **no line here** → **AN UNDOCUMENTED KNOB**;
+3. a line here has no coefficient behind it → **A PHANTOM LEDGER ROW**;
+4. a bare numeric literal appears in a formula in `losses.py` / `slip.py` / `diffusion.py` /
+   `state.py` that is neither structural nor declared here → **A KNOB SMUGGLED IN**.
+
+Guard 2 found **eleven** on its first run — the whole vaned-diffuser/EGV cascade, including Carter's
+`m = 0.26`, which sets the diffuser exit flow angle. They are documented in §3.5 and §6b. **Their
+values were not changed. Only their visibility was.**
+
+> **After the commit that lands this block, changing any value below is a CI failure by construction,
+> and it INVALIDATES the pre-registration in `docs/centrifugal/21-prereg.md`.** A coefficient changed
+> to rescue a case has *hidden* something, not fixed it. Failures are REPORTED, never tuned away.
+>
+> **The values below are NOT all correct — and freezing them does not claim they are.** Many are
+> `UNVERIFIED`; one (`impeller.leakage.discharge_coeff`) feeds a closure this ledger records as
+> **dimensionally broken** (debt D6). The freeze does not assert that this coefficient set is right.
+> It asserts that it is **fixed**, so that when the model is run against a second machine, the result
+> means something other than "we tuned until it fit."
+
+Per-machine **geometry** (`r2`, `b2`, `backsweep_deg`, `blockage`, `tip_clearance`, `Z_eff`, `t1`,
+`throat_area`, `dbeta_dm_te`, blade counts) is **NOT** in this block and is **NOT** frozen. It varies
+by machine by construction; reading it from a machine's own published coordinate table is not tuning.
+Solver tolerances (§7) are not here either: they set how *precisely* the model answers, not *what* it
+answers.
+
+<!-- BEGIN FROZEN SET -->
+```text
+impeller.skin_friction.cf = 0.004
+impeller.incidence.f_inc = 0.6
+impeller.blade_loading.k = 0.05
+impeller.diffusion_factor.k_bl_unsplittered = 0.75
+impeller.diffusion_factor.k_bl_splittered = 0.6
+impeller.clearance.jansen_coeff = 0.6
+impeller.mixing.k = 0.5
+impeller.mixing.lieblein_deq_threshold = 2.0
+impeller.choke.k_low = 0.05
+impeller.choke.high_power = 7.0
+impeller.choke.onset_scale = 10.0
+impeller.choke.onset_threshold = 1.1
+impeller.entrance_diffusion.k = 0.4
+impeller.axial_length.gambini_c0 = 0.014
+impeller.axial_length.gambini_c1 = 0.023
+impeller.axial_length.gambini_c2 = 1.58
+impeller.disc_friction.leading_factor = 0.25
+impeller.disc_friction.denominator = 4.0
+impeller.disc_friction.laminar_c = 3.7
+impeller.disc_friction.turbulent_c = 0.102
+impeller.disc_friction.g_exponent = 0.1
+impeller.disc_friction.re_exponent = 0.2
+impeller.disc_friction.re_transition = 30000.0
+impeller.disc_friction.back_face_clearance_ratio = 0.05
+impeller.recirculation.k = 8e-05
+impeller.recirculation.sinh_arg_coeff = 3.5
+impeller.recirculation.alpha2_power = 3.0
+impeller.recirculation.alpha2_warn_deg = 70.0
+impeller.leakage.discharge_coeff = 0.816
+slip.wiesner.exponent = 0.7
+slip.wiesner.limiting_radius_ratio_c = 8.16
+slip.wiesner.limiting_radius_ratio_power = 3.0
+slip.stanitz.k = 0.63
+slip.qiu.f_leading_factor = 2.0
+slip.qiu.turn_denominator = 4.0
+diffuser.carter.m = 0.26
+diffuser.vaneless.cf = 0.005
+diffuser.cascade.cf = 0.005
+diffuser.vaned.cf = 0.005
+diffuser.egv.cf = 0.005
+diffuser.cascade.f_inc = 0.6
+diffuser.vaned.f_inc = 0.6
+diffuser.egv.f_inc = 0.6
+diffuser.cascade.blade_loading_k = 0.05
+diffuser.cascade.df_warn_threshold = 0.6
+diffuser.choke.k_low = 0.05
+diffuser.choke.high_power = 7.0
+diffuser.choke.onset_scale = 10.0
+diffuser.choke.onset_threshold = 1.1
+air.cp = 1005.0
+air.R = 287.0
+air.mu = 1.81e-05
+air.sutherland.mu_ref = 1.716e-05
+air.sutherland.t_ref = 273.15
+air.sutherland.s = 110.4
+air.sutherland.exponent = 1.5
+air.cp_table = ((250.0, 1003.0), (300.0, 1005.0), (350.0, 1008.0), (400.0, 1013.0), (450.0, 1020.0), (500.0, 1029.0), (550.0, 1040.0), (600.0, 1051.0))
+```
+<!-- END FROZEN SET -->

@@ -22,6 +22,8 @@ import math
 from dataclasses import dataclass
 from typing import ClassVar
 
+from .coefficients import FROZEN
+
 
 @dataclass(frozen=True)
 class Air:
@@ -60,15 +62,15 @@ class Air:
     -- any such replacement MUST preserve the identities above.
     """
 
-    cp: float = 1005.0
-    R: float = 287.0
+    cp: float = FROZEN["air.cp"]
+    R: float = FROZEN["air.R"]
     # Dynamic viscosity, Pa*s. ISA standard-atmosphere value for air at 288.15 K
     # (ISO 2533:1975 / Sutherland's law reference point -- e.g. White, "Viscous Fluid
     # Flow", Table 1.3). Held CONSTANT, consistent with this class's existing
     # constant-cp/constant-R simplification. Needed from slice 3/4 onward for the
     # Reynolds numbers in the Jansen skin-friction and Daily & Nece disc-friction
     # correlations (turbodesign.centrifugal.losses); slices 1/2 never reference it.
-    mu: float = 1.81e-5
+    mu: float = FROZEN["air.mu"]
 
     def viscosity(self, T: float) -> float:
         """Dynamic viscosity at temperature T, by Sutherland's law, Pa*s.
@@ -94,21 +96,16 @@ class Air:
         Anchor: mu(288.15) = 1.789e-5 against the ISA value 1.81e-5 (1.2%; the residual
         is Sutherland's own fit error at the reference point, not a coding error).
         """
-        S, T_ref, mu_ref = 110.4, 273.15, 1.716e-5
-        return mu_ref * (T / T_ref) ** 1.5 * (T_ref + S) / (T + S)
+        S, T_ref, mu_ref = (
+            FROZEN["air.sutherland.s"],
+            FROZEN["air.sutherland.t_ref"],
+            FROZEN["air.sutherland.mu_ref"],
+        )
+        return mu_ref * (T / T_ref) ** FROZEN["air.sutherland.exponent"] * (T_ref + S) / (T + S)
 
     # Air cp(T), J/(kg K). VERIFIED tabulated values -- Cengel & Boles, "Thermodynamics:
     # An Engineering Approach", Table A-2b (dry air, ideal gas). Not a fit.
-    _CP_TABLE: ClassVar[tuple] = (
-        (250.0, 1003.0),
-        (300.0, 1005.0),
-        (350.0, 1008.0),
-        (400.0, 1013.0),
-        (450.0, 1020.0),
-        (500.0, 1029.0),
-        (550.0, 1040.0),
-        (600.0, 1051.0),
-    )
+    _CP_TABLE: ClassVar[tuple] = FROZEN["air.cp_table"]
 
     def cp_at(self, T: float) -> float:
         """cp at temperature T, J/(kg K), by linear interpolation of the table above.

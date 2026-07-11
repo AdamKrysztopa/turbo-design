@@ -3,6 +3,26 @@
 **Supersedes** `03-validation-matrix.md` (aspirational, 5 machines, never run) and extends
 `18-multi-machine-campaign.md` with the design-space question.
 
+> ## ⚠️ THREE CLAIMS BELOW ARE SUPERSEDED. `docs/centrifugal/21-prereg.md` IS THE LIVE DOCUMENT.
+>
+> Read this file for the *reasoning*; take the *facts* from the pre-registration. Sourcing the four
+> machines against their primary reports (before anything ran) refuted three things this file asserts:
+>
+> 1. **§1's LSCC row and §5's "run LSCC first" are DEAD.** LSCC publishes **no measured pressure
+>    ratio, efficiency, work, torque or exit flow angle** — Table 1's `1.17` is labelled
+>    **"Estimated"**, and the `±0.042 %` band belongs to a *nominal* PR of 1.13 whose measured value
+>    is never printed. This file married an estimated value to a measurement band. **The decisive
+>    machine is now Eckardt O.** → prereg §9.1, §10.
+> 2. **§1's Eckardt rpm "conflict" was never a conflict.** TM-75232 (rotor O only) gives the design
+>    point as **18 000 rpm / PR 2.683**; the 14 000 rpm point is a **test speedline** — the one Zhang
+>    digitized. Both sources are right; the secondary literature mislabelled a test point. → prereg §9.2.
+> 3. **§4's "ψ has NO STATED MEASUREMENT UNCERTAINTY ON ANY MACHINE" is FALSE.** It was superseded
+>    the same day by `docs/paper/01-uncertainty.md`, which **derives** ψ = 0.8100 ± 0.0080 (2σ) from
+>    HECC's stated ΔT₀. Our ψ error is **1.4× that band — the noise floor. NO CLAIM MAY REST ON ψ.**
+>    **Only PR is falsified beyond the instrument (~37×).** → prereg §2.
+>
+> Also: LUT's `PR 2.34 / η 0.794` are **total-to-STATIC**, not total-to-total (prereg §9.3).
+
 ---
 
 ## 0. The question this matrix answers
