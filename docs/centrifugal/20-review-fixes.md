@@ -238,7 +238,7 @@ reported, NOT turned.**
 
 ---
 
-## R10 — The diffuser's friction count. Opposite conventions, one component apart.
+## R10 — ✅ APPLIED (own commit). The diffuser's friction count. Opposite conventions, one component apart.
 
 The diffuser's friction `d_h` keeps **40** vanes while the impeller's `d_h` uses **fractional
 Z_eff** — **opposite conventions for the same quantity class.** And *both* S5 choices happen to be
@@ -248,6 +248,15 @@ the **loss-increasing** option, which is the direction that flatters us.
 count the passages that actually exist over the chord), apply it consistently, and **report the
 effect whichever way it goes.** Second-order against the 7.17 % cap, but the asymmetry is exactly the
 kind that hides.
+
+**APPLIED.** `VanedDiffuser.solve`'s friction `d_h` now reads `cas_load.n_vanes` (`Z_eff_loading`
+= 33.4575) instead of `cas.n_vanes` (40) — the same wetted-perimeter convention the impeller's
+own friction `d_h` already used. Measured against the current (post-R9) baseline: stage PR
+4.954036341841492 → 4.955847012745787 (+0.0018107, further from NASA); ψ bit-identical
+(0.8192631815566565); the diffuser's own P0-loss metric falls 6.8774% → 6.8434% (uses LESS of
+NASA's 7.168% headroom — does NOT trip the hard cap). Full derivation and the pre-R9 vs post-R9
+reconciliation: `data/coefficients.md` §3.4a. **This is the SIXTH time honest sourcing has moved
+this model further from NASA.**
 
 ---
 
@@ -313,7 +322,7 @@ resolution and fix the other.** Two numbers for one quantity is how a ledger sto
 | R7 | Choke `Cr` √ restored; inertness recorded | ⚠️ verify: still 0 on HECC |
 | R8 | Meroni — acquire or mark UNVERIFIED | ✅ |
 | **R9** | **`Z_eff` → 30 at the exit (clearance + mixing).** The seventh instance. | ❌ **PR ~+5.67 → ~+5.9 % (WORSE)** |
-| R10 | Diffuser friction count — one convention, applied consistently | ❌ **VERIFIED, not assumed: stage PR 4.950241→4.952051 (+0.0018, further from NASA); ψ bit-identical. PENDING, own commit — see `data/coefficients.md` §3.4a** |
+| R10 | Diffuser friction count — one convention, applied consistently | ❌ **APPLIED, own commit: stage PR 4.954036→4.955847 (+0.0018107, further from NASA, post-R9 baseline); ψ bit-identical; diffuser P0 loss 6.877%→6.843% (does not trip the 7.168% cap). See `data/coefficients.md` §3.4a.** |
 | R11 | "REFUTED" → "convention-sensitive"; one root cause, stated once | ✅ |
 | R12 | `dbeta_dm_te` — record the band, not the point | ✅ |
 | R13 | Choke flow: 5.86 vs 5.82 — reconcile | ✅ |

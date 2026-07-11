@@ -218,11 +218,31 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # response is why the combined move undershot the prediction. Reported, not adjusted to
 # match the prereg.
 #
+# R10 (docs/centrifugal/20-review-fixes.md; data/coefficients.md S3.4a) moves stage_PR
+# AGAIN, from 4.954036 (+5.749%) to 4.955847 (+5.788%) -- WORSE, and VERIFIED (not
+# assumed) before this commit: the diffuser's skin-friction hydraulic diameter d_h used
+# the unweighted n_vanes + n_splitters = 40 (cas.n_vanes), the OPPOSITE convention from
+# the impeller's own friction d_h, which already uses the fractional, length-weighted
+# Impeller.Z_eff = 25.4048 for the identical quantity class one component upstream. d_h
+# is a WETTED-PERIMETER quantity -- it must count the passages that actually exist over
+# the chord, length-weighted for the splitter's partial existence, exactly what
+# VanedDiffuser.Z_eff_loading (33.4575) already computes and was, until this commit,
+# wired only into the loading loss. Both prior choices (diffuser: 40; impeller: already
+# length-weighted) happened to be the loss-INCREASING option -- the asymmetry that
+# hides. Applying the same convention to the diffuser's d_h (cas.n_vanes ->
+# cas_load.n_vanes) is the SIXTH time honest sourcing has moved this model further from
+# NASA, not closer.
+#
+# MEASURED: stage PR +0.0018107 (4.954036341841492 -> 4.955847012745787); psi
+# BIT-IDENTICAL (the diffuser sits downstream of where psi is measured); the diffuser's
+# own P0-loss metric FALLS 6.8774% -> 6.8434% (it now uses LESS of NASA's 7.168%
+# headroom: 0.291 pt -> 0.325 pt), so the R9-class hard cap does NOT trip.
+#
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
 PSI_AFTER_S5 = 0.8192631815566565
-STAGE_PR_AFTER_S5 = 4.954036341841492
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.8679280677245383
+STAGE_PR_AFTER_S5 = 4.955847012745787
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.8681262704965542
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

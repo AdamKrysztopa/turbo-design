@@ -331,7 +331,7 @@ passage only **20** vanes exist, exactly where circulation per vane is largest. 
 | The station split (which count is used where) | — | — | — | — | — | **DEVIATION** (`_Cascade.exit_flow_angle_deg`, Carter's rule) and **FRICTION** (the hydraulic diameter `d_h` in `VanedDiffuser.solve`) **KEEP `n_vanes + n_splitters = 40`** — both are TRAILING-EDGE / wetted-passage quantities and both blade rows genuinely reach the TE. **LEGAL, UNCHANGED.** Only the **DIFFUSION FACTOR / LOADING LOSS** (an LE→TE quantity, and the splitter is absent over the first third) uses `Z_eff_loading` via a second `_Cascade` view, `VanedDiffuser._cascade_loading`. |
 | Fallback (radial-extent proxy, NOT the shipped path) | ~33.4 (coincidentally close to the measured 33.4575) | **PROXY — not used for HECC** | `(r4 − splitter_le_r)/(r4 − r3)` | — | — | Present only as a last-resort estimate when chords are not supplied (mirrors `Impeller.Z_eff`'s own fallback discipline). **The coincidence with the measured value is NOT validation** — the measured chords are used for HECC regardless of what the estimate says (rule (a), `docs/centrifugal/17-tdd-plan.md` S5: agreeing with your own estimate is not evidence). |
 
-### 3.4a R10 — friction's `d_h`: opposite conventions, one component apart. **PENDING, own commit.**
+### 3.4a R10 — friction's `d_h`: opposite conventions, one component apart. **DONE, own commit.**
 
 **THE ASYMMETRY.** Row 315 above KEEPS `n_vanes + n_splitters = 40` for the diffuser's
 skin-friction hydraulic diameter `d_h` — a wetted-passage count that does NOT length-weight
@@ -353,33 +353,39 @@ needed there. The diffuser's friction `d_h` does NOT — it uses the un-weighted
 n_splitters = 40` (row 315) instead of its OWN already-computed `Z_eff_loading = 33.4575`,
 which exists for exactly this reason but is currently wired only into the loading loss.
 
-**VERIFIED, NOT ASSUMED — this MOVES a number.** Switching `VanedDiffuser`'s friction `d_h`
-(`diffusion.py::VanedDiffuser.solve`, the `d_h = ...` block) from `cas.n_vanes` (40) to
-`cas_load.n_vanes` (`Z_eff_loading = 33.4575`), holding everything else fixed:
+**VERIFIED, NOT ASSUMED — this MOVES a number. APPLIED.** Switched `VanedDiffuser`'s friction
+`d_h` (`diffusion.py::VanedDiffuser.solve`, the `d_h = ...` block) from `cas.n_vanes` (40) to
+`cas_load.n_vanes` (`Z_eff_loading = 33.4575`), holding everything else fixed.
+
+⚠️ **The numbers below were first measured BEFORE R9 (`e10b665`) landed** (baseline ψ
+0.8189773721629675, PR 4.950241381101276). **R9 has since moved the baseline** to ψ
+0.8192631815566565, PR 4.954036341841492 — the table now reports the RE-MEASUREMENT from that
+current baseline, which is what this commit actually applies:
 
 | | ψ | stage PR | diffuser P0 loss |
 |---|---|---|---|
-| shipped (40, this commit) | 0.8189773721629675 | **4.950241381101276** | 6.876359% |
-| consistent convention (`Z_eff_loading`) | 0.8189773721629675 (bit-identical) | **4.952051182682592** | 6.842313% |
+| shipped (40, before this commit, post-R9 baseline) | 0.8192631815566565 | **4.954036341841492** | 6.877394% |
+| consistent convention (`Z_eff_loading`, this commit) | 0.8192631815566565 (bit-identical) | **4.955847012745787** | 6.843358% |
 
 ψ is BIT-IDENTICAL (the diffuser sits downstream of where ψ is measured — expected, same as
 slice S5's own bit-identical-ψ result). Stage PR is **NOT** bit-identical: it rises by
-**+0.0018098** (+0.037% of the ratio itself; the overshoot vs NASA's 4.6847 grows from +5.670%
-to +5.709%). The diffuser's own total-pressure-loss metric FALLS from 6.876% to 6.842% — further
-under NASA's measured 7.168% cap (using 0.326 pt of the 0.86 pt headroom instead of 0.29 pt), so
+**+0.0018107** (+0.037% of the ratio itself; the overshoot vs NASA's 4.6847 grows from +5.749%
+to +5.788%). The diffuser's own total-pressure-loss metric FALLS from 6.877% to 6.843% — further
+under NASA's measured 7.168% cap (using 0.325 pt of the 0.86 pt headroom instead of 0.29 pt), so
 this does NOT trip the R9-class hard cap, but it is a genuine, non-invariant move in the direction
-that makes agreement marginally WORSE — the same pattern as slices S1/S2/S9 (sourcing something
-honestly tends to move away from NASA, not toward it).
+that makes agreement marginally WORSE — the same pattern as slices S1/S2/S9/R9 (sourcing something
+honestly tends to move away from NASA, not toward it). **This is the SIXTH such instance.**
 
-**Because this task requires R10–R13 to be output-invariant, the convention change described
-above is NOT applied in this commit.** It is recorded here, verified, and marked **PENDING —
-requires its own commit** (same discipline as R9). Applying it: change the single `cas.n_vanes`
-reference in the friction `d_h` block of `VanedDiffuser.solve` to `cas_load.n_vanes`, re-pin
-`tests/unit/test_ledger_truth.py`'s `STAGE_PR_AFTER_S5` (and the `test_diffuser_vane_count.py`
-P0-loss assertions), and state in that commit's message that PR moved +0.0018 (further from
-NASA) as a consequence of applying one consistent wetted-length convention, not a tuning choice.
+`tests/unit/test_ledger_truth.py`'s `STAGE_PR_AFTER_S5` and `STAGE_ETA_POLY_REALGAS_AFTER_S5`
+are re-pinned to 4.955847012745787 and 0.8681262704965542 in this commit (ψ's pin is unchanged,
+bit-identical). `tests/unit/test_diffuser_vane_count.py`'s P0-loss assertions (`<= 7.2`, `>
+6.320`) both still hold at the new 6.843% value and needed no re-pin.
 
-**THE HARD CAP — asserted, not hoped.** NASA **measured** the diffusion system's total-pressure
+**THE HARD CAP — asserted, not hoped.** (The table immediately below restates slice S5's own
+loading-loss verification from §3.4, pre-dating R10 and pre-dating R9's baseline shift — it is
+kept here only as the methodology record for why `100*(1 − P0_stage_exit/P0_diffuser_inlet)` is
+the right metric definition. R10's OWN before/after against the CURRENT baseline is the table
+above.) NASA **measured** the diffusion system's total-pressure
 loss: **7.17%** (NASA/CR-2014-218114/REV1, Table A.5, design-flow row, "Total pressure loss from
 the diffuser to exit" = 7.168 at 10.860 lbm/s corrected — the HECC design point). This is measured
 here as `100*(1 − P0_stage_exit/P0_diffuser_inlet)`, i.e. from the vaneless-space exit (== vaned-

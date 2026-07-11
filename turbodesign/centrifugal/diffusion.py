@@ -419,19 +419,24 @@ class VanedDiffuser:
     Vane metal angles come from NASA Appendix C Tables C.25-C.28 (main + splitter vanes),
     extracted by my_scripts/extract_hecc_blade_angles.py. They are GEOMETRY, not knobs.
 
-    ⚠️ STATION-DEPENDENT VANE COUNT (docs/centrifugal/17-tdd-plan.md slice S5). HECC's
-    diffuser splitter-vane leading edge sits at r = 0.2488 m, downstream of r3 = 0.23133 m
-    -- only 20 (not 40) vanes exist over the first third of the passage. This class uses
-    TWO different counts, each legal at its own station:
-      - :attr:`_cascade` (n_vanes + n_splitters, 40) -- deviation (a TE quantity, and
-        the splitters DO reach the TE) and friction (the wetted passages exist over
-        most of the chord).
+    ⚠️ STATION-DEPENDENT VANE COUNT (docs/centrifugal/17-tdd-plan.md slice S5;
+    docs/centrifugal/20-review-fixes.md R10). HECC's diffuser splitter-vane leading edge
+    sits at r = 0.2488 m, downstream of r3 = 0.23133 m -- only 20 (not 40) vanes exist
+    over the first third of the passage. This class uses TWO different counts, each
+    legal at its own station:
+      - :attr:`_cascade` (n_vanes + n_splitters, 40) -- deviation ONLY. A
+        TRAILING-EDGE quantity, and the splitters DO reach the TE.
       - :attr:`_cascade_loading` (:attr:`Z_eff_loading`, ~33.4575) -- the diffusion
-        factor and its loading loss, an LE -> TE quantity where the splitter is absent
-        over the first third.
+        factor / loading loss (an LE -> TE quantity where the splitter is absent over
+        the first third) AND skin-friction hydraulic diameter `d_h` (R10: `d_h` is a
+        WETTED-PERIMETER quantity -- count the passages that actually exist over the
+        chord, length-weighted exactly like the impeller's own `Z_eff` already does for
+        the identical quantity class, data/coefficients.md S3.4a).
     See each property's docstring for why. Using 40 vanes everywhere (the pre-slice-S5
     behaviour) OVERSTATES solidity at the LE, which sits in Df's denominator, and so
-    UNDERSTATES the loading loss.
+    UNDERSTATES the loading loss. Using 40 (unweighted) for `d_h` (the pre-R10
+    behaviour) likewise UNDERSTATES the friction loss relative to the impeller's own
+    wetted-length convention.
     """
 
     r3: float
@@ -486,13 +491,25 @@ class VanedDiffuser:
     @property
     def Z_eff_loading(self) -> float:
         """Length-weighted effective vane count for the DIFFUSION FACTOR / LOADING LOSS
-        ONLY (docs/centrifugal/17-tdd-plan.md slice S5) -- NOT for deviation (a
-        TRAILING-EDGE quantity: the splitters DO reach the TE, so :attr:`_cascade` keeps
-        the full ``n_vanes + n_splitters``) and NOT for friction (the wetted passages
-        exist over most of the chord, so the hydraulic diameter also keeps the full
-        count).
+        and for the SKIN-FRICTION HYDRAULIC DIAMETER `d_h` (docs/centrifugal/17-tdd-
+        plan.md slice S5; docs/centrifugal/20-review-fixes.md R10) -- NOT for deviation
+        (a TRAILING-EDGE quantity: the splitters DO reach the TE, so :attr:`_cascade`
+        keeps the full ``n_vanes + n_splitters`` there, and ONLY there).
 
-        THE BUG THIS FIXES. HECC's diffuser splitter-vane LEADING EDGE sits at
+        WHY `d_h` USES THIS COUNT TOO (R10). A hydraulic diameter is a WETTED-PERIMETER
+        quantity: it must count the passages that actually EXIST over the chord being
+        integrated, length-weighted for a splitter that only occupies part of it --
+        exactly this construct. Before R10, the friction `d_h` used the unweighted
+        ``n_vanes + n_splitters = 40``, the OPPOSITE convention from the impeller's own
+        skin-friction `d_h`, which already uses the fractional, length-weighted
+        ``Impeller.Z_eff`` for the identical quantity class one component upstream
+        (data/coefficients.md S3, row 189). Two conventions for the same physical
+        quantity, in two components that sit next to each other, and both prior choices
+        (diffuser: 40; impeller: already-correct Z_eff) happened to be the
+        loss-INCREASING option -- see data/coefficients.md S3.4a for the measured effect
+        of applying this one consistently.
+
+        THE BUG THIS FIXES (the loading loss, slice S5). HECC's diffuser splitter-vane LEADING EDGE sits at
         r = 0.2488 m, while the vaned diffuser spans r3 = 0.23133 m -> r4 = 0.28459 m --
         over the FIRST THIRD of the passage only the 20 main vanes exist, exactly where
         the circulation per vane (and so the loading) is largest. Solidity sits in
@@ -535,9 +552,13 @@ class VanedDiffuser:
 
     @property
     def _cascade(self) -> _Cascade:
-        """DEVIATION + FRICTION view: n_vanes + n_splitters (40 for HECC). Both are
-        TRAILING-EDGE / wetted-passage quantities and the splitters DO reach the TE --
-        legal, and unchanged by slice S5."""
+        """DEVIATION view: n_vanes + n_splitters (40 for HECC). A TRAILING-EDGE
+        quantity and the splitters DO reach the TE -- legal, and unchanged by slice S5
+        or R10.
+
+        NOT used for friction's `d_h` since R10 (docs/centrifugal/20-review-fixes.md):
+        `d_h` is a wetted-perimeter quantity and moved to :attr:`_cascade_loading`'s
+        length-weighted count -- see :attr:`Z_eff_loading`'s docstring."""
         return _Cascade(
             beta_le_deg=self.beta_le_deg,
             beta_te_deg=self.beta_te_deg,
@@ -549,9 +570,12 @@ class VanedDiffuser:
 
     @property
     def _cascade_loading(self) -> _Cascade:
-        """DIFFUSION FACTOR / LOADING LOSS view: :attr:`Z_eff_loading` (33.4575 for
-        HECC, NOT 40) -- an LE->TE quantity, where the splitter is absent over the first
-        third of the passage. docs/centrifugal/17-tdd-plan.md slice S5."""
+        """DIFFUSION FACTOR / LOADING LOSS view, AND (since R10) the FRICTION `d_h`
+        view: :attr:`Z_eff_loading` (33.4575 for HECC, NOT 40). For the loading loss
+        this is an LE->TE quantity, where the splitter is absent over the first third of
+        the passage (docs/centrifugal/17-tdd-plan.md slice S5). For `d_h` it is the
+        wetted-perimeter convention, matching the impeller's own friction `d_h`
+        (docs/centrifugal/20-review-fixes.md R10)."""
         return _Cascade(
             beta_le_deg=self.beta_le_deg,
             beta_te_deg=self.beta_te_deg,
@@ -595,19 +619,24 @@ class VanedDiffuser:
         return inlet.V**2 * (0.05 * x + x**7) / 2.0
 
     def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
-        # TWO cascade views, deliberately (docs/centrifugal/17-tdd-plan.md slice S5):
-        #   cas       -- n_vanes + n_splitters (40 for HECC). A TRAILING-EDGE / wetted-
-        #                passage quantity: the splitters DO reach the TE, so this is
-        #                legal for deviation (exit_flow_angle_deg), incidence (keyed off
-        #                the LE metal angle, not vane count) and friction (the hydraulic
-        #                diameter d_h below -- the wetted passages exist over most of the
-        #                chord).
-        #   cas_load  -- Z_eff_loading (33.4575 for HECC, NOT 40). The diffusion factor
-        #                and its loading loss span LE -> TE, and the splitter is ABSENT
-        #                over the first third of the passage (splitter LE at r=0.2488 m
-        #                vs r3=0.23133 m -> r4=0.28459 m) -- crediting 40 vanes there
-        #                understates the loading loss (solidity sits in Df's
-        #                denominator).
+        # TWO cascade views, deliberately (docs/centrifugal/17-tdd-plan.md slice S5;
+        # docs/centrifugal/20-review-fixes.md R10):
+        #   cas       -- n_vanes + n_splitters (40 for HECC). A TRAILING-EDGE quantity:
+        #                the splitters DO reach the TE, so this is legal for deviation
+        #                (exit_flow_angle_deg) and incidence (keyed off the LE metal
+        #                angle, not vane count).
+        #   cas_load  -- Z_eff_loading (33.4575 for HECC, NOT 40). Used for (1) the
+        #                diffusion factor and its loading loss, which span LE -> TE
+        #                where the splitter is ABSENT over the first third of the
+        #                passage (splitter LE at r=0.2488 m vs r3=0.23133 m ->
+        #                r4=0.28459 m) -- crediting 40 vanes there understates the
+        #                loading loss (solidity sits in Df's denominator) -- and (2),
+        #                since R10, the skin-friction hydraulic diameter d_h below: d_h
+        #                is a WETTED-PERIMETER quantity, so it counts the passages that
+        #                actually exist over the chord, length-weighted exactly like the
+        #                impeller's own friction d_h already does with Z_eff (both are
+        #                the same Aungier construct one component apart --
+        #                data/coefficients.md S3.4a).
         cas = self._cascade
         cas_load = self._cascade_loading
         r_mean = 0.5 * (self.r3 + self.r4)
@@ -619,11 +648,12 @@ class VanedDiffuser:
         dh_inc = cas.incidence_loss(inlet)
 
         # Iterate: exit velocity depends on P0 loss, which depends on exit velocity.
+        # d_h uses cas_load.n_vanes -- see the cascade-view note above (R10).
         d_h = (
             2.0
             * self.b
-            * (2.0 * math.pi * r_mean / cas.n_vanes)
-            / (self.b + 2.0 * math.pi * r_mean / cas.n_vanes)
+            * (2.0 * math.pi * r_mean / cas_load.n_vanes)
+            / (self.b + 2.0 * math.pi * r_mean / cas_load.n_vanes)
         )
         # Iterate to a CONSISTENT state: the loading loss depends on the exit velocity,
         # which depends on the exit density, which depends on the loss. Evaluating Df once
