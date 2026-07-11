@@ -30,6 +30,8 @@ efficiency curve cannot roll over at any coefficient value.
 
 import pytest
 
+import pytest
+
 from turbodesign.centrifugal import (
     Air,
     Impeller,

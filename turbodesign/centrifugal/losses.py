@@ -43,10 +43,18 @@ defining property), so at fixed T0R the ideal-gas entropy relation
 
     P0R2 = P0R2_is * exp(-ds_internal / R),    ds_internal = dh_internal_total / T2
 
-``Stage.solve`` applies this INSIDE the impeller-exit continuity solve, so the reduced
-density from the pressure loss is self-consistent with the solved Cm2 (not a two-pass
-approximation) -- and it is exactly the mechanism ``test_entropy_rises_across_an_internal_loss``
-and ``test_internal_loss_lowers_pressure_ratio_and_efficiency`` are checking.
+``Stage.solve`` applies this INSIDE the impeller-exit continuity solve's residual, so
+every trial Cm2 the root-finder tries recomputes the internal loss and the resulting
+rho2 -- the reduced density from the pressure loss is genuinely COUPLED to the solved
+Cm2, not a two-pass (solve-then-correct) approximation. That coupling is real: lower
+rho2 -> higher Cm2 (same mdot) -> (via ``Vt2 = sigma*U2 + Cm2*tan(beta2b)``,
+beta2b < 0) lower Vt2 -> lower Euler work -> T02 genuinely falls, by ~0.7 K at the HECC
+design point. This is exactly the mechanism ``test_entropy_rises_across_an_internal_loss``
+and ``test_internal_loss_lowers_pressure_ratio_and_efficiency`` are checking. What
+internal loss still never does is add an explicit work TERM -- ``work_actual ==
+work_euler`` bit-for-bit whenever no parasitic loss is configured
+(``test_internal_loss_adds_no_work_term``); the T02 shift is entirely mediated through
+Vt2, never a direct enthalpy addition.
 
 Parasitic losses do not enter this relation at all (research notes S0.1: they raise
 h02 directly, "with no static-pressure benefit") -- ``Stage.solve`` adds

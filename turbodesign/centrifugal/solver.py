@@ -166,6 +166,57 @@ def _solve_for_meridional_velocity(
     return brentq(residual, eps, V_star, xtol=1e-10)
 
 
+class NotConverged(Exception):
+    """Raised when a coupled residual solve fails to converge -- never returned
+    silently (an unconverged answer is worse than a loud failure).
+    """
+
+
+def _solve_coupled_meridional_velocity(
+    residual,
+    V_star: float,
+    station: str,
+    mdot: float,
+    eps: float = 1e-6,
+    max_iter: int = 200,
+    residual_tol: float = 1e-8,
+):
+    """Like :func:`_solve_for_meridional_velocity`, but for a ``residual`` that folds
+    a Cm-DEPENDENT correction (e.g. an internal loss's effect on rho2) into the mass-
+    flux balance -- i.e. a genuinely coupled continuity solve, not a pure lossless
+    mass-flux balance (see the impeller-exit block of ``Stage.solve``).
+
+    ``brentq``'s ``xtol`` bounds the bracket on Cm, not the physical mass-flux
+    residual it implies once density itself is a function of the trial Cm. This
+    wrapper additionally verifies Brent's own convergence flag AND re-evaluates the
+    residual at the returned root, checking it is below ``residual_tol`` (relative to
+    mdot) within ``max_iter`` iterations -- RAISING :class:`NotConverged` rather than
+    ever returning an answer that only *looks* converged from Cm's bracket width.
+
+    Returns ``(Cm, iterations)``.
+    """
+    f_lo = residual(eps)
+    f_hi = residual(V_star)
+    if f_hi < 0.0:
+        raise Choked(station, mdot, mdot_choke=f_hi + mdot)
+    if f_lo >= 0.0:
+        raise Choked(station, mdot, mdot_choke=f_lo + mdot)
+    Cm, info = brentq(residual, eps, V_star, xtol=1e-10, maxiter=max_iter, full_output=True)
+    if not info.converged:
+        raise NotConverged(
+            f"{station}: coupled continuity solve did not converge within "
+            f"{max_iter} iterations"
+        )
+    rel_resid = abs(residual(Cm)) / mdot
+    if rel_resid > residual_tol:
+        raise NotConverged(
+            f"{station}: coupled continuity residual {rel_resid:.3e} (relative to "
+            f"mdot) exceeds tolerance {residual_tol:.1e} after {info.iterations} "
+            "Brent iterations"
+        )
+    return Cm, info.iterations
+
+
 @dataclass(frozen=True)
 class Stage:
     """A centrifugal compressor stage: geometry + components + fluid.
@@ -291,23 +342,26 @@ class Stage:
             return sigma * U2 + Cm2 * tan_b2b
 
         def _internal_losses_at(Cm2: float, Vt2: float, W2: float, T2: float) -> dict:
-            """Every configured INTERNAL loss's delta_h at the converged AERODYNAMIC
-            state, keyed by class name.
+            """Every configured INTERNAL loss's delta_h at a trial (Cm2, Vt2, W2, T2)
+            velocity triangle, keyed by class name.
 
-            Deliberately evaluated ONLY AFTER the continuity/velocity-triangle solve
-            below has converged, not fed back into it: ``Vt2 = sigma*U2 +
-            Cm2*tan(beta2b)`` couples Cm2 to Vt2 (and hence to T02) through the
-            backsweep term, so letting an internal loss perturb the density used in
-            THIS residual would change the Cm2 the root-finder settles on -- and hence
-            T02, violating internal loss's defining invariant
-            (``test_internal_loss_destroys_pressure_without_changing_work``: T02 MUST
-            be bit-for-bit independent of which internal models are configured). The
-            velocity triangle here is exactly slice 1/2's lossless one; internal loss
-            is applied afterward as a pure enthalpy-loss -> pressure-loss correction
-            (see the module docstring of ``turbodesign.centrifugal.losses``), at that
-            SAME (T2, Vm2, Vt2) -- the standard decoupling used by meanline loss
-            models generally (their correlations are themselves functions of the
-            *ideal* velocity triangle, not a re-perturbed one).
+            COUPLED into the continuity solve (``te_residual`` below calls this on
+            every trial Cm2): an internal loss destroys P02, which lowers rho2, which
+            -- at fixed mdot -- RAISES the Cm2 continuity settles on. Because
+            ``Vt2 = sigma*U2 + Cm2*tan(beta2b)`` with ``beta2b < 0`` (backswept), a
+            higher Cm2 then LOWERS Vt2, and hence the Euler work and T02 itself. That
+            is real physics, not noise: at the HECC design point it is a ~2% P02 drop,
+            an ~86.9->88.8 m/s Cm2 rise, and a ~0.7 K T02 fall. Suppressing the
+            coupling (evaluating this only after a lossless continuity solve, as a
+            prior version of this module did) makes rho2/Cm2 self-inconsistent with
+              the loss actually applied, and the error grows off-design.
+
+            What internal loss still does NOT do is add a work term: the Euler-work
+            formula ``w = U2*Vt2`` never sees ``internal_total`` directly -- only
+            through Vt2's dependence on the converged Cm2. That is the exact,
+            unconditional invariant this slice's tests check
+            (``test_internal_loss_adds_no_work_term``): ``work_actual == work_euler``
+            bit-for-bit whenever no parasitic loss is configured.
             """
             if self.losses is None:
                 return {}
@@ -339,6 +393,18 @@ class Stage:
             }
 
         def te_residual(Cm2: float) -> float:
+            """Mass-flux residual at trial Cm2, COUPLED to internal loss.
+
+            The Euler-work-only velocity triangle (w, T02, W2, T2) never sees the
+            loss -- internal loss adds no work term, ever. But the DENSITY used for
+            continuity does: internal loss's ds = dh/T2 (Denton 1993 S2) knocks P0R2,
+            and hence P2 and rho2, down from the loss-free (``_is``) value at THIS
+            trial Cm2 -- so raising Cm2 to compensate for the lower density is exactly
+            what the root-finder does by construction. Parasitic loss never appears
+            here (CLAUDE.md rule 6: it adds work, not pressure -- it must not touch
+            continuity/density; see the module docstring of
+            ``turbodesign.centrifugal.losses``).
+            """
             Vt2 = _vt2(Cm2)
             w = U2 * Vt2  # Euler work, no inlet swirl
             T02 = T01 + w / cp
@@ -349,7 +415,10 @@ class Stage:
             T0R2 = T2 + W2**2 / (2.0 * cp)
             # THE fix: never P0R2_is = P0R1 (valid only if U1 == U2).
             P0R2_is = P0R1 * (T0R2 / T0R1) ** n
-            P2 = P0R2_is * (T2 / T0R2) ** n  # the AERODYNAMIC (loss-free) velocity triangle
+            internal = _internal_losses_at(Cm2, Vt2, W2, T2)
+            ds_internal = sum(internal.values()) / T2
+            P0R2 = P0R2_is * math.exp(-ds_internal / R)  # Denton 1993 S2
+            P2 = P0R2 * (T2 / T0R2) ** n
             rho2 = P2 / (R * T2)
             return rho2 * Cm2 * A2 - mdot
 
@@ -377,7 +446,14 @@ class Stage:
             C1 = tan_b2b * (U2 - a) / cp
             C2 = (1.0 + tan_b2b**2) / (2.0 * cp)
             V_star2 = _sonic_root(C0, C1, C2, fluid)
-        Cm2 = _solve_for_meridional_velocity(te_residual, V_star2, "impeller exit", mdot)
+        # Coupled continuity/internal-loss solve (Tier B: residual < 1e-8 relative to
+        # mdot, <= 200 Brent iterations) -- RAISES rather than ever returning an
+        # unconverged answer. ``_n_te_iterations`` is not consumed further; it exists
+        # so this is inspectable (e.g. in a debugger/REPL) without changing the
+        # return shape of Stage.solve.
+        Cm2, _n_te_iterations = _solve_coupled_meridional_velocity(
+            te_residual, V_star2, "impeller exit", mdot
+        )
         Vt2 = _vt2(Cm2)
         w = U2 * Vt2  # Euler work, no inlet swirl -- work_euler below
         T02_aero = T01 + w / cp  # Euler-work-only T02; the parasitic bump is added below
@@ -391,6 +467,10 @@ class Stage:
         T0R2 = T2 + W2**2 / (2.0 * cp)
         P0R2_is = P0R1 * (T0R2 / T0R1) ** n
 
+        # Recompute the internal-loss/pressure state at the CONVERGED Cm2 -- bit-for-
+        # bit the same values ``te_residual`` used on its last (converged) call, just
+        # named for the rest of this function (rho2 now feeds the parasitic block and
+        # the returned station state).
         internal = _internal_losses_at(Cm2, Vt2, W2, T2)
         internal_total = sum(internal.values())
         ds_internal = internal_total / T2  # same conversion as in te_residual, at Cm2's root

@@ -248,7 +248,7 @@ Parasitic in the **denominator**, internal in the **numerator**.
 
 ---
 
-## Slice 5 — Full loss set → **HECC design point** ⭐ REVIEW GATE
+## Slice 5 — Full loss set (Oh 1997 + Aungier)
 
 **RED** — HECC, not CC3. Slice 0 showed CC3 has no measured map and incomplete geometry;
 HECC is the only rig with **full real coordinates AND measured performance**.
@@ -285,9 +285,13 @@ def test_PR_responds_to_loss_coefficients():
     assert abs(stage(losses=oh()).solve(...).PR - stage(losses=oh(x1.2)).solve(...).PR) > 0.02
 ```
 
-⛔ **HARD STOP — REVIEW WITH USER.** If HECC passes, the diagnosis is confirmed end-to-end
-against a real rig and everything after is extension. If it fails, stop and re-diagnose rather
-than pushing on.
+⛔ **The psi MAGNITUDE gate lives here** (Slice 4 proved only the mechanism): with all three
+parasitic terms — disc friction, recirculation, leakage — psi must reach **0.81 ± 0.03**.
+
+⚠️ **The PR / efficiency gate CANNOT be here.** HECC's measured PR = 4.685 is a *stage* value
+(Station 1 → EGV exit). At Slice 5 there is no diffuser and no EGV. And there is no measured
+impeller-only HECC data to fall back on, because **HECC's vaneless config was never physically
+tested**. So the real verdict moves to the end of Slice 7.
 
 **Known weakness of this gate:** HECC has no vaneless config (never tested), so the impeller
 cannot be validated *alone* — this is a full-stage number, and a pass could in principle be two
@@ -314,7 +318,7 @@ guessed exit angle: a vaneless space *has* no prescribed exit angle.
 
 ---
 
-## Slice 7 — Vaned diffuser + EGV → **CC3 vaned**
+## Slice 7 — Vaned diffuser + EGV ⭐⛔ **THE REVIEW GATE**
 
 **RED**
 ```python
@@ -323,7 +327,29 @@ def test_cc3_vaned_hits_design_point(): ...
 ```
 **GREEN:** `VanedDiffuser` (loss + deviation, throat blockage), `Deswirler`, `Volute`.
 
-✅ Then **HECC vaneless** and **HECC vaned** (T1.3, T1.4) — the target machine, at last.
+### ⛔ HARD STOP — REVIEW WITH USER
+
+The first and only point at which the full question can be answered: **does the fixed physics
+reproduce HECC's measured performance?**
+
+| | Measured | Band | Rig uncertainty (`data/hecc/UNCERTAINTY.md`) |
+|---|---|---|---|
+| PR_tt | **4.685** | ±0.15 | ±0.0074 — **we validate 20× looser than the rig resolves** |
+| η_poly | **85.5%** | ±2 pts | *not stated* — band is judgement |
+| ψ | **0.81** | ±0.03 | *not stated* — band is judgement |
+
+**All three simultaneously.** Matching one by breaking another is a compensating error, not a pass.
+
+Because the rig resolves PR twenty times tighter than our band, **a PR miss is a real model miss,
+not measurement noise.** There is nowhere to hide.
+
+- **Pass** → diagnosis confirmed end-to-end. Slices 8–12 become extension, not discovery.
+- **Fail** → try the *cited* alternatives first (Zhang 2021 set No. 2137; Qiu vs Wiesner), all
+  coefficients frozen at their published values. Then report. **Do not tune.**
+
+⚠️ **Known weakness of this gate:** HECC has no vaneless config, so the impeller cannot be
+validated *alone*. A pass could in principle be two errors cancelling. Mitigate by checking the
+**intermediate stations**, not just the headline PR.
 
 ---
 
