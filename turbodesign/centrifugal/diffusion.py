@@ -282,7 +282,12 @@ class _Cascade:
 
     beta_le_deg: float  # vane LE metal angle, deg from meridional
     beta_te_deg: float  # vane TE metal angle, deg from meridional
-    n_vanes: int
+    # FLOAT, not int: VanedDiffuser feeds this TWO different counts depending on the
+    # station -- an integer TE/wetted-passage count (deviation, friction) and a
+    # length-weighted fractional count (Z_eff_loading, diffusion factor / loading loss;
+    # docs/centrifugal/17-tdd-plan.md slice S5), the same way Impeller.Z_eff is
+    # fractional.
+    n_vanes: float
     chord: float  # m
     Cf: float = 0.005
     f_inc: float = 0.6  # incidence loss coefficient, same basis as the impeller's Conrad
@@ -409,9 +414,24 @@ class VanedDiffuser:
     work):
       - incidence at the vane LE, off the DERIVED vane metal angle
       - skin friction along the vane passage
+      - blade loading (Lieblein's diffusion factor) -- THE DOMINANT TERM
 
     Vane metal angles come from NASA Appendix C Tables C.25-C.28 (main + splitter vanes),
     extracted by my_scripts/extract_hecc_blade_angles.py. They are GEOMETRY, not knobs.
+
+    ⚠️ STATION-DEPENDENT VANE COUNT (docs/centrifugal/17-tdd-plan.md slice S5). HECC's
+    diffuser splitter-vane leading edge sits at r = 0.2488 m, downstream of r3 = 0.23133 m
+    -- only 20 (not 40) vanes exist over the first third of the passage. This class uses
+    TWO different counts, each legal at its own station:
+      - :attr:`_cascade` (n_vanes + n_splitters, 40) -- deviation (a TE quantity, and
+        the splitters DO reach the TE) and friction (the wetted passages exist over
+        most of the chord).
+      - :attr:`_cascade_loading` (:attr:`Z_eff_loading`, ~33.4575) -- the diffusion
+        factor and its loading loss, an LE -> TE quantity where the splitter is absent
+        over the first third.
+    See each property's docstring for why. Using 40 vanes everywhere (the pre-slice-S5
+    behaviour) OVERSTATES solidity at the LE, which sits in Df's denominator, and so
+    UNDERSTATES the loading loss.
     """
 
     r3: float
@@ -428,6 +448,14 @@ class VanedDiffuser:
     # it is estimated from the radial extent and the mean metal angle -- a fallback, since
     # the real chord IS tabulated and should be used.
     chord: Optional[float] = None
+    # SPLITTER VANE chord, m, from NASA Appendix C Tables C.27/C.28 (HECC: 1.411 in =
+    # 0.0358396 m, my_scripts/extract_hecc_vane_angles.py). Feeds ONLY Z_eff_loading
+    # below -- docs/centrifugal/17-tdd-plan.md slice S5. Ignored when n_splitters <= 0.
+    chord_splitter: Optional[float] = None
+    # SPLITTER VANE leading-edge radius, m (HECC: 0.248798 m, same source as chord_splitter).
+    # Used ONLY as the fallback radial-extent proxy for Z_eff_loading when chord/
+    # chord_splitter are not both supplied -- prefer the measured chords.
+    splitter_le_r: Optional[float] = None
     # VANED-DIFFUSER THROAT AREA, m^2 -- the minimum passage between adjacent MAIN vanes.
     # THIS IS THE ELEMENT THAT CHOKES THE MACHINE. NASA's measured speedline chokes at
     # 5.24 kg/s; the inducer throat (0.020525 m^2) cannot be responsible -- it rotates, so
@@ -447,17 +475,88 @@ class VanedDiffuser:
     name: str = "VanedDiffuser"
 
     @property
-    def _cascade(self) -> _Cascade:
+    def _resolved_chord(self) -> float:
         chord = self.chord
         if chord is None:
             chord = (self.r4 - self.r3) / math.cos(
                 math.radians(0.5 * (self.beta_le_deg + self.beta_te_deg))
             )
+        return chord
+
+    @property
+    def Z_eff_loading(self) -> float:
+        """Length-weighted effective vane count for the DIFFUSION FACTOR / LOADING LOSS
+        ONLY (docs/centrifugal/17-tdd-plan.md slice S5) -- NOT for deviation (a
+        TRAILING-EDGE quantity: the splitters DO reach the TE, so :attr:`_cascade` keeps
+        the full ``n_vanes + n_splitters``) and NOT for friction (the wetted passages
+        exist over most of the chord, so the hydraulic diameter also keeps the full
+        count).
+
+        THE BUG THIS FIXES. HECC's diffuser splitter-vane LEADING EDGE sits at
+        r = 0.2488 m, while the vaned diffuser spans r3 = 0.23133 m -> r4 = 0.28459 m --
+        over the FIRST THIRD of the passage only the 20 main vanes exist, exactly where
+        the circulation per vane (and so the loading) is largest. Solidity sits in
+        Lieblein's Df DENOMINATOR, so crediting 40 vanes there UNDERSTATES the loading
+        loss.
+
+        Same Aungier-derived formula as :attr:`Impeller.Z_eff`, one component
+        downstream (Yang, Liu & Zhao 2023, *Machines* 11(1):118, Eq. (1) -- NOT "Li et
+        al.", docs/centrifugal/17-tdd-plan.md slice S0):
+
+            Z_eff,vd = n_vanes + n_splitters * (L_splitter / L_main)
+
+        with L_main/L_splitter the vane CHORDS (LE -> TE), not a radial-extent proxy.
+        Preferred: ``chord``/``chord_splitter`` from NASA Appendix C Tables C.25-C.28
+        (my_scripts/extract_hecc_vane_angles.py). HECC: L_main = 0.0532632 m
+        (2.097 in), L_splitter = 0.0358396 m (1.411 in) -> Z_eff,vd = 33.4575.
+
+        Bit-identical to ``n_vanes`` when ``n_splitters <= 0`` (no splitter to weight) --
+        Eckardt-scale unsplittered machines are untouched.
+
+        Fallback (chords not both supplied): the radial extent LE(splitter) -> TE over
+        LE(main) -> TE, using ``splitter_le_r``. This is a PROXY, not the measured
+        quantity -- callers who care must supply the chords (same discipline as
+        ``Impeller.Z_eff``'s own docstring).
+        """
+        if self.n_splitters <= 0:
+            return float(self.n_vanes)
+        if self.chord is not None and self.chord_splitter is not None:
+            if self.chord <= 0.0:
+                raise ValueError("chord must be > 0")
+            return self.n_vanes + self.n_splitters * (self.chord_splitter / self.chord)
+        if self.splitter_le_r is not None:
+            L_main = self.r4 - self.r3
+            L_split = self.r4 - self.splitter_le_r
+            if L_main > 0.0:
+                return self.n_vanes + self.n_splitters * (L_split / L_main)
+        # No splitter geometry supplied at all -- the OLD (wrong) behaviour, preserved
+        # only as a last resort so an under-specified caller does not crash.
+        return float(self.n_vanes + self.n_splitters)
+
+    @property
+    def _cascade(self) -> _Cascade:
+        """DEVIATION + FRICTION view: n_vanes + n_splitters (40 for HECC). Both are
+        TRAILING-EDGE / wetted-passage quantities and the splitters DO reach the TE --
+        legal, and unchanged by slice S5."""
         return _Cascade(
             beta_le_deg=self.beta_le_deg,
             beta_te_deg=self.beta_te_deg,
             n_vanes=self.n_vanes + self.n_splitters,
-            chord=chord,
+            chord=self._resolved_chord,
+            Cf=self.Cf,
+            f_inc=self.f_inc,
+        )
+
+    @property
+    def _cascade_loading(self) -> _Cascade:
+        """DIFFUSION FACTOR / LOADING LOSS view: :attr:`Z_eff_loading` (33.4575 for
+        HECC, NOT 40) -- an LE->TE quantity, where the splitter is absent over the first
+        third of the passage. docs/centrifugal/17-tdd-plan.md slice S5."""
+        return _Cascade(
+            beta_le_deg=self.beta_le_deg,
+            beta_te_deg=self.beta_te_deg,
+            n_vanes=self.Z_eff_loading,
+            chord=self._resolved_chord,
             Cf=self.Cf,
             f_inc=self.f_inc,
         )
@@ -496,7 +595,21 @@ class VanedDiffuser:
         return inlet.V**2 * (0.05 * x + x**7) / 2.0
 
     def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
+        # TWO cascade views, deliberately (docs/centrifugal/17-tdd-plan.md slice S5):
+        #   cas       -- n_vanes + n_splitters (40 for HECC). A TRAILING-EDGE / wetted-
+        #                passage quantity: the splitters DO reach the TE, so this is
+        #                legal for deviation (exit_flow_angle_deg), incidence (keyed off
+        #                the LE metal angle, not vane count) and friction (the hydraulic
+        #                diameter d_h below -- the wetted passages exist over most of the
+        #                chord).
+        #   cas_load  -- Z_eff_loading (33.4575 for HECC, NOT 40). The diffusion factor
+        #                and its loading loss span LE -> TE, and the splitter is ABSENT
+        #                over the first third of the passage (splitter LE at r=0.2488 m
+        #                vs r3=0.23133 m -> r4=0.28459 m) -- crediting 40 vanes there
+        #                understates the loading loss (solidity sits in Df's
+        #                denominator).
         cas = self._cascade
+        cas_load = self._cascade_loading
         r_mean = 0.5 * (self.r3 + self.r4)
         T0 = inlet.T0  # stationary row: T0 conserved, no work
 
@@ -523,7 +636,7 @@ class VanedDiffuser:
             Vt4 = Vm4 * math.tan(alpha4)
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)  # warn once, after convergence
-                dh_load = cas.loading_loss(inlet, V4, Vt4, r_mean)
+                dh_load = cas_load.loading_loss(inlet, V4, Vt4, r_mean)
             dh_total = (
                 dh_inc
                 + cas.friction_loss(inlet, V4, d_h)
@@ -541,7 +654,7 @@ class VanedDiffuser:
         # Re-evaluate once, unsuppressed, so the range warning fires on the CONVERGED Df.
         Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
         V4 = Vm4 / math.cos(alpha4)
-        cas.loading_loss(inlet, V4, Vm4 * math.tan(alpha4), r_mean)
+        cas_load.loading_loss(inlet, V4, Vm4 * math.tan(alpha4), r_mean)
 
         Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
         Vt4 = Vm4 * math.tan(alpha4)

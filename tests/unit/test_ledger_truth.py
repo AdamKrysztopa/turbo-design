@@ -110,14 +110,46 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # (test_exit_blockage.py::test_zero_blockage_is_bit_identical, and verified directly
 # against a full Stage.solve with Impeller.blockage forced to 0.0).
 #
+# Slice S5 (docs/centrifugal/17-tdd-plan.md; tests/unit/test_diffuser_vane_count.py) moves
+# stage_PR AGAIN, from 4.9798 (+6.30%) to 4.9502 (+5.67%) -- BETTER, TOWARD the
+# measurement, and this time by construction of a GEOMETRY fix, not a coefficient choice.
+# ``VanedDiffuser._cascade`` built ONE cascade with n_vanes = n_vanes + n_splitters = 40
+# and used it for EVERYTHING (deviation, incidence, friction, solidity, diffusion factor).
+# But HECC's diffuser SPLITTER VANE leading edge sits at r = 0.2488 m, inside the
+# r3 = 0.23133 -> r4 = 0.28459 m span -- only 20 (not 40) vanes exist over the first third
+# of the passage, exactly where circulation per vane is largest. Solidity sits in
+# Lieblein's Df DENOMINATOR, so crediting 40 vanes there UNDERSTATED the loading loss.
+#
+# THE FIX is station-dependent, not a blanket vane-count change:
+#   - deviation (Carter's rule, a TE quantity) and friction (wetted-passage hydraulic
+#     diameter) KEEP n_vanes + n_splitters = 40 -- both blade rows DO reach the TE. LEGAL,
+#     UNCHANGED.
+#   - the diffusion factor / loading loss (an LE -> TE quantity) uses
+#     ``VanedDiffuser.Z_eff_loading``, the SAME Aungier length-weighted formula already
+#     used for the impeller's Z_eff (Yang, Liu & Zhao 2023, Machines 11(1):118, Eq. 1),
+#     with the vane CHORDS from NASA Appendix C Tables C.25-C.28
+#     (my_scripts/extract_hecc_vane_angles.py): L_main = 0.0532632 m (2.097 in),
+#     L_splitter = 0.0358396 m (1.411 in) -> Z_eff,vd = 33.4575.
+#
+# Measured: Df rose 1.078 -> 1.136 (sigma fell 1.314 -> 1.099, as Df's denominator
+# predicts); the diffuser's own P0 loss (vaneless-space exit -> stage exit, the metric
+# that reproduces NASA/CR-2014-218114/REV1 Table A.5's "total pressure loss from the
+# diffuser to exit") rose from 6.320% to 6.876% -- BELOW NASA's MEASURED CAP of 7.17%
+# (headroom 0.86 pt; this slice used 0.556 pt of it and left ~0.29 pt of the cap
+# unused). Stage PR fell 0.63 percentage points (+6.30% -> +5.67%), inside the
+# pre-registered -0.3 to -1.2 pt band. psi is UNTOUCHED (bit-identical: this slice
+# changes only the stationary diffuser, downstream of the impeller) and the vane-LE
+# incidence is UNTOUCHED (bit-identical: -3.854 deg before and after -- it is set by the
+# unchanged 40-vane cascade's beta_le_deg and the unchanged vaneless-space exit state).
+#
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S4 = 0.8189773721629675
-STAGE_PR_AFTER_S4 = 4.97982454148359
-STAGE_ETA_POLY_REALGAS_AFTER_S4 = 0.8709848786574335
+PSI_AFTER_S5 = 0.8189773721629675
+STAGE_PR_AFTER_S5 = 4.950241381101276
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.867752274563458
 
 
-def test_hecc_design_point_is_bit_identical_after_s4():
+def test_hecc_design_point_is_bit_identical_after_s5():
     with warnings.catch_warnings():
         # Same suppression as my_scripts/hecc_stage.py -- this fixture is deep in
         # ImpellerRecirculationOh's exponential-warning region by design (see
@@ -125,6 +157,6 @@ def test_hecc_design_point_is_bit_identical_after_s4():
         warnings.simplefilter("ignore")
         op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
-    assert op.psi == pytest.approx(PSI_AFTER_S4, rel=1e-12)
-    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S4, rel=1e-12)
-    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S4, rel=1e-12)
+    assert op.psi == pytest.approx(PSI_AFTER_S5, rel=1e-12)
+    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S5, rel=1e-12)
+    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S5, rel=1e-12)

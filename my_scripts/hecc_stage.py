@@ -160,6 +160,19 @@ def diffusion_system() -> list:
             beta_le_deg=79.64,  # Appendix C C.25/C.26
             beta_te_deg=36.71,
             chord=2.097 * IN,
+            # SPLITTER VANE chord + LE radius -- docs/centrifugal/17-tdd-plan.md slice S5.
+            # The splitter LE sits at r=0.2488 m, INSIDE the r3=0.23133 -> r4=0.28459 m
+            # span -- only 20 (not 40) vanes exist over the first third of the passage,
+            # exactly where circulation per vane is largest. These feed ONLY
+            # VanedDiffuser.Z_eff_loading (the diffusion factor / loading loss); the
+            # deviation and friction cascade above keeps ALL 40 vanes (a TE / wetted-
+            # passage quantity -- both blade rows reach the TE).
+            #
+            # MEASURED, not estimated (my_scripts/extract_hecc_vane_angles.py, from NASA
+            # Appendix C Tables C.27/C.28): chord_splitter = 1.4110 in = 0.0358396 m,
+            # splitter_le_r = 9.7952 in = 0.248798 m -> Z_eff,vd = 33.4575.
+            chord_splitter=0.0358396286,
+            splitter_le_r=0.248797826,
             blockage=0.031,  # GEOMETRIC vane metal blockage, from the TE thicknesses
             throat_area=0.005983,  # 20 passages; splitters do NOT block it
         ),

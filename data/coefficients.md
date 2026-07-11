@@ -241,6 +241,50 @@ near `Df ~ 0.6` — well short of HECC's 1.1 — so there is no published loss l
 regardless of the exact functional form. The out-of-range warning itself, and its loudness, are
 UNCHANGED; only the unverifiable claim inside it was removed.
 
+### 3.4 `Z_eff,vd` — the vaned diffuser's station-dependent vane count, slice S5
+
+**THE BUG.** `VanedDiffuser._cascade` built **ONE** `_Cascade` with `n_vanes = n_vanes +
+n_splitters = 40` and used it for **everything**: deviation, incidence, friction, solidity,
+diffusion factor. But HECC's diffuser **splitter vane leading edge sits at r = 0.2488 m**, while
+the vaned diffuser spans `r3 = 0.23133 m -> r4 = 0.28459 m` — over the **first third** of the
+passage only **20** vanes exist, exactly where circulation per vane is largest. Solidity
+`sigma = chord/pitch` sits in Lieblein's `Df` **denominator**, so crediting 40 vanes there
+**understated** the loading loss.
+
+| Symbol | Value | Status | Primary source | Deviates from published? | Validated against | Notes / risk |
+|---|---|---|---|---|---|---|
+| `VanedDiffuser.Z_eff_loading` (`diffusion.py`) | **33.4575** (HECC) | **DERIVED** | Same Aungier splitter treatment as `Impeller.Z_eff` (§6), transcribed by Yang, Liu & Zhao 2023, *Machines* 11(1):118, Eq. (1): `Z_eff,vd = n_vanes + n_splitters*(L_splitter/L_main)` | No — same formula, applied one component downstream | HECC design point | `L_main = 0.0532632 m` (2.097 in, diffuser MAIN vane chord, Appendix C Table C.25/C.26), `L_splitter = 0.0358396 m` (1.411 in, diffuser SPLITTER vane chord, Table C.27/C.28), both from `my_scripts/extract_hecc_vane_angles.py` — no change to that script was needed: it already computes and tabulates `chord_m` for the splitter vane row (`data/hecc/vane_angles.csv`) as a byproduct of its existing metal-angle extraction; this slice is the first consumer of that column. Ratio 0.67288. Bit-identical to `n_vanes` when `n_splitters <= 0` (no splitter to weight). |
+| The station split (which count is used where) | — | — | — | — | — | **DEVIATION** (`_Cascade.exit_flow_angle_deg`, Carter's rule) and **FRICTION** (the hydraulic diameter `d_h` in `VanedDiffuser.solve`) **KEEP `n_vanes + n_splitters = 40`** — both are TRAILING-EDGE / wetted-passage quantities and both blade rows genuinely reach the TE. **LEGAL, UNCHANGED.** Only the **DIFFUSION FACTOR / LOADING LOSS** (an LE→TE quantity, and the splitter is absent over the first third) uses `Z_eff_loading` via a second `_Cascade` view, `VanedDiffuser._cascade_loading`. |
+| Fallback (radial-extent proxy, NOT the shipped path) | ~33.4 (coincidentally close to the measured 33.4575) | **PROXY — not used for HECC** | `(r4 − splitter_le_r)/(r4 − r3)` | — | — | Present only as a last-resort estimate when chords are not supplied (mirrors `Impeller.Z_eff`'s own fallback discipline). **The coincidence with the measured value is NOT validation** — the measured chords are used for HECC regardless of what the estimate says (rule (a), `docs/centrifugal/17-tdd-plan.md` S5: agreeing with your own estimate is not evidence). |
+
+**THE HARD CAP — asserted, not hoped.** NASA **measured** the diffusion system's total-pressure
+loss: **7.17%** (NASA/CR-2014-218114/REV1, Table A.5, design-flow row, "Total pressure loss from
+the diffuser to exit" = 7.168 at 10.860 lbm/s corrected — the HECC design point). This is measured
+here as `100*(1 − P0_stage_exit/P0_diffuser_inlet)`, i.e. from the vaneless-space exit (== vaned-
+diffuser inlet, r3) to the stage exit (post-EGV) — confirmed as the right definition because the
+**pre-fix** model reproduces NASA's own accounting almost exactly (6.320% computed vs the "~6.31%"
+this slice's brief pre-registered).
+
+| | Df | sigma | diffuser P0 loss | stage PR |
+|---|---|---|---|---|
+| before (40 vanes everywhere) | 1.078 | 1.314 | 6.320% | 4.9798 (+6.30%) |
+| **after (Z_eff,vd = 33.4575 for loading)** | **1.136** | **1.099** | **6.876%** | **4.9502 (+5.67%)** |
+| NASA measured cap | — | — | **7.17%** | 4.6847 |
+
+Stage PR fell **0.63 percentage points** (+6.30% → +5.67%), inside the pre-registered `-0.3 to
+-1.2 pt` band (`docs/centrifugal/15-experiments-prereg.md` E3). The diffuser P0 loss rose **0.556
+points toward the measurement, using 65% of the 0.86-point headroom and leaving ~0.29 points of
+the gap open** — the correct outcome per the pre-registration: a **partial** improvement, not a
+close. **ψ is bit-identical** (this slice touches only the stationary diffuser, downstream of the
+impeller) and **the vane-LE incidence is bit-identical** (-3.854°, unchanged — it is set entirely
+by the unchanged 40-vane cascade's `beta_le_deg` and the unchanged vaneless-space exit state, both
+independently constrained against NASA's measured ~-4.4° and not touched by this slice).
+
+**If a future change pushes the diffuser P0 loss past ~7.2%, that is an OVERSHOOT FINDING, not a
+success** — it would mean a fix is manufacturing a compensating error to absorb the impeller's
+excess, the exact pattern that hid the -37.5° backsweep. `tests/unit/test_diffuser_vane_count.py::
+test_diffuser_p0_loss_does_not_exceed_the_measurement` asserts the cap.
+
 ---
 
 ## 4. The parasitic budget is one term (debt D7 — documented, NOT fixed)
