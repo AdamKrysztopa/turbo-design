@@ -60,7 +60,20 @@ whole band sits ~5 deg low, uniformly. This is NOT a camber-averaging artefact: 
 offset appears when beta is taken straight off the raw surface points, with no camber
 construction at all.
 
-It is not resolved. Do not tune it away. Context that may matter:
+It is not resolved. Do not tune it away.
+
+REFUTED CANDIDATE (tested 2026-07-11): inlet blockage does NOT explain it. We solve with
+zero inlet blockage, which understates Vm1 and so overstates the LE flow angle -- a real
+effect. But zeroing the design-point incidence would require 24.1% inlet blockage, and a
+real inducer inlet runs 2-8%. At a realistic 5% it removes only ~1.8 deg of the 7.8 deg.
+Adding a plausible LE blade thickness (which lifts Conrad's beta_opt above the metal
+angle; currently collapsed to identity by t1 = 0) buys perhaps 2 deg more. Together they
+account for about half, leaving ~4 deg of one-signed positive incidence unexplained.
+
+STILL OPEN: either the camber extraction is systematically ~5 deg low, or NASA's quoted
+"metal angle" uses a different convention than tan(beta) = r*dtheta/dm on the camber.
+
+Context that may matter:
   - NASA's own sources disagree with each other by 3 deg on CC3's TE metal angle
     (Kulkarni Table 1: 50 deg backsweep from radial; Medic: "approximately 47 deg").
   - NASA's stated HECC "nominal backsweep" is 30 deg -- which AGREES with this
