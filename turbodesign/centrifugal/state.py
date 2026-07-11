@@ -61,6 +61,13 @@ class Air:
 
     cp: float = 1005.0
     R: float = 287.0
+    # Dynamic viscosity, Pa*s. ISA standard-atmosphere value for air at 288.15 K
+    # (ISO 2533:1975 / Sutherland's law reference point -- e.g. White, "Viscous Fluid
+    # Flow", Table 1.3). Held CONSTANT, consistent with this class's existing
+    # constant-cp/constant-R simplification. Needed from slice 3/4 onward for the
+    # Reynolds numbers in the Jansen skin-friction and Daily & Nece disc-friction
+    # correlations (turbodesign.centrifugal.losses); slices 1/2 never reference it.
+    mu: float = 1.81e-5
 
     @property
     def gamma(self) -> float:

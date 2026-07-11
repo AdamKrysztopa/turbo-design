@@ -13,6 +13,15 @@ isentropic impeller only (no slip, no losses, no diffuser).
 
 from .components import Impeller
 from .geometry import MeridionalPath, Station
+from .losses import (
+    EvaluatedLosses,
+    ImpellerDiscFrictionDaily,
+    ImpellerLossState,
+    ImpellerSkinFrictionJansen,
+    LossModel,
+    LossSet,
+    NO_LOSSES,
+)
 from .slip import BusemannSlip, PhysicsError, QiuSlip, SlipModel, StanitzSlip, WiesnerSlip
 from .solver import Choked, InletState, OperatingPoint, Stage, StationSeries
 from .state import Air, ThermoState
@@ -21,9 +30,16 @@ __all__ = [
     "Air",
     "BusemannSlip",
     "Choked",
+    "EvaluatedLosses",
     "Impeller",
+    "ImpellerDiscFrictionDaily",
+    "ImpellerLossState",
+    "ImpellerSkinFrictionJansen",
     "InletState",
+    "LossModel",
+    "LossSet",
     "MeridionalPath",
+    "NO_LOSSES",
     "OperatingPoint",
     "PhysicsError",
     "QiuSlip",

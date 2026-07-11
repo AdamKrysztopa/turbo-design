@@ -20,6 +20,7 @@ from scipy.optimize import brentq
 
 from .components import Impeller
 from .geometry import MeridionalPath
+from .losses import NO_LOSSES, EvaluatedLosses, ImpellerLossState, LossSet
 from .state import Air, ThermoState, entropy, rothalpy
 
 
@@ -63,11 +64,31 @@ class StationSeries:
 
 @dataclass(frozen=True)
 class OperatingPoint:
-    """The solved operating point: overall performance plus every station state."""
+    """The solved operating point: overall performance plus every station state.
+
+    ``losses`` is always an :class:`~turbodesign.centrifugal.losses.EvaluatedLosses`
+    (never ``None``) -- empty (``NO_LOSSES``) when ``Stage.losses`` is ``None``, so
+    callers never need an ``is None`` check to read ``.internal_total``/``.parasitic_total``.
+
+    ``work_euler`` is the Euler turbomachinery work, ``U2*Vt2`` (no inlet swirl in this
+    model). ``work_actual`` is what the shaft actually put into the fluid --
+    ``work_euler + losses.parasitic_total``, EXACTLY (CLAUDE.md rule 6: parasitic ADDS
+    work). ``eta_poly`` is the standard polytropic efficiency,
+    ``(gamma-1)/gamma * ln(PR) / ln(T02/T01)``, using the ACTUAL (post-loss) PR and
+    T-ratio. ``eta_is`` is Oh, Yoon & Chung (1997)'s isentropic-efficiency split
+    (research notes S0.1, Zhang et al. 2021 Eq. 6):
+    ``(work_euler - losses.internal_total) / work_actual`` (``dh_static = 0`` here --
+    no stationary-component losses exist yet; ``diffuser`` is still ``None``-only).
+    """
 
     PR: float  # impeller total-to-total pressure ratio (P02/P01; no diffuser in slice 1)
     psi: float  # work factor, Cp*dT0 / U2**2
     stations: StationSeries
+    losses: EvaluatedLosses = NO_LOSSES
+    work_euler: float = 0.0
+    work_actual: float = 0.0
+    eta_poly: float = 1.0
+    eta_is: float = 1.0
 
 
 def _sonic_root(C0: float, C1: float, C2: float, fluid: Air) -> float:
@@ -150,9 +171,10 @@ class Stage:
     """A centrifugal compressor stage: geometry + components + fluid.
 
     ``slip`` accepts any ``turbodesign.centrifugal.slip.SlipModel`` (``None`` means
-    perfect blade guidance, slice 1's assumption). ``losses`` is accepted and must
-    still be ``None`` -- that seam lands in slice 4
-    (``turbodesign.centrifugal.losses.LossModel``) without changing this API.
+    perfect blade guidance, slice 1's assumption). ``losses`` accepts a
+    ``turbodesign.centrifugal.losses.LossSet`` (``None`` means a lossless impeller,
+    slices 1/2's assumption) -- see :mod:`turbodesign.centrifugal.losses` for the
+    internal/parasitic split and how each is applied.
     ``diffuser`` is likewise accepted but must be ``None`` here: silently ignoring a
     configured diffuser would return the impeller-only PR with no error and no
     warning, exactly the ``LossType.Enthalpy`` failure mode (a configured component
@@ -164,14 +186,12 @@ class Stage:
     impeller: Impeller
     diffuser: Optional[object] = None
     slip: Optional[object] = None
-    losses: Optional[object] = None
+    losses: Optional[LossSet] = None
     fluid: Air = Air()
 
     def solve(self, mdot: float, rpm: float, inlet: InletState) -> OperatingPoint:
         if self.diffuser is not None:
             raise NotImplementedError("diffusers are not yet implemented (slice 3)")
-        if self.losses is not None:
-            raise NotImplementedError("loss models are not yet implemented (slice 4)")
 
         fluid = self.fluid
         cp, R = fluid.cp, fluid.R
@@ -212,6 +232,7 @@ class Stage:
         Cx1 = _solve_for_meridional_velocity(le_residual, V_star1, "impeller inlet", mdot)
         T1 = T01 - Cx1**2 / (2.0 * cp)
         P1 = P01 * (T1 / T01) ** n
+        rho1 = P1 / (R * T1)
         assert Cx1 < fluid.speed_of_sound(T1), (
             "impeller inlet root is not on the subsonic branch (Mm >= 1) -- the "
             "[eps, V_star] bound should make this unreachable; something upstream "
@@ -269,6 +290,54 @@ class Stage:
             )
             return sigma * U2 + Cm2 * tan_b2b
 
+        def _internal_losses_at(Cm2: float, Vt2: float, W2: float, T2: float) -> dict:
+            """Every configured INTERNAL loss's delta_h at the converged AERODYNAMIC
+            state, keyed by class name.
+
+            Deliberately evaluated ONLY AFTER the continuity/velocity-triangle solve
+            below has converged, not fed back into it: ``Vt2 = sigma*U2 +
+            Cm2*tan(beta2b)`` couples Cm2 to Vt2 (and hence to T02) through the
+            backsweep term, so letting an internal loss perturb the density used in
+            THIS residual would change the Cm2 the root-finder settles on -- and hence
+            T02, violating internal loss's defining invariant
+            (``test_internal_loss_destroys_pressure_without_changing_work``: T02 MUST
+            be bit-for-bit independent of which internal models are configured). The
+            velocity triangle here is exactly slice 1/2's lossless one; internal loss
+            is applied afterward as a pure enthalpy-loss -> pressure-loss correction
+            (see the module docstring of ``turbodesign.centrifugal.losses``), at that
+            SAME (T2, Vm2, Vt2) -- the standard decoupling used by meanline loss
+            models generally (their correlations are themselves functions of the
+            *ideal* velocity triangle, not a re-perturbed one).
+            """
+            if self.losses is None:
+                return {}
+            state = ImpellerLossState(
+                fluid=fluid,
+                mdot=mdot,
+                omega=omega,
+                Z=Z_eff,
+                backsweep_deg=self.impeller.backsweep_deg,
+                r1h=r1h,
+                r1s=r1s,
+                U1=U1,
+                Vm1=Vm1,
+                T1=T1,
+                rho1=rho1,
+                r2=self.impeller.r_te,
+                b2=te_geom.b,
+                U2=U2,
+                Cm2=Cm2,
+                Vt2=Vt2,
+                W2=W2,
+                T2=T2,
+                rho2=None,
+            )
+            return {
+                type(m).__name__: m.delta_h(state)
+                for m in self.losses.models
+                if m.kind == "internal"
+            }
+
         def te_residual(Cm2: float) -> float:
             Vt2 = _vt2(Cm2)
             w = U2 * Vt2  # Euler work, no inlet swirl
@@ -280,7 +349,7 @@ class Stage:
             T0R2 = T2 + W2**2 / (2.0 * cp)
             # THE fix: never P0R2_is = P0R1 (valid only if U1 == U2).
             P0R2_is = P0R1 * (T0R2 / T0R1) ** n
-            P2 = P0R2_is * (T2 / T0R2) ** n  # no losses in slice 1/2
+            P2 = P0R2_is * (T2 / T0R2) ** n  # the AERODYNAMIC (loss-free) velocity triangle
             rho2 = P2 / (R * T2)
             return rho2 * Cm2 * A2 - mdot
 
@@ -310,10 +379,10 @@ class Stage:
             V_star2 = _sonic_root(C0, C1, C2, fluid)
         Cm2 = _solve_for_meridional_velocity(te_residual, V_star2, "impeller exit", mdot)
         Vt2 = _vt2(Cm2)
-        w = U2 * Vt2
-        T02 = T01 + w / cp
+        w = U2 * Vt2  # Euler work, no inlet swirl -- work_euler below
+        T02_aero = T01 + w / cp  # Euler-work-only T02; the parasitic bump is added below
         W2 = math.hypot(Cm2, Vt2 - U2)
-        T2 = T02 - (Cm2**2 + Vt2**2) / (2.0 * cp)
+        T2 = T02_aero - (Cm2**2 + Vt2**2) / (2.0 * cp)
         assert Cm2 < fluid.speed_of_sound(T2), (
             "impeller exit root is not on the subsonic branch (Mm >= 1) -- the "
             "[eps, V_star] bound should make this unreachable; something upstream "
@@ -321,9 +390,63 @@ class Stage:
         )
         T0R2 = T2 + W2**2 / (2.0 * cp)
         P0R2_is = P0R1 * (T0R2 / T0R1) ** n
-        P0R2 = P0R2_is  # slice 1: no internal losses to subtract
+
+        internal = _internal_losses_at(Cm2, Vt2, W2, T2)
+        internal_total = sum(internal.values())
+        ds_internal = internal_total / T2  # same conversion as in te_residual, at Cm2's root
+        P0R2 = P0R2_is * math.exp(-ds_internal / R)
         P2 = P0R2 * (T2 / T0R2) ** n
-        P02 = P2 * (T02 / T2) ** n
+        rho2 = P2 / (R * T2)
+        # Internal loss only: P02 uses T02_aero, never the parasitic-bumped T02 below --
+        # parasitic work adds NO pressure (CLAUDE.md rule 6), so P02 must be bit-for-bit
+        # independent of which parasitic models are configured.
+        P02 = P2 * (T02_aero / T2) ** n
+
+        parasitic: dict = {}
+        if self.losses is not None:
+            state2 = ImpellerLossState(
+                fluid=fluid,
+                mdot=mdot,
+                omega=omega,
+                Z=Z_eff,
+                backsweep_deg=self.impeller.backsweep_deg,
+                r1h=r1h,
+                r1s=r1s,
+                U1=U1,
+                Vm1=Vm1,
+                T1=T1,
+                rho1=rho1,
+                r2=self.impeller.r_te,
+                b2=te_geom.b,
+                U2=U2,
+                Cm2=Cm2,
+                Vt2=Vt2,
+                W2=W2,
+                T2=T2,
+                rho2=rho2,
+            )
+            for m in self.losses.models:
+                if m.kind == "parasitic":
+                    parasitic[type(m).__name__] = m.delta_h(state2)
+                elif m.kind != "internal":
+                    raise ValueError(
+                        f"{type(m).__name__}.kind={m.kind!r} is neither 'internal' nor "
+                        "'parasitic' -- LossModel.kind has no default because guessing "
+                        "wrong inverts the physics (CLAUDE.md rule 6)."
+                    )
+        parasitic_total = sum(parasitic.values())
+        losses_result = (
+            EvaluatedLosses(internal=internal, parasitic=parasitic)
+            if self.losses is not None
+            else NO_LOSSES
+        )
+
+        # Parasitic loss ADDS work with NO pressure benefit (CLAUDE.md rule 6): it
+        # raises the reported T02 only. rho2/P2/Cm2/W2/T2 above -- and hence rothalpy
+        # and entropy below -- stay on the aerodynamic (parasitic-free) state: the
+        # disc-friction/windage heat this bookkeeps is generated on the impeller BACK
+        # FACE, outside the primary flow passage this meanline solves for.
+        T02 = T02_aero + parasitic_total / cp
         Vx2 = Cm2 * math.cos(te_geom.phi)
         Vr2 = Cm2 * math.sin(te_geom.phi)
         I2 = rothalpy(T2, W2, U2, fluid)
@@ -350,4 +473,23 @@ class Stage:
         PR = P02 / P01
         psi = cp * (T02 - T01) / U2**2
 
-        return OperatingPoint(PR=PR, psi=psi, stations=StationSeries(le_state, te_state))
+        work_euler = w
+        work_actual = work_euler + parasitic_total  # exact, Tier A (rel<=1e-9)
+        gamma = fluid.gamma
+        eta_poly = ((gamma - 1.0) / gamma) * math.log(PR) / math.log(T02 / T01)
+        # Oh, Yoon & Chung (1997) isentropic-efficiency split (research notes S0.1;
+        # Zhang et al. 2021 Eq. 6): parasitic in the denominator, internal in the
+        # numerator. dh_static = 0 -- no stationary-component (diffuser) losses exist
+        # yet in this module.
+        eta_is = (work_euler - internal_total) / work_actual
+
+        return OperatingPoint(
+            PR=PR,
+            psi=psi,
+            stations=StationSeries(le_state, te_state),
+            losses=losses_result,
+            work_euler=work_euler,
+            work_actual=work_actual,
+            eta_poly=eta_poly,
+            eta_is=eta_is,
+        )
