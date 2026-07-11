@@ -270,3 +270,64 @@ The temptation now is to pick −37.5° (because ψ is exact there) or −42° (
 exact there) and declare victory. **Both would be the compensating error again, one level
 up.** The constraints disagree because the model still has a real structural error — the
 missing exit-blockage/separation physics. Fix that, THEN see where the three land.
+
+---
+
+# The last 1.7 points — a bounded, NAMED gap (not a fudge waiting to happen)
+
+## Geometric vane blockage: real, sourced, and inert
+
+The diffuser exit area had been taken as the full annulus, i.e. blockage = 0. The vanes
+have thickness, and it is in NASA's coordinates: TE thickness 0.0900 in (main) and
+0.0192 in (splitter), so 20+20 vanes block **3.1%** of the exit circumference. Pure
+geometry, no fitting.
+
+Its effect on the answer is **almost exactly nil**:
+
+| backsweep | blockage | ψ | stage PR | η_poly | Df |
+|---|---|---|---|---|---|
+| −37.50 | 0.000 | 0.8125 | 4.862 | 0.8702 | 1.078 |
+| −37.50 | 0.031 | 0.8125 | 4.865 | 0.8706 | 1.069 |
+
+It **self-cancels**: blocking 3.1% of the exit raises the exit velocity → lowers Df →
+reduces the loading loss → offsets the lost recovery. A real feedback, worth knowing, and
+proof that this correction is not the missing physics.
+
+## What IS missing, stated precisely
+
+The diffuser converges at **Df ≈ 1.07**, decelerating **4.5:1**. Real vaned diffusers
+manage 2.0–2.5 and **separate above Df = 0.6**. A separated diffuser does not fill its
+channel: its *aerodynamic* blockage is **15–30%**, not 3%. That is the missing ~1.7
+efficiency points.
+
+## Why we are NOT closing it right now
+
+**No source we hold supports a separated-diffuser blockage model.**
+
+- Every published cascade loss law (Lieblein and descendants) is fitted for Df < 0.6.
+  At Df ≥ 1 Lieblein's wake-thickness law contains `ln(1 − Df)` and is **undefined**.
+- Aungier has a boundary-layer blockage model for exactly this, but it is in
+  *"Centrifugal Compressors: A Strategy for Aerodynamic Design and Analysis"* (ASME Press,
+  2000), which is not in `research/papers/`.
+
+Inventing a blockage coefficient that closes 1.7 points would be **indistinguishable from
+tuning, because it would be tuning** — a free parameter fitted to one machine's design
+point. That is the exact error this project has spent its whole life removing (blockage =
+0.05, killed as circular; backsweep = −37.5, exposed as a band midpoint; Z_eff, exposed as
+a compensating error).
+
+**So it stays open, named, and bounded.** `data/coefficients.md` records it. The honest
+statement of the model's accuracy today is:
+
+> With published coefficients, sourced geometry, and no per-machine tuning, the model sits
+> within **0.3% / 3.8% / 1.7%** of NASA's measured ψ / PR_tt / η_poly — with a known,
+> quantified, unsourced gap (separated-diffuser blockage) accounting for the residual.
+
+**To close it properly**, get one of:
+1. Aungier (2000) Ch. 6 — the blockage/boundary-layer model, primary source.
+2. A diffuser performance map (Runstadler/Dolan, or Sovran & Klomp) giving Cp\* and the
+   stall line as a function of area ratio and L/W — then cap the recovery at Cp\*.
+3. The HECC CFD or rig data for the diffuser alone (the Archive request), which would give
+   the diffuser's actual Cp directly.
+
+Option 2 is the most tractable and is a genuine primary source, not a fit.
