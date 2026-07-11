@@ -114,9 +114,7 @@ class AxialCompressorWrightMiller(LossBaseClass):
         beta1 = _mean(np.degrees(getattr(row, "beta1", upstream.beta2)))
         beta2 = _mean(np.degrees(getattr(row, "beta2", row.beta2)))
         turning = abs(beta2 - beta1)
-        V_ratio = _mean(getattr(row, "V", row.V)) / max(
-            _mean(getattr(upstream, "V", upstream.V)), 1e-6
-        )
+        V_ratio = _mean(getattr(row, "V", row.V)) / max(_mean(getattr(upstream, "V", upstream.V)), 1e-6)
         omega = abs(np.tan(np.radians(beta1)) - np.tan(np.radians(beta2)))
         omega *= (0.5 + 0.5 * V_ratio) * (1 + turning / 90.0)
         omega = np.maximum(omega, 0.0)
@@ -130,9 +128,7 @@ class AxialTurbineAinleyMathiesonOTAC(LossBaseClass):
         super().__init__(LossType.Pressure)
 
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
-        warnings.warn(
-            "AxialTurbineAinleyMathiesonOTAC not yet translated; returning zeros.", stacklevel=2
-        )
+        warnings.warn("AxialTurbineAinleyMathiesonOTAC not yet translated; returning zeros.", stacklevel=2)
         return np.zeros_like(row.r)
 
 
@@ -143,9 +139,7 @@ class AxialTurbineKackerOkapuuOTAC(LossBaseClass):
         super().__init__(LossType.Pressure)
 
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
-        warnings.warn(
-            "AxialTurbineKackerOkapuuOTAC not yet translated; returning zeros.", stacklevel=2
-        )
+        warnings.warn("AxialTurbineKackerOkapuuOTAC not yet translated; returning zeros.", stacklevel=2)
         return np.zeros_like(row.r)
 
 
@@ -162,9 +156,9 @@ class NASA23B20(LossBaseClass):
         Vm1 = _mean(getattr(upstream, "Vm", upstream.V))
         Vm2 = _mean(getattr(row, "Vm", row.V))
         Vm1 = max(Vm1, 1e-6)
-        DF = abs(
-            _mean(getattr(row, "Vt", row.V)) - _mean(getattr(upstream, "Vt", upstream.V))
-        ) / Vm1 + max(0.0, 1 - Vm2 / Vm1)
+        DF = abs(_mean(getattr(row, "Vt", row.V)) - _mean(getattr(upstream, "Vt", upstream.V))) / Vm1 + max(
+            0.0, 1 - Vm2 / Vm1
+        )
         omega_min = 0.06 + 0.4 * DF**2
         i_ml = 1.5
         incidence = abs(beta1 - i_ml)
@@ -216,13 +210,8 @@ class DiffuserVanelessStanitz(LossBaseClass):
         r_out = _tip(row)
         length = max(r_out - r_in, 1e-6)
         Dh = 2 * _span(row) if _span(row) > 0 else 1.0
-        Re = (
-            abs(_mean(row.V))
-            * Dh
-            * _mean(getattr(row, "rho", 1.0))
-            / max(getattr(row, "mu", 1.0), 1e-6)
-        )
-        Cf = 0.026 / (Re**0.2) if Re > 0 else 0.0
+        Re = abs(_mean(row.V)) * Dh * _mean(getattr(row, "rho", 1.0)) / max(getattr(row, "mu", 1.0), 1e-6)
+        Cf = 0.026 / (Re ** 0.2) if Re > 0 else 0.0
         loss = Cf * length / Dh * (_mean(row.V) ** 2) / 2
         loss = np.maximum(loss, 0.0)
         return np.full_like(row.r, loss, dtype=float)
@@ -236,30 +225,19 @@ class DiffuserVanelessStanitz(LossBaseClass):
 class ImpellerBladeLoadingAungier(LossBaseClass):
     """Aungier blade loading loss."""
 
-    def __init__(
-        self, number_of_blades: int = 12, splitter_le: float = 0.0, loading_coefficient: float = 1.0
-    ):
+    def __init__(self, number_of_blades: int = 12, splitter_le: float = 0.0, loading_coefficient: float = 1.0):
         super().__init__(LossType.Enthalpy)
         self.number_of_blades = number_of_blades
         self.splitter_le = splitter_le
         self.loading_coefficient = loading_coefficient
 
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
-        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (
-            1 - self.splitter_le
-        )
+        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (1 - self.splitter_le)
         radius_exit = _tip(row)
         radius_inlet = _hub(upstream)
         lb = float(getattr(row, "chord", radius_exit - radius_inlet))
 
-        dVrel = (
-            2
-            * np.pi
-            * (2 * radius_exit)
-            * _mean(row.U)
-            * self.loading_coefficient
-            / (mean_blades * lb)
-        )
+        dVrel = 2 * np.pi * (2 * radius_exit) * _mean(row.U) * self.loading_coefficient / (mean_blades * lb)
         dh_blade = dVrel**2 / 48.0
 
         kbar = (_mean(row.phi) - _mean(upstream.phi)) / max(lb, 1e-6)
@@ -294,14 +272,9 @@ class ImpellerBladeLoadingCoppage(LossBaseClass):
         r_tip_in = _tip(upstream)
         r_exit = _tip(row)
         denom = (self.surge_vrel / max(Vrel_out, 1e-6)) * (
-            (self.number_of_blades / np.pi) * (1 - r_tip_in / max(r_exit, 1e-6))
-            + 2 * r_tip_in / max(r_exit, 1e-6)
+            (self.number_of_blades / np.pi) * (1 - r_tip_in / max(r_exit, 1e-6)) + 2 * r_tip_in / max(r_exit, 1e-6)
         )
-        Df = (
-            1
-            - Vrel_out / max(self.surge_vrel, 1e-6)
-            + Kbl * self.loading_coefficient / max(denom, 1e-6)
-        )
+        Df = 1 - Vrel_out / max(self.surge_vrel, 1e-6) + Kbl * self.loading_coefficient / max(denom, 1e-6)
         dh = 0.05 * Df**2 * (_mean(row.U) ** 2)
         dh = np.maximum(dh, 0.0)
         return np.full_like(row.r, dh, dtype=float)
@@ -331,19 +304,11 @@ class ImpellerClearanceJansen(LossBaseClass):
         r_hub_in = _hub(upstream)
         r_exit = _tip(row)
         ratio = abs(r_exit - r_tip_in)
-        rho_ratio = _mean(getattr(row, "rho", 1.0)) / max(
-            _mean(getattr(upstream, "rho", 1.0)), 1e-6
-        )
-        inner = (
-            (4 * np.pi)
-            / (h_exit * self.number_of_blades)
-            * ((r_tip_in**2 - r_hub_in**2) / (ratio * (1 + rho_ratio)))
-            * Vtheta
-            * Vm
-        )
-        dh = (
-            0.6 * (self.tip_clearance_axial / max(h_exit, 1e-6)) * Vtheta * np.sqrt(max(inner, 0.0))
-        )
+        rho_ratio = _mean(getattr(row, "rho", 1.0)) / max(_mean(getattr(upstream, "rho", 1.0)), 1e-6)
+        inner = (4 * np.pi) / (h_exit * self.number_of_blades) * (
+            (r_tip_in**2 - r_hub_in**2) / (ratio * (1 + rho_ratio))
+        ) * Vtheta * Vm
+        dh = 0.6 * (self.tip_clearance_axial / max(h_exit, 1e-6)) * Vtheta * np.sqrt(max(inner, 0.0))
         dh *= self.loss_modifier
         dh = np.maximum(dh, 0.0)
         return np.full_like(row.r, dh, dtype=float)
@@ -360,11 +325,7 @@ class ImpellerDiscFrictionDaily(LossBaseClass):
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
         radius_exit = _tip(row)
         span = _span(row)
-        gap = (
-            self.bf_gap
-            if self.bf_gap is not None
-            else float(getattr(row, "tip_clearance", 0.0) * span)
-        )
+        gap = self.bf_gap if self.bf_gap is not None else float(getattr(row, "tip_clearance", 0.0) * span)
         gap = gap if gap > 0 else 1e-5
 
         rho_avg = _mean([getattr(upstream, "rho", 0.0), getattr(row, "rho", 0.0)], 1.0)
@@ -381,7 +342,7 @@ class ImpellerDiscFrictionDaily(LossBaseClass):
         f_df = np.where(
             Re < 3e5,
             3.7 * (gap / radius_exit) ** 0.1 / np.sqrt(Re),
-            0.102 * (gap / radius_exit) ** 0.1 / (Re**0.2),
+            0.102 * (gap / radius_exit) ** 0.1 / (Re ** 0.2),
         )
 
         dh_disc = f_df * rho_avg * (radius_exit**2) * (U**3) / (4 * W_in)
@@ -467,9 +428,7 @@ class ImpellerIncidenceConrad(LossBaseClass):
         blade_inlet_angle = self.blade_inlet_angle_deg
         if blade_inlet_angle is None:
             beta_metal = getattr(upstream, "beta1_metal", None)
-            blade_inlet_angle = _mean(
-                beta_metal if beta_metal is not None else np.degrees(upstream.beta1)
-            )
+            blade_inlet_angle = _mean(beta_metal if beta_metal is not None else np.degrees(upstream.beta1))
 
         area = float(np.pi * (r_tip**2 - r_hub**2))
         beta_opt_rad = np.arctan(
@@ -511,9 +470,7 @@ class ImpellerLeakageAungier(LossBaseClass):
         self.loss_modifier = loss_modifier
 
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
-        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (
-            1 - self.splitter_le
-        )
+        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (1 - self.splitter_le)
         r_exit = _tip(row)
         r_in = _hub(upstream)
         r_tip_in = _tip(upstream)
@@ -526,11 +483,7 @@ class ImpellerLeakageAungier(LossBaseClass):
         Vtheta_in = _mean(getattr(upstream, "Vt", upstream.V))
         rho_out = _mean(getattr(row, "rho", 1.0))
         deltaP = rho_out * abs(r_exit * Vtheta_out - r_in * Vtheta_in) / max(lb, 1e-6)
-        seal_gap = (
-            self.seal_clearance
-            if self.seal_clearance is not None
-            else float(getattr(row, "tip_clearance", 0.0) * bwidth)
-        )
+        seal_gap = self.seal_clearance if self.seal_clearance is not None else float(getattr(row, "tip_clearance", 0.0) * bwidth)
 
         Ucl = 0.816 * np.sqrt(max(2 * deltaP / max(rho_out, 1e-6), 0.0))
         mdot_cl = rho_out * mean_blades * seal_gap * lb * Ucl
@@ -562,17 +515,11 @@ class ImpellerMixingAungier(LossBaseClass):
         self.loss_modifier = loss_modifier
 
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
-        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (
-            1 - self.splitter_le
-        )
+        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (1 - self.splitter_le)
         r_exit = _tip(row)
         lb = float(getattr(row, "chord", r_exit - _hub(upstream)))
-        dVrel = (
-            2 * np.pi * (2 * r_exit) * _mean(row.U) * self.loading_coefficient / (mean_blades * lb)
-        )
-        Vrel_max = (
-            _mag(getattr(upstream, "W", upstream.V)) + _mag(getattr(row, "W", row.V)) + dVrel
-        ) / 2
+        dVrel = 2 * np.pi * (2 * r_exit) * _mean(row.U) * self.loading_coefficient / (mean_blades * lb)
+        Vrel_max = (_mag(getattr(upstream, "W", upstream.V)) + _mag(getattr(row, "W", row.V)) + dVrel) / 2
         Vrel_out = _mag(getattr(row, "W", row.V))
         Deq = Vrel_max / max(Vrel_out, 1e-6)
 
@@ -584,10 +531,7 @@ class ImpellerMixingAungier(LossBaseClass):
         Vm = _mean(getattr(row, "Vm", row.V))
         Vtheta_rel = _mean(getattr(row, "Wt", row.Vt if hasattr(row, "Vt") else row.V))
         area_exit = float(np.pi * (r_exit**2 - _hub(row) ** 2))
-        Vrel_out_eff = np.hypot(
-            Vm * area_exit * self.area_exit_factor / max(np.pi * _span(row) * r_exit * 2, 1e-6),
-            Vtheta_rel,
-        )
+        Vrel_out_eff = np.hypot(Vm * area_exit * self.area_exit_factor / max(np.pi * _span(row) * r_exit * 2, 1e-6), Vtheta_rel)
 
         dh_mix = 0.5 * (Vrel_sep - Vrel_out_eff) ** 2
         cp = _mean([row.Cp, upstream.Cp], row.Cp)
@@ -662,30 +606,18 @@ class ImpellerRecirculationAungier(LossBaseClass):
         self.loss_modifier = loss_modifier
 
     def __call__(self, row: BladeRow, upstream: BladeRow) -> npt.NDArray:
-        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (
-            1 - self.splitter_le
-        )
+        mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (1 - self.splitter_le)
         r_exit = _tip(row)
-        lb = (
-            self.lb
-            if self.lb is not None
-            else float(getattr(row, "chord", r_exit - _hub(upstream)))
-        )
-        dVrel = (
-            2 * np.pi * (2 * r_exit) * _mean(row.U) * self.loading_coefficient / (mean_blades * lb)
-        )
-        Vrel_max = (
-            _mag(getattr(upstream, "W", upstream.V)) + _mag(getattr(row, "W", row.V)) + dVrel
-        ) / 2
+        lb = self.lb if self.lb is not None else float(getattr(row, "chord", r_exit - _hub(upstream)))
+        dVrel = 2 * np.pi * (2 * r_exit) * _mean(row.U) * self.loading_coefficient / (mean_blades * lb)
+        Vrel_max = (_mag(getattr(upstream, "W", upstream.V)) + _mag(getattr(row, "W", row.V)) + dVrel) / 2
         Deq = Vrel_max / max(_mag(getattr(row, "W", row.V)), 1e-6)
 
         Vtheta_rel = _mean(getattr(row, "Wt", row.Vt if hasattr(row, "Vt") else row.V))
         Vm = _mean(getattr(row, "Vm", row.V))
         beta = np.degrees(np.arctan2(Vtheta_rel, max(Vm, 1e-6)))
-        dh = (
-            (Deq / 2 - 1)
-            * (abs(Vtheta_rel) / max(Vm, 1e-6) - 2 * (1 / max(np.tan(np.radians(beta)), 1e-6)))
-            * (_mean(row.U) ** 2)
+        dh = (Deq / 2 - 1) * (abs(Vtheta_rel) / max(Vm, 1e-6) - 2 * (1 / max(np.tan(np.radians(beta)), 1e-6))) * (
+            _mean(row.U) ** 2
         )
         cp = _mean([row.Cp, upstream.Cp], row.Cp)
         cap = 0.25 * cp * (_mean(row.T0) - _mean(upstream.T0))
@@ -728,24 +660,13 @@ class ImpellerRecirculationOh(LossBaseClass):
         Vrel_tip = np.hypot(V * np.cos(np.radians(alpha)), Vtheta_tip_rel)
 
         Kbl = 0.75 if self.splitter_le == 0 else 0.6
-        Df = (
-            1
-            - _mag(getattr(row, "W", row.V)) / max(self.surge_vrel, 1e-6)
-            + Kbl
-            * self.loading_coefficient
-            / max(
-                (self.surge_vrel / max(_mag(getattr(row, "W", row.V)), 1e-6))
-                * (
-                    (self.number_of_blades / np.pi) * (1 - r_tip_in / max(r_exit, 1e-6))
-                    + 2 * r_tip_in / max(r_exit, 1e-6)
-                ),
-                1e-6,
-            )
+        Df = 1 - _mag(getattr(row, "W", row.V)) / max(self.surge_vrel, 1e-6) + Kbl * self.loading_coefficient / max(
+            (self.surge_vrel / max(_mag(getattr(row, "W", row.V)), 1e-6))
+            * ((self.number_of_blades / np.pi) * (1 - r_tip_in / max(r_exit, 1e-6)) + 2 * r_tip_in / max(r_exit, 1e-6)),
+            1e-6,
         )
 
-        dh = (
-            8e-5 * np.sinh(3.5 * (np.radians(_mean(row.alpha2)) ** 3)) * Df**2 * (_mean(row.U) ** 2)
-        )
+        dh = 8e-5 * np.sinh(3.5 * (np.radians(_mean(row.alpha2)) ** 3)) * Df**2 * (_mean(row.U) ** 2)
         cp = _mean([row.Cp, upstream.Cp], row.Cp)
         cap = 0.5 * cp * (_mean(row.T0) - _mean(upstream.T0))
         dh = np.clip(dh * self.loss_modifier, 0.0, cap)
@@ -778,7 +699,7 @@ class ImpellerSkinFrictionCoppage(LossBaseClass):
         rho = _mean(getattr(row, "rho", 1.0))
         Re = abs(U) * Dh * rho / mu
         Re = max(Re, 1e3)
-        Cf = 0.26 / (Re**0.25)
+        Cf = 0.26 / (Re ** 0.25)
         if self.roughness > 0:
             Cf += 0.11 * (self.roughness / max(Dh, 1e-6)) ** 0.25
         Wbar = 0.125 * (

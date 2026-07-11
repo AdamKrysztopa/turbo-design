@@ -1,10 +1,9 @@
 from typing import List
-import numpy as np
+import numpy as np 
 
 
-def convert_to_list(x: float) -> List[float]:
+def convert_to_list(x:float) -> List[float]:
     return x if isinstance(x, list) else [x]
-
 
 def convert_to_ndarray(t) -> np.ndarray:
     """Converts a scalar or list to a numpy array
@@ -18,16 +17,14 @@ def convert_to_ndarray(t) -> np.ndarray:
             t = t.default_factory()
         except Exception:
             t = np.array([0.0])
-    if type(t) is not np.ndarray and type(t) is not list:  # Scalar
-        t = np.array([t], dtype=float)
-    elif type(t) is list:
-        t = np.array(t, dtype=float)
+    if type(t) is not np.ndarray and type(t) is not list: # Scalar
+        t = np.array([t],dtype=float)
+    elif (type(t) is list):
+        t = np.array(t,dtype=float)
     return t
 
 
-def safe_interpolate(
-    values, src_r, dst_r, default: float = 0.0, radians: bool = False, interp_func=None
-):
+def safe_interpolate(values, src_r, dst_r, default: float = 0.0, radians: bool = False, interp_func=None):
     """Safely convert, default, and interpolate quantities onto target radii."""
     from .bladerow import interpolate_quantities  # local import to avoid cycles
 

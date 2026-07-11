@@ -63,7 +63,7 @@ def stator_calc(row: BladeRow, upstream: BladeRow, calculate_vm: bool = True) ->
         """Solve stator for a guessed Mach; returns massflow residual."""
         T0_coolant_local = T0_coolant_weighted_average(row) if row.coolant is not None else 0.0
         T0_local = upstream.T0 - T0_coolant_local
-
+        
         P0_local = row.P0
         if row.row_type == RowType.IGV:
             row.P0 = row.P0_is - row.Yp * (upstream.P0 - upstream.P)
@@ -88,14 +88,8 @@ def stator_calc(row: BladeRow, upstream: BladeRow, calculate_vm: bool = True) ->
         rho_local = P_local / (row.R * T_local)
         U_local = row.omega * row.r
         Wt_local = Vt_local - U_local
-        alpha1_local = (
-            upstream.alpha2 + upstream.deviation
-            if upstream.row_type == RowType.Rotor
-            else row.alpha1
-        )
-        entropy_rise_local = 0.5 * (row.Cp + upstream.Cp) * np.log(
-            T_local / upstream.T
-        ) - row.R * np.log(P_local / upstream.P)
+        alpha1_local = upstream.alpha2 + upstream.deviation if upstream.row_type == RowType.Rotor else row.alpha1
+        entropy_rise_local = 0.5 * (row.Cp + upstream.Cp) * np.log(T_local / upstream.T) - row.R * np.log(P_local / upstream.P)
 
         # massflow integration (include blockage and optional coolant)
         total_area, streamline_area = compute_streamline_areas(row)
@@ -106,23 +100,16 @@ def stator_calc(row: BladeRow, upstream: BladeRow, calculate_vm: bool = True) ->
             massflow_local[0] = Vm_local[0] * rho_local[0] * streamline_area[0] * (1 - row.blockage)
             total_massflow_no_coolant = massflow_local[0]
             if row.coolant is not None:
-                massflow_local += (
-                    massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
-                )
+                massflow_local += massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
             total_massflow_local = massflow_local[-1]
         else:
             for j in range(1, len(row.percent_hub_shroud)):
                 Vm_seg = 0.5 * (Vm_local[j] + Vm_local[j - 1])
                 rho_seg = 0.5 * (rho_local[j] + rho_local[j - 1])
-                massflow_local[j] = (
-                    Vm_seg * rho_seg * streamline_area[j] * (1 - row.blockage)
-                    + massflow_local[j - 1]
-                )
+                massflow_local[j] = Vm_seg * rho_seg * streamline_area[j] * (1 - row.blockage) + massflow_local[j - 1]
             total_massflow_no_coolant = massflow_local[-1]
             if row.coolant is not None:
-                massflow_local += (
-                    massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
-                )
+                massflow_local += massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
             total_massflow_local = massflow_local[-1]
 
         if apply:
@@ -164,7 +151,6 @@ def stator_calc(row: BladeRow, upstream: BladeRow, calculate_vm: bool = True) ->
 
     if calculate_vm:
         if loss_type == LossType.Polytropic and target_eta_poly is not None:
-
             def obj(y: float) -> float:
                 row.Yp[:] = y
                 res_local = minimize_scalar(calculate_vm_func, bounds=[0.01, 1], method="bounded")
@@ -175,7 +161,6 @@ def stator_calc(row: BladeRow, upstream: BladeRow, calculate_vm: bool = True) ->
             row.Yp[:] = res_y.x
             solve_massflow_for_current_loss()
         elif loss_type == LossType.Entropy and target_entropy is not None:
-
             def obj_entropy(y: float) -> float:
                 row.Yp[:] = y
                 res_local = minimize_scalar(calculate_vm_func, bounds=[0.01, 1], method="bounded")
@@ -191,10 +176,9 @@ def stator_calc(row: BladeRow, upstream: BladeRow, calculate_vm: bool = True) ->
         row.Vx = row.Vm * np.cos(row.phi)
         row.Vr = row.Vm * np.sin(row.phi)
         row.Vt = row.Vm * np.tan(row.alpha2)
-        row.V = np.sqrt(row.Vx**2 + row.Vr**2 + row.Vt**2)
-        row.T = row.P / (row.R * row.rho)  # We know P, this is a guess
+        row.V = np.sqrt(row.Vx ** 2 + row.Vr ** 2 + row.Vt ** 2)
+        row.T = row.P / (row.R * row.rho)   # We know P, this is a guess
         row.M = row.V / np.sqrt(row.gamma * row.R * row.T)
-
 
 def rotor_calc(
     row: BladeRow,
@@ -233,27 +217,25 @@ def rotor_calc(
     P0_ratio_target = getattr(row, "P0_ratio_target", 0.0) or row.P0_ratio
     row.P0 = upstream.P0 * P0_ratio_target
     row.P0_is = row.P0 + row.Yp * (upstream.P0 - upstream.P)
-
+    
     # Upstream relative frame
     upstream.U = upstream.rpm * np.pi / 30 * upstream.r
     upstream.Wt = upstream.Vt - upstream.U
-    upstream.W = np.sqrt(upstream.Vx**2 + upstream.Wt**2 + upstream.Vr**2)
+    upstream.W = np.sqrt(upstream.Vx ** 2 + upstream.Wt ** 2 + upstream.Vr ** 2)
     upstream.beta2 = np.arctan2(upstream.Wt, upstream.Vm)
-    upstream.T0R = upstream.T + upstream.W**2 / (2 * upstream.Cp)
-    upstream.P0R = upstream.P * (upstream.T0R / upstream.T) ** (
-        upstream.gamma / (upstream.gamma - 1)
-    )
+    upstream.T0R = upstream.T + upstream.W ** 2 / (2 * upstream.Cp)
+    upstream.P0R = upstream.P * (upstream.T0R / upstream.T) ** (upstream.gamma / (upstream.gamma - 1))
     upstream.M_rel = upstream.W / np.sqrt(upstream.gamma * upstream.R * upstream.T)
-    upstream_rothalpy = upstream.T0R * upstream.Cp - 0.5 * upstream.U**2
-
+    upstream_rothalpy = upstream.T0R * upstream.Cp - 0.5 * upstream.U ** 2
+    
     if np.any(upstream_rothalpy < 0):
-        print("U is too high, reduce RPM or radius")
-
+        print('U is too high, reduce RPM or radius')
+        
     def calculate_vm_func(M_rel: float, apply: bool = False):
         """Compute Vm of rotor locally guessing relative mach number at rotor exit. This calculation is done to balance the massflow
 
         Args:
-            M (float): Relative mach number at rotor exit
+            M (float): Relative mach number at rotor exit 
             apply (bool, optional): Apply calculations. Defaults to False.
         """
         # Use local scratch copies to avoid polluting row during optimizer iterations
@@ -264,7 +246,7 @@ def rotor_calc(
         P0R_local = upstream.P0R - row.Yp * (upstream.P0R - upstream.P)
         # Use rothalpy conservation: I = Cp*T0R - U^2/2 = const across rotor
         U_local = row.omega * row.r
-        T0R_local = (upstream_rothalpy + 0.5 * U_local**2) / row.Cp
+        T0R_local = (upstream_rothalpy + 0.5 * U_local ** 2) / row.Cp
 
         P_local = P0R_local / IsenP(M_rel, row.gamma)
 
@@ -282,9 +264,9 @@ def rotor_calc(
         Wt_local = W_local * np.sin(beta2_eff)
         Vx_local = Vm_local * np.cos(row.phi)
         Vt_local = Wt_local + U_local
-        V_local = np.sqrt(Vr_local**2 + Vt_local**2 + Vx_local**2)
+        V_local = np.sqrt(Vr_local ** 2 + Vt_local ** 2 + Vx_local ** 2)
         M_local = V_local / np.sqrt(row.gamma * row.R * T_local)
-        T0_local = T_local + V_local**2 / (2 * row.Cp)
+        T0_local = T_local + V_local ** 2 / (2 * row.Cp)
         P0_local = P_local * (T0_local / T_local) ** (row.gamma / (row.gamma - 1))
 
         # compute massflow using locals (include blockage and optional coolant)
@@ -297,23 +279,16 @@ def rotor_calc(
             massflow_local[0] = Vm_local[0] * rho_local[0] * streamline_area[0] * (1 - row.blockage)
             total_massflow_no_coolant = massflow_local[0]
             if row.coolant is not None:
-                massflow_local += (
-                    massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
-                )
+                massflow_local += massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
             total_massflow_local = massflow_local[-1]
         else:
             for j in range(1, len(row.percent_hub_shroud)):
                 Vm_seg = 0.5 * (Vm_local[j] + Vm_local[j - 1])
                 rho_seg = 0.5 * (rho_local[j] + rho_local[j - 1])
-                massflow_local[j] = (
-                    Vm_seg * rho_seg * streamline_area[j] * (1 - row.blockage)
-                    + massflow_local[j - 1]
-                )
+                massflow_local[j] = Vm_seg * rho_seg * streamline_area[j] * (1 - row.blockage) + massflow_local[j - 1]
             total_massflow_no_coolant = massflow_local[-1]
             if row.coolant is not None:
-                massflow_local += (
-                    massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
-                )
+                massflow_local += massflow_fraction * row.coolant.massflow_percentage * total_massflow_no_coolant
             total_massflow_local = massflow_local[-1]
 
         if apply:
@@ -339,9 +314,7 @@ def rotor_calc(
             row.massflow = massflow_local
             row.total_area = total_area
             row.area = streamline_area
-            row.entropy_rise = 0.5 * (row.Cp + upstream.Cp) * np.log(
-                T_local / upstream.T
-            ) - row.R * np.log(P_local / upstream.P)
+            row.entropy_rise = 0.5 * (row.Cp + upstream.Cp) * np.log(T_local / upstream.T) - row.R * np.log(P_local / upstream.P)
             row.deviation[:] = deviation_rad
             # pi_local: stage total-pressure ratio (pt_out/pt_in); tau_local: total-temperature ratio (Tt_out/Tt_in)
             pi_local = float(np.mean(row.P0) / np.mean(upstream.P0)) if np.all(row.P0) else 1.0
@@ -349,16 +322,15 @@ def rotor_calc(
             row.eta_poly = polytropic_efficiency(pi_local, tau_local, row.gamma)
             tau_is = (row.P0_is / upstream.P0) ** ((row.gamma - 1.0) / row.gamma)
             row.T0_is = upstream.T0 * tau_is
-
+    
         return np.abs(upstream.total_massflow - total_massflow_local)
-
+    
     def solve_massflow_for_current_loss() -> None:
         res = minimize_scalar(calculate_vm_func, bounds=[0.01, 1], method="bounded")
         calculate_vm_func(res.x, apply=True)
 
     if calculate_vm:
         if loss_type == LossType.Polytropic and target_eta_poly is not None:
-
             def obj(y: float) -> float:
                 row.Yp[:] = y
                 res_local = minimize_scalar(calculate_vm_func, bounds=[0.01, 1], method="bounded")
@@ -369,7 +341,6 @@ def rotor_calc(
             row.Yp[:] = res_y.x
             solve_massflow_for_current_loss()
         elif loss_type == LossType.Entropy and target_entropy is not None:
-
             def obj_entropy(y: float) -> float:
                 row.Yp[:] = y
                 res_local = minimize_scalar(calculate_vm_func, bounds=[0.01, 1], method="bounded")
@@ -381,14 +352,14 @@ def rotor_calc(
             solve_massflow_for_current_loss()
         else:
             solve_massflow_for_current_loss()
-    else:  # We know Vm from radeq, beta2 from blade angle, T0R from rothalpy
+    else: # We know Vm from radeq, beta2 from blade angle, T0R from rothalpy
         deviation_func = getattr(row, "deviation_function", None)
         deviation_val = deviation_func(row, upstream) if callable(deviation_func) else 0.0
         deviation_rad = np.radians(deviation_val)
         beta2_eff = row.beta2 + deviation_rad
 
         row.U = row.omega * row.r
-        row.T0R = (upstream_rothalpy + 0.5 * row.U**2) / row.Cp
+        row.T0R = (upstream_rothalpy + 0.5 * row.U ** 2) / row.Cp
         row.P0R = upstream.P0R - row.Yp * (upstream.P0R - upstream.P)
 
         row.Vr = row.Vm * np.sin(row.phi)
@@ -400,16 +371,16 @@ def rotor_calc(
         row.Vt = row.Wt + row.U
 
         row.alpha2 = np.arctan2(row.Vt, row.Vm)
-        row.V = np.sqrt(row.Vm**2 * (1 + np.tan(row.alpha2) ** 2))
+        row.V = np.sqrt(row.Vm ** 2 * (1 + np.tan(row.alpha2) ** 2))
 
         # Update T from energy conservation in rotating frame
-        row.T = row.T0R - row.W**2 / (2 * row.Cp)
+        row.T = row.T0R - row.W ** 2 / (2 * row.Cp)
 
         row.M = row.V / np.sqrt(row.gamma * row.R * row.T)
 
     # Compute T0 first, then derive P0 from P0R to keep the velocity triangle consistent.
     # P0/P0R = (T0/T0R)^(gamma/(gamma-1)) always holds since both reference the same static state.
     row.M_rel = row.W / np.sqrt(row.gamma * row.R * row.T)
-    row.T0 = row.T + row.V**2 / (2 * row.Cp)
+    row.T0 = row.T + row.V ** 2 / (2 * row.Cp)
     row.P0 = row.P0R * (row.T0 / row.T0R) ** (row.gamma / (row.gamma - 1))
     compute_gas_constants(row)

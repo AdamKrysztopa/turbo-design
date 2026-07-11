@@ -247,9 +247,7 @@ def read_agf(file_path: str) -> dict:
     xhup, rhup, xtup, rtup = [float(v) for v in xhup_vals]
     xhdw_vals = find_after("*XHDW")
     xhdw, rhdw, xtdw, rtdw = [float(v) for v in xhdw_vals]
-    domain = Domain(
-        xhup=xhup, rhup=rhup, xtup=xtup, rtup=rtup, xhdw=xhdw, rhdw=rhdw, xtdw=xtdw, rtdw=rtdw
-    )
+    domain = Domain(xhup=xhup, rhup=rhup, xtup=xtup, rtup=rtup, xhdw=xhdw, rhdw=rhdw, xtdw=xtdw, rtdw=rtdw)
 
     tlecl_vals = find_after("*TLECL")
     hlecl_vals = find_after("*HLECL")

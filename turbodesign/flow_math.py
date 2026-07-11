@@ -6,7 +6,6 @@ import numpy.typing as npt
 from .bladerow import BladeRow
 from .enums import RowType
 
-
 def compute_streamline_areas(row: BladeRow) -> Tuple[float, npt.NDArray]:
     """Compute total annulus area and individual streamline cross-sectional areas.
 
@@ -38,7 +37,7 @@ def compute_streamline_areas(row: BladeRow) -> Tuple[float, npt.NDArray]:
             dx = row.x[j] - row.x[j - 1]
             S = row.r[j] - row.r[j - 1]
             C = np.sqrt(1 + ((row.r[j] - row.r[j - 1]) / dx) ** 2)
-            streamline_area[j] = 2 * np.pi * C * (S / 2 * dx**2 + row.r[j - 1] * dx)
+            streamline_area[j] = 2 * np.pi * C * (S / 2 * dx ** 2 + row.r[j - 1] * dx)
             total_area += streamline_area[j]
     return total_area, streamline_area
 
@@ -90,9 +89,7 @@ def compute_massflow(row: BladeRow) -> None:
     row.total_massflow_no_coolant = massflow[-1]
     if row.coolant is not None:
         # account for coolant as a fraction of inlet flow
-        massflow += (
-            massflow_fraction * row.coolant.massflow_percentage * row.total_massflow_no_coolant
-        )
+        massflow += massflow_fraction * row.coolant.massflow_percentage * row.total_massflow_no_coolant
     row.massflow = massflow
     row.calculated_massflow = massflow[-1]
     row.total_massflow = massflow[-1]
@@ -100,12 +97,7 @@ def compute_massflow(row: BladeRow) -> None:
     row.area = streamline_area
 
 
-def compute_power(
-    row: BladeRow,
-    upstream: BladeRow | None = None,
-    downstream: BladeRow | None = None,
-    is_compressor: bool | None = None,
-) -> None:
+def compute_power(row: BladeRow, upstream: BladeRow | None = None, downstream: BladeRow | None = None, is_compressor: bool | None = None) -> None:
     """Calculate power and efficiencies for a blade row (compressor or turbine).
 
     Args:
@@ -119,11 +111,7 @@ def compute_power(
     if ref is None:
         return
 
-    mdot = (
-        row.massflow[-1]
-        if getattr(row, "massflow", np.array([])).size
-        else getattr(row, "total_massflow", 0.0)
-    )
+    mdot = row.massflow[-1] if getattr(row, "massflow", np.array([])).size else getattr(row, "total_massflow", 0.0)
 
     if row.row_type == RowType.Stator:
         row.power = 0.0
@@ -172,12 +160,10 @@ def compute_power(
                 w_per_mass = row.Cp * deltaT
                 row.eta_total = w_per_mass / (w_per_mass + row.T.mean() * max(ds, 0.0))
             else:
-                row.eta_total = (ref.T0.mean() - row.T0.mean()) / max(
-                    ref.T0.mean() - row.T0_is.mean(), 1e-9
-                )
-
+                row.eta_total = (ref.T0.mean() - row.T0.mean()) / max(ref.T0.mean() - row.T0_is.mean(), 1e-9)
+        
         row.stage_loading = row.Cp * (ref.T0.mean() - row.T0.mean()) / max(row.U.mean() ** 2, 1e-9)
         if is_compressor:
-            row.stage_loading *= -1  # Stage_loading will be negative
+            row.stage_loading *= -1 # Stage_loading will be negative 
         row.euler_power = mdot * (ref.U * ref.Vt - row.U * row.Vt).mean()
         row.flow_coefficient = abs(float(np.mean(row.Vm / row.U)))
