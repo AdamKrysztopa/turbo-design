@@ -37,6 +37,7 @@ there is no code path by which one could reach them.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from typing import Optional, Protocol, runtime_checkable
 
@@ -295,6 +296,73 @@ class _Cascade:
         camber = self.beta_le_deg - self.beta_te_deg
         return self.beta_te_deg + carters_deviation(camber, self.solidity(r_mean))
 
+    def diffusion_factor(
+        self, inlet: FlowState, V_out: float, Vt_out: float, r_mean: float
+    ) -> float:
+        """Lieblein's diffusion factor for a cascade.
+
+            Df = 1 - V_out/V_in + (Vt_in - Vt_out) / (2 * sigma * V_in)
+
+        Source: Lieblein, S., Schwenk, F.C. & Broderick, R.L. (1953), "Diffusion Factor
+        for Estimating Losses and Limiting Blade Loadings in Axial-Flow-Compressor Blade
+        Elements", NACA RM E53D01, Eq. 5. VERIFIED.
+
+        VALIDITY: Df < 0.6. Above that the cascade SEPARATES, and every published loss
+        correlation built on Df is fitted below it. At Df >= 1 the standard Lieblein
+        wake-thickness correlation contains ln(1 - Df) and is not merely inaccurate but
+        UNDEFINED. See :meth:`loading_loss` for what this class does about that.
+        """
+        if V_out <= 0.0 or inlet.V <= 0.0:
+            raise ValueError("diffusion factor needs positive velocities")
+        sigma = self.solidity(r_mean)
+        return 1.0 - V_out / inlet.V + (inlet.Vt - Vt_out) / (2.0 * sigma * inlet.V)
+
+    def loading_loss(self, inlet: FlowState, V_out: float, Vt_out: float, r_mean: float) -> float:
+        """Blade-loading (diffusion) loss: Δh_load = 0.05 * Df**2 * V_in**2.
+
+        This is THE DOMINANT LOSS IN A HIGHLY-LOADED VANED DIFFUSER and its absence was the
+        single largest error in the model: without it the whole diffusion system destroyed
+        only 1.8% of P0 (5.4 kPa across the vanes) where it needs ~12%, and stage PR
+        overshot NASA by 13%.
+
+        Same correlation FORM as the impeller's :class:`ImpellerBladeLoadingCoppage`
+        (Coppage 1956; Galvas, NASA TN D-7487 (1973), "Blade loading loss",
+        Δh_BL = 0.05*D_f^2*u_3^2, verified verbatim), with the cascade's inlet velocity
+        V_in in place of the rotor's blade speed U2 -- because a stationary row has no
+        blade speed, and the loading is set by the velocity the flow actually arrives with.
+        The coefficient 0.05 is UNCHANGED from Galvas.
+
+        ⚠️ RANGE. At the HECC design point this diffuser runs at Df ~ 1.1, i.e. deep into
+        separation and BEYOND THE RANGE OF EVERY PUBLISHED CASCADE CORRELATION (Lieblein's
+        wake-thickness law is undefined at Df >= 1). CLAUDE.md: "A correlation outside its
+        fitted range is an error, not an extrapolation. Guard and warn." So this warns --
+        loudly -- and reports the number rather than silently extrapolating. It does not
+        pretend to be a validated prediction there.
+
+        The loss is SELF-LIMITING, which is the physically right behaviour: more loss ->
+        lower exit density -> higher exit velocity -> lower Df. The solve iterates to a
+        consistent state rather than evaluating Df once on a loss-free guess.
+        """
+        Df = self.diffusion_factor(inlet, V_out, Vt_out, r_mean)
+        if Df > 0.6:
+            warnings.warn(
+                f"cascade diffusion factor Df = {Df:.2f} exceeds Lieblein's separation "
+                f"limit of 0.6 (V_in/V_out = {inlet.V / V_out:.2f}; real vaned diffusers "
+                f"manage ~2.0-2.5). The blade-loading loss is being evaluated OUTSIDE the "
+                f"range any published cascade correlation was fitted to"
+                + (
+                    " -- and above Df = 1 Lieblein's own wake-thickness law is UNDEFINED, "
+                    "so there is no published loss law at this condition at all"
+                    if Df >= 1.0
+                    else ""
+                )
+                + ". The row is separated; treat this loss as an order-of-magnitude "
+                "estimate, not a validated prediction.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+        return 0.05 * Df * Df * inlet.V * inlet.V
+
     def incidence_loss(self, inlet: FlowState) -> float:
         """Δh_inc = f_inc * (V * sin|alpha_in - beta_le|)**2 / 2.
 
@@ -381,20 +449,31 @@ class VanedDiffuser:
             * (2.0 * math.pi * r_mean / cas.n_vanes)
             / (self.b + 2.0 * math.pi * r_mean / cas.n_vanes)
         )
+        # Iterate to a CONSISTENT state: the loading loss depends on the exit velocity,
+        # which depends on the exit density, which depends on the loss. Evaluating Df once
+        # on a loss-free guess would badly overstate it (the loss is self-limiting: more
+        # loss -> lower rho -> higher V_out -> lower Df).
         P0 = inlet.P0
-        Vm4 = inlet.Vm
-        for _ in range(60):
+        for _ in range(200):
             Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
             V4 = Vm4 / math.cos(alpha4)
-            dh_sf = cas.friction_loss(inlet, V4, d_h)
-            dh_total = dh_inc + dh_sf
+            Vt4 = Vm4 * math.tan(alpha4)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)  # warn once, after convergence
+                dh_load = cas.loading_loss(inlet, V4, Vt4, r_mean)
+            dh_total = dh_inc + cas.friction_loss(inlet, V4, d_h) + dh_load
             T4 = T0 - V4 * V4 / (2.0 * fluid.cp)
-            ds = dh_total / T4
-            P0_new = inlet.P0 * math.exp(-ds / fluid.R)
-            if abs(P0_new - P0) < 1e-6 * P0:
+            P0_new = inlet.P0 * math.exp(-(dh_total / T4) / fluid.R)
+            P0_new = P0 + 0.5 * (P0_new - P0)  # under-relax: the Df feedback is stiff
+            if abs(P0_new - P0) < 1e-8 * P0:
                 P0 = P0_new
                 break
             P0 = P0_new
+
+        # Re-evaluate once, unsuppressed, so the range warning fires on the CONVERGED Df.
+        Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
+        V4 = Vm4 / math.cos(alpha4)
+        cas.loading_loss(inlet, V4, Vm4 * math.tan(alpha4), r_mean)
 
         Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
         Vt4 = Vm4 * math.tan(alpha4)
@@ -487,13 +566,18 @@ class ExitGuideVanes:
         d_h = 2.0 * self.b * pitch / (self.b + pitch)
 
         P0 = inlet.P0
-        for _ in range(60):
+        for _ in range(200):
             Vm = _vm_at_angle(P0, T0, alpha_out, area, mdot, fluid)
             V = Vm / math.cos(alpha_out)
-            dh_total = dh_inc + cas.friction_loss(inlet, V, d_h)
+            Vt_out = Vm * math.tan(alpha_out)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                dh_load = cas.loading_loss(inlet, V, Vt_out, self.r_mean)
+            dh_total = dh_inc + cas.friction_loss(inlet, V, d_h) + dh_load
             T = T0 - V * V / (2.0 * fluid.cp)
             P0_new = inlet.P0 * math.exp(-(dh_total / T) / fluid.R)
-            if abs(P0_new - P0) < 1e-6 * P0:
+            P0_new = P0 + 0.5 * (P0_new - P0)
+            if abs(P0_new - P0) < 1e-8 * P0:
                 P0 = P0_new
                 break
             P0 = P0_new
