@@ -1,0 +1,271 @@
+"""Derive HECC impeller blade METAL ANGLES from NASA's own blade coordinates.
+
+    uv run python my_scripts/extract_hecc_blade_angles.py
+
+WHY THIS EXISTS
+---------------
+No NASA table publishes an inducer blade metal angle for HECC. Table 2 of
+NASA/CR-2014-218114/REV1 gives only LEAN angles (LE -2 deg, TE -29 deg), which are a
+different quantity. Without beta1b the incidence loss is structurally zero, and a
+centrifugal meanline model cannot roll efficiency over on a speedline
+(docs/centrifugal/STATUS.md: "Incidence loss is structurally zero -- always").
+
+But the angle does not have to be invented. Appendix C of the same report tabulates the
+full blade SURFACE as (x, r*theta, r) at 11 spanwise sections -- Tables C.3 (hub, 0%
+span) through C.13 (shroud, 100% span) for the main blade. The metal angle is derivable
+from those coordinates at the same provenance level as the flowpath CSVs in data/hecc/.
+
+THE ANGLE
+---------
+On a stream surface, the blade angle from MERIDIONAL is
+
+    theta = (r*theta) / r        # recover the true angular coordinate, radians
+    dm    = hypot(dx, dr)        # meridional arc length
+    tan(beta) = r * dtheta/dm
+
+NOT arctan(d(r*theta)/dm). Since d(r*theta)/dm = r*dtheta/dm + theta*dr/dm, the second
+term is large on a centrifugal (r sweeps 1.6 -> 8.5 in) and would be a spurious
+contribution. This distinction is worth ~10 deg here.
+
+TWO TRAPS, BOTH HIT AND BOTH FIXED
+----------------------------------
+1. The pdftotext dump prints each page as two side-by-side column groups, and the LAST 3
+   ROWS OF THE LEFT GROUP ARE REPEATED as the first 3 of the right group. A naive
+   concatenation makes the blade curve BACKTRACK (a 0.42 in jump). Consecutive-duplicate
+   removal does not catch it -- the repeat is offset. A global first-seen dedupe does.
+2. The first few tabulated points at the LE lie ON THE LEADING-EDGE NOSE ROUNDING, where
+   the surface wraps around the LE radius and is nearly normal to the camber line. Fitting
+   beta there describes the NOSE, not the blade: at 60% span, r is constant to 4 decimals
+   while x moves 0.005 in, so dm -> 0 and the angle is meaningless. beta is therefore
+   fitted over a window DOWNSTREAM of the nose and extrapolated back to m = 0.
+
+Also note: Python's str.splitlines() splits on form-feed (\\x0c), which a pdftotext dump
+is full of. Use split("\\n"), or every line index silently shifts.
+
+CROSS-VALIDATION (this is what makes the result trustworthy, not the code)
+-------------------------------------------------------------------------
+- The flowpath curves (Tables C.1/C.2, already in data/hecc/) evaluated at the blade's LE
+  axial position reproduce the blade tables' LE radii to 1e-4 in. Two independently
+  extracted tables agreeing to that tolerance is a strong check on both.
+- Derived LE diameters vs Table 2: hub 3.188 in (stated 3.190), shroud 8.502 (stated
+  8.479).
+- beta1b rises monotonically hub -> tip, which an inducer must do (it twists to a more
+  tangential angle at the tip, where U is largest).
+
+THE UNRESOLVED DISCREPANCY -- READ THIS BEFORE USING beta2b
+-----------------------------------------------------------
+The derived TE metal angle is 27 deg (hub) -> 37 deg (shroud). NASA's PROSE states the
+spanwise variation is "32 deg to 42 deg". The SPREAD matches (10 deg vs 10 deg) but the
+whole band sits ~5 deg low, uniformly. This is NOT a camber-averaging artefact: the same
+offset appears when beta is taken straight off the raw surface points, with no camber
+construction at all.
+
+It is not resolved. Do not tune it away. Context that may matter:
+  - NASA's own sources disagree with each other by 3 deg on CC3's TE metal angle
+    (Kulkarni Table 1: 50 deg backsweep from radial; Medic: "approximately 47 deg").
+  - NASA's stated HECC "nominal backsweep" is 30 deg -- which AGREES with this
+    extraction's mid-span value (31 deg), and disagrees with its own quoted 32-42 band.
+  - The code currently uses backsweep_deg = -37.5, which docs/centrifugal/06-fix-plan.md
+    states is the arithmetic MIDPOINT OF THE PROSE BAND, not a geometric derivation.
+
+Source: NASA/CR-2014-218114/REV1 (Medic et al.), Appendix C, Tables C.3-C.13.
+Text dump: research/notes/_medic_raw.txt (gitignored; regenerate with pdftotext -layout).
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+import re
+from pathlib import Path
+
+IN_TO_M = 0.0254
+REPO = Path(__file__).resolve().parent.parent
+RAW = REPO / "research" / "notes" / "_medic_raw.txt"
+OUT = REPO / "data" / "hecc" / "blade_angles.csv"
+
+NUM = re.compile(r"-?\d+\.\d+")
+HDR = re.compile(r"TABLE C\.(\d+)\.—IMPELLER (MAIN BLADE|SPLITTER BLADE)—SECTION (\d+)")
+
+# Fit window for beta, as a fraction of meridional chord: downstream of the LE/TE nose
+# rounding (see module docstring, trap 2), close enough that the linear extrapolation to
+# the nose is short.
+FIT_LO, FIT_HI = 0.05, 0.15
+
+
+def _lines() -> list[str]:
+    # NOT .splitlines(): it also splits on form-feed, shifting every index.
+    return RAW.read_text().split("\n")
+
+
+def find_sections(lines: list[str], kind: str) -> dict[int, tuple[int, int]]:
+    """section number -> (start, end) line indices, for 'MAIN BLADE' or 'SPLITTER BLADE'."""
+    marks = [
+        (i, m.group(2), int(m.group(3)))
+        for i, ln in enumerate(lines)
+        if (m := HDR.search(ln))
+    ]
+    out: dict[int, tuple[int, int]] = {}
+    for j, (i, k, sec) in enumerate(marks):
+        if k != kind or sec in out:
+            continue  # a section spans several page-blocks; keep the first
+        end = len(lines)
+        for i2, k2, sec2 in marks[j + 1 :]:
+            if (k2, sec2) != (k, sec):
+                end = i2
+                break
+        out[sec] = (i, end)
+    return out
+
+
+def parse_section(lines: list[str], start: int, end: int) -> list[list[float]]:
+    """The section's (x, r*theta, r) loop, in traversal order, deduped. Inches."""
+    pts: list[list[float]] = []
+    left: list[list[float]] = []
+    right: list[list[float]] = []
+    for ln in lines[start:end]:
+        if HDR.search(ln):  # page break: flush this block, left column then right
+            pts.extend(left + right)
+            left, right = [], []
+            continue
+        vals = [float(v) for v in NUM.findall(ln)]
+        if len(vals) == 6:
+            left.append(vals[0:3])
+            right.append(vals[3:6])
+        elif len(vals) == 3:
+            left.append(vals[0:3])
+    pts.extend(left + right)
+
+    # Global first-seen dedupe -- see trap 1. A consecutive-only dedupe misses the
+    # offset repeat and leaves a backtrack in the curve.
+    seen: set[tuple[float, ...]] = set()
+    uniq: list[list[float]] = []
+    for p in pts:
+        key = tuple(round(v, 6) for v in p)
+        if key not in seen:
+            seen.add(key)
+            uniq.append(p)
+    return uniq
+
+
+def _camber(pts: list[list[float]], n: int = 400) -> tuple[list[tuple[float, float, float]], float]:
+    """Camber line [(m, theta, r)], m from the LE. The loop splits into two surfaces at
+    the LE (minimum radius); both share the same meridional path, differing only in theta,
+    so pairing them at equal meridional distance is exact, not an approximation."""
+    i_le = min(range(len(pts)), key=lambda i: pts[i][2])
+    surfaces = (pts[: i_le + 1][::-1], pts[i_le:])  # both run LE -> TE
+
+    def arc(surf: list[list[float]]) -> list[tuple[float, float, float]]:
+        m, out = 0.0, []
+        for i, p in enumerate(surf):
+            if i:
+                m += math.hypot(p[0] - surf[i - 1][0], p[2] - surf[i - 1][2])
+            out.append((m, p[1] / p[2], p[2]))  # theta = (r*theta)/r
+        return out
+
+    A, B = arc(surfaces[0]), arc(surfaces[1])
+
+    def interp(tbl: list[tuple[float, float, float]], m: float, col: int) -> float:
+        if m <= tbl[0][0]:
+            return tbl[0][col]
+        for i in range(len(tbl) - 1):
+            if tbl[i][0] <= m <= tbl[i + 1][0]:
+                m0, m1 = tbl[i][0], tbl[i + 1][0]
+                t = 0.0 if m1 == m0 else (m - m0) / (m1 - m0)
+                return tbl[i][col] + t * (tbl[i + 1][col] - tbl[i][col])
+        return tbl[-1][col]
+
+    L = min(A[-1][0], B[-1][0])
+    cam = [
+        (
+            L * k / n,
+            0.5 * (interp(A, L * k / n, 1) + interp(B, L * k / n, 1)),
+            0.5 * (interp(A, L * k / n, 2) + interp(B, L * k / n, 2)),
+        )
+        for k in range(n + 1)
+    ]
+    return cam, L
+
+
+def _beta_extrapolated(cam: list[tuple[float, float, float]], L: float) -> float:
+    """beta (deg, magnitude) at m=0, by linear extrapolation of beta(m) from the fit
+    window -- which sits downstream of the nose rounding (trap 2)."""
+    win = [c for c in cam if FIT_LO * L <= c[0] <= FIT_HI * L]
+    pts = []
+    for i in range(1, len(win) - 1):
+        dm = win[i + 1][0] - win[i - 1][0]
+        if dm > 0:
+            dth = win[i + 1][1] - win[i - 1][1]
+            pts.append((win[i][0], math.degrees(math.atan(win[i][2] * dth / dm))))
+    ms = [p[0] for p in pts]
+    bs = [p[1] for p in pts]
+    n = len(ms)
+    mbar, bbar = sum(ms) / n, sum(bs) / n
+    slope = sum((ms[i] - mbar) * (bs[i] - bbar) for i in range(n)) / sum(
+        (m - mbar) ** 2 for m in ms
+    )
+    return abs(bbar - slope * mbar)
+
+
+def blade_angles(pts: list[list[float]]) -> tuple[float, float, float, float]:
+    """(r_le, beta1b, r_te, beta2b) -- radii in inches, angles in degrees, magnitudes."""
+    cam, L = _camber(pts)
+    beta1b = _beta_extrapolated(cam, L)
+    cam_te = [(L - m, th, r) for (m, th, r) in cam][::-1]  # re-anchor on the TE
+    beta2b = _beta_extrapolated(cam_te, L)
+    return cam[0][2], beta1b, cam[-1][2], beta2b
+
+
+def main() -> None:
+    if not RAW.exists():
+        raise SystemExit(
+            f"{RAW} not found. It is gitignored; regenerate with:\n"
+            f"  pdftotext -layout research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf {RAW}"
+        )
+    lines = _lines()
+    secs = find_sections(lines, "MAIN BLADE")
+    if sorted(secs) != list(range(1, 12)):
+        raise SystemExit(f"expected main-blade sections 1..11, found {sorted(secs)}")
+
+    rows = []
+    for sec in sorted(secs):
+        pts = parse_section(lines, *secs[sec])
+        r_le, b1b, r_te, b2b = blade_angles(pts)
+        rows.append(
+            {
+                "span_pct": (sec - 1) * 10,
+                "r_le_m": round(r_le * IN_TO_M, 6),
+                "beta1b_deg": round(b1b, 2),
+                "r_te_m": round(r_te * IN_TO_M, 6),
+                "beta2b_deg": round(b2b, 2),
+                "n_points": len(pts),
+            }
+        )
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with open(OUT, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+    print(f"wrote {OUT.relative_to(REPO)}\n")
+    print(f"{'span%':>6} {'r_LE (in)':>10} {'beta1b':>8} {'r_TE (in)':>10} {'beta2b':>8}")
+    for r in rows:
+        print(
+            f"{r['span_pct']:>6} {r['r_le_m']/IN_TO_M:>10.4f} {r['beta1b_deg']:>8.2f} "
+            f"{r['r_te_m']/IN_TO_M:>10.4f} {r['beta2b_deg']:>8.2f}"
+        )
+
+    b1 = [r["beta1b_deg"] for r in rows]
+    b2 = [r["beta2b_deg"] for r in rows]
+    print("\n--- checks ---")
+    print(f"LE dia hub    {2*rows[0]['r_le_m']/IN_TO_M:.3f} in   (NASA Table 2: 3.190)")
+    print(f"LE dia shroud {2*rows[-1]['r_le_m']/IN_TO_M:.3f} in   (NASA Table 2: 8.479)")
+    print(f"beta1b monotone hub->tip: {all(b1[i] <= b1[i+1] + 0.5 for i in range(len(b1)-1))}")
+    print(f"beta2b band   {min(b2):.1f} .. {max(b2):.1f} deg")
+    print(f"NASA PROSE    32.0 .. 42.0 deg  <-- ~5 deg gap, UNRESOLVED (see module docstring)")
+    print(f"code uses     backsweep_deg = -37.5 (midpoint of the PROSE band, not geometry)")
+
+
+if __name__ == "__main__":
+    main()
