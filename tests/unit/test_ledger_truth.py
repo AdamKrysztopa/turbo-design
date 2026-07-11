@@ -190,11 +190,39 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # incidence is UNTOUCHED (bit-identical: -3.854 deg before and after -- it is set by the
 # unchanged 40-vane cascade's beta_le_deg and the unchanged vaneless-space exit state).
 #
+# R9 (docs/centrifugal/20-review-fixes.md) moves stage_PR AGAIN, from 4.9502 (+5.67%) to
+# 4.9540 (+5.75%) -- WORSE, and PRE-REGISTERED as such: ``ImpellerClearanceJansen`` and
+# ``ImpellerMixingAungier`` both consumed ``Z = Z_eff = 25.4048`` (Aungier's fractional,
+# wetted-length splitter treatment) at the impeller EXIT, where 30 physical blades (15
+# main + 15 splitters) actually exist -- the SEVENTH instance of this project's
+# cross-station category error (data/coefficients.md's own S3.1 "OPEN, recorded, NOT
+# changed by slice S2" row, from the day slice S2 fixed ``_diffusion_factor``'s Z but
+# deliberately left these two alone). Both models are INTERNAL: more (correctly-counted)
+# blades means less loss per blade, so fixing the category error can only RAISE delivered
+# pressure and widen the gap to NASA -- the same direction every honestly-sourced fix in
+# this file has moved things.
+#
+# PRE-REGISTERED (before running): Jansen clearance scales ~sqrt(1/Z), 947 -> ~871 J/kg
+# (-8%); Aungier mixing's dW = 2*pi*D2*Cu2/(Z*L_tilde) scales as 1/Z, x(25.4048/30) =
+# x0.847; combined, stage PR +5.67% -> ~+5.9%.
+#
+# MEASURED: ImpellerClearanceJansen 947.0726 -> 871.6625 J/kg (-7.96%) -- matches the
+# prereg closely. ImpellerMixingAungier 1722.5463 -> 1725.3591 J/kg (+0.16%) -- the
+# prereg's linear-in-Z reasoning for dW does NOT survive contact with the rest of the
+# formula: with D_eq = W_max/W2 > 2 at this operating point, Delta h_mix = 0.5*(W2*D_eq/2
+# - W_out)^2 depends on dW only through W_max = (W1xi+W2+dW)/2, a small perturbation on a
+# sum dominated by W1xi+W2 -- so an 18% change in dW (dW itself DOES scale ~1/Z) barely
+# moves the squared difference. The two internal losses were pre-registered to move in
+# the SAME direction; only one did so by the predicted amount. Net: stage PR rose from
+# +5.67% to +5.75%, NOT to the pre-registered ~+5.9% -- the mixing loss's near-zero
+# response is why the combined move undershot the prediction. Reported, not adjusted to
+# match the prereg.
+#
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S5 = 0.8189773721629675
-STAGE_PR_AFTER_S5 = 4.950241381101276
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.867752274563458
+PSI_AFTER_S5 = 0.8192631815566565
+STAGE_PR_AFTER_S5 = 4.954036341841492
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.8679280677245383
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

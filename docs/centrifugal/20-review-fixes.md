@@ -190,9 +190,14 @@ numbers UNVERIFIED.**
 
 ---
 
-## R9 — 🔴 The SEVENTH cross-station instance. `Z_eff` at the exit, where 30 blades exist.
+## R9 — ✅ FIXED. The SEVENTH cross-station instance. `Z_eff` at the exit, where 30 blades exist.
 
-**This was a suspicion. It is being FIXED.**
+**This was a suspicion. It has been FIXED** — `ImpellerClearanceJansen.delta_h` and
+`ImpellerMixingAungier.delta_h` (`turbodesign/centrifugal/losses.py`) now read
+`state.Z_exit` (falling back to `state.Z` when `None`, the same pattern
+`_diffusion_factor` already used for S2), threaded from the `Z_exit` field
+`Stage.solve` already populated at both `ImpellerLossState` construction sites. No new
+field, no new solver plumbing — only the two `delta_h` bodies changed.
 
 `ImpellerClearanceJansen` and `ImpellerMixingAungier` both consume `Z = Z_eff = 25.4048` at the
 **IMPELLER EXIT** — where **30 physical blades exist**. `Z_eff` is a **wetted-length construct**
@@ -202,15 +207,28 @@ Aungier's mixing both specify a **blade COUNT**.
 **By S2's own reasoning, the exit models want Z = 30.** S2 deliberately deferred this to keep its
 effects separable — process-sound at the time, **but the physics position is not defensible.**
 
-**Quantified (pre-feedback):**
+**Quantified — PRE-REGISTERED, then MEASURED:**
 
-| | Z_eff = 25.4 | **Z = 30** |
-|---|---|---|
-| Jansen clearance (∝ √(1/Z)) | 947 J/kg | **871 J/kg (−8 %)** |
-| Aungier mixing ΔW = 2πD₂Cu₂/(Z·L̃) | — | **× 0.847** |
+| | Z_eff = 25.4048 (before) | **Z_exit = 30 (after)** | predicted | measured |
+|---|---|---|---|---|
+| Jansen clearance (∝ √(1/Z)) | 947.0726 J/kg | **871.6625 J/kg** | −8 % | **−7.96 %** ✅ |
+| Aungier mixing ΔW = 2πD₂Cu₂/(Z·L̃) | 1722.5463 J/kg | **1725.3591 J/kg** | ×0.847 (−15.3%) | **+0.16 %** ❌ |
 
-**Both are INTERNAL losses.** Less internal loss ⇒ **PR rises** ⇒ **agreement gets WORSE again.**
-Pre-register it: **PR +5.67 % → ~+5.9 %.**
+The mixing prediction did NOT hold: `dW` itself does scale ~1/Z, but at this operating
+point `D_eq = W_max/W2 > 2`, so `Δh_mix = 0.5*(W2·D_eq/2 − W_out)²` depends on `dW` only
+through `W_max = (W1xi+W2+dW)/2` — a small perturbation on a sum dominated by `W1xi+W2`.
+An 18 % swing in `dW` moves the squared difference by only +0.16 %. The pre-registered
+mechanism (linear-in-Z scaling of the whole loss) was wrong for this term; the measured
+value is reported, not adjusted to match the prereg.
+
+**Both are still INTERNAL losses, and both moved (or stayed) in the loss-REDUCING
+direction.** Less internal loss ⇒ **PR rises** ⇒ **agreement gets WORSE again**, exactly
+as pre-registered in direction — but by less magnitude than predicted, because the
+mixing term barely moved:
+
+**Pre-registered: PR +5.67 % → ~+5.9 %. Measured: PR +5.67 % → +5.75 %** (stage PR
+4.950241 → 4.954036; psi +1.108 % → +1.144 %, 0.818977 → 0.819263). The undershoot
+against the prereg is itself the finding — see the mixing-loss note above.
 
 `Z_eff` remains correct for **exactly one thing**: the skin-friction **hydraulic diameter** `d_h` —
 a genuinely wetted-length quantity. **And it remains the slip model's Z (knob #6), retained and

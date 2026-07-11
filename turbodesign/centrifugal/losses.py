@@ -708,6 +708,15 @@ class ImpellerClearanceJansen:
     with the internal-loss total it is part of). The gap to the fully-converged
     density is the ~2% internal-loss pressure correction documented in
     ``turbodesign.centrifugal.solver`` -- immaterial to a ratio inside a square root.
+
+    ``Z`` -- **R9 (docs/centrifugal/20-review-fixes.md), the SEVENTH cross-station
+    instance.** Jansen's own clearance formula specifies a blade COUNT (his eq. counts
+    leakage paths around the shroud gap), not Aungier's fractional, wetted-length
+    ``Z_eff``. At the impeller EXIT both blade rows (main + splitter) physically exist
+    -- HECC: 30, not ``Z_eff = 25.4048``. ``state.Z_exit`` (already populated by
+    ``Stage.solve`` for :func:`_diffusion_factor`'s slice-S2 fix) is read here too;
+    ``None`` -> falls back to ``state.Z`` (``Z_eff``), so an unsplittered impeller
+    (``n_splitters = 0`` => ``Z_exit == n_blades == Z_eff``) is bit-identical.
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
@@ -719,7 +728,7 @@ class ImpellerClearanceJansen:
             "this class's and ImpellerLossState's docstrings)."
         )
         r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
-        Z = state.Z
+        Z = state.Z if state.Z_exit is None else state.Z_exit
         Cu2 = state.Vt2
         Cm1xi = state.Vm1
         rho_ratio = state.rho2 / state.rho1
@@ -787,12 +796,22 @@ class ImpellerMixingAungier:
     ``A2 = pi*D2*b2*(1-blockage2)`` the ``Cm2*A2/(pi*D2*b2)`` term reduces to
     ``Cm2*(1-blockage2)`` exactly, left unsimplified below so the formula stays
     traceable to the catalog.
+
+    ``Z`` in ``dW`` -- **R9 (docs/centrifugal/20-review-fixes.md), the SEVENTH
+    cross-station instance.** ``dW = 2*pi*D2*Cu2/(Z*L_tilde)`` is Aungier's
+    blade-to-blade circulation term at the EXIT, where both blade rows (main +
+    splitter) physically exist -- HECC: 30, not the fractional, wetted-length
+    ``Z_eff = 25.4048``. ``state.Z_exit`` (already populated by ``Stage.solve`` for
+    :func:`_diffusion_factor`'s slice-S2 fix) is read here too; ``None`` -> falls
+    back to ``state.Z`` (``Z_eff``), so an unsplittered impeller
+    (``n_splitters = 0`` => ``Z_exit == n_blades == Z_eff``) is bit-identical.
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
 
     def delta_h(self, state: ImpellerLossState) -> float:
-        r2, b2, Z = state.r2, state.b2, state.Z
+        r2, b2 = state.r2, state.b2
+        Z = state.Z if state.Z_exit is None else state.Z_exit
         D2 = 2.0 * r2
         Cu2 = state.Vt2
         W2 = state.W2

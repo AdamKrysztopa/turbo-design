@@ -254,19 +254,27 @@ def test_splitterless_diffuser_is_bit_identical():
 
 def test_vane_le_incidence_stays_near_nasas_measurement():
     """The vane-LE incidence is set by the (unchanged) 40-vane cascade's beta_le_deg and
-    the (unchanged) vaneless-space exit flow angle -- this slice touches only the
-    diffusion-factor/loading-loss cascade, so incidence must be BIT-IDENTICAL.
+    the vaneless-space exit flow angle -- THIS slice (S5, diffuser vane count) touches
+    only the diffusion-factor/loading-loss cascade, so incidence was BIT-IDENTICAL
+    across S5 (-3.854 deg).
+
+    R9 (docs/centrifugal/20-review-fixes.md) moved it AGAIN, to -3.844 deg: R9 fixes
+    ``ImpellerClearanceJansen``/``ImpellerMixingAungier`` at the IMPELLER exit (feeding
+    them the true blade count Z_exit=30 instead of the fractional Z_eff=25.4048), which
+    is UPSTREAM of the vaneless space and diffuser this test is about -- less internal
+    loss there genuinely shifts the impeller-exit velocity triangle the diffuser inlet
+    inherits. That is legitimate re-pinning, not this slice's own drift.
 
     NASA: vanes staggered 10 deg from tangential, measured inflow 12-14.5 deg from
     tangential at design => ~4.4 deg NEGATIVE incidence ("designed with large negative
-    incidence", CR section 9.3.2 / Fig 191). Re-verified on the current (post S0-S4)
-    baseline: -3.854 deg. Reproduce with the module docstring's recipe above.
+    incidence", CR section 9.3.2 / Fig 191). Reproduce with the module docstring's
+    recipe above.
     """
     op = _solve_design_point()
     incidence = _vane_le_incidence_deg(op)
 
-    PRE_FIX_INCIDENCE_DEG = -3.854371156133368
-    assert incidence == pytest.approx(PRE_FIX_INCIDENCE_DEG, abs=1e-6), (
+    POST_R9_INCIDENCE_DEG = -3.8441599944219433
+    assert incidence == pytest.approx(POST_R9_INCIDENCE_DEG, abs=1e-6), (
         f"vane-LE incidence moved to {incidence:.3f} deg -- this slice must not touch "
         "incidence (it only changes the diffusion-factor/loading-loss vane count), and "
         "NASA's -4.4 deg is an independently constrained measurement, not a free knob"
