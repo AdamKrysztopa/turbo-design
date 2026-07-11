@@ -319,3 +319,156 @@ Good news for traceability: **CR-204134 Tables II/III do tabulate hub and shroud
 
 Run **1 alone and first**. Read the result and think before proceeding. The shape verdict in
 section 4 needs ≥ 4 runs; with LSCC gone the set is {Eckardt O ×2, Eckardt A, LUT, CC3, HECC} = 6.
+
+**⚠️ §10 IS SUPERSEDED BY §11. Read §11.**
+
+---
+
+## 11. ⚠️ A CORRECTION TO THIS PRE-REGISTRATION — MADE BEFORE ANY DATA, BY READING THE SOURCE
+
+**Sections 9.2 and 10, written above, are WRONG, and they are wrong in EXACTLY THE WAY §9.1 WAS
+WRITTEN TO PREVENT.** They name **TM-75232 Table 4.1's `18 000 rpm / PR_t 2.683`** as one of the two
+decisive *measured* Eckardt-O targets. **It is not a measurement. It is a design prediction.**
+
+> **TABLE 4.1 — "DESIGN DATA FOR THE CENTRIFUGAL COMPRESSOR STAGE IN QUESTION (z=20) ACCORDING TO
+> [4.1]"** — and ref. [4.1] is *"Aerodynamic-thermodynamic **design** of the centrifugal compressor
+> impeller … **Cost Study Report 314/69, Daimler-Benz A.-G., Stuttgart, 1969.**"*
+
+Every number in Table 4.1 — PR 2.683, U₂ = 377.0 m/s, the whole velocity triangle, the 844 kW — is
+the output of **a 1969 design code, eight years before the machine was measured.** Eckardt is
+scrupulous about this: Table 6.1's caption says **"…FOR 5 NONSTEADY OPERATING POINTS MEASURED"**.
+The author drew the distinction; we did not read it.
+
+### THIS IS THE METHODOLOGY FINDING, AND IT IS THE SHARPEST ONE THIS PROJECT HAS
+
+`docs/paper/00-INDEX.md` §6.5 already records: *"Verify against the source, not against our own
+summary — and the summary was ours."* And `data/coefficients.md` §3.1b already records that the S4
+mechanism *"was invented TWICE — once in a commit, and once in the review document written to catch
+the first error."*
+
+**It has now happened a third time, in the pre-registration written specifically to catch it, within
+the same hour, about the very next machine.** We cancelled LSCC for quoting an *"Estimated"* PR as if
+it were measured — and in the same document, one section later, we named a 1969 design-report PR as a
+measured target for Eckardt. The document that diagnosed the disease carried the disease.
+
+**A rule that is not mechanically enforced will be violated by the person who just wrote it.** That is
+why the coefficient freeze is a *test* and not a paragraph.
+
+### WHAT ECKARDT ACTUALLY MEASURES — the corrected, pre-registered targets
+
+**TM-75232 Table 6.1 tabulates MEASURED, total-to-total, IMPELLER-ONLY pressure ratios at five
+operating points.** Numbers, not curves. This is why Eckardt is worth the driver:
+
+| n [rpm] | ṁ [kg/s] | **Π_t,30 (MEASURED)** | η_t,s (see caveat) |
+|---|---|---|---|
+| 10 000 | 3.81 | **1.529** | 0.944 |
+| 14 000 | 6.07 | **2.218** | 0.962 |
+| **14 000** | **5.31** | **2.219** | 0.954 |
+| 14 000 | 4.53 | **2.209** | 0.936 |
+| 18 000 | 7.40 | **3.449** | 0.949 |
+
+Uncertainty: **pressures ±0.5–1.5 %** (TM-75232 Table 5.1). Gate on pressure. Never on his velocities
+or angles (±3.5 %, up to ±8°).
+
+**⛔ STATION DISCIPLINE — the highest-risk error available here, and it is the LUT error in a new
+costume.** Eckardt's **station 3 is `R/R₂ = 1.017` — 3.4 mm past the blade trailing edge.** Zhang's
+`D₃ = 676 mm` is **Eckardt's station 4**, not his station 3. So:
+
+- **Π_t,30 is an IMPELLER-ONLY ratio.** The model must be evaluated at `r = 1.017·r₂ = 0.2034 m`,
+  through a 3.4 mm vaneless gap and **nothing else**.
+- Scoring our impeller PR against Zhang's *plotted stage* PR would be **wrong by the entire diffuser
+  loss — which Eckardt states is ~2/3 of all stage losses.** Design Π_t,05 = 2.683 against measured
+  Π_t,30 = 3.449 at 18 000 rpm is a **28 % stage-vs-impeller spread on one machine.**
+
+**And this makes Eckardt BETTER than the machine it replaced, not worse.** A measured impeller-only
+pressure ratio takes **the entire vaned-diffuser cascade model out of the comparison** — including
+Carter's `m`, the four `Cf` knobs and the `Df ≈ 1.1` out-of-range loading loss that the freeze audit
+just exposed (`data/coefficients.md` §3.5). What is left is the impeller, the slip model, and the
+internal losses — **which is exactly where this project claims the missing 6–7 kJ/kg lives.**
+
+### Two more corrections, same source pass
+
+- **ZHANG PRINTS NO MEASURED PERFORMANCE NUMBER AT ALL** — not for O, not for A, at any speed
+  (checked exhaustively). His points were obtained by reading *"intersections of pressure ratio lines
+  at constant RPM with efficiency isocurves"* off Eckardt's plots. **Zhang is itself a digitization.**
+  Validating against Zhang would be **a digitization of a digitization.** Zhang is a source of
+  **geometry and method only.** If a stage speedline is ever wanted, digitize **Eckardt's own Fig.
+  4.9** — a held, primary source — and declare it as digitized.
+- **η is measured-pressure + Euler-DERIVED temperature.** Eckardt computes `Tt3` from the Euler
+  equation of moments (Eq. 5.8); he does not measure it. **Gating a loss model on Table 6.1's η is
+  partly gating on an assumed work input.** Gate on Π_t,30. Report η, do not score it.
+
+### ROTOR A IS DEMOTED — no measured target exists in any held source
+
+TM-75232 is **rotor O only**: the words "backsweep", "rotor A", and any second impeller do not appear
+in it. Rotor A's measured data live in Eckardt's ASME 1979/1980 paper — **paywalled, NOT HELD.** So
+rotor A has **geometry (Zhang Table 1) but no measurement.** It is therefore run, if at all, only as a
+**relative O-vs-A backsweep comparison with NO measured target**, and **no conclusion may rest on it.**
+The backsweep axis of the matrix is, for now, **not measurable.** Said plainly, before it is missed.
+
+### The corrected sequence — the decisive run, and what it is scored against
+
+| # | run | scored against | tier |
+|---|---|---|---|
+| **1** | **Eckardt O, 14 000 rpm, ṁ = 5.31 kg/s** | **measured Π_t,30 = 2.219 ± 0.5–1.5 %**, impeller-only, at `r = 1.017·r₂` | **PRIMARY, MEASURED, TABULATED** |
+| 2 | Eckardt O, 14 000 rpm, ṁ = 6.07 and 4.53 | 2.218 / 2.209 — **a measured 3-point speedline**, so the SLOPE in ṁ is testable, not just a point | PRIMARY |
+| 3 | Eckardt O, 10 000 rpm (3.81) and 18 000 rpm (7.40) | 1.529 / 3.449 — **a measured Mach lever on ONE wheel, geometry held exactly fixed** | PRIMARY |
+| — | Eckardt O @ 18 000 rpm vs **PR 2.683** | ❌ **NOT A TARGET.** Design-code output. May be quoted only as "where the OEM's 1969 code landed." | DESIGN |
+| — | Rotor A | ❌ **no measured target in any held source** | — |
+
+**Five measured points, one machine, one frozen coefficient set, no digitization, and no diffuser
+model in the way.** That is a better experiment than the one this document originally pre-registered.
+
+**A derived bonus target, and it needs no figure at all:** inverting Table 6.1's Π_t,30 and η_t,s for
+ΔT₀ and dividing by `U₂²/cp` gives **σ ≈ 0.90–0.91 at all three speeds** — a primary-source slip
+factor for a 20-blade, zero-backsweep wheel. **H_Mach is a hypothesis about slip** (Harrison: every
+slip model over-predicts σ on high-speed impellers). This is a direct, digitization-free test of it.
+
+---
+
+## 12. THE PREDICTION — computed BY HAND, BEFORE THE DRIVER EXISTS
+
+Eckardt O has **radial blades (β₂b = 0°)**, so the slip model is not merely *a* factor in the work —
+**it is the whole of it.** `Vt₂ = σ·U₂ + Cm₂·tan β₂b` collapses to **`Vt₂ = σ·U₂` exactly**; the
+backsweep term is identically zero. The Euler work is `σ·U₂²` and nothing else. There is nowhere for a
+slip error to hide, and no geometry knob that can absorb it.
+
+Wiesner, at `Z = 20`, `β₂b = 0°`, is a **closed-form number requiring no code**:
+
+    sigma_Wiesner = 1 - sqrt(cos 0) / 20^0.7 = 1 - 1/8.1418 = 0.87718
+
+**The primary source says 0.90–0.91** (§11, derived from Table 6.1 at three independent speeds).
+**Wiesner UNDER-predicts σ by 2.5 %.** The Euler channel is therefore *short of the measured work*,
+and the shortfall **grows with speed**:
+
+| n [rpm] | U₂ [m/s] | Euler ΔT₀ at σ_Wiesner | measured ΔT₀ | shortfall |
+|---|---|---|---|---|
+| 10 000 | 209.4 | 38.29 K | 39.36 K | **−2.74 %** |
+| 14 000 | 293.2 | 75.04 K | 77.23 K | **−2.84 %** |
+| 18 000 | 377.0 | 124.05 K | 128.84 K | **−3.72 %** |
+
+### What is pre-registered, and how each outcome reads
+
+1. **σ_model = 0.87718 exactly.** Not a prediction — an arithmetic fact, recorded so it cannot later be
+   described as a fit. If the driver prints anything else, the driver is wrong, not the model.
+2. **The Euler channel under-delivers work by ≈ 2.7–3.7 %, growing with speed.** ψ_model will land
+   *low* unless the **parasitic** budget (disc friction + Oh recirculation) makes up 1.1–4.8 K.
+   Parasitic *adds work and no pressure* (rule 6), so **this is a test of the parasitic budget in
+   isolation** — the very term (Oh recirculation, 90 % of HECC's parasitic work) that this project has
+   never been able to constrain.
+3. **⚠️ THE DIRECTION IS OPPOSITE TO HECC, AND THAT IS THE WHOLE POINT.** On HECC the model delivers
+   **too much** work (ψ +1.14 %) and **far too much** pressure (PR **+5.79 %**). On Eckardt O the slip
+   model starts **2.5 % short**. **If the model comes out LOW on Eckardt's PR while it is HIGH on
+   HECC's, the errors do not share a sign — and by §4 that is `H_doctrine`: THE ONE-COEFFICIENT-SET
+   DOCTRINE IS FALSIFIED. It is the most consequential outcome available, and it is reported as the
+   HEADLINE, never buried.**
+4. **If instead Eckardt's PR comes out ≈ +5.8 % high, matching HECC** — then despite the slip deficit
+   the error is a constant bias, `H_bias` survives, **and `H_Mach` is badly damaged**: Eckardt O at
+   10 000 rpm is about as low-Mach as a real centrifugal gets.
+5. **Independent corroboration either way.** Harrison, Lou & Key (2021) report that their **one
+   splitter-free machine is the one where Wiesner *under*-predicts σ**. We have now derived exactly
+   that, from primary data, on a *different* splitter-free machine, **before running anything.** Two
+   independent routes to the same statement is the strongest evidence this project has produced about
+   slip.
+
+**Refutation is symmetric. Both branches are publishable. Neither is a failure.**
