@@ -1,3 +1,7 @@
+> **UPDATE 2026-07-11:** the `speedline.csv.MISSING` placeholder referenced below has been REPLACED by `speedline_digitized.csv` (vector-digitized from the published figures; see `data/DIGITIZED_README.md` for method, calibration and uncertainty). Digitized data is NOT tabulated data -- every row carries a `method` column.
+
+---
+
 # Krain/SRV2 (SRV2-AB) — DLR Cologne, 6.2:1 Transonic Centrifugal Compressor
 
 Transonic stress-test case (`docs/centrifugal/02-tdd-plan.md`, Slice 0.5;

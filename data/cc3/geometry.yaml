@@ -19,10 +19,17 @@ impeller:
   n_splitters: 15        # splitter blades. Kulkarni Table 1.
   backsweep_deg: 50      # from radial, at TE. Kulkarni Table 1 ("Impeller backsweep").
 
-  r_le_hub_m: null        # NOT tabulated in Kulkarni Table 1. Estimate only (see note below);
-                          # left null per "do not invent numbers" rule. Derive from CR-204134
-                          # coordinates or from r_le_shroud - inlet_blade_height_m if a hub/shroud
-                          # blade-height relation is confirmed geometrically (untested here).
+  r_le_hub_m: 0.041      # 41.0 mm. DERIVED, not tabulated -- but cross-validated by TWO
+                          # independent primary sources that agree to 0.05 mm:
+                          #   route 1: R1H/R1S x r1s = 0.39 x 105 mm = 40.95 mm
+                          #            [Medic et al. NASA/CR-2014-218114/REV1, Table 1,
+                          #             "Inlet radius ratio, R1H/R1S", CC3 column]
+                          #   route 2: r_le_shroud - inlet_blade_height = 105 - 64 = 41.00 mm
+                          #            [Kulkarni et al. 2014, Table 1]
+                          # Agreement to 0.05 mm across two unrelated sources makes this a
+                          # sound derivation rather than a guess. Flagged as derived, not
+                          # directly tabulated.
+  r_le_hub_derived: true
   r_le_shroud_m: 0.105    # 105 mm. Kulkarni Table 1 ("Leading edge tip radius").
   inlet_blade_height_m: 0.064   # 64 mm. Kulkarni Table 1 ("Inlet blade height").
   # note: research/notes/03-validation-cases.md estimates r_le_hub ≈ 41 mm via
@@ -34,12 +41,26 @@ impeller:
                           # Nomenclature ("R_TE = radius of impeller trailing edge (215.5mm)").
   b2_m: 0.017             # 17 mm. Kulkarni Table 1 ("Exit blade height").
 
-  inducer_tip_blade_angle_deg: null   # NOT in Kulkarni Table 1 or anywhere else located.
-                                       # research/notes/03-validation-cases.md flags this
-                                       # explicitly as the one geometric input CC3's public
-                                       # tables do not provide. Would require OCR/transcription
-                                       # of the scanned McKain & Holbrook (CR-204134) blade
-                                       # section coordinates. See README "MISSING".
+  inducer_tip_blade_angle_deg: 56.6   # DERIVED, not tabulated. ~55-59 deg from AXIAL.
+                                       # Not in Kulkarni Table 1; the only primary source is
+                                       # the SCANNED (no text layer) McKain & Holbrook
+                                       # CR-204134 blade sections. Derived instead from the
+                                       # design velocity triangle under the standard
+                                       # near-zero-incidence inducer design assumption:
+                                       #   A1 = pi*(r1s^2 - r1h^2) = 0.02936 m^2
+                                       #   Cx1 = 170.4 m/s (continuity, mdot=4.54 kg/s,
+                                       #         SUPPRESSED inlet P0=85360 Pa -- NOT 101325)
+                                       #   U1s = 239.6 m/s  ->  beta1s_flow = 54.6 deg
+                                       #   blade = flow + incidence (i ~ 0-4 deg typical)
+                                       # 56.6 deg corresponds to i = 2 deg. Range 55-59 deg.
+                                       # CROSS-CHECK: SRV2's PUBLISHED inducer tip blade angle
+                                       # is 26.5 deg from radial = 63.5 deg from axial (same
+                                       # machine family). CC3's M1_rel,tip = 0.887 -- the known
+                                       # high-subsonic inducer condition. Physically sound.
+                                       # DEFINITIVE ROUTE if this ever becomes load-bearing:
+                                       # OCR the scanned McKain & Holbrook CR-204134.
+  inducer_tip_blade_angle_derived: true
+  inducer_tip_blade_angle_uncertainty_deg: 2.0
 
   tip_clearance_mm:
     # Measured MINIMUM tip clearances at design corrected speed (21,789 rpm).

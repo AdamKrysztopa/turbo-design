@@ -23,6 +23,25 @@ from .geometry import MeridionalPath
 from .state import Air, ThermoState, entropy, rothalpy
 
 
+class Choked(Exception):
+    """Raised when a requested mass flow exceeds what a station can pass at Mm=1.
+
+    Choke is on the MERIDIONAL Mach number (``CLAUDE.md`` rule 5) -- never the
+    absolute Mach, which routinely exceeds 1 at a centrifugal impeller exit without
+    choking. Slice 10 needs choke detection anyway; this comes free from bounding the
+    continuity solve on ``[eps, V_star]`` (see ``_solve_for_meridional_velocity``).
+    """
+
+    def __init__(self, station: str, mdot: float, mdot_choke: float) -> None:
+        self.station = station
+        self.mdot = mdot
+        self.mdot_choke = mdot_choke
+        super().__init__(
+            f"{station} is choked: requested mdot={mdot:.4f} kg/s exceeds the "
+            f"sonic (Mm=1) mass flow {mdot_choke:.4f} kg/s"
+        )
+
+
 @dataclass(frozen=True)
 class InletState:
     """Stage inlet boundary condition: absolute total pressure and temperature."""
@@ -51,25 +70,51 @@ class OperatingPoint:
     stations: StationSeries
 
 
-def _solve_for_velocity(residual, lo: float = 1.0, hi0: float = 40.0, growth: float = 1.6):
-    """Bracket and solve ``residual(V) = 0`` for a velocity, walking outward from ``lo``.
+def _sonic_meridional_velocity(T0_eff: float, k: float, fluid: Air) -> float:
+    """The meridional velocity ``V_star`` where the MERIDIONAL Mach number equals 1.
 
-    Continuity residuals here (mass-flow surplus/deficit vs. a guessed meridional
-    velocity) are negative at V -> 0 (no flow) and positive just past the physical
-    operating point, staying positive up to the choke peak before turning negative
-    again as static temperature collapses. Walking outward and stopping at the first
-    sign change finds that first (subsonic, physically relevant) root without ever
-    reaching into the choke/negative-temperature region beyond it.
+    Valid at any station whose local static temperature can be written
+    ``T(Vm) = T0_eff - k*Vm**2/(2*cp)``: ``k = 1`` at an inlet with no swirl (the
+    absolute velocity is purely meridional, so this is exactly ``T1 = T01 -
+    Cx1**2/(2*cp)``); ``k = 1 + tan(beta2b)**2`` at the impeller exit, because
+    ``Vt2 = U2 + Cm2*tan(beta2b)`` couples the swirl -- and hence T02 and the
+    ``Vt2**2`` term -- back to Cm2, and the linear-in-Cm2 terms cancel exactly,
+    leaving ``T2(Cm2) = T01 + U2**2/(2*cp) - (1+tan(beta2b)**2)*Cm2**2/(2*cp)``, the
+    same shape with ``T0_eff = T01 + U2**2/(2*cp)``.
+
+    Substituting into ``Vm**2 = gamma*R*T(Vm)`` and solving for ``Vm`` (using
+    ``gamma*R = cp*(gamma-1)``) gives the closed form below -- no iteration needed.
     """
-    f_lo = residual(lo)
-    hi = hi0
-    for _ in range(80):
-        f_hi = residual(hi)
-        if f_lo * f_hi < 0.0:
-            return brentq(residual, lo, hi, xtol=1e-10)
-        lo, f_lo = hi, f_hi
-        hi *= growth
-    raise RuntimeError("could not bracket a continuity solution")
+    R = fluid.R
+    gamma = fluid.gamma
+    return math.sqrt(gamma * R * T0_eff / (1.0 + (gamma - 1.0) * k / 2.0))
+
+
+def _solve_for_meridional_velocity(
+    residual, V_star: float, station: str, mdot: float, eps: float = 1e-6
+):
+    """Solve ``residual(Vm) = 0`` for Vm on ``(0, V_star]`` -- the subsonic branch only.
+
+    ``V_star`` is the sonic (Mm=1) meridional velocity (see
+    ``_sonic_meridional_velocity``). The mass-flux residual is monotone increasing on
+    this interval, so it brackets a root IFF ``mdot <= mdot_choke`` -- no outward grid
+    walk, no risk of stepping over both the subsonic and supersonic roots into
+    negative-temperature territory (CLAUDE.md rule 5: bound on the MERIDIONAL Mach,
+    never on ``|V|`` -- at the impeller exit M2 can be ~1.08 while Mm2 is ~0.22, so
+    bounding on |V| would reject perfectly valid, unchoked operating points).
+
+    If ``residual(V_star) < 0``, the station cannot pass the requested mass flow even
+    at Mm=1: raise :class:`Choked` by name instead of walking on into ``T < 0``, where
+    ``(negative)**n`` for non-integer ``n`` returns a complex number.
+    """
+    f_lo = residual(eps)
+    f_hi = residual(V_star)
+    if f_hi < 0.0:
+        raise Choked(station, mdot, mdot_choke=f_hi + mdot)
+    if f_lo >= 0.0:
+        # mdot ~ 0 (or negative): no physical operating point on this branch either.
+        raise Choked(station, mdot, mdot_choke=f_lo + mdot)
+    return brentq(residual, eps, V_star, xtol=1e-10)
 
 
 @dataclass(frozen=True)
@@ -79,8 +124,11 @@ class Stage:
     ``slip`` and ``losses`` are accepted and, in slice 1, must be ``None`` -- the
     seams slices 2-5 fill in (``turbodesign.centrifugal.slip.SlipModel`` /
     ``turbodesign.centrifugal.losses.LossModel``) without changing this API.
-    ``diffuser`` is likewise unused in slice 1 (``op.PR`` is the impeller-only
-    pressure ratio).
+    ``diffuser`` is likewise accepted but must be ``None`` in slice 1: silently
+    ignoring a configured diffuser would return the impeller-only PR with no error and
+    no warning, exactly the ``LossType.Enthalpy`` failure mode (a configured component
+    that contributes nothing -- ``CLAUDE.md``'s "single most important thing to know"
+    table). ``op.PR`` is the impeller-only pressure ratio until slice 3 fills this in.
     """
 
     path: MeridionalPath
@@ -91,6 +139,8 @@ class Stage:
     fluid: Air = Air()
 
     def solve(self, mdot: float, rpm: float, inlet: InletState) -> OperatingPoint:
+        if self.diffuser is not None:
+            raise NotImplementedError("diffusers are not yet implemented (slice 3)")
         if self.slip is not None:
             raise NotImplementedError("slip models are not yet implemented (slice 2)")
         if self.losses is not None:
@@ -98,18 +148,24 @@ class Stage:
 
         fluid = self.fluid
         cp, R = fluid.cp, fluid.R
-        # Isentropic exponent as cp/R, not gamma/(gamma-1): cp, R and gamma are
-        # independently-published constants (CLAUDE.md / Slice 1 spec: 1005, 287, 1.4)
-        # that do not exactly satisfy cp = gamma*R/(gamma-1) (1005 vs 1004.5). The
-        # entropy formula below is s = cp*ln(T/Tref) - R*ln(P/Pref); the isentropic
-        # relation P/Pref = (T/Tref)**n is only *exactly* consistent with it -- i.e.
-        # gives ds = 0 to machine precision, not just approximately -- when n = cp/R.
+        # Isentropic exponent as cp/R, not gamma/(gamma-1). These are equal exactly:
+        # state.Air derives gamma from (cp, R) precisely so cp/R == gamma/(gamma-1) to
+        # machine precision (see Air's docstring). Written as cp/R here only because
+        # that is the form the entropy relation below needs directly -- not because it
+        # differs from gamma/(gamma-1). Do not reintroduce an independently-supplied
+        # gamma; that is exactly what breaks the identity (Air's docstring works the
+        # cp=1005/gamma=1.4/R=287 example that manufactured ds=+0.185 J/(kg K) across a
+        # lossless impeller).
         n = cp / R
         omega = rpm * math.pi / 30.0
         T01, P01 = inlet.T0, inlet.P0
 
         # ---- impeller inlet (the inducer eye; see geometry.MeridionalPath.inducer_eye)
-        le_geom = self.path.inducer_eye()
+        le_geom = (
+            self.path.station_at_x(self.impeller.x_le)
+            if self.impeller.x_le is not None
+            else self.path.inducer_eye()
+        )
         r1h, r1s = le_geom.r_hub, le_geom.r_shroud
         A1 = le_geom.area  # blockage=0.0 by default: no boundary-layer assumption at inlet
         # Streamline-consistent: the whole relative-frame closure is evaluated on ONE
@@ -119,13 +175,21 @@ class Stage:
 
         def le_residual(Cx: float) -> float:
             T1 = T01 - Cx**2 / (2.0 * cp)
+            if T1 <= 0.0:
+                return -mdot  # guard: never let a negative T reach T1**n (complex result)
             P1 = P01 * (T1 / T01) ** n
             rho1 = P1 / (R * T1)
             return rho1 * Cx * A1 - mdot
 
-        Cx1 = _solve_for_velocity(le_residual)
+        V_star1 = _sonic_meridional_velocity(T0_eff=T01, k=1.0, fluid=fluid)
+        Cx1 = _solve_for_meridional_velocity(le_residual, V_star1, "impeller inlet", mdot)
         T1 = T01 - Cx1**2 / (2.0 * cp)
         P1 = P01 * (T1 / T01) ** n
+        assert Cx1 < fluid.speed_of_sound(T1), (
+            "impeller inlet root is not on the subsonic branch (Mm >= 1) -- the "
+            "[eps, V_star] bound should make this unreachable; something upstream "
+            "moved the bracket"
+        )
         Vm1 = Cx1
         Vx1 = Vm1 * math.cos(le_geom.phi)
         Vr1 = Vm1 * math.sin(le_geom.phi)
@@ -167,6 +231,8 @@ class Stage:
             T02 = T01 + w / cp
             W2 = math.hypot(Cm2, Vt2 - U2)
             T2 = T02 - (Cm2**2 + Vt2**2) / (2.0 * cp)
+            if T2 <= 0.0:
+                return -mdot  # guard: never let a negative T reach T2**n (complex result)
             T0R2 = T2 + W2**2 / (2.0 * cp)
             # THE fix: never P0R2_is = P0R1 (valid only if U1 == U2).
             P0R2_is = P0R1 * (T0R2 / T0R1) ** n
@@ -174,12 +240,21 @@ class Stage:
             rho2 = P2 / (R * T2)
             return rho2 * Cm2 * A2 - mdot
 
-        Cm2 = _solve_for_velocity(te_residual)
+        # T2(Cm2) = T0_eff - (1+tan(beta2b)**2)*Cm2**2/(2cp): see
+        # _sonic_meridional_velocity's docstring for the derivation of T0_eff and k.
+        T0_eff2 = T01 + U2**2 / (2.0 * cp)
+        V_star2 = _sonic_meridional_velocity(T0_eff2, 1.0 + tan_b2b**2, fluid)
+        Cm2 = _solve_for_meridional_velocity(te_residual, V_star2, "impeller exit", mdot)
         Vt2 = U2 + Cm2 * tan_b2b
         w = U2 * Vt2
         T02 = T01 + w / cp
         W2 = math.hypot(Cm2, Vt2 - U2)
         T2 = T02 - (Cm2**2 + Vt2**2) / (2.0 * cp)
+        assert Cm2 < fluid.speed_of_sound(T2), (
+            "impeller exit root is not on the subsonic branch (Mm >= 1) -- the "
+            "[eps, V_star] bound should make this unreachable; something upstream "
+            "moved the bracket"
+        )
         T0R2 = T2 + W2**2 / (2.0 * cp)
         P0R2_is = P0R1 * (T0R2 / T0R1) ** n
         P0R2 = P0R2_is  # slice 1: no internal losses to subtract

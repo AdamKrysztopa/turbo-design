@@ -67,15 +67,28 @@ class Station:
 class _Curve:
     """One meridional curve (hub or shroud), parameterised by cumulative arc length.
 
-    ``m[0] = 0``; ``m`` is strictly increasing by construction (it accumulates
-    ``hypot(dx, dr) >= 0`` segment lengths), so it is always safe to interpolate on.
+    ``m[0] = 0``; ``m`` is STRICTLY increasing (every segment ``hypot(dx, dr) > 0``),
+    so it is always safe to interpolate -- and to pass to ``np.gradient(..., self.m)``.
+    A duplicated coordinate (zero-length segment) would make ``m`` merely
+    non-decreasing, and ``np.gradient`` would divide by that zero spacing, producing
+    ``phi = nan`` with nothing louder than a ``RuntimeWarning`` -- a landmine that then
+    propagates into NaN Vx/Vr downstream. Zero-length segments are dropped (the
+    duplicated point is redundant: same (x, r), so no shape information is lost).
     """
 
     def __init__(self, x: npt.NDArray[np.float64], r: npt.NDArray[np.float64]) -> None:
-        self.x = np.asarray(x, dtype=float)
-        self.r = np.asarray(r, dtype=float)
-        if self.x.shape != self.r.shape or self.x.ndim != 1 or self.x.size < 2:
+        x = np.asarray(x, dtype=float)
+        r = np.asarray(r, dtype=float)
+        if x.shape != r.shape or x.ndim != 1 or x.size < 2:
             raise ValueError("hub/shroud curves need matching 1-D x, r arrays of length >= 2")
+        seg = np.hypot(np.diff(x), np.diff(r))
+        keep = np.concatenate(([True], seg > 0.0))
+        self.x = x[keep]
+        self.r = r[keep]
+        if self.x.size < 2:
+            raise ValueError(
+                "curve degenerates to a single point once zero-length segments are dropped"
+            )
         seg = np.hypot(np.diff(self.x), np.diff(self.r))
         self.m = np.concatenate(([0.0], np.cumsum(seg)))
         # phi(m) = atan2(dr/dm, dx/dm) -- never dr/dx, which is singular at phi=pi/2.
@@ -180,8 +193,28 @@ class MeridionalPath:
         xs, rs, phis = self.shroud.point_at_r(r, pick="last")
         return _station_from_points(xh, rh, phih, xs, rs, phis)
 
+    def station_at_x(self, x: float) -> Station:
+        """The cut where hub and shroud both cross axial location ``x`` (first crossing).
+
+        The mirror of :meth:`station_at_radius`: at an axial cut hub and shroud share
+        ``x`` and differ in ``r`` (``CLAUDE.md`` rule 4's counterpart at the inlet).
+        """
+        xh, rh, phih = self.hub.point_at_x(x, pick="first")
+        xs, rs, phis = self.shroud.point_at_x(x, pick="first")
+        return _station_from_points(xh, rh, phih, xs, rs, phis)
+
     def inducer_eye(self) -> Station:
-        """The impeller inlet station: the axial cut at the hub's minimum radius.
+        """The impeller inlet station, INFERRED as the axial cut at the hub's minimum radius.
+
+        This is a MODELLING ASSUMPTION, not a geometric fact: it presumes the blade
+        leading edge sits exactly at the hub's throat, which is benign in slice 1 (the
+        lossless exit state is algebraically independent of the LE station -- PR is
+        unchanged for any LE choice) but becomes LOAD-BEARING from slice 4 on, where
+        the incidence loss and the inducer-shroud relative Mach number key entirely off
+        this station. Callers that know the true LE location should pass
+        ``Impeller(x_le=...)`` (see ``turbodesign.centrifugal.components.Impeller``) and
+        use :meth:`station_at_x` directly; this heuristic is only the documented
+        fallback when no explicit LE is given.
 
         The hub radius contracts from the inlet duct down to the inducer eye and then
         opens back out through the impeller -- a purely geometric feature, the same on

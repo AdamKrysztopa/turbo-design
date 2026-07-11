@@ -4,6 +4,7 @@ Validation tests hit published rig data and are slow; they are opt-in:
     uv run pytest                    # unit + oracle only
     uv run pytest -m validation      # the rig matrix
 """
+
 from pathlib import Path
 
 import pytest

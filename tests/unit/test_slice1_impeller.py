@@ -14,7 +14,7 @@ import math
 
 import pytest
 
-from turbodesign.centrifugal import Air, Impeller, InletState, MeridionalPath, Stage
+from turbodesign.centrifugal import Air, Choked, Impeller, InletState, MeridionalPath, Stage
 
 # NASA HECC, Medic et al. Table 2 (SI)
 R2 = 0.21581  # impeller exit radius, m
@@ -51,11 +51,17 @@ def op(path):
 
 
 def test_isentropic_impeller_recovers_the_rothalpy_consistent_pressure_rise(op):
-    """THE test. turbodesign returns PR ~1.90 here; correct physics gives ~6.73.
+    """THE test. turbodesign returns PR ~1.90 here; correct physics gives ~6.82.
 
     Same work input either way. The difference is entirely the discarded P0R term.
+
+    Target is 6.817, not the previously-quoted 6.726: the earlier number was computed
+    with ``Impeller.blockage=0.05``, a default whose own justification was circular
+    (it cited an exit area, 0.020018 m^2, that already contained the 5% being
+    "back-solved" -- see ``components.Impeller``'s docstring). Slice 1 is pure
+    geometry with no empirical corrections, so ``blockage=0.0`` and PR=6.817.
     """
-    assert op.PR == pytest.approx(6.726, rel=0.02)
+    assert op.PR == pytest.approx(6.817, rel=0.02)
     assert op.PR > 5.0, "if PR is ~1.9, the P0R2,is = P0R1 bug is still present"
 
 
@@ -136,15 +142,123 @@ def test_exit_flow_coefficient_is_physical(op):
 
 
 def test_no_slip_means_the_work_factor_is_too_high(op):
-    """Perfect blade guidance -> psi = 0.865. Physically impossible; NASA measures 0.81.
+    """Perfect blade guidance -> psi = 0.872. Physically impossible; NASA measures 0.81.
 
     Slice 2 adds slip and brings this down. This test pins the BEFORE state so the
-    slip cycle has something to move.
+    slip cycle has something to move. Target is 0.8719, not the previously-quoted
+    0.8645 -- see the PR test above: the old number baked in a circularly-justified
+    ``blockage=0.05``, now removed (``blockage=0.0``).
     """
-    assert op.psi == pytest.approx(0.8645, rel=0.02)
+    assert op.psi == pytest.approx(0.8719, rel=0.02)
 
 
 def test_entropy_does_not_decrease(op):
     """Isentropic here, so it must not RISE either."""
     le, te = op.stations.impeller_le, op.stations.impeller_te
     assert te.s == pytest.approx(le.s, abs=1e-6)
+
+
+# ---------------------------------------------------------------- fix pins (physics review)
+
+
+def _stage(path, **impeller_kwargs):
+    kwargs = dict(n_blades=N_BLADES, backsweep_deg=BETA2B, r_te=R2)
+    kwargs.update(impeller_kwargs)
+    return Stage(
+        path=path,
+        impeller=Impeller(**kwargs),
+        diffuser=None,
+        slip=None,
+        losses=None,
+        fluid=Air(),
+    )
+
+
+def test_continuity_solve_does_not_crash_near_choke(path):
+    """FIX 1: the old outward-walking bracket TypeErrors here.
+
+    At HECC 21789 rpm, mdot=7.40 kg/s the geometric grid walk (lo=1.0, hi=40.0,
+    growth=1.6) steps over BOTH the subsonic and supersonic inlet roots -- they both
+    live inside one grid interval -- and walks on into T1 < 0, where
+    ``(T1/T01)**n`` for non-integer n raises ``TypeError: '<' not supported between
+    'complex' and 'float'``. Bounding the search on [eps, V_star] (the MERIDIONAL
+    sonic velocity) finds the subsonic root directly, with no grid to skip over.
+    """
+    stage = _stage(path)
+    op = stage.solve(mdot=7.40, rpm=21789.0, inlet=InletState(P0=101325.0, T0=288.15))
+    le = op.stations.impeller_le
+    assert le.Vm == pytest.approx(265.34, abs=0.5)
+    a1 = Air().speed_of_sound(le.T)
+    assert le.Vm / a1 < 1.0, "the returned inlet root must be on the subsonic branch"
+
+
+def test_root_is_always_on_the_subsonic_branch(op):
+    """FIX 2: the [eps, V_star] bound makes the supersonic root unreachable.
+
+    Pin it explicitly, at both stations, for the ordinary design point (not just the
+    near-choke case above).
+    """
+    fluid = Air()
+    le, te = op.stations.impeller_le, op.stations.impeller_te
+    assert le.Vm / fluid.speed_of_sound(le.T) < 1.0
+    assert te.Vm / fluid.speed_of_sound(te.T) < 1.0
+
+
+def test_excessive_mass_flow_raises_choked_not_a_crash(path):
+    """FIX 1: a station that cannot pass the requested mdot at Mm=1 raises ``Choked``.
+
+    Not a ``RuntimeError`` (the old dead-code fallback), not a silent NaN/complex --
+    a named, inspectable exception. Slice 10 needs choke detection anyway; this comes
+    free from bounding the continuity solve on the sonic meridional velocity.
+    """
+    stage = _stage(path)
+    with pytest.raises(Choked) as excinfo:
+        stage.solve(mdot=30.0, rpm=21789.0, inlet=InletState(P0=101325.0, T0=288.15))
+    assert excinfo.value.station == "impeller inlet"
+    assert excinfo.value.mdot == 30.0
+    assert excinfo.value.mdot_choke < 30.0
+
+
+def test_blockage_defaults_to_zero(path):
+    """FIX 3: no silent exit-area fudge. Slice 1 is pure geometry.
+
+    Reintroducing a nonzero default here is exactly the free knob the physics review
+    found: blockage 0.00/0.05/0.08 all pass the PR band, so nothing else in this
+    suite would catch it coming back.
+    """
+    assert Impeller(n_blades=N_BLADES, backsweep_deg=BETA2B, r_te=R2).blockage == 0.0
+
+
+def test_configuring_a_diffuser_is_not_silently_ignored(path):
+    """FIX 4: a configured ``diffuser=`` must not vanish with no error and no warning.
+
+    This is the ``LossType.Enthalpy`` failure pattern in embryo (CLAUDE.md's "single
+    most important thing to know" table): a component is wired in, contributes
+    nothing, and the caller has no way to know.
+    """
+    stage = Stage(
+        path=path,
+        impeller=Impeller(n_blades=N_BLADES, backsweep_deg=BETA2B, r_te=R2),
+        diffuser=object(),
+        slip=None,
+        losses=None,
+        fluid=Air(),
+    )
+    with pytest.raises(NotImplementedError):
+        stage.solve(mdot=MDOT, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15))
+
+
+def test_explicit_x_le_overrides_the_inducer_eye_heuristic(path, op):
+    """FIX 6: ``Impeller(x_le=...)`` is a real seam, not a documented-but-unused knob.
+
+    The lossless slice-1 exit state is algebraically independent of the LE station (no
+    losses key off it yet), so PR/psi at an explicit ``x_le`` near the inducer eye must
+    match the ``inducer_eye()``-heuristic result to machine precision. This becomes a
+    load-bearing choice from slice 4 (incidence loss, inducer relative Mach) -- the
+    seam has to exist now even though it is inert today.
+    """
+    default_x = path.inducer_eye().x_hub
+    stage = _stage(path, x_le=default_x - 0.01)
+    op_explicit = stage.solve(mdot=MDOT, rpm=RPM, inlet=InletState(P0=101325.0, T0=288.15))
+    assert op_explicit.PR == pytest.approx(op.PR, rel=1e-9)
+    assert op_explicit.psi == pytest.approx(op.psi, rel=1e-9)

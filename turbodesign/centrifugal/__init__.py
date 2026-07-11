@@ -13,11 +13,12 @@ isentropic impeller only (no slip, no losses, no diffuser).
 
 from .components import Impeller
 from .geometry import MeridionalPath, Station
-from .solver import InletState, OperatingPoint, Stage, StationSeries
+from .solver import Choked, InletState, OperatingPoint, Stage, StationSeries
 from .state import Air, ThermoState
 
 __all__ = [
     "Air",
+    "Choked",
     "Impeller",
     "InletState",
     "MeridionalPath",

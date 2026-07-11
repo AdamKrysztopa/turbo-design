@@ -101,8 +101,7 @@ def hecc_oracle() -> dict:
         dh_skin = 2 * 0.005 * (0.5 * (w1 + w2)) ** 2 * 2.0
         dh_loading = 0.05 * work * 0.25
         dh_clearance = (
-            0.6 * (0.0003 / B2) * abs(vt2)
-            * np.sqrt(abs(4 * np.pi / (B2 * N_BLADES) * (vt2 * cm2)))
+            0.6 * (0.0003 / B2) * abs(vt2) * np.sqrt(abs(4 * np.pi / (B2 * N_BLADES) * (vt2 * cm2)))
         )
         dh_internal = dh_incidence + dh_skin + dh_loading + dh_clearance
 
