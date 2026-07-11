@@ -110,6 +110,14 @@ Easiest and safest first; each commit is a failing-test-then-fix pair where a te
 | 7 | `fix(compressor_math): dispatch LossType.Enthalpy; raise on unhandled loss type` **[D]** | `:200‑213`. Today an Enthalpy loss silently yields `Yp = 0` — a **loss-free rotor, no error, no warning**. ⚠ **Correction (see `01-defect-A-and-D.md` Finding F1 — this claim was wrong and must not go to NASA):** `turbine_math.py:73-74` is *not* a working reference; it is a docstring inside a post-processing function that never calls `row.loss_function`. The real turbine-side Enthalpy dispatch lives in `turbine_spool.py:626-645` / `:1178-1194`, and even that is not a literal template (different currency — efficiency/ΔT₀ vs OTAC's Δh in J/kg, Finding F2). The fix instead reuses `compressor_math.py`'s own Polytropic/Entropy objective idiom (`:333-342`, `:343-352`). No axial example uses an Enthalpy loss ⇒ goldens **bit-identical**. The `raise` converts silence into a crash. |
 | 8 | `fix: <the 5 minors>` | **Only those verified inert against the goldens.** Any minor that moves a number gets bumped to PR 2. |
 
+> ⚠ **Commit 7 (Defect D) ARMS Defect J — see §8.1.** Every `otac.py` model is unreachable today
+> (`LossType.Enthalpy` ⇒ `Yp = 0`), which is the only reason Defect J is not currently producing wrong
+> numbers. D5 wires the *internal* losses to `Yp`, and `ImpellerIncidenceConrad` is an internal loss.
+> **Commit 7 therefore cannot ship without the J fix in the same PR**, or it knowingly converts a dead
+> defect into a live one — the exact "swap one silent zero for another" trap this plan refuses elsewhere.
+> This does **not** break PR 1's inertness claim (no axial example uses an Enthalpy loss, so the goldens
+> stay bit-identical either way); it is a correctness-of-sequencing constraint, not a goldens constraint.
+
 **PR 1's acceptance criterion is mechanical:** commits 5–8 must leave every golden from commits 2–3
 **bit-identical**. If one moves, it does not belong in PR 1.
 
@@ -235,16 +243,121 @@ Checked exhaustively on `main`:
   tripwire is pinned; prefer row `P0`/`T0`/`M`/`Yp`).
 - **OPEN:** decide whether to also report the 13 genuinely-broken examples as a separate issue. Probably
   yes, *after* PR 1 lands — it is free goodwill and costs us nothing.
-- **PLACEHOLDER — a possible new defect class, audit in progress, DO NOT ship against this section
-  until it resolves.** Our own `turbodesign/centrifugal/` module was found to reuse a blade count valid
-  at one station (the impeller exit, splitter-aware) at a different station (the inducer eye, where the
-  splitters do not physically reach) inside a blockage correlation, overstating inlet blockage and
-  manufacturing a spuriously "shockless" design point. A separate audit of upstream `otac.py` is checking
-  whether the same *class* of defect — a blade count computed/valid at one station silently reused at
-  another — exists in the upstream loss models this PR plan already touches (Defect D wiring, §3). That
-  audit was not complete at the time this document was written. **Do not fill in specific claims,
-  file:line citations, or magnitudes here until that audit lands and each claim has been independently
-  checked against `main`, the same way every other citation in these five documents was.** If/when it
-  lands, it should be enumerated with its own letter following I (the non-idempotence defect from
-  `03-defect-H-and-minors.md` §0.2 — note that document never labels it "Defect I"; it should, for
-  consistency with `docs/PHYSICS-RULES.md`'s and `docs/centrifugal/STATUS.md`'s nine-defect (A–I) count).
+- **NAMING:** the non-idempotence defect (`03-defect-H-and-minors.md` §0.2, `flow_math.py:132` write /
+  `compressor_math.py:217` read) is **Defect I** in `docs/PHYSICS-RULES.md` and `docs/centrifugal/STATUS.md`,
+  but `03-` never gives it that letter. Label it, for consistency with the nine-defect (A–I) count.
+
+---
+
+## 8. Defect J — a blade count valid at ONE station, used at ANOTHER (the "Z_le" class)
+
+**Every citation below re-verified against `git show main:turbodesign/loss/compressor/otac.py`.**
+
+### 8.1 Read this before writing a line of the PR — J is LATENT, and **Defect D's fix ARMS it**
+
+> **All of Defect J is DEAD CODE TODAY.** Every model in `otac.py` declares `LossType.Enthalpy`
+> (16 declarations), which the compressor solver does not consume ⇒ `Yp = 0` regardless (that *is*
+> Defect D). **J is not producing a wrong number today. It cannot.**
+>
+> **⚠ But Defect D is in THIS plan, and D5 wires the *internal* losses to `Yp`. `ImpellerIncidenceConrad`
+> is an internal loss. So the D fix is exactly what makes J fire for the first time.** D and J are
+> **coupled**, and the PR must say so out loud. **Consequence for the §1 split: J cannot trail D into a
+> later PR.** Either J lands in the same PR as D, or D's commit knowingly arms a latent defect — which is
+> precisely the "swap one silent zero for another" failure this document already refuses at
+> `03-defect-H-and-minors.md` Step 2.
+
+**It is SPLITTER-invisible, not axial-invisible.** It vanishes only when there are no splitters, or when
+the splitter LE coincides with the main LE. It is **orthogonal to `φ`** — do not file it with E/G, and do
+not describe it as axial-invisible.
+
+**Say "diagnosed and proposed", never "fixed".** Zero lines of `turbodesign/` are changed.
+
+### 8.2 J1 — `ImpellerIncidenceConrad` cannot express "blades present at the LE" ✅ *verified*
+
+Class at `otac.py:398`. Conrad's blockage-corrected optimum-incidence angle, `otac.py:433-437`:
+
+```python
+area = float(np.pi * (r_tip**2 - r_hub**2))
+beta_opt_rad = np.arctan(
+    area
+    / (area - le_thickness * (r_tip - r_hub) * self.number_of_blades / 2.0)
+    * np.tan(np.radians(blade_inlet_angle))
+)
+```
+
+The **radii are correctly at the inlet** (`:421-422`, `_tip(upstream)` / `_hub(upstream)`). But
+`number_of_blades` is a flat constructor arg (`:404`, stored `:413`) with **no way to express "blades
+present at the leading edge"**, no docstring naming the station, and no guard.
+
+**The strongest evidence is structural, and it is in the file itself:** `splitter_le` is a declared
+parameter of **six** classes (`:228`, `:259`, `:460`, `:505`, `:596`, `:633`) — and is **absent from
+`ImpellerIncidenceConrad` (`:398`) entirely.** The class that most needs to know whether the splitters
+reach the eye is the one class that cannot be told. **Verdict: wrong-by-design; not currently triggered**
+(no live caller supplies a splitter-aware count — because there are no live callers at all, §8.1).
+
+### 8.3 J2 — `otac.py` contradicts *itself* on `splitter_le` ✅ *verified — provable from the file alone*
+
+No primary source is needed for this one, which makes it the right one to lead with.
+
+**Family A — DISCOUNTS the blade count.** Byte-identical in four classes:
+
+```python
+mean_blades = self.number_of_blades / 2 + (self.number_of_blades / 2) * (1 - self.splitter_le)
+```
+`:235` (`ImpellerBladeLoadingAungier`), `:473` (`ImpellerLeakageAungier`), `:518`
+(`ImpellerMixingAungier`), `:609` (`ImpellerRecirculationAungier`).
+
+**Family B — uses `number_of_blades` RAW**, multiplied against `r_tip_in` — the **inlet** tip radius —
+while `splitter_le` only toggles a scalar constant `Kbl` (0.75 → 0.6):
+
+```python
+(self.number_of_blades / np.pi) * (1 - r_tip_in / max(r_exit, 1e-6)) + 2 * r_tip_in / max(r_exit, 1e-6)
+```
+- `ImpellerBladeLoadingCoppage` — `Kbl` `:271`, `r_tip_in = _tip(upstream)` `:272`, raw count `:275`.
+- `ImpellerRecirculationOh` — `Kbl` `:662`, `r_tip_in` `:651`, same raw expression `:665`.
+
+**The same `splitter_le` input therefore produces two structurally different corrections depending on
+which class receives it, and the Coppage/Oh family never removes splitter blades from the inlet-anchored
+term at all.** One of the two families is wrong. This is a self-inconsistency a reviewer can confirm with
+`grep`, in one minute, with no centrifugal expertise and no trust in us.
+
+### 8.4 J3 — `ImpellerClearanceJansen` ⚠ PLAUSIBLE, NOT CONFIRMED — do not upgrade it
+
+Class `:283`. Reads `r_tip_in = _tip(upstream)` (`:303`) and `r_hub_in = _hub(upstream)` (`:304`), and
+combines that **inlet** annulus area with an **exit** span `h_exit` (`:300`) against a single flat
+`number_of_blades` (`:308-310`). The class has **no `splitter_le` parameter at all** (consistent with the
+J1 pattern). **Could not verify against Jansen (1967) without the primary source. Ship it as an open
+question to the maintainer, not as a defect claim.**
+
+### 8.5 Magnitude — OUR number, on OUR code. **There is no upstream number to quote.**
+
+**Do not present any of this as a measured upstream error.** No live upstream caller exists (§8.1), so no
+upstream number exists. The only measurement is by analogy, from the same formula in
+`turbodesign/centrifugal/`, and it must be labelled as such:
+
+| On **our** module | `Z_eff = 25.4` (splitter-aware) | `Z_main = 15` (main blades only) |
+|---|---|---|
+| inlet blockage | 21.1 % | **12.3 %** |
+| `beta_opt` | 52.17° | **49.19°** |
+| design incidence | +0.64° | **+3.62°** |
+| incidence loss | 2 J/kg | **61 J/kg** |
+
+It **manufactured a spuriously "shockless" design point** — one that would have been written up as a
+success. That is the reason this is worth a maintainer's attention even while it is dead code.
+
+### 8.6 The transferable lesson — and it is the same one, a fourth time
+
+**The bug was invisible for exactly as long as the term could not fire.** With `t1 = 0`,
+`beta_opt == beta_1b` *identically* — the blade count multiplies a zero, and **nobody can see which count
+it is.** `otac.py` is in precisely that state right now, for a different reason (Enthalpy ⇒ `Yp = 0`).
+
+This is the third or fourth instance in this project of the same failure mode: *a model that returns zero
+is not "conservative", it is **untestable***. It is the argument for the characterization harness (§3),
+stated in the maintainer's own code.
+
+### 8.7 Proposed fix
+
+An explicit **`Z_le` (main blades only)** on the loss state, with `Z` documented as an **exit/passage**
+quantity **never to be used at the inlet** — and a `splitter_le` that means the same thing in every class
+that accepts it. We have implemented this shape in `turbodesign/centrifugal/`; we propose the same shape
+upstream. **Proposed. Not fixed.**

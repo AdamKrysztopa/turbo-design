@@ -237,7 +237,37 @@ coefficient value. D7 remains an open, reported defect.
 
 | Symbol | Value | Status | Primary source | Deviates? | Validated against | Notes / risk |
 |---|---|---|---|---|---|---|
-| Wiesner `σ_B = 1 − √cos β₂b / Z^0.7` `slip.py:120` | exponent 0.7 | VERBATIM | Wiesner (1967), via Zhang 2021 Eq. (9) | No | HECC DP (the default slip model in every validation fixture) | The industry-standard fit to Busemann. |
+| Wiesner `σ_B = 1 − √cos β₂b / Z^0.7` `slip.py:120` | exponent 0.7 | VERBATIM | Wiesner (1967), via Zhang 2021 Eq. (9) | No | HECC DP (the default slip model in every validation fixture) | The industry-standard fit to Busemann. ⚠️ **But see the Z row below — the number you feed it is a free choice.** |
+| **`Z` fed to Wiesner** — **KNOB #6, previously undocumented** | **25.4048** (`Z_eff`) | **UNVERIFIED CHOICE** | **None.** Wiesner (1967) was fitted on impellers with **NO SPLITTERS**. Applying it to a 15 + 15 impeller **requires** choosing a Z, and Wiesner does not tell you which | **A choice was made, silently.** `Z_eff` is a *length-weighted* count whose justification (Aungier / Li 2023) is about **loss** correlations — wetted area, hydraulic diameter — **not about slip** | HECC DP | **Worth 5.5 points of ψ and 7.7 of PR.** See below. `my_scripts/hecc_slip_blade_count.py` |
+
+### ⚠️ Knob #6: the slip model's blade count — and the honest value is the worst one
+
+Unlike the parasitic budget (which **cannot move pressure at all** — rule 6; see §4a), `Z_slip` is
+**Euler work**, so it moves *every* output:
+
+| Z | σ | ψ | stage PR | η | choke | what this Z means |
+|---|---|---|---|---|---|---|
+| 15 | 0.8649 | 0.7624 (−5.9 %) | 4.6347 (**−1.1 %**) | 0.8809 (+3.0 %) | 5.48 (+4.6 %) | main blades only — **wrong at the exit** |
+| **25.4** | 0.9066 | 0.8235 (+1.7 %) | 4.9222 (+5.1 %) | 0.8609 (+0.7 %) | 5.72 (+9.2 %) | `Z_eff` — **in use** |
+| 30 | 0.9168 | 0.8393 (+3.6 %) | 4.9916 (+6.6 %) | 0.8555 (0.0 %) | 5.78 (+10.3 %) | **all blades at the exit — the defensible reading** |
+| — | — | **0.8100** | **4.6847** | **0.8553** | **5.24** | **NASA measured** |
+
+1. **No value of Z reconciles the constraints.** Where PR is nearly right (Z = 15), ψ is 5.9 % low.
+   Where ψ is right (Z ≈ 23.5, interpolated), PR is still ~4 % high. This is a **third independent
+   confirmation that the residual is structural** — and the strongest, because it uses a parameter
+   that genuinely *can* move pressure, closing the escape route the recirculation probe left open.
+
+2. **The physically-correct choice is the worst one.** Slip is set by the blade-to-blade passage
+   **at the exit**, and both blade rows reach the TE — so **Z = 30** is the defensible reading. It
+   makes ψ, PR *and* choke all worse.
+
+> **Same pattern as the Figure-18 backsweep (§1): moving an input toward what the geometry actually
+> says pushes the model FURTHER from the measurement. Twice now.** The model's Euler work is
+> genuinely too high, and slip is not the escape hatch.
+
+`Z_eff = 25.4` is **RETAINED**. Changing it to 30 would mean adopting a value because of what it
+does to the answer — in the *wrong* direction at that. **The point is to report the knob, not to
+turn it.**
 | Wiesner limiting radius ratio: **`8.16`**, **exponent `3`** `slip.py:123,127` | 8.16, 3 | **UNVERIFIED** | **None.** Wiesner (1967) is paywalled (ASME); only the *existence and shape* of the two-branch behaviour is corroborated (ETC2023-167; Qiu 2011 §3.1) | Unknown | **Never exercised** — `r1_over_r2` defaults to `None`, so the correction is skipped in every current test and driver | **Debt D2.** Inert today, load-bearing near the limiting radius ratio. Verify against Wiesner (1967) / Dixon & Hall §7 / Aungier (2000) before relying on it. |
 | Stanitz `0.63` `slip.py:152` | 0.63 | CITED-ONLY (consistent across every secondary source; Stanitz 1952 itself not obtained) | Stanitz (1952) | No | not used in any validation fixture | Validity ≈ −45° ≤ β₂b ≤ +45°. |
 | `BusemannSlip` | delegates to Wiesner's basic form `slip.py:179` | PROXY | Busemann (1928) is published as CHARTS only | — | not used | **Debt D4 (fix-plan's numbering):** cosmetic, but say so — this class is not Busemann. |
