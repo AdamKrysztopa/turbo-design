@@ -308,9 +308,16 @@ class _Cascade:
         Elements", NACA RM E53D01, Eq. 5. VERIFIED.
 
         VALIDITY: Df < 0.6. Above that the cascade SEPARATES, and every published loss
-        correlation built on Df is fitted below it. At Df >= 1 the standard Lieblein
-        wake-thickness correlation contains ln(1 - Df) and is not merely inaccurate but
-        UNDEFINED. See :meth:`loading_loss` for what this class does about that.
+        correlation built on Df is fitted below it. RETRACTED (docs/centrifugal/
+        17-tdd-plan.md slice S0): an earlier version of this docstring claimed that
+        above Df >= 1 "the standard Lieblein wake-thickness correlation contains
+        ln(1 - Df) and is UNDEFINED" -- that specific functional form could NOT be
+        verified against the primary (NACA RM E53D01 is not held in
+        research/papers/) and is now marked **UNVERIFIED**, not asserted. What IS
+        established, independent of that functional form: Lieblein's own data, and
+        every correlation descended from it, stop being fitted near Df ~ 0.6, and no
+        published loss law exists above that range. See :meth:`loading_loss` for what
+        this class does about running there anyway.
         """
         if V_out <= 0.0 or inlet.V <= 0.0:
             raise ValueError("diffusion factor needs positive velocities")
@@ -333,11 +340,16 @@ class _Cascade:
         The coefficient 0.05 is UNCHANGED from Galvas.
 
         ⚠️ RANGE. At the HECC design point this diffuser runs at Df ~ 1.1, i.e. deep into
-        separation and BEYOND THE RANGE OF EVERY PUBLISHED CASCADE CORRELATION (Lieblein's
-        wake-thickness law is undefined at Df >= 1). docs/PHYSICS-RULES.md: "A correlation outside its
-        fitted range is an error, not an extrapolation. Guard and warn." So this warns --
-        loudly -- and reports the number rather than silently extrapolating. It does not
-        pretend to be a validated prediction there.
+        separation and BEYOND THE RANGE OF EVERY PUBLISHED CASCADE CORRELATION. (An
+        earlier version of this docstring additionally claimed "Lieblein's wake-
+        thickness law is undefined at Df >= 1" -- that specific ln(1-Df) functional
+        form is RETRACTED as UNVERIFIED, slice S0: NACA RM E53D01 is not held and the
+        claim could not be checked against the primary. What stands regardless: every
+        descendant correlation stops being fitted near Df ~ 0.6, well short of 1.1, so
+        there is no published loss law here either way.) docs/PHYSICS-RULES.md: "A
+        correlation outside its fitted range is an error, not an extrapolation. Guard
+        and warn." So this warns -- loudly -- and reports the number rather than
+        silently extrapolating. It does not pretend to be a validated prediction there.
 
         The loss is SELF-LIMITING, which is the physically right behaviour: more loss ->
         lower exit density -> higher exit velocity -> lower Df. The solve iterates to a
@@ -351,8 +363,10 @@ class _Cascade:
                 f"manage ~2.0-2.5). The blade-loading loss is being evaluated OUTSIDE the "
                 f"range any published cascade correlation was fitted to"
                 + (
-                    " -- and above Df = 1 Lieblein's own wake-thickness law is UNDEFINED, "
-                    "so there is no published loss law at this condition at all"
+                    " -- and above Df = 1 every descendant of Lieblein's correlation has "
+                    "LONG SINCE stopped being fitted to anything (the fitted range ends "
+                    "near Df ~ 0.6), so there is no published loss law at this condition "
+                    "at all"
                     if Df >= 1.0
                     else ""
                 )

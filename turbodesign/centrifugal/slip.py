@@ -196,14 +196,26 @@ class QiuSlip:
 
         F = 1 - 2*sin(pi/Z)*sin(pi/Z + beta2b)*cos(beta2b)*sin(gamma2) - t2/(s2*cos(beta2b))
 
-    ⚠ UNVERIFIED DISCREPANCY: the body of the paper (Eq. 6) prints ``F`` WITHOUT the
-    leading ``2`` on the first product term; the Appendix prints it WITH the ``2``.
-    CIMdes's implementation uses the ``2`` (research notes S3.6). **This class uses the
-    ``2``** -- the choice that reproduces the paper's own sanity check (``gamma2=90deg,
-    F=1, dbeta/dm=0`` reduces exactly to Stodola, ``sigma = 1 - pi*cos(beta2b)/Z``: at
-    ``F=1`` the two forms only differ by the ``2``, and the Stodola-reduction check in
-    the paper requires the coefficient that makes the *whole bracket* vanish at
-    ``beta2b=0, Z->inf``, which needs the leading ``2``) -- consistent with CIMdes.
+    RESOLVED (debt D3, docs/centrifugal/17-tdd-plan.md slice S0): the body of the paper
+    (Eq. 6) prints ``F`` WITHOUT the leading ``2`` on the first product term; the
+    Appendix prints it WITH the ``2``. This is NOT a coin-flip between two equally
+    valid readings -- the Appendix's own DERIVATION produces the ``2`` step by step:
+
+        OC = R2*[1 - 2*sin(pi/Z2)*sin(pi/Z2 + beta2b)*cos(beta2b)*sin(gamma2)]
+
+    walking through that geometric construction term by term reproduces the ``2``
+    exactly, which means the body's Eq. (6) is a **typo**, not an alternative
+    derivation. **This class uses the ``2``**, and that choice is confirmed by the
+    primary source's OWN derivation -- not merely by matching CIMdes's implementation
+    (research notes S3.6), though it also does that. It additionally reproduces the
+    paper's own sanity check (``gamma2=90deg, F=1, dbeta/dm=0`` reduces exactly to
+    Stodola, ``sigma = 1 - pi*cos(beta2b)/Z``: at ``F=1`` the two forms only differ by
+    the ``2``, and the check requires the coefficient that makes the *whole bracket*
+    vanish at ``beta2b=0, Z->inf``, which needs the leading ``2``).
+
+    Status: **VERBATIM (Appendix)**. Cite: Qiu, Japikse, Zhao & Anderson (2011),
+    "A Unified Slip Factor Model for Axial and Radial Impellers", J. Turbomachinery
+    133(4):041018, Appendix.
 
     ⚠ REDUCED IMPLEMENTATION for this slice. ``sigma()``'s signature (matching
     ``SlipModel``) is ``(beta2b_deg, Z, Cm2_over_U2, omega)`` -- it does not carry
@@ -218,6 +230,13 @@ class QiuSlip:
        ``t2_over_s2`` -- omits the (typically small) thickness-blockage correction to
        the shape factor.
     3. ``dsigma_passage`` is dropped entirely (needs ``d(rho*b)/dm``, not available).
+       HALF-RESOLVED (debt D1, slice S0): this is NOT a defect on top of the model's
+       own reduced scope -- it is **Qiu's own validated practice**. Qiu 2011 S3.3
+       states outright: *"it will always be assumed to be zero in all of our
+       validation studies."* Qiu himself never carries this term either. For HECC the
+       magnitude is negligible regardless (``|dsigma_passage| <= 0.006`` at the design
+       point), but the point is not the size of the number -- it is that dropping it
+       reproduces the primary source's methodology, not a simplification of it.
     4. ``dsigma_turn`` is approximated as ``F*phi2*tan(beta2b)/4`` -- i.e. the blade-
        turning-rate-times-pitch product ``s2*(dbeta/dm)_2/cos(beta2b)`` is replaced by
        ``tan(beta2b)``, treating "total turning experienced" as the exit blade angle
@@ -227,6 +246,16 @@ class QiuSlip:
        (``test_qiu_varies_with_operating_point``) a documented, non-arbitrary shape
        instead of a bare fitted constant. Replace with the real ``dbeta/dm`` the
        moment true blade-camber geometry is available (a later slice).
+
+       ⚠ THIS ONE REMAINS A REAL DEFECT, UNLIKE #3 ABOVE -- and it is WORSE than
+       "unverified": for HECC's S-shaped blade (|beta| has a mid-chord minimum and
+       *rises* toward the TE, NASA Fig. 18) the true signed ``(dbeta/dm)_2`` is
+       **negative** (approx -3.5 rad/m, extracted from Appendix C), while this proxy's
+       ``tan(beta2b)`` term is driven by the (positive-magnitude) backsweep and gives
+       the WRONG SIGN -- it *inverts* how sigma responds to the exit flow coefficient
+       (Qiu S3.2: negative ``dbeta/dm`` should make sigma *increase* with phi2; the
+       proxy makes it fall). Not fixed here -- that is slice S6, which deletes the
+       proxy outright rather than patching its sign.
 
     Sanity check preserved exactly: with ``Cm2_over_U2 = None`` (``phi2 -> 0``,
     ``dsigma_turn -> 0``) and the defaults above, this reduces to

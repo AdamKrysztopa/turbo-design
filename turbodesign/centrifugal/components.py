@@ -120,9 +120,12 @@ class Impeller:
         01-centrifugal-meanline-methodology.md S3.6, S11; docs/centrifugal/
         02-tdd-plan.md).
 
-        Aungier's simplified splitter treatment, as transcribed by Li et al. 2023
-        (*Machines* 11(1), 118), S1, attributed to Aungier [7]
-        (``research/papers/li-2023-machines-loss-models-splitter.pdf``, verified):
+        Aungier's simplified splitter treatment, as transcribed by Yang, Liu & Zhao
+        2023 (*Machines* 11(1), 118), S1, attributed to Aungier [7] (citation
+        corrected, docs/centrifugal/17-tdd-plan.md slice S0 -- the PDF's authors are
+        Yang, Liu & Zhao, not "Li et al."; the file
+        ``research/papers/li-2023-machines-loss-models-splitter.pdf`` keeps its
+        existing filename, only the citation TEXT was wrong, verified):
 
             Z_eff = Z_FB + Z_SB * (L_SB / L_FB)
 

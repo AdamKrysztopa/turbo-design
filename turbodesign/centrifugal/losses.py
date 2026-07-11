@@ -265,14 +265,29 @@ class LossSet:
 
 
 def _camberline_length(state: ImpellerLossState) -> float:
-    """Blade mean camberline length L-tilde (research notes 02 S5.0, the CIMdes/
-    Aungier-lineage empirical closure -- **# UNVERIFIED**, code-only, no primary
-    citation found). Shared by every loss model below that needs a blade-passage
-    length scale (Aungier mixing S7b, Aungier leakage S10a) -- the SAME closure
+    """Blade mean camberline length L-tilde.
+
+    LINEAGE FOUND (debt D4, docs/centrifugal/17-tdd-plan.md slice S0): this closure is
+    the impeller axial-length estimator of **Gambini & Vellini, "Turbomachinery:
+    Fundamentals, Selection and Preliminary Design", Springer (2021), Ch. 6**. The book
+    is PAYWALLED and the equation number is **UNVERIFIED** -- the identification rests
+    on an independent implementation (CIMdes) naming the source, not on having read the
+    primary text. Shared by every loss model below that needs a blade-passage length
+    scale (Aungier mixing S7b, Aungier leakage S10a) -- the SAME closure
     :class:`ImpellerSkinFrictionJansen` computes inline, factored out here rather
     than re-derived a second time. Bit-for-bit identical to that class's internal
     computation; :class:`ImpellerSkinFrictionJansen` itself is left untouched
     (unfactored) so its slice-3/4 test coverage never has to re-prove this refactor.
+
+    ⚠️ THE CODE'S TRANSCRIPTION OF THIS SOURCE IS WRONG -- flagged here, NOT fixed here
+    (the fix is slice S1; this docstring update is deliberately output-invariant). The
+    source's third term uses the GLOBAL flow coefficient
+    ``1.58*(dt**2 - dh**2)*(C1m/U2)`` (HECC: **0.0608**); the code below instead computes
+    ``phi = Vm1/U1`` = **0.759** -- **12.5x too large**, in the dominant term of ``L_z``.
+    That makes ``L_z = 0.580 m``, where NASA's own geometry gives a true axial extent of
+    **0.162 m** -- i.e. the code currently believes this impeller is LONGER than it is
+    WIDE (``D2 = 0.432 m``). See ``data/coefficients.md`` S2b/D4 for the full
+    length/loss/PR table this bug masks.
     """
     r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
     beta2b = math.radians(abs(state.backsweep_deg))
@@ -496,7 +511,9 @@ class ImpellerClearanceJansen:
     selection, and the default recommendation independent of Oh (research notes 02
     S6a; Zhang et al. 2021 Eq. (37), verified; confirmed independently by CIMdes
     ``loss.py::ClearanceLoss``, ``radcomp/impeller.py:98`` (credited "Jansen, Brasz"),
-    and Li 2023 *Machines* Eq. (8) -- four independent confirmations). INTERNAL: flow
+    and Yang, Liu & Zhao 2023 *Machines* 11(1):118 Eq. (8) (citation corrected, slice S0
+    -- previously misattributed as "Li 2023"; same paper as the Z_eff formula below) --
+    four independent confirmations). INTERNAL: flow
     leaking over the unshrouded blade tip from pressure to suction side.
 
         Δh_cl = 0.6 * (eps/b2) * |Cu2| * sqrt[
