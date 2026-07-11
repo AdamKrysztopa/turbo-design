@@ -180,9 +180,24 @@ Then, one cycle each:
 2. **In-situ check: HECC's MEASURED work factor ψ = 0.81.** ψ is a direct consequence of slip,
    so it validates slip in place, on a real machine, with data we actually have.
 
-⛔ **STOP-GATE:** published-σ unit tests green, AND HECC ψ lands in **0.79–0.83** once slip +
-parasitic are on. Slip has no fallback — if it is wrong, every loss coefficient downstream will
-silently compensate, and the model will look calibrated while being wrong.
+⛔ **STOP-GATE (Slice 2):** the published-σ unit tests must be green.
+
+⚠️ **The ψ = 0.79–0.83 gate belongs to SLICE 4, not here.** Slip alone gives the *Euler* work,
+which lands at **ψ ≈ 0.738**. NASA measures 0.81. The residual ~0.07 is **parasitic work** (disc
+friction, recirculation) and does not exist until Slice 4. **Do not tune σ to close it** — that
+buries the parasitic term inside the slip factor and makes the two inseparable forever.
+
+⚠️ **`Z_eff` is the next `blockage`.** HECC and CC3 are both 15 main + 15 splitter, and Z_eff is
+a free knob that can absorb anything:
+
+| Z_eff | σ | ψ_euler | +parasitic ≈ |
+|---|---|---|---|
+| 15 (main only) | 0.866 | 0.738 | 0.79 |
+| 22.5 (length-weighted) | 0.899 | 0.771 | **0.81** ← hits the measured value exactly |
+| 30 (main+splitter) | 0.918 | 0.790 | 0.83 |
+
+All three sound defensible and the middle one lands dead on NASA's measured ψ. **Z_eff must come
+from a CITED model, never from whichever value makes ψ land.**
 
 **Proves:** defect C.
 

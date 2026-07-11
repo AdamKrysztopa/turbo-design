@@ -70,6 +70,34 @@ class OperatingPoint:
     stations: StationSeries
 
 
+def _sonic_root(C0: float, C1: float, C2: float, fluid: Air) -> float:
+    """Positive root of ``Cm**2 = gamma*R*(C0 + C1*Cm - C2*Cm**2)`` -- the meridional
+    velocity where the MERIDIONAL Mach number equals 1, for a local static temperature
+    ``T(Cm) = C0 + C1*Cm - C2*Cm**2``.
+
+    This generalises :func:`_sonic_meridional_velocity` to a T(Cm) that has a LINEAR
+    term as well as the quadratic one. That linear term is exactly zero in slice 1 (no
+    slip: ``Vt2 = U2 + Cm2*tan(beta2b)``, and the linear-in-Cm2 pieces cancel -- see
+    that function's docstring), which is why slice 1 never needed this. Slip breaks
+    the cancellation: ``Vt2 = sigma*U2 + Cm2*tan(beta2b)`` with ``sigma < 1`` decouples
+    the constant offset from ``U2``, so ``T2(Cm2)`` picks up a genuine linear term (see
+    the derivation in ``Stage.solve``'s impeller-exit block). Substituting
+    ``Cm**2 = gamma*R*T(Cm)`` gives a quadratic in ``Cm``, solved directly below --
+    still closed-form, no iteration.
+
+    Reduces exactly to ``_sonic_meridional_velocity(T0_eff, k, fluid)`` when ``C1 = 0``
+    (verified: with ``a = 1 + gamma*R*C2``, ``b = 0``, the positive root is
+    ``sqrt(gamma*R*C0/a)``, which is ``_sonic_meridional_velocity``'s formula with
+    ``T0_eff = C0`` and ``(gamma-1)*k/2 = gamma*R*C2``).
+    """
+    gR = fluid.gamma * fluid.R
+    a = 1.0 + gR * C2
+    b = -gR * C1
+    c = -gR * C0
+    disc = b * b - 4.0 * a * c
+    return (-b + math.sqrt(disc)) / (2.0 * a)
+
+
 def _sonic_meridional_velocity(T0_eff: float, k: float, fluid: Air) -> float:
     """The meridional velocity ``V_star`` where the MERIDIONAL Mach number equals 1.
 
@@ -121,12 +149,13 @@ def _solve_for_meridional_velocity(
 class Stage:
     """A centrifugal compressor stage: geometry + components + fluid.
 
-    ``slip`` and ``losses`` are accepted and, in slice 1, must be ``None`` -- the
-    seams slices 2-5 fill in (``turbodesign.centrifugal.slip.SlipModel`` /
-    ``turbodesign.centrifugal.losses.LossModel``) without changing this API.
-    ``diffuser`` is likewise accepted but must be ``None`` in slice 1: silently
-    ignoring a configured diffuser would return the impeller-only PR with no error and
-    no warning, exactly the ``LossType.Enthalpy`` failure mode (a configured component
+    ``slip`` accepts any ``turbodesign.centrifugal.slip.SlipModel`` (``None`` means
+    perfect blade guidance, slice 1's assumption). ``losses`` is accepted and must
+    still be ``None`` -- that seam lands in slice 4
+    (``turbodesign.centrifugal.losses.LossModel``) without changing this API.
+    ``diffuser`` is likewise accepted but must be ``None`` here: silently ignoring a
+    configured diffuser would return the impeller-only PR with no error and no
+    warning, exactly the ``LossType.Enthalpy`` failure mode (a configured component
     that contributes nothing -- ``CLAUDE.md``'s "single most important thing to know"
     table). ``op.PR`` is the impeller-only pressure ratio until slice 3 fills this in.
     """
@@ -141,8 +170,6 @@ class Stage:
     def solve(self, mdot: float, rpm: float, inlet: InletState) -> OperatingPoint:
         if self.diffuser is not None:
             raise NotImplementedError("diffusers are not yet implemented (slice 3)")
-        if self.slip is not None:
-            raise NotImplementedError("slip models are not yet implemented (slice 2)")
         if self.losses is not None:
             raise NotImplementedError("loss models are not yet implemented (slice 4)")
 
@@ -224,9 +251,26 @@ class Stage:
         A2 = te_geom.area
         U2 = omega * self.impeller.r_te
         tan_b2b = math.tan(math.radians(self.impeller.backsweep_deg))
+        Z_eff = self.impeller.Z_eff
+
+        def _vt2(Cm2: float) -> float:
+            """Vt2 = sigma*U2 + Cm2*tan(beta2b) (CLAUDE.md rule 7): a velocity
+            deficit, never an additive angle. ``sigma = 1`` (perfect blade guidance)
+            when no slip model is configured -- slice 1's assumption, preserved
+            exactly as the ``self.slip is None`` branch.
+            """
+            if self.slip is None:
+                return U2 + Cm2 * tan_b2b
+            sigma = self.slip.sigma(
+                beta2b_deg=self.impeller.backsweep_deg,
+                Z=Z_eff,
+                Cm2_over_U2=Cm2 / U2,
+                omega=omega,
+            )
+            return sigma * U2 + Cm2 * tan_b2b
 
         def te_residual(Cm2: float) -> float:
-            Vt2 = U2 + Cm2 * tan_b2b  # no slip in slice 1: perfect blade guidance
+            Vt2 = _vt2(Cm2)
             w = U2 * Vt2  # Euler work, no inlet swirl
             T02 = T01 + w / cp
             W2 = math.hypot(Cm2, Vt2 - U2)
@@ -236,16 +280,36 @@ class Stage:
             T0R2 = T2 + W2**2 / (2.0 * cp)
             # THE fix: never P0R2_is = P0R1 (valid only if U1 == U2).
             P0R2_is = P0R1 * (T0R2 / T0R1) ** n
-            P2 = P0R2_is * (T2 / T0R2) ** n  # no losses in slice 1
+            P2 = P0R2_is * (T2 / T0R2) ** n  # no losses in slice 1/2
             rho2 = P2 / (R * T2)
             return rho2 * Cm2 * A2 - mdot
 
-        # T2(Cm2) = T0_eff - (1+tan(beta2b)**2)*Cm2**2/(2cp): see
-        # _sonic_meridional_velocity's docstring for the derivation of T0_eff and k.
-        T0_eff2 = T01 + U2**2 / (2.0 * cp)
-        V_star2 = _sonic_meridional_velocity(T0_eff2, 1.0 + tan_b2b**2, fluid)
+        if self.slip is None:
+            # T2(Cm2) = T0_eff - (1+tan(beta2b)**2)*Cm2**2/(2cp): see
+            # _sonic_meridional_velocity's docstring for the derivation of T0_eff and k.
+            T0_eff2 = T01 + U2**2 / (2.0 * cp)
+            V_star2 = _sonic_meridional_velocity(T0_eff2, 1.0 + tan_b2b**2, fluid)
+        else:
+            # Slip decouples the tangential-velocity offset from U2 (sigma < 1), so the
+            # linear-in-Cm2 terms that cancelled exactly above no longer do: T2(Cm2)
+            # becomes a genuine quadratic C0 + C1*Cm2 - C2*Cm2**2 (see _sonic_root's
+            # docstring for the derivation). sigma is evaluated once here at a
+            # reference operating point purely to get a search BRACKET -- exact for
+            # the geometry-only models (Wiesner/Stanitz/Busemann, whose sigma does not
+            # depend on Cm2_over_U2 at all) and an adequate approximation for Qiu's
+            # flow-dependent sigma, because te_residual/_vt2 re-evaluate sigma at the
+            # true trial Cm2 on every call -- the bracket only needs to contain the
+            # root, not equal it.
+            sigma_ref = self.slip.sigma(
+                beta2b_deg=self.impeller.backsweep_deg, Z=Z_eff, Cm2_over_U2=None, omega=omega
+            )
+            a = sigma_ref * U2
+            C0 = T01 + U2 * a / cp - a**2 / (2.0 * cp)
+            C1 = tan_b2b * (U2 - a) / cp
+            C2 = (1.0 + tan_b2b**2) / (2.0 * cp)
+            V_star2 = _sonic_root(C0, C1, C2, fluid)
         Cm2 = _solve_for_meridional_velocity(te_residual, V_star2, "impeller exit", mdot)
-        Vt2 = U2 + Cm2 * tan_b2b
+        Vt2 = _vt2(Cm2)
         w = U2 * Vt2
         T02 = T01 + w / cp
         W2 = math.hypot(Cm2, Vt2 - U2)
