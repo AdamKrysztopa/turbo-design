@@ -414,9 +414,12 @@ def _camberline_length(state: ImpellerLossState) -> float:
 
     docs/centrifugal/17-tdd-plan.md slice S1: **prefer measured geometry, fall back to
     the corrected closure.** ``state.L_blade`` (``Impeller.l_blade_m``) is NASA
-    Appendix C's own along-blade length for HECC (~0.2925 m,
-    ``my_scripts/extract_hecc_blade_angles.py``, ``data/coefficients.md``) -- used
-    directly, with no closure involved, whenever the caller supplies it.
+    Appendix C's own along-blade length for HECC -- the MEASURED 3-D camberline arc,
+    0.237875 m (``my_scripts/extract_hecc_blade_angles.py``, ``data/coefficients.md``;
+    NOT the REJECTED LE-angle projection, 0.292394 m -- see
+    :class:`~turbodesign.centrifugal.components.Impeller`'s ``l_blade_m`` docstring
+    for why) -- used directly, with no closure involved, whenever the caller supplies
+    it.
 
     Absent that, falls back to the closure (:func:`_axial_length_Lz`,
     :func:`_global_flow_coefficient`), marked **# UNVERIFIED** (equation number
@@ -528,9 +531,11 @@ class ImpellerSkinFrictionJansen:
     approximation on top of the model's own assumptions, the SAME one.
 
     ``L̃`` (blade through-blade / camberline length) is :func:`_camberline_length`:
-    NASA's own measured geometry when supplied (``Impeller.l_blade_m``, ~0.2925 m for
-    HECC), falling back to the corrected Gambini & Vellini closure (``# UNVERIFIED``
-    equation number) otherwise -- docs/centrifugal/17-tdd-plan.md slice S1.
+    NASA's own measured geometry when supplied (``Impeller.l_blade_m``, the MEASURED
+    3-D camberline arc, 0.237875 m for HECC -- NOT the REJECTED LE-angle projection,
+    0.292394 m), falling back to the corrected Gambini & Vellini closure
+    (``# UNVERIFIED`` equation number) otherwise -- docs/centrifugal/17-tdd-plan.md
+    slice S1.
 
     **Unified, slice S1.** This class used to carry its OWN inline copy of the
     camberline-length closure, "left unfactored so its slice-3/4 test coverage never
@@ -943,9 +948,16 @@ def throat_relative_velocity(state: ImpellerLossState) -> float:
     bound the search on the local Mach number, never hand-roll a Newton step that can
     jump to the supersonic root).
 
-    Verified at the HECC design point: Wth = 217.4 m/s (independent solve,
-    docs/centrifugal/17-tdd-plan.md slice S3), against W1xi = 216.4 m/s -- the throat
-    is matched to 0.3%.
+    **RETRACTED, slice S3 (docs/centrifugal/15-experiments-prereg.md E2).** The plan
+    pre-registered Wth = 217.4 +- 2 m/s against W1xi = 216.4 m/s -- "the throat is
+    matched to 0.3%." The honest closure, using ``state.U1`` (the RMS-radius blade
+    speed this module has used for "W1xi" since slice S1, not the arithmetic mean the
+    pre-registered figure turns out to reconstruct from), gives Wth = 202.3 m/s
+    against W1xi = 230.06 m/s at the HECC design point -- the throat is 7.9% LARGER
+    than the LE relative-flow area, NOT matched (verified twice: this module's own
+    bisection and an independently-coded ``brentq`` solve of the same system agree to
+    1e-6; see ``tests/unit/test_inducer_throat.py``, which the shipped docstring used
+    to contradict).
 
     FALLBACK: when ``state.A_th`` is ``None``, returns ``W1xi`` -- mirroring
     :class:`ImpellerChokeAungier`'s documented A_th-less fallback, so a caller that
@@ -1054,15 +1066,27 @@ class ImpellerEntranceDiffusionAungier:
     project keeps finding. A term that cannot fire cannot be caught being wrong.
 
     ``Wth`` now comes from :func:`throat_relative_velocity` -- Meroni et al. (2018)
-    Eqs. (3)-(5), needing only ``A_th``. **The design point is UNCHANGED.** HECC's
-    inducer throat is MATCHED to its design-point relative flow: the LE relative-flow
-    area ``A1*cos(beta1) = 0.02058 m2`` vs the measured throat ``A_th = 0.020525 m2``
-    -- a 0.3% difference. Solved: Wth = 217.4 m/s vs W1xi = 216.4 m/s ⇒
-    ``0.4*(216.4-217.4)^2 = 0.4 J/kg``, minus ``Δh_inc`` (61 J/kg) ⇒ clamped to zero.
-    NOT zero because of a stand-in any more -- zero because there is genuinely no
-    LE->throat diffusion to lose at this operating point. It is an OFF-DESIGN loss:
-    ~150 J/kg at 90% flow, ~460 at 80%, ~815 at 70% (Kosuge's stall branch active
-    there -- ``W1s/Wth > 1.75`` -- see :func:`kosuge_stall_ratio`).
+    Eqs. (3)-(5), needing only ``A_th``.
+
+    **PRE-REGISTERED NULL, REFUTED (docs/centrifugal/15-experiments-prereg.md E2).**
+    The plan predicted the design point would be UNCHANGED: HECC's inducer throat
+    "matched" to its design-point relative flow to 0.3%, so
+    ``0.4*(216.4-217.4)^2 = 0.4 J/kg``, minus ``Δh_inc`` (61 J/kg), clamped to zero.
+    That prediction used a mean-radius ``U1`` this module has never used for "W1xi";
+    with the RMS-radius ``state.U1`` every OTHER class in this module already reads
+    (:class:`ImpellerIncidenceConrad`, :class:`ImpellerMixingAungier`,
+    :class:`ImpellerChokeAungier`), the throat (``A_th = 0.020525 m2``) is genuinely
+    7.9% LARGER than the LE relative-flow area (``A1*cos(beta1) = 0.01903 m2``), so
+    the passage widens, not narrows, LE->throat: Wth = 202.3 m/s vs W1xi = 230.06
+    m/s, and this loss fires **248.3 J/kg AT THE DESIGN POINT** -- comfortably over
+    the plan's own 200 J/kg refutation threshold, not a null. It is NOT phantom any
+    more, and it does not clamp to zero at design. It also fires OFF-DESIGN, growing
+    monotonically as flow falls: 665.7 J/kg at 90% flow, 1155.2 at 80%, 1708.9 at 70%
+    (Kosuge's stall branch active there -- ``W1s/Wth > 1.75`` -- see
+    :func:`kosuge_stall_ratio`). See ``tests/unit/test_inducer_throat.py`` for the
+    full accounting (including how the pre-registered figure reconstructs almost
+    exactly under the mean-radius convention) -- the shipped docstring used to
+    contradict that same test suite.
 
     **THE SIGN GUARD, added this slice, `# UNVERIFIED`.** Zhang Eq. (22) as printed is
     unguarded on sign and therefore fires on ACCELERATION too (``Wth > W1xi``, i.e.

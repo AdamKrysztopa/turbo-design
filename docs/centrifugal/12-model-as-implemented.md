@@ -281,12 +281,17 @@ The solve **iterates to a consistent state** (200 iterations, 0.5 under-relaxati
 loss depends on the exit velocity, which depends on the exit density, which depends on the loss.
 The loss is self-limiting — more loss ⇒ lower ρ ⇒ higher V_out ⇒ lower D_f.
 
-> **⚠️ THE HECC VANED DIFFUSER RUNS AT D_f ≈ 1.07.** Lieblein's validity limit is 0.6. **Above
-> D_f = 1 his own wake-thickness law contains `ln(1 − D_f)` and is UNDEFINED** — there is no
-> published loss law at this condition at all. The code warns loudly on the *converged* D_f and
-> reports the number rather than silently extrapolating. **This is a Phase 2 candidate, and it sits
-> directly on the live question: it is an INTERNAL loss, in the component between the impeller and
-> the measured stage exit.**
+> **⚠️ THE HECC VANED DIFFUSER RUNS AT D_f ≈ 1.14.** Lieblein's validity limit is 0.6 — well
+> exceeded. **RETRACTED (slice S0, docs/centrifugal/17-tdd-plan.md): an earlier version of this**
+> **line additionally claimed that above D_f = 1 "his own wake-thickness law contains
+> `ln(1 − D_f)` and is UNDEFINED"** — that specific functional form could not be verified against
+> the primary (NACA RM E53D01 is not held in `research/papers/`) and is now marked **UNVERIFIED**,
+> not asserted. What stands regardless: Lieblein's own data, and every correlation descended from
+> it, stop being fitted near D_f ~ 0.6 — well short of 1.14 — so there is no published loss law at
+> this condition either way. The code warns loudly on the *converged* D_f and reports the number
+> rather than silently extrapolating. **This is a Phase 2 candidate, and it sits directly on the
+> live question: it is an INTERNAL loss, in the component between the impeller and the measured
+> stage exit.**
 
 The diffuser also carries the **choke** that sets the machine's capacity — `throat_area = 0.005983`
 m² over **20** passages (the splitters do *not* block it; verified geometrically).
@@ -394,8 +399,9 @@ five concrete places to look, ranked:
    the backsweep term. *Excess Euler work.* Needs a source.
 3. **`Z_eff` inside `_diffusion_factor`** (§7.1) — a splitter-aware count in a term reaching back to
    the inducer shroud. Drives the largest internal loss *and* 91 % of the parasitic budget. *Untested.*
-4. **The vaned diffuser at D_f = 1.07** (§6) — beyond every published correlation; Lieblein is
-   UNDEFINED there. *Missing internal loss, downstream.*
+4. **The vaned diffuser at D_f ≈ 1.14** (§6) — beyond every published correlation (fitted range
+   ends near D_f ~ 0.6); the specific "Lieblein is UNDEFINED there" claim is RETRACTED as
+   UNVERIFIED (§6, slice S0). *Missing internal loss, downstream.*
 5. **Qiu's `Δσ_turn` proxy** (§4, debt D1) — the term carrying the flow-dependence Qiu was chosen
    for is not Qiu's. The meridional derivative `dβ/dm` is now derivable from the blade coordinates.
 

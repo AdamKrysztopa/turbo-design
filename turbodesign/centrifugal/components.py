@@ -79,28 +79,40 @@ class Impeller:
     # passage-length quantities, not meridional-only ones
     # (turbodesign.centrifugal.losses._camberline_length).
     #
-    # DERIVED for HECC: l_main_m / mean(cos(beta1b_deg)), span-averaged over the 11
-    # main-blade sections in data/hecc/blade_angles.csv (extracted by
-    # my_scripts/extract_hecc_blade_angles.py from NASA Appendix C, Tables C.3-C.13) =
-    # 0.209875 / 0.717782 = 0.292394 m. Re-derivable: `uv run python -c "import csv,
-    # math; rows=list(csv.DictReader(open('data/hecc/blade_angles.csv'))); print(0.209875
-    # / (sum(math.cos(math.radians(float(r['beta1b_deg']))) for r in rows)/len(rows)))"`.
+    # ADOPTED for HECC: the MEASURED 3-D camberline arc length, ds = sqrt(dm^2 +
+    # (r*dtheta)^2), integrated along each of NASA Appendix C's 11 main-blade sections
+    # (Tables C.3-C.13, data/hecc/blade_angles.csv) and span-averaged
+    # (my_scripts/extract_hecc_blade_angles.py's blade_length_estimates) = 0.237875 m.
+    # It needs NO blade angle at all -- it is the geometry, directly. This is the
+    # value my_scripts/hecc_stage.py's IMPELLER dict actually ships
+    # (l_blade_m=0.237875), and it is guarded by
+    # tests/unit/test_camberline_length.py::
+    # test_blade_length_is_the_measured_arc_not_the_LE_angle_projection.
     #
-    # Cross-checked, NOT adopted: direct numerical integration of the true 3-D camberline
-    # arc length (ds = sqrt(dm^2 + (r*dtheta)^2) along the camber, same source data,
-    # span-averaged over the same 11 sections) gives 0.2379 m instead -- about 19% lower.
-    # The span-average-of-LE-cosine method above is used because it reproduces the
-    # value this project's prior research sessions already validated the S1 prediction
-    # against (0.2925 m, data/coefficients.md); the ~19% gap between the two independently
-    # DERIVED estimates is reported, not resolved, in data/coefficients.md. Both are
-    # geometric derivations from the same NASA table -- neither is fitted.
+    # REJECTED: l_main_m / mean(cos(beta1b_deg)), span-averaged over the same 11
+    # sections = 0.209875 / 0.717782 = 0.292394 m. This divides the WHOLE blade's
+    # meridional length by the cosine of the INDUCER LEADING-EDGE blade angle (45.46
+    # deg) -- A ONE-STATION QUANTITY (beta1b_deg is measured only at the LE) APPLIED
+    # TO THE WHOLE BLADE, exactly the cross-station-proxy error this project keeps
+    # finding elsewhere (Z_le, A_th, Lm -- docs/PHYSICS-RULES.md). HECC's blade is
+    # S-shaped (NASA Fig 18: a mid-chord beta minimum near 14-20 deg, where
+    # cos(beta) ~ 0.95, not the LE's ~0.70), so this proxy inflates the length by
+    # ~23% relative to the measured arc, and the skin-friction/mixing losses with it.
     #
-    # IDENTIFICATION, marked honestly: Gambini & Vellini's L_tilde closure (which this
-    # field replaces for HECC) has the STRUCTURE "meridional envelope / mean cos(beta)"
-    # -- i.e. it IS an along-blade length by construction -- and Jansen's own friction
-    # form (Δh_sf = 2*Cf*(L/d_h)*W_bar^2) is a wetted-passage-length model. But Jansen
-    # (1967) itself is not held as a primary source, so the identification "L_blade is
-    # the length Jansen's Cf acts over" is an INFERENCE from the closure's structure, not
+    # This projection was very nearly adopted anyway, for exactly the wrong reason:
+    # it happens to agree with a rough L_m/<cos beta> figure this project's own prior
+    # research sessions had already used to validate the S1 prediction against
+    # (~0.2925 m). THAT IS NOT VALIDATION. Agreeing with your own prior estimate is
+    # not an independent check -- it is confirmation bias wearing a docstring. The
+    # measured arc (0.237875 m) is adopted because it is geometry, derived once,
+    # directly, from NASA's own coordinates; the LE-angle projection (0.292394 m) is
+    # rejected because it is a derivation whose real selling point was that it
+    # matched a number this project already believed, which is the
+    # derivation-fitted-to-prediction anti-pattern, not a property of the geometry.
+    #
+    # IDENTIFICATION, marked honestly: Jansen (1967) itself is not held as a primary
+    # source, so "L_blade is the wetted-passage length Jansen's Cf acts over" is an
+    # INFERENCE from his friction form's structure (Δh_sf = 2*Cf*(L/d_h)*W_bar^2), not
     # a citation to Jansen's own definition. # UNVERIFIED against Jansen (1967) primary.
     l_blade_m: Optional[float] = None
     # Main-blade LE radius, m -- used ONLY by the Z_eff radial-extent fallback, so that a
