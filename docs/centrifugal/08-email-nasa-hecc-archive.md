@@ -1,14 +1,43 @@
 # Email draft — HECC Data Archive request
 
-**To:** herbert.harrison@nasa.gov
-**Cc:** paht.juangphanich@nasa.gov *(recommended — see notes)*
-**Subject:** HECC Data Archive access — validating an open-source 1D meanline centrifugal code
+> ## ⚠️ ADDRESSES — read before sending
+>
+> **I originally put `paht.juangphanich@nasa.gov` here. That address is INVENTED.** It appears
+> **zero times** in 218 upstream commits. I pattern-guessed it. Do not use it.
+>
+> **Verified from his own commit history:**
+>
+> | Address | Commits | Most recent |
+> |---|---|---|
+> | `paht.juangphanich@gmail.com` | **217** | **Feb 2026** |
+> | `PahtNASA@nasa.gov` | 1 | — |
+>
+> **`herbert.harrison@nasa.gov` is documented** — printed verbatim three times in
+> NASA/TM-20240003692/REV1. But the TM is 19 months old, **and the data host it references is
+> dead**: the archive URL in the TM (`storage.googleapis.com/heccdata/…`) returns **404
+> NoSuchBucket** (verified). The bucket NTRS now points at (`hecc-data`, hyphenated) returns
+> **403 AccessDenied**. So the bucket was renamed and its public-read access was lost in the move.
+>
+> **That reframes the whole ask.** This is not *"please send me your data archive."* It is
+> *"a published NASA TM points at a dead link — one object needs re-sharing."* That is a favour
+> to them, not a request from them. **Lead with it.**
+>
+> **If Harrison's mailbox is gone, do NOT guess a replacement.** Non-guessing routes: Paht
+> (verified addresses above), the GRC co-authors (Welch, Braunscheidel), the NASA STI/NTRS help
+> desk (this is a *records* problem — a published report with a broken link), or a public issue on
+> `github.com/nasa/turbo-design`, which reaches Paht directly and creates a visible record.
+
+**To:** herbert.harrison@nasa.gov *(documented in the TM; may be stale — see above)*
+**Cc:** PahtNASA@nasa.gov, paht.juangphanich@gmail.com *(both verified from his commits)*
+**Subject:** Broken link in NASA/TM-20240003692 (HECC Data Archive) — and a defect in turbo-design's compressor path
 
 ---
 
 Dear Mr. Harrison,
 
-I am writing to request access to the HECC Data Archive described in NASA/TM-20240003692/REV1. The archive URL given in the TM (`storage.googleapis.com/hecc-data/NASA-HECC-Data-Archive.zip`) returns HTTP 403 to anonymous requests, and the storage bucket denies anonymous listing, so I am following the TM's instruction to contact you directly.
+**The download link published in NASA/TM-20240003692/REV1 for the HECC Data Archive is broken.** The URL given in the TM (`storage.googleapis.com/heccdata/…`) returns `NoSuchBucket` — that bucket no longer exists. The bucket the current NTRS record points to (`hecc-data`, hyphenated) does exist but returns `403 AccessDenied` to anonymous requests. It looks as though the archive was renamed at some point and its public-read access did not survive the move.
+
+I am flagging this because the archive is genuinely useful and, as published, it is currently unreachable. I would also like to request access to two items from it, if that is possible.
 
 **Who I am.** I am a PhD physicist and a former GE Aerospace engineer, where I led heat-transfer and secondary-flow design on the GE Catalyst, ATP and CF6 programs. I now work on physics-based modelling and industrial AI (mechai.pl).
 
