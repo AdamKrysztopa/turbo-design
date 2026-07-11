@@ -222,3 +222,51 @@ DECOMPOSITION of the 5.289 -> 4.685 gap:
 The prediction above said stage PR would land in **4.8–5.1**. It came in at **5.289** —
 outside the band. The diffusion losses are even weaker than assumed. Without the
 prediction on record, 5.289 would have been rationalised as "close enough, moving on".
+
+---
+
+# THE THREE-CONSTRAINT TEST — the model is over-constrained, and it fails
+
+With the blade-loading loss in (published coefficient, untuned), all three of NASA's
+published quantities are checkable at once for the first time. They **disagree**:
+
+| backsweep | ψ | err | stage PR | err | η_poly | err |
+|---|---|---|---|---|---|---|
+| −30.00 | 0.8611 | +6.3% | 5.078 | +8.4% | 0.8547 | **−0.1%** ← η best |
+| **−32.95** | 0.8427 | +4.0% | 4.998 | +6.7% | 0.8606 | +0.6% | ← our derived geometry |
+| −35.00 | 0.8294 | +2.4% | 4.939 | +5.4% | 0.8649 | +1.1% |
+| **−37.50** | 0.8125 | **+0.3%** | 4.862 | +3.8% | 0.8702 | +1.7% | ← ψ best (NASA's prose) |
+| −40.00 | 0.7947 | −1.9% | 4.779 | +2.0% | 0.8757 | +2.4% |
+| −42.00 | 0.7798 | −3.7% | 4.707 | **+0.5%** | 0.8802 | +2.9% | ← PR best |
+
+**ψ wants −37.5°. PR wants −42°. η wants −30°. No value satisfies all three.**
+
+This is the whole point, achieved. Before the diffuser, ψ alone was constrained and a
+one-parameter family satisfied it *exactly* while nothing else could object. Now the
+model is over-determined and **cannot be made to look correct by choosing a parameter.**
+It has to be made correct.
+
+## What it tells us
+
+1. **The ~5° blade-angle question is NOT resolved by this.** But at NASA's prose backsweep
+   the model sits within **0.3% / 3.8% / 1.7%** on ψ/PR/η with published coefficients and
+   no per-machine tuning, which is respectable for a meanline code.
+
+2. **~1.7 efficiency points of loss are still missing.** At −37.5° ψ is nearly exact, so
+   the residual PR error is almost purely an η error. That is consistent with the diffuser
+   still converging at **Df = 1.089** — far outside Lieblein's validity range — with **no
+   exit blockage model**. A separated diffuser does not fill its channel: the true exit
+   velocity is higher and the true recovery lower than we compute. **This is the next
+   physics to add, and it is a known gap, not a fudge factor.**
+
+3. **An independent corroboration.** α₂ sits at 76–77° across the *entire* backsweep sweep,
+   and the derived diffuser vane LE metal angle is 79.64° — a ~3° design incidence, exactly
+   what a well-matched vaned diffuser should have. The impeller exit triangle and the
+   independently-extracted vane geometry agree with each other.
+
+## What must NOT happen next
+
+The temptation now is to pick −37.5° (because ψ is exact there) or −42° (because PR is
+exact there) and declare victory. **Both would be the compensating error again, one level
+up.** The constraints disagree because the model still has a real structural error — the
+missing exit-blockage/separation physics. Fix that, THEN see where the three land.
