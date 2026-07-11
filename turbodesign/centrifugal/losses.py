@@ -154,6 +154,34 @@ class ImpellerLossState:
     # back to the A_th := A1 stand-in, which is inert (debt D5).
     A_th: Optional[float] = None
 
+    # ---- slice S1 (docs/centrifugal/17-tdd-plan.md) -- the camberline-bug fix ----
+    #
+    # TWO DIFFERENT length quantities, deliberately kept as two fields so nothing can
+    # conflate them again (that conflation -- one closure feeding three different
+    # consumers that each wanted something else -- is exactly what slice S1 fixed):
+    #
+    # L_blade (Impeller.l_blade_m): the through-blade / camberline length. Consumed by
+    # ImpellerSkinFrictionJansen (the wetted-passage length Jansen's Cf acts over) and
+    # ImpellerMixingAungier (the blade-to-blade Delta-W integrates over the same
+    # length). None -> _camberline_length() falls back to the CORRECTED closure
+    # (Gambini & Vellini's axial-length estimator, global flow coefficient -- see that
+    # function's docstring), marked # UNVERIFIED (equation number unconfirmed, primary
+    # paywalled). The SHIPPED closure's flow coefficient (phi = Vm1/U1, 12.5x too large)
+    # is UNREACHABLE from this field: it was corrected in place, not routed around.
+    #
+    # L_meridional (Impeller.l_main_m): the MERIDIONAL length, LE->TE in the x-r plane
+    # -- A DIFFERENT QUANTITY, always <= L_blade (a twisted blade is longer than its
+    # meridional projection). Consumed ONLY by ImpellerLeakageAungier's Lm (research
+    # notes 02 S10a): the leakage jet's driving pressure difference integrates along
+    # the flow path, not along the twisted blade. Before this slice, leakage used
+    # _camberline_length() (i.e. L_blade) as a PROXY for this -- "Lm := L_tilde", an
+    # unsourced closure doing double duty (docs/centrifugal/12-model-as-implemented.md
+    # S7.2). None -> ImpellerLeakageAungier falls back to _camberline_length(), the
+    # SAME proxy as before, for a caller that has not supplied either measured length
+    # (matching the Z_le/A_th "old behaviour by default" pattern above).
+    L_blade: Optional[float] = None
+    L_meridional: Optional[float] = None
+
     @property
     def Z_inlet(self) -> float:
         """Blade count present AT THE LE. Main blades only -- splitters start downstream."""
@@ -264,46 +292,99 @@ class LossSet:
 # --------------------------------------------------------------------------- internal
 
 
-def _camberline_length(state: ImpellerLossState) -> float:
-    """Blade mean camberline length L-tilde.
+def _global_flow_coefficient(state: ImpellerLossState) -> float:
+    """The GLOBAL flow coefficient phi_t used by Gambini & Vellini's axial-length
+    closure (see :func:`_axial_length_Lz`) -- docs/centrifugal/17-tdd-plan.md slice S1.
 
-    LINEAGE FOUND (debt D4, docs/centrifugal/17-tdd-plan.md slice S0): this closure is
-    the impeller axial-length estimator of **Gambini & Vellini, "Turbomachinery:
-    Fundamentals, Selection and Preliminary Design", Springer (2021), Ch. 6**. The book
-    is PAYWALLED and the equation number is **UNVERIFIED** -- the identification rests
-    on an independent implementation (CIMdes) naming the source, not on having read the
-    primary text. Shared by every loss model below that needs a blade-passage length
-    scale (Aungier mixing S7b, Aungier leakage S10a) -- the SAME closure
-    :class:`ImpellerSkinFrictionJansen` computes inline, factored out here rather
-    than re-derived a second time. Bit-for-bit identical to that class's internal
-    computation; :class:`ImpellerSkinFrictionJansen` itself is left untouched
-    (unfactored) so its slice-3/4 test coverage never has to re-prove this refactor.
+    The literature-review identification of the source's third term is
+    ``1.58*(dt**2 - dh**2)*(C1m/U2)``. Read literally with ``dt``/``dh`` as DIAMETERS
+    this is dimensionally wrong (m^2, not dimensionless) to sit inside a sum with
+    ``0.014`` and ``0.023*r2/r1h``. It is dimensionally consistent, and numerically
+    matches the reviewed value (0.0608 for HECC) to 3 s.f., if ``dt``/``dh`` are the
+    NORMALIZED diameter ratios ``D1s/D2``, ``D1h/D2`` common in this literature
+    (Whitfield & Baines-style notation) -- i.e.
 
-    ⚠️ THE CODE'S TRANSCRIPTION OF THIS SOURCE IS WRONG -- flagged here, NOT fixed here
-    (the fix is slice S1; this docstring update is deliberately output-invariant). The
-    source's third term uses the GLOBAL flow coefficient
-    ``1.58*(dt**2 - dh**2)*(C1m/U2)`` (HECC: **0.0608**); the code below instead computes
-    ``phi = Vm1/U1`` = **0.759** -- **12.5x too large**, in the dominant term of ``L_z``.
-    That makes ``L_z = 0.580 m``, where NASA's own geometry gives a true axial extent of
-    **0.162 m** -- i.e. the code currently believes this impeller is LONGER than it is
-    WIDE (``D2 = 0.432 m``). See ``data/coefficients.md`` S2b/D4 for the full
-    length/loss/PR table this bug masks.
+        phi_t = ((D1s/D2)^2 - (D1h/D2)^2) * (C1m/U2)
+              = ((r1s/r2)^2 - (r1h/r2)^2) * (Vm1/U2)
+
+    verified numerically against the HECC design point: 0.06076 vs the reviewed 0.0608.
+    Equation number **UNVERIFIED** (Gambini & Vellini, Springer 2021 Ch. 6, paywalled;
+    see :func:`_axial_length_Lz`'s docstring) -- this function fixes the ARITHMETIC
+    (which flow coefficient), not the citation.
     """
+    r1h, r1s, r2 = state.r1h, state.r1s, state.r2
+    return ((r1s / r2) ** 2 - (r1h / r2) ** 2) * (state.Vm1 / state.U2)
+
+
+def _axial_length_Lz(state: ImpellerLossState) -> float:
+    """L_z, the impeller axial-length estimate inside Gambini & Vellini's camberline
+    closure (docs/centrifugal/17-tdd-plan.md slice S1; lineage debt D4, slice S0).
+
+    ⚠️ **THE BUG, NOW FIXED.** This closure's third term is the GLOBAL flow coefficient
+    (:func:`_global_flow_coefficient`, HECC: 0.0608), not a LOCAL one. The code used to
+    compute ``phi = Vm1/U1`` (the LE flow coefficient, HECC: 0.759) instead --
+    **12.5x too large**, in the dominant term. That made ``L_z = 0.580 m``, where
+    NASA's own geometry gives a true hub LE->TE axial extent of **0.162 m**: the code
+    believed the impeller was LONGER than it is WIDE (``D2 = 0.432 m``). The
+    ``phi = Vm1/U1`` form is UNREACHABLE from this function -- there is no code path
+    left that returns it.
+
+    Only reached as a FALLBACK, when the caller has not supplied a measured
+    :attr:`ImpellerLossState.L_blade` (see :func:`_camberline_length`) -- this closure
+    is an *estimator for when geometry is unknown*; NASA Appendix C gives HECC's
+    geometry directly, and a proxy for a derivable quantity is a defect (the same
+    reasoning that retired ``A_th := A1`` and the shaft-centerline ``Z_eff`` proxy).
+    Equation number **UNVERIFIED** (Gambini & Vellini, *Turbomachinery: Fundamentals,
+    Selection and Preliminary Design*, Springer (2021), Ch. 6 -- book PAYWALLED).
+    """
+    r1h, r2 = state.r1h, state.r2
+    phi_t = _global_flow_coefficient(state)
+    return 2.0 * r2 * (0.014 + 0.023 * r2 / r1h + 1.58 * phi_t)
+
+
+def _camberline_length(state: ImpellerLossState) -> float:
+    """Blade through-blade (camberline) length, ``L_blade``.
+
+    docs/centrifugal/17-tdd-plan.md slice S1: **prefer measured geometry, fall back to
+    the corrected closure.** ``state.L_blade`` (``Impeller.l_blade_m``) is NASA
+    Appendix C's own along-blade length for HECC (~0.2925 m,
+    ``my_scripts/extract_hecc_blade_angles.py``, ``data/coefficients.md``) -- used
+    directly, with no closure involved, whenever the caller supplies it.
+
+    Absent that, falls back to the closure (:func:`_axial_length_Lz`,
+    :func:`_global_flow_coefficient`), marked **# UNVERIFIED** (equation number
+    unconfirmed, Gambini & Vellini's book paywalled) -- corrected in place: the old
+    ``phi = Vm1/U1`` form is gone, not routed around.
+
+    Shared by every loss model that needs a blade-passage length scale
+    (:class:`ImpellerSkinFrictionJansen`'s skin friction, :class:`ImpellerMixingAungier`'s
+    blade-to-blade Delta-W). ``ImpellerSkinFrictionJansen`` used to carry its OWN
+    inline copy of this same closure, "left unfactored so its slice-3/4 test coverage
+    never has to re-prove this refactor" -- that rationale EXPIRES the moment BOTH
+    sites need to change (slice S1 fixes the formula), so slice S1 unifies them: both
+    now call this one function, and there is exactly one place left to get it wrong.
+
+    ``ImpellerLeakageAungier`` does **NOT** call this function for its own length scale
+    any more: it wants the MERIDIONAL length (``state.L_meridional`` /
+    ``Impeller.l_main_m``), a DIFFERENT quantity (docs/centrifugal/
+    12-model-as-implemented.md S7.2) -- see that class's docstring.
+    """
+    if state.L_blade is not None:
+        return state.L_blade
+
     r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
     beta2b = math.radians(abs(state.backsweep_deg))
-    Vm1, U1 = state.Vm1, state.U1
+    Vm1 = state.Vm1
 
     beta1h = math.atan2(state.U1h, Vm1)  # shockless-entry stand-in, as elsewhere
     beta1s = math.atan2(state.U1s, Vm1)
 
-    phi = Vm1 / U1  # LE flow coefficient
-    L_z = 2.0 * r2 * (0.014 + 0.023 * r2 / r1h + 1.58 * phi)
-    L_tilde = (
+    L_z = _axial_length_Lz(state)
+    return (
         (math.pi / 4.0)
         * (2.0 * r2 - (r1h + r1s) - b2 + 2.0 * L_z)
         / (math.cos(beta1h) + math.cos(beta1s) + math.cos(beta2b))
     )
-    return L_tilde
 
 
 def _diffusion_factor(state: ImpellerLossState) -> float:
@@ -353,12 +434,19 @@ class ImpellerSkinFrictionJansen:
     :attr:`ImpellerLossState.W1h`) stand in for them exactly -- not an extra
     approximation on top of the model's own assumptions, the SAME one.
 
-    ``L̃`` (blade mean camberline length) is the CIMdes/Aungier-lineage empirical closure
-    from research notes S5.0, marked **# UNVERIFIED** there (code-only; no primary
-    citation found):
+    ``L̃`` (blade through-blade / camberline length) is :func:`_camberline_length`:
+    NASA's own measured geometry when supplied (``Impeller.l_blade_m``, ~0.2925 m for
+    HECC), falling back to the corrected Gambini & Vellini closure (``# UNVERIFIED``
+    equation number) otherwise -- docs/centrifugal/17-tdd-plan.md slice S1.
 
-        L_z = 2*r2*(0.014 + 0.023*r2/r1h + 1.58*phi),   phi = Vm1/U1 (LE flow coefficient)
-        L̃   = (pi/4) * (2*r2 - (r1h+r1s) - b2 + 2*L_z) / (cos(b1h)+cos(b1s)+cos(b2))
+    **Unified, slice S1.** This class used to carry its OWN inline copy of the
+    camberline-length closure, "left unfactored so its slice-3/4 test coverage never
+    has to re-prove this refactor" -- bit-for-bit identical to
+    :func:`_camberline_length`'s computation, by construction. That rationale expired
+    the moment the closure itself needed fixing (the shipped ``phi = Vm1/U1`` was
+    12.5x too large, in the dominant term of ``L_z`` -- see
+    :func:`_axial_length_Lz`'s docstring): a bug living in two copies must be fixed in
+    two places, so slice S1 unifies them into the one call below.
 
     ``Cf = 0.004`` is Galvas's fixed input (NASA TN D-7487 (1973), "Skin friction loss",
     verified verbatim) -- notes S5.0: "a perfectly defensible default for a preliminary
@@ -374,7 +462,7 @@ class ImpellerSkinFrictionJansen:
         r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
         Z = state.Z
         beta2b = math.radians(abs(state.backsweep_deg))
-        Vm1, U1 = state.Vm1, state.U1
+        Vm1 = state.Vm1
         W1h, W1s, W2 = state.W1h, state.W1s, state.W2
 
         beta1h = math.atan2(state.U1h, Vm1)  # shockless-entry stand-in; see class docstring
@@ -390,14 +478,7 @@ class ImpellerSkinFrictionJansen:
         )
         d_h = D2 * (term1 + term2)
 
-        phi = Vm1 / U1  # LE flow coefficient (documented choice; see class docstring)
-        L_z = 2.0 * r2 * (0.014 + 0.023 * r2 / r1h + 1.58 * phi)
-        L_tilde = (
-            (math.pi / 4.0)
-            * (2.0 * r2 - (r1h + r1s) - b2 + 2.0 * L_z)
-            / (math.cos(beta1h) + math.cos(beta1s) + cos_b2)
-        )
-
+        L_tilde = _camberline_length(state)  # slice S1: unified, no more inline copy
         W_bar = (2.0 * W2 + W1s - W1h) / 4.0
 
         dh = 2.0 * self.Cf * (L_tilde / d_h) * W_bar**2
@@ -583,6 +664,13 @@ class ImpellerMixingAungier:
         D_eq = W_max / W2,   W_max = (W1xi + W2 + dW) / 2
         dW = 2*pi*D2*Cu2 / (Z * L_tilde)                        (blade-to-blade Delta-W)
         W_out = sqrt( (Cm2*A2 / (pi*D2*b2))^2 + Wu1xi^2 ),  Wu1xi = U1 (no inlet swirl)
+
+    ``L_tilde`` is the THROUGH-BLADE (camberline) length, :func:`_camberline_length` --
+    the SAME length :class:`ImpellerSkinFrictionJansen` uses (NASA's measured
+    ``Impeller.l_blade_m`` when supplied, else the corrected closure, ``# UNVERIFIED``;
+    docs/centrifugal/17-tdd-plan.md slice S1). Before slice S1 this closure's dominant
+    term used the wrong (LE, not global) flow coefficient, 12.5x too large -- see
+    :func:`_axial_length_Lz`.
 
     Coefficients: 0.5; the ``D_eq = 2`` (Lieblein) stall threshold (verified). ``A2``
     is approximated as the ideal (blockage-free) exit area ``2*pi*r2*b2`` -- this
@@ -915,15 +1003,25 @@ class ImpellerLeakageAungier:
     research notes 02 S6d). ``eps`` is ``Impeller.tip_clearance`` (this slice's new
     field).
 
-    **Approximations, flagged.**
-    - ``Lm`` (impeller MERIDIONAL length, LE to TE along the flow path) is not a
-      quantity this module carries (no throat/meridional-length station exists).
-      The blade mean CAMBERLINE length L-tilde (:func:`_camberline_length`, itself
-      **# UNVERIFIED** -- no primary citation) stands in for it: both are flow-path
-      length scales of the same order; this is a documented geometric simplification,
-      not an independently tuned value.
-    - ``b1`` (inlet blade height) is taken as ``r1s - r1h`` -- the LE annulus span,
-      an EXACT geometric quantity (not an approximation of a different one).
+    ``Lm`` (impeller MERIDIONAL length, LE to TE along the flow path -- A DIFFERENT
+    QUANTITY from the through-blade camberline length ``L_tilde`` the skin-friction and
+    mixing losses use) is ``state.L_meridional`` (``Impeller.l_main_m``): NASA's own
+    measured meridional camberline length for HECC (~0.2099 m, already sourced and used
+    by ``Impeller.Z_eff``), used directly when supplied.
+
+    **CLOSED, slice S1 (docs/centrifugal/17-tdd-plan.md).** Before this slice, ``Lm``
+    was proxied by ``_camberline_length(state)`` -- the THROUGH-BLADE length -- "an
+    unsourced closure doing double duty" (docs/centrifugal/
+    12-model-as-implemented.md S7.2): the same closure fed skin friction, mixing, AND
+    leakage, three consumers that structurally want two different quantities (a
+    through-blade length for the first two, a meridional length for this one). Absent
+    a measured ``L_meridional``, this falls back to ``_camberline_length(state)`` --
+    the SAME proxy as before, for a caller that has not supplied either measured
+    length (matching the ``Z_le``/``A_th`` "old behaviour by default" pattern
+    elsewhere in :class:`ImpellerLossState`).
+
+    ``b1`` (inlet blade height) is taken as ``r1s - r1h`` -- the LE annulus span, an
+    EXACT geometric quantity (not an approximation of a different one).
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
@@ -941,7 +1039,10 @@ class ImpellerLeakageAungier:
         r1xi = math.sqrt(0.5 * (r1h**2 + r1s**2))
         D1xi = 2.0 * r1xi
         b1 = r1s - r1h
-        Lm = _camberline_length(state)  # stand-in for the meridional length; see docstring
+        # MERIDIONAL length, NOT the through-blade camberline length -- a genuinely
+        # different quantity (see class docstring). Falls back to the old
+        # (through-blade) proxy only when the caller has supplied neither.
+        Lm = state.L_meridional if state.L_meridional is not None else _camberline_length(state)
 
         Dbar = (D1xi + D2) / 2.0
         bbar = (b1 + b2) / 2.0

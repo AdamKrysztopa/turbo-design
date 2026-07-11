@@ -267,6 +267,55 @@ def blade_angles_chord(
     return cam[0][2], beta1b, cam[-1][2], beta2b, L
 
 
+def blade_length_estimates(lines: list[str], secs: dict[int, tuple[int, int]]) -> dict:
+    """l_blade_m -- the through-blade (camberline) length, docs/centrifugal/
+    17-tdd-plan.md slice S1 -- derived two independent ways from the SAME Appendix C
+    sections already parsed for beta1b/beta2b above.
+
+    Method 1 (adopted): l_blade_m = L_main_avg / mean(cos(beta1b_deg)), span-averaged
+    over all 11 main-blade sections. This is what Gambini & Vellini's closure
+    STRUCTURE does (a meridional length divided by a mean cos(beta)) -- applied here to
+    NASA's own measured meridional length and LE metal angle, instead of the closure's
+    estimator formula. Reproduces the value this project's S0/S1 research (data/
+    coefficients.md) had already validated the pre-registered prediction against
+    (0.2925 m) to <0.1%.
+
+    Method 2 (cross-check, NOT adopted): direct numerical integration of the true 3-D
+    camberline arc length, ds = sqrt(dm^2 + (r*dtheta)^2), along each section's camber
+    line, then span-averaged. This is the more literal "along-blade length" but lands
+    ~19% lower (~0.238 m) -- the S-shaped blade's mid-chord beta minimum (Fig 18)
+    contributes less extra arc length than a constant-LE-angle projection would, so the
+    two are not expected to agree exactly. Reported, not reconciled -- see
+    data/coefficients.md.
+    """
+    L_main_list: list[float] = []
+    cos_b1b_list: list[float] = []
+    arc_len_list: list[float] = []
+    for sec in sorted(secs):
+        pts = parse_section(lines, *secs[sec])
+        r_le, b1b, r_te, b2b, L = blade_angles_chord(pts)
+        cam, Lc = _camber(pts)
+        assert abs(L - Lc) < 1e-9
+        L_main_list.append(L * IN_TO_M)
+        cos_b1b_list.append(math.cos(math.radians(b1b)))
+        arc = 0.0
+        for i in range(1, len(cam)):
+            m0, th0, r0 = cam[i - 1]
+            m1, th1, r1 = cam[i]
+            rbar = 0.5 * (r0 + r1)
+            arc += math.hypot(m1 - m0, rbar * (th1 - th0))
+        arc_len_list.append(arc * IN_TO_M)
+
+    L_main_avg = sum(L_main_list) / len(L_main_list)
+    cosbar = sum(cos_b1b_list) / len(cos_b1b_list)
+    return {
+        "L_main_avg_m": L_main_avg,
+        "mean_cos_beta1b": cosbar,
+        "l_blade_m": L_main_avg / cosbar,
+        "l_blade_m_arc_crosscheck": sum(arc_len_list) / len(arc_len_list),
+    }
+
+
 def main() -> None:
     if not RAW.exists():
         raise SystemExit(
@@ -316,6 +365,16 @@ def main() -> None:
     print(f"beta2b band   {min(b2):.1f} .. {max(b2):.1f} deg")
     print("NASA PROSE    32.0 .. 42.0 deg  <-- ~5 deg gap, UNRESOLVED (see module docstring)")
     print("code uses     backsweep_deg = -37.5 (midpoint of the PROSE band, not geometry)")
+
+    print("\n--- l_blade_m (through-blade / camberline length, slice S1) ---")
+    est = blade_length_estimates(lines, secs)
+    print(f"L_main, span-avg            {est['L_main_avg_m']:.6f} m")
+    print(f"mean(cos(beta1b)), span-avg {est['mean_cos_beta1b']:.4f}")
+    print(f"l_blade_m = L_main/cosbar   {est['l_blade_m']:.6f} m  <-- adopted (Impeller.l_blade_m)")
+    print(
+        f"l_blade_m, 3-D arc x-check  {est['l_blade_m_arc_crosscheck']:.6f} m  (~19% lower; reported"
+    )
+    print("                            not reconciled -- see data/coefficients.md)")
 
 
 if __name__ == "__main__":

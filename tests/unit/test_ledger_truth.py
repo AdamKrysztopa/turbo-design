@@ -1,17 +1,22 @@
-"""Slice S0 (docs/centrifugal/17-tdd-plan.md) -- the GUARD that a docs-only slice stayed
-docs-only.
+"""Post-S1 baseline guard (docs/centrifugal/17-tdd-plan.md).
 
-S0 touches ONLY docstrings and ``data/coefficients.md``: Qiu's F-factor discrepancy
-(D3), the Delta-sigma_passage note, the camberline-length lineage (D4), the Z_eff
-citation, and the Lieblein ln(1-Df) retraction. None of those touch a single line of
-executable logic. This test builds the HECC stage EXACTLY as ``my_scripts/hecc_stage.py``
-does and pins (psi, stage_PR, stage_eta_poly_realgas) to the values captured on the
-working tree BEFORE S0's docstring edits, at full float precision.
+**Renamed from the S0 guard.** This test used to pin (psi, stage_PR,
+stage_eta_poly_realgas) to the values captured BEFORE slice S0's docstring-only edits,
+as a guard that a docs-only slice stayed docs-only. Slice S1 (the camberline-length
+bug: ``_camberline_length``'s dominant term used the LE flow coefficient ``Vm1/U1``
+where Gambini & Vellini's own closure uses the GLOBAL flow coefficient, 12.5x smaller
+-- ``data/coefficients.md``, ``docs/centrifugal/17-tdd-plan.md`` slice S1) is NOT a
+no-op: it is a pre-registered, numeric-affecting bug fix, and it correctly changed
+these three numbers. The S0 pins are therefore RETIRED (they would fail forever now,
+for the RIGHT reason) and replaced with the post-S1 baseline below.
+
+**Rename reflects new purpose.** This is no longer "did docs stay docs-only" -- it is
+"does the honest, geometry-measured camberline length still produce these numbers".
+The next numeric-affecting slice (S2, Galvas's K_BL) retires this pinning in turn.
 
 REFUTED IF any of the three numbers moves at all (rel tolerance 1e-12, i.e. bit-for-bit
-modulo the last ULP or two of solver iteration order). If this test fails after S0's
-edits, S0 changed a number, and per docs/centrifugal/17-tdd-plan.md that slice is
-supposed to be a no-op: find what moved and revert it.
+modulo the last ULP or two of solver iteration order) without a corresponding,
+pre-registered slice justifying the move.
 """
 
 from __future__ import annotations
@@ -51,16 +56,23 @@ IMPELLER = dict(
     inducer_blade_angle_deg=45.46,
     l_main_m=0.209875,
     l_splitter_m=0.145580,
+    # TRUE through-blade (camberline) length, slice S1 -- see my_scripts/hecc_stage.py
+    # for the full derivation. Feeds skin friction + mixing; l_main_m above (a
+    # DIFFERENT, meridional quantity) feeds leakage.
+    l_blade_m=0.292394,
     throat_area=0.020525,
     le_blade_thickness=0.00418982,
 )
 
-# Design-point truth, captured on the working tree immediately BEFORE the S0 docs-only
-# edits (uv run python -c "... repr(op.psi) ..." against my_scripts/hecc_stage.py,
-# 2026-07-11). These are the numbers S0 must not move.
-PSI_BEFORE_S0 = 0.8235095728817611
-STAGE_PR_BEFORE_S0 = 4.9222023416755505
-STAGE_ETA_POLY_REALGAS_BEFORE_S0 = 0.8608995924914326
+# Design-point truth, captured on the working tree AFTER slice S1's camberline-length
+# fix (uv run python -c "... repr(op.psi) ..." against my_scripts/hecc_stage.py,
+# 2026-07-11). Slice S1 raised stage_PR from 4.9222 (+5.07%) to 4.9795 (+6.29%) --
+# WORSE, and pre-registered as such (docs/centrifugal/17-tdd-plan.md slice S1,
+# 15-experiments-prereg.md E1): the shipped closure's L_tilde = 0.522 m was inflating
+# Jansen skin friction (2580 -> 1429 J/kg), masking 1.2-1.7 points of the true PR gap.
+PSI_AFTER_S1 = 0.8280937158524817
+STAGE_PR_AFTER_S1 = 4.979486269079158
+STAGE_ETA_POLY_REALGAS_AFTER_S1 = 0.8633487115909645
 
 
 def diffusion_system() -> list:
@@ -105,7 +117,7 @@ def build() -> Stage:
     )
 
 
-def test_hecc_design_point_is_bit_identical_after_s0():
+def test_hecc_design_point_is_bit_identical_after_s1():
     with warnings.catch_warnings():
         # Same suppression as my_scripts/hecc_stage.py -- this fixture is deep in
         # ImpellerRecirculationOh's exponential-warning region by design (see
@@ -113,6 +125,6 @@ def test_hecc_design_point_is_bit_identical_after_s0():
         warnings.simplefilter("ignore")
         op = build().solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
-    assert op.psi == pytest.approx(PSI_BEFORE_S0, rel=1e-12)
-    assert op.stage_PR == pytest.approx(STAGE_PR_BEFORE_S0, rel=1e-12)
-    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_BEFORE_S0, rel=1e-12)
+    assert op.psi == pytest.approx(PSI_AFTER_S1, rel=1e-12)
+    assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S1, rel=1e-12)
+    assert op.stage_eta_poly_realgas == pytest.approx(STAGE_ETA_POLY_REALGAS_AFTER_S1, rel=1e-12)

@@ -59,6 +59,17 @@ IMPELLER = dict(
     inducer_blade_angle_deg=45.46,  # RMS streamline (60.8% span), blade_angles.csv
     l_main_m=0.209875,  # true meridional camberline length
     l_splitter_m=0.145580,
+    # TRUE through-blade (camberline) length -- docs/centrifugal/17-tdd-plan.md slice
+    # S1. Feeds skin friction + mixing (NOT leakage, which uses l_main_m above -- a
+    # different quantity). DERIVED: l_main_m / mean(cos(beta1b_deg)), span-averaged
+    # over NASA Appendix C's 11 main-blade sections (data/hecc/blade_angles.csv) =
+    # 0.209875 / 0.717782 = 0.292394 m. Re-derivable via
+    # my_scripts/extract_hecc_blade_angles.py (prints this exact derivation).
+    # Replaces the shipped closure's L_tilde = 0.522 m, which used the LE flow
+    # coefficient (Vm1/U1 = 0.759) where the source's own third term is the GLOBAL
+    # flow coefficient (0.0608) -- 12.5x too large, in the dominant term of the
+    # closure's L_z (data/coefficients.md).
+    l_blade_m=0.292394,
     throat_area=0.020525,  # min-distance between adjacent MAIN blades; 15 passages
     # LE TANGENTIAL BLADE THICKNESS, for Conrad's blockage-corrected optimum-incidence
     # angle. Read the definition before you trust the number.
@@ -273,8 +284,15 @@ def main() -> None:
         ax.plot(nm, nasa_y, "ko-", ms=5, lw=1.6, label="NASA measured", zorder=3)
         ax.plot(flows, model_y, "-", color="crimson", lw=2.2, label="meanline model", zorder=3)
         ax.plot(
-            [MDOT_DESIGN], [dp_y], "*", color="crimson", ms=15, mec="k", mew=0.6,
-            label="model, design point", zorder=4,
+            [MDOT_DESIGN],
+            [dp_y],
+            "*",
+            color="crimson",
+            ms=15,
+            mec="k",
+            mew=0.6,
+            label="model, design point",
+            zorder=4,
         )
         ax.set_xlabel("corrected mass flow, kg/s")
         ax.set_ylabel(ylab)
@@ -285,17 +303,28 @@ def main() -> None:
     # the capacity error, annotated on the PR panel -- it is the headline miss
     y_arrow = 3.15
     ax1.annotate(
-        "", xy=(m_choke, y_arrow), xytext=(NASA_CHOKE, y_arrow),
+        "",
+        xy=(m_choke, y_arrow),
+        xytext=(NASA_CHOKE, y_arrow),
         arrowprops=dict(arrowstyle="<->", color="crimson", lw=1.4),
     )
     ax1.text(
-        0.5 * (NASA_CHOKE + m_choke), y_arrow + 0.10,
+        0.5 * (NASA_CHOKE + m_choke),
+        y_arrow + 0.10,
         f"+{100 * (m_choke / NASA_CHOKE - 1):.0f}% capacity error\n(loss-INDEPENDENT)",
-        ha="center", va="bottom", fontsize=8.5, color="crimson",
+        ha="center",
+        va="bottom",
+        fontsize=8.5,
+        color="crimson",
     )
     ax1.text(
-        NASA_CHOKE - 0.04, 4.62, "NASA\nchokes\n5.24",
-        ha="right", va="center", fontsize=8, color="0.35",
+        NASA_CHOKE - 0.04,
+        4.62,
+        "NASA\nchokes\n5.24",
+        ha="right",
+        va="center",
+        fontsize=8,
+        color="0.35",
     )
 
     fig.suptitle(

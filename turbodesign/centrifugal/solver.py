@@ -422,6 +422,12 @@ class Stage:
                 beta1b_deg=self.impeller.inducer_blade_angle_deg,
                 t1=self.impeller.le_blade_thickness,
                 A_th=self.impeller.throat_area,
+                # slice S1 (docs/centrifugal/17-tdd-plan.md): the two DIFFERENT length
+                # quantities the camberline-bug fix separated. L_blade (through-blade)
+                # feeds skin friction + mixing; L_meridional feeds leakage only. Both
+                # None -> ImpellerLossState's own fallbacks (the corrected closure).
+                L_blade=self.impeller.l_blade_m,
+                L_meridional=self.impeller.l_main_m,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,
@@ -557,6 +563,12 @@ class Stage:
                 beta1b_deg=self.impeller.inducer_blade_angle_deg,
                 t1=self.impeller.le_blade_thickness,
                 A_th=self.impeller.throat_area,
+                # slice S1 (docs/centrifugal/17-tdd-plan.md): the two DIFFERENT length
+                # quantities the camberline-bug fix separated. L_blade (through-blade)
+                # feeds skin friction + mixing; L_meridional feeds leakage only. Both
+                # None -> ImpellerLossState's own fallbacks (the corrected closure).
+                L_blade=self.impeller.l_blade_m,
+                L_meridional=self.impeller.l_main_m,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,

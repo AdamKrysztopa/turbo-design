@@ -70,6 +70,39 @@ class Impeller:
     # (8.2628 in), L_SB = 0.14559 m (5.7315 in).
     l_main_m: Optional[float] = None
     l_splitter_m: Optional[float] = None
+    # TRUE along-blade (camberline) length, m -- docs/centrifugal/17-tdd-plan.md slice S1.
+    # A DIFFERENT quantity from l_main_m (the MERIDIONAL length, LE->TE in the x-r plane,
+    # S6.4/S7.2 of the closure audit): l_blade_m is the length ALONG the twisted blade
+    # surface, always >= l_main_m, since a blade that turns the flow is longer than its
+    # meridional projection. It is what Jansen's skin friction acts over and what
+    # Aungier's mixing loss's blade-to-blade Delta-W integrates over -- both wetted-
+    # passage-length quantities, not meridional-only ones
+    # (turbodesign.centrifugal.losses._camberline_length).
+    #
+    # DERIVED for HECC: l_main_m / mean(cos(beta1b_deg)), span-averaged over the 11
+    # main-blade sections in data/hecc/blade_angles.csv (extracted by
+    # my_scripts/extract_hecc_blade_angles.py from NASA Appendix C, Tables C.3-C.13) =
+    # 0.209875 / 0.717782 = 0.292394 m. Re-derivable: `uv run python -c "import csv,
+    # math; rows=list(csv.DictReader(open('data/hecc/blade_angles.csv'))); print(0.209875
+    # / (sum(math.cos(math.radians(float(r['beta1b_deg']))) for r in rows)/len(rows)))"`.
+    #
+    # Cross-checked, NOT adopted: direct numerical integration of the true 3-D camberline
+    # arc length (ds = sqrt(dm^2 + (r*dtheta)^2) along the camber, same source data,
+    # span-averaged over the same 11 sections) gives 0.2379 m instead -- about 19% lower.
+    # The span-average-of-LE-cosine method above is used because it reproduces the
+    # value this project's prior research sessions already validated the S1 prediction
+    # against (0.2925 m, data/coefficients.md); the ~19% gap between the two independently
+    # DERIVED estimates is reported, not resolved, in data/coefficients.md. Both are
+    # geometric derivations from the same NASA table -- neither is fitted.
+    #
+    # IDENTIFICATION, marked honestly: Gambini & Vellini's L_tilde closure (which this
+    # field replaces for HECC) has the STRUCTURE "meridional envelope / mean cos(beta)"
+    # -- i.e. it IS an along-blade length by construction -- and Jansen's own friction
+    # form (Δh_sf = 2*Cf*(L/d_h)*W_bar^2) is a wetted-passage-length model. But Jansen
+    # (1967) itself is not held as a primary source, so the identification "L_blade is
+    # the length Jansen's Cf acts over" is an INFERENCE from the closure's structure, not
+    # a citation to Jansen's own definition. # UNVERIFIED against Jansen (1967) primary.
+    l_blade_m: Optional[float] = None
     # Main-blade LE radius, m -- used ONLY by the Z_eff radial-extent fallback, so that a
     # blade is measured from its leading edge rather than from the shaft centerline. If
     # the true meridional lengths above are supplied, this is not consulted. HECC hub LE:
