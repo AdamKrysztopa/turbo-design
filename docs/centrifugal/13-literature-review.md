@@ -31,7 +31,7 @@ algebraically `1.58·φ_t`, the **global flow coefficient** (HECC: **0.0608**). 
 | | code | source formula | NASA's actual geometry |
 |---|---|---|---|
 | `L_z` (axial length) | **0.580 m** | 0.104 m | **0.162 m** (hub LE→TE axial extent) |
-| `L̃` (blade length) | **0.522 m** | ≈0.175 m | **≈0.29 m** (= L_m/⟨cos β⟩) |
+| `L̃` (blade length) | **0.522 m** | ≈0.175 m | **0.237875 m** (MEASURED 3-D camber arc) |
 
 The code believes the impeller is **longer than it is wide** (D₂ = 0.432 m). L̃ overstates the true
 blade length by ~1.8× and the meridional camberline (NASA: 0.209875 m) by 2.5×.
@@ -41,9 +41,18 @@ blade length by ~1.8× and the meridional camberline (NASA: 0.209875 m) by 2.5×
 
 | L̃ | Δh_sf | ψ | stage PR |
 |---|---|---|---|
-| **0.522 m (shipped)** | 2 580 J/kg | 0.8235 (+1.67 %) | **4.9222 (+5.07 %)** |
-| 0.2925 m (true blade length) | 1 430 J/kg | 0.8281 (+2.23 %) | **4.9795 (+6.29 %)** |
-| 0.2099 m (true meridional) | 1 022 J/kg | 0.8298 (+2.44 %) | **4.9999 (+6.73 %)** |
+| **0.522 m (shipped bug)** | 2 580 J/kg | 0.8235 (+1.67 %) | **4.9222 (+5.07 %)** |
+| 0.292395 m (LE-angle projection — **REJECTED**, see below) | 1 429 J/kg | 0.8281 (+2.23 %) | 4.9795 (+6.29 %) |
+| **0.237875 m (MEASURED camber arc — ADOPTED)** | **1 160 J/kg** | **0.8292 (+2.37 %)** | **4.9930 (+6.58 %)** |
+
+⚠️ **A sixth cross-station bug, caught during implementation.** The first fix adopted
+`l_blade_m = l_main_m / mean(cos β₁b)` = 0.292395 m — dividing the **whole blade's** meridional length
+by the cosine of the **INDUCER LEADING-EDGE** angle (45.46°). HECC's blade is S-shaped, so β is nowhere
+near its LE value over most of the chord (Fig 18: a mid-chord minimum near 14–20°, cos β ≈ 0.95, not
+0.70). It inflates the length by **23 %**. The true 3-D camber arc — `ds = √(dm² + (r·dθ)²)`, integrated
+over NASA's 11 sections — **needs no blade angle at all.** It was nearly missed **because the projection
+reproduced a rough figure quoted in this very document.** *Agreeing with your own estimate is not
+validation.*
 
 > **The bug has been masking 1.2–1.7 points of the PR error.** A fictitious 0.52 m blade inflates a
 > real loss, hiding a genuinely absent mechanism. **The true missing internal loss is ≈ 6–7 kJ/kg,
@@ -85,14 +94,31 @@ not be inherited as established.
 
 ## 1. The five candidates — all closed
 
-### 1.1 Entrance diffusion (Aungier) — structurally zero, and *correctly* so at design
+### 1.1 Entrance diffusion (Aungier) — ⚠️ **THIS SECTION WAS WRONG. CORRECTED 2026-07-11.**
 
-The class returns exactly 0.0 forever because `W_th := W₁ξ`. That stand-in is obsolete: the real
-throat exists (`A_th = 0.020525 m²`) and `ImpellerChokeAungier` already uses it. **But solving the
-throat properly does not rescue it.**
+> **RETRACTION.** This section originally concluded that Δh_edf is **zero at the design point because
+> HECC's inducer throat is "matched" to the design-point relative flow (0.3 %)**. That is **FALSE**.
+> It was computed from inlet velocities supplied in the review brief — `Vm1 ≈ 152, U1 ≈ 154 m/s` —
+> which **are not the model's**. The converged inlet state is **`Vm1 = 139.07 m/s`, `U1(RMS) =
+> 183.27 m/s`**, giving `W₁ξ = 230.06 m/s` and `β₁ = 52.81°`.
+>
+> **The throat is NOT matched. It is 7.9 % LARGER than the relative flow area:**
+>
+> ```
+> A₁·cos β₁ (relative flow area) = 0.019029 m²
+> A_th      (NASA Appendix C)    = 0.020525 m²      ⇒ ratio 1.079
+> ```
+>
+> **The flow genuinely diffuses LE → throat, and the loss is LIVE at the design point.**
+>
+> This is a *"verify against the source, not against our own summary"* failure (`PHYSICS-RULES`), and
+> the summary in question was ours. The model refuted the literature review — which is what
+> implementing a term so it *can* fire is for.
 
-The closure is standard and needs *only* `A_th` — **Meroni, Zühlsdorf, Elmegaard & Haglind (2018),
-*Applied Energy* 232:139–156, Eqs. (3)–(5)** (open postprint, fetched):
+The class returned exactly 0.0 forever because `W_th := W₁ξ` — an obsolete stand-in (the real throat
+exists and `ImpellerChokeAungier` already uses it). Slice S3 implements the standard closure —
+**Meroni, Zühlsdorf, Elmegaard & Haglind (2018), *Applied Energy* 232:139–156, Eqs. (3)–(5)** (open
+postprint), the same three equations Zhang attributes to Kosuge (paywalled):
 
 ```
 W_th  = ṁ / (ρ_th·A_th)          # continuity at the throat
@@ -100,26 +126,30 @@ h_th  = h₀₁ − ½W_th² + ½U²₁,rms  # rothalpy LE → throat
 s₀₁ − s_th = 0                    # isentropic LE → throat
 ```
 
-Solved for HECC: **W_th = 217.4 m/s** vs **W₁ξ = 216.4 m/s** ⇒ `0.4·(216.4 − 217.4)² = 0.4 J/kg`,
-minus Δh_inc = 61 J/kg ⇒ **clamped to zero**.
+Needs **only `A_th`**, which we have. Solved for HECC on the subsonic branch:
 
-**Not zero because of the stand-in — zero because HECC's inducer throat is *matched* to its
-design-point relative flow.** The LE relative-flow area `A₁·cos β₁ = 0.02058 m²` versus the measured
-throat `0.020525 m²`: **0.3 %**. There is no LE→throat diffusion to lose.
+| | value |
+|---|---|
+| **W_th at design** | **202.3 m/s** (W₁ξ = 230.06 ⇒ genuine deceleration) |
+| **Δh_edf at design** | **248.3 J/kg** — *not zero* |
+| Δh_edf at 90 % flow | 665.7 J/kg |
+| Δh_edf at 80 % flow | 1 155.2 J/kg |
+| Δh_edf at 70 % flow | 1 708.9 J/kg |
+| Kosuge stall ratio `W₁s/W_th` at design | 1.390 (criterion: stall above 1.75; crossed ≈72 % flow) |
 
-It is an **off-design** loss (0 at design; 151 J/kg at 90 % flow; 815 at 70 %). The +5.1 % exists
-*at* the design point. Pessimistic bound (U₁ at the true LE radii instead of the RMS station):
-≤540 J/kg — **11–18 % of the requirement, at most.**
+**But the verdict on the LIVE QUESTION is unchanged, and that is the point.** 248 J/kg against a
+**≈6–7 kJ/kg** deficit is **under 4 %**. Wiring it moved stage PR from +6.82 % to +6.55 %. *It is a
+real internal loss that was structurally dead, and it does not close the gap.* The original section
+reached the right conclusion for the wrong reason.
 
-**Worth fixing anyway:** the same throat solve yields the inducer choke flow *and* Kosuge's stall
-criterion (`W₁s/W_th > 1.75`; HECC = 1.33 at design, crossing at ~72 % flow) for free.
+**Still open, and now sharper:** the term is strongly off-design (1.7 kJ/kg at 70 % flow), so it is
+load-bearing for the surge-side speedline — where it was previously contributing *nothing*.
 
-Provenance corrections: Zhang's ref [12] is **Aungier 1995**, *J. Turbomach.* 117(3) 360–366 — not
-the 2000 book. Both paywalled ⇒ **UNVERIFIED against the primary.** The `− Δh_inc` term is a
-**double-count guard**, not an addition: `Δh_inc + Δh_edf = max(Δh_inc, 0.4(W₁ξ−W_th)²)`. Zhang Eq.
-(22) as printed is **unguarded on sign** and fires on *acceleration* too (~1700 J/kg of spurious
-"diffusion" near choke, where the choke loss already owns the physics) — whether the primary
-restricts it to `W₁ξ > W_th` is **UNVERIFIED**.
+Provenance corrections stand: Zhang's ref [12] is **Aungier 1995**, *J. Turbomach.* 117(3) 360–366 —
+not the 2000 book; both paywalled ⇒ **UNVERIFIED against the primary.** The `− Δh_inc` term is a
+**double-count guard** (`Δh_inc + Δh_edf = max(Δh_inc, 0.4(W₁ξ−W_th)²)`), not an addition. Zhang Eq.
+(22) as printed is **unguarded on sign** and fires on *acceleration* too, double-counting against the
+choke loss; slice S3 guards it (`W₁ξ > W_th`), marked **UNVERIFIED** against Aungier's primary.
 
 ### 1.2 Exit blockage — the lever is the wrong SHAPE, and the mechanism is wrong on a backswept wheel
 

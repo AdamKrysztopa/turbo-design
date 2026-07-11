@@ -47,32 +47,43 @@ alone**. Any change bundled with it becomes unattributable.
 
 ---
 
-## E2 — Entrance diffusion: predict a NULL at design, and a signal off-design.
+## E2 — Entrance diffusion. ⚠️ **THE PREDICTION WAS REFUTED. RESULT RECORDED.**
 
-**Hypothesis.** `W_th := W₁ξ` makes the loss identically zero. Solving the real throat (Meroni 2018
-Eqs. 3–5, needs only `A_th`) makes it live.
+**Hypothesis (as pre-registered).** `W_th := W₁ξ` makes the loss identically zero. Solving the real
+throat (Meroni 2018 Eqs. 3–5) makes it live — but it will stay **≈0 at design**, because HECC's
+inducer throat is "matched" (`A₁·cos β₁` = 0.02058 vs `A_th` = 0.020525, a 0.3 % difference).
+**Refutation bar: >200 J/kg at design.**
 
-**Pre-registered prediction — and it is deliberately a null.**
+### The bar was crossed. Δh_edf = **248.3 J/kg** at design.
 
-| ṁ/ṁ_design | predicted Δh_edf |
-|---|---|
-| 1.00 | **0 ± 50 J/kg** (the throat is MATCHED: `A₁·cos β₁` = 0.02058 vs `A_th` = 0.020525, **0.3 %**) |
-| 0.90 | 150 ± 60 J/kg |
-| 0.80 | 460 ± 150 J/kg |
-| 0.70 | 815 ± 250 J/kg (Kosuge stall branch active, `W₁s/W_th` = 1.98 > 1.75) |
+**The prediction was built on inlet velocities that are not the model's.** The brief said
+`Vm1 ≈ 152, U1 ≈ 154 m/s`; the converged inlet is **`Vm1 = 139.07`, `U1(RMS) = 183.27 m/s`**. Redone
+on the real state:
 
-Design-point ψ, PR, η, choke: **UNCHANGED to 4 significant figures.**
+```
+A₁·cos β₁ (relative flow area) = 0.019029 m²
+A_th      (NASA Appendix C)    = 0.020525 m²     ⇒ ratio 1.079
+```
 
-**REFUTED IF:** the loss exceeds **200 J/kg at the design point** (⇒ our throat area or the closure
-is wrong, since NASA's own geometry says the throat is matched); **or** it fails to exceed 300 J/kg
-at 80 % flow (⇒ the term is inert and the fix bought nothing); **or** it fires on the *acceleration*
-side (ṁ > design) — which Zhang Eq. (22) as printed *does*, unguarded, and which would double-count
-against the choke loss.
+**The throat is 7.9 % LARGER than the relative flow area — not matched.** The flow genuinely diffuses
+LE → throat. `W_th = 202.3 m/s` against `W₁ξ = 230.06`.
 
-**This is a test designed to produce zero at the design point.** If it produces anything else, we
-have learned something we did not expect — which is the point.
+| | design | 90 % | 80 % | 70 % |
+|---|---|---|---|---|
+| Δh_edf | **248.3 J/kg** | 665.7 | 1 155.2 | 1 708.9 |
 
----
+Stage PR moved **+6.82 % → +6.55 %**.
+
+**What this does and does not overturn.** It refutes *this experiment's* stated mechanism, and it
+refutes `13-literature-review.md` §1.1 as originally written. It does **not** change the verdict on
+the live question: **248 J/kg against a ≈6–7 kJ/kg deficit is under 4 %.** The term was structurally
+dead, it is now live, and it does not close the gap.
+
+> **The lesson is procedural, and it is the expensive kind.** A number I supplied in a research brief,
+> unverified, propagated into a literature review, into a pre-registered prediction, and was only
+> caught when the code was made to actually compute it. **Verify against the source, not against our
+> own summary** — and the summary in question was ours. The implementation refuted the plan, which is
+> precisely what implementing a term so it *can* fire is for.
 
 ## E3 — Diffuser solidity: a fix that is CAPPED BY MEASUREMENT, not by the residual.
 
