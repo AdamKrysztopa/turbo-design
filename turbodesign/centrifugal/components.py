@@ -55,6 +55,13 @@ class Impeller:
     x_le: Optional[float] = None
     n_splitters: int = 0
     splitter_le_r: Optional[float] = None
+    # Radial (shroud) blade tip gap, m -- the unshrouded clearance ``eps`` feeding the
+    # Jansen clearance loss (research notes 02 S6a) and the Aungier leakage loss
+    # (research notes 02 S10a) in turbodesign.centrifugal.losses. Default 0.0
+    # (shrouded / no-clearance impeller, matching slices 1-4's assumption). Slice 5's
+    # HECC point supplies 0.000305 m = 0.012 in, NASA CR-2014-218114/REV1 Table 1
+    # (verified).
+    tip_clearance: float = 0.0
 
     @property
     def Z_eff(self) -> float:

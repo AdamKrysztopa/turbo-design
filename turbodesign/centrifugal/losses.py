@@ -66,7 +66,7 @@ independent of which parasitic models are configured.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar, Dict, Literal, Optional, Protocol, Sequence, runtime_checkable
 
 from .state import Air
@@ -77,10 +77,24 @@ class ImpellerLossState:
     """Everything an impeller loss correlation needs, at one (trial or converged)
     impeller-exit operating state. SI throughout: J/kg, m, m/s, K, Pa, kg/s, rad/s.
 
-    ``rho2`` is ``None`` while the internal-loss/continuity solve is still resolving
-    the exit pressure (Daily & Nece needs it; Jansen does not) -- see the module
-    docstring's two-pass note. A loss model that needs it must say so by raising
-    (``AssertionError``/``TypeError``) rather than silently computing on ``None``.
+    ``rho2`` has two different meanings depending on WHEN a loss is evaluated
+    (``turbodesign.centrifugal.solver.Stage.solve``'s ``_internal_losses_at``):
+
+    - For **internal** losses (evaluated on every trial Cm2 inside the coupled
+      continuity solve) it is the trial-state ISENTROPIC (loss-free) exit density,
+      i.e. the density implied by ``P0R2_is`` at that Cm2 -- NOT the fully-converged,
+      post-internal-loss density. This exists so a loss that itself needs a rho2/rho1
+      compressibility ratio (Jansen clearance, S5) does not create a circular
+      dependency on its own output; the gap between this and the true converged rho2
+      is the ~2% internal-loss pressure correction documented in ``solver.py``,
+      immaterial to a ratio living inside a square root.
+    - For **parasitic** losses (evaluated once, after the coupled solve has
+      converged) it is the exact converged exit density.
+
+    It is ``None`` only when neither applies (e.g. a bare :class:`ImpellerLossState`
+    built outside ``Stage.solve``, as in a unit test) -- a loss model that needs it
+    must say so by raising (``AssertionError``/``TypeError``) rather than silently
+    computing on ``None``.
     """
 
     fluid: Air
@@ -100,6 +114,7 @@ class ImpellerLossState:
     # impeller exit (station 2)
     r2: float
     b2: float  # passage width along the exit cut, m
+    tip_clearance: float  # Impeller.tip_clearance, eps, m -- shroud blade-tip gap
     U2: float
     Cm2: float
     Vt2: float
@@ -212,6 +227,56 @@ class LossSet:
 # --------------------------------------------------------------------------- internal
 
 
+def _camberline_length(state: ImpellerLossState) -> float:
+    """Blade mean camberline length L-tilde (research notes 02 S5.0, the CIMdes/
+    Aungier-lineage empirical closure -- **# UNVERIFIED**, code-only, no primary
+    citation found). Shared by every loss model below that needs a blade-passage
+    length scale (Aungier mixing S7b, Aungier leakage S10a) -- the SAME closure
+    :class:`ImpellerSkinFrictionJansen` computes inline, factored out here rather
+    than re-derived a second time. Bit-for-bit identical to that class's internal
+    computation; :class:`ImpellerSkinFrictionJansen` itself is left untouched
+    (unfactored) so its slice-3/4 test coverage never has to re-prove this refactor.
+    """
+    r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
+    beta2b = math.radians(abs(state.backsweep_deg))
+    Vm1, U1 = state.Vm1, state.U1
+
+    beta1h = math.atan2(state.U1h, Vm1)  # shockless-entry stand-in, as elsewhere
+    beta1s = math.atan2(state.U1s, Vm1)
+
+    phi = Vm1 / U1  # LE flow coefficient
+    L_z = 2.0 * r2 * (0.014 + 0.023 * r2 / r1h + 1.58 * phi)
+    L_tilde = (
+        (math.pi / 4.0)
+        * (2.0 * r2 - (r1h + r1s) - b2 + 2.0 * L_z)
+        / (math.cos(beta1h) + math.cos(beta1s) + math.cos(beta2b))
+    )
+    return L_tilde
+
+
+def _diffusion_factor(state: ImpellerLossState) -> float:
+    """Coppage/Galvas impeller diffusion factor D_f (research notes 02 S4a; Galvas
+    NASA TN D-7487 (1973) "Blade loading loss"; Zhang et al. 2021 Eq. (26), verified).
+    Drives BOTH the Coppage blade-loading loss (S4a) and Oh's own recirculation loss
+    (S9b) -- research notes 01 S4.2's table caption: "Diffusion factor D_f (drives #4
+    and #9)". Computed once here, shared, rather than re-derived per class.
+
+        D_f = 1 - W2/W1s + (0.75*dh_Euler/U2^2) /
+              [ (W1s/W2) * ( (Z/pi)*(1-D1s/D2) + 2*D1s/D2 ) ]
+
+    ``dh_Euler = U2*Vt2`` (no inlet swirl anywhere in this module's velocity
+    triangles, matching ``turbodesign.centrifugal.solver.Stage.solve``).
+    """
+    W2, W1s = state.W2, state.W1s
+    U2, Vt2 = state.U2, state.Vt2
+    D2, D1s = 2.0 * state.r2, 2.0 * state.r1s
+    Z = state.Z
+
+    dh_euler = U2 * Vt2
+    denom = (W1s / W2) * ((Z / math.pi) * (1.0 - D1s / D2) + 2.0 * D1s / D2)
+    return 1.0 - W2 / W1s + (0.75 * dh_euler / U2**2) / denom
+
+
 @dataclass(frozen=True)
 class ImpellerSkinFrictionJansen:
     """Jansen (1967) impeller skin-friction loss -- Oh, Yoon & Chung (1997)'s own choice
@@ -287,6 +352,311 @@ class ImpellerSkinFrictionJansen:
         return max(dh, 0.0)
 
 
+@dataclass(frozen=True)
+class ImpellerIncidenceConrad:
+    """Conrad (1979) inducer incidence loss -- Oh, Yoon & Chung (1997)'s selection
+    (research notes 02 S1b; Zhang et al. 2021 Eq. (13), verified). INTERNAL: the
+    relative-velocity component normal to the optimum-incidence direction is assumed
+    destroyed.
+
+        Δh_inc = f_inc * W*^2 / 2,      W* = W_1xi * sin|beta_opt - beta_1xi|
+        beta_opt = arctan[ (pi*D_1xi / (pi*D_1xi - Z*t_1xi)) * tan(beta_tilde_1xi) ]
+
+    (``beta_opt`` is the Galvas/Stanitz blockage-corrected optimum angle, research
+    notes 02 S1a.) ``f_inc = 0.6`` is Zhang 2021 Eq. (13)'s "commonly 0.6" mid-point
+    of the published 0.5-0.7 range -- selected by Oh 1997 and by Zhang's best sets
+    1759/2042/2137.
+
+    **A structural finding, not a tuned zero.** This module carries no independent
+    inducer blade-metal-angle field (``Impeller`` has none) and no LE blade-thickness
+    field -- it already assumes shockless entry at the impeller LE for the skin-
+    friction hydraulic diameter (:class:`ImpellerSkinFrictionJansen`'s docstring:
+    "the LE relative-flow angles stand in for [blade angles] exactly -- not an extra
+    approximation on top of the model's own assumptions, the SAME one"). Applying
+    that SAME, already-established stand-in here (``beta_tilde_1xi := beta_1xi``,
+    ``t_1xi := 0``, since neither is a field this module carries) makes
+    ``beta_opt == beta_1xi`` identically, so ``W* = 0`` and this loss evaluates to
+    EXACTLY ZERO at every operating point this slice tests -- reported here, not
+    hidden by returning a literal ``0.0``. This is not merely an artefact of the
+    missing field either: real inducers are twisted precisely so the blade matches
+    the local relative-flow angle at the design point, so a near-zero incidence loss
+    AT a design point (every test in this slice) is the textbook-expected result. It
+    stops being a good approximation the moment this model is swept OFF-DESIGN
+    (slices 9-11) without also giving the impeller an independent inlet blade angle
+    -- flagged for that slice, not resolved here.
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+    f_inc: float = 0.6  # Zhang 2021 Eq. (13); Oh 1997's / Zhang's best-sets choice
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        Vm1, U1 = state.Vm1, state.U1
+        beta_1xi = math.atan2(U1, Vm1)  # shockless-entry stand-in; see docstring
+        beta_opt = beta_1xi  # t_1xi absent -> blockage correction collapses to identity
+        W1xi = math.hypot(Vm1, U1)
+        W_star = W1xi * math.sin(abs(beta_opt - beta_1xi))
+        dh = self.f_inc * 0.5 * W_star**2
+        return max(dh, 0.0)
+
+
+@dataclass(frozen=True)
+class ImpellerBladeLoadingCoppage:
+    """Coppage (1956) blade-loading loss, via the diffusion factor -- Oh, Yoon &
+    Chung (1997)'s selection (research notes 02 S4a; Galvas NASA TN D-7487 (1973)
+    "Blade loading loss", verified verbatim: ``Δh_BL = 0.05 D_f^2 u_3^2``; ``D_f``
+    from Zhang 2021 Eq. (26), verified). INTERNAL: blade-to-blade pressure-gradient
+    driven boundary-layer growth / secondary flow / separation.
+
+        Δh_bl = 0.05 * D_f^2 * U2^2
+
+    Coefficient: 0.05 (Galvas, verified verbatim). ``D_f`` from :func:`_diffusion_factor`.
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        Df = _diffusion_factor(state)
+        dh = 0.05 * Df**2 * state.U2**2
+        return max(dh, 0.0)
+
+
+@dataclass(frozen=True)
+class ImpellerClearanceJansen:
+    """Jansen (1967) impeller tip-clearance loss -- Oh, Yoon & Chung (1997)'s
+    selection, and the default recommendation independent of Oh (research notes 02
+    S6a; Zhang et al. 2021 Eq. (37), verified; confirmed independently by CIMdes
+    ``loss.py::ClearanceLoss``, ``radcomp/impeller.py:98`` (credited "Jansen, Brasz"),
+    and Li 2023 *Machines* Eq. (8) -- four independent confirmations). INTERNAL: flow
+    leaking over the unshrouded blade tip from pressure to suction side.
+
+        Δh_cl = 0.6 * (eps/b2) * |Cu2| * sqrt[
+            (4*pi / (b2*Z)) * (r1s^2 - r1h^2) / ((r2-r1s)*(1+rho2/rho1)) * |Cu2| * Cm1xi
+        ]
+
+    Coefficient: 0.6 (verified, four independent sources). ``eps`` is
+    ``Impeller.tip_clearance`` (this slice's new field). Guarded on ``|Cu2|`` -- the
+    raw form goes complex at negative swirl (research notes 02 S6a).
+
+    ``rho2`` here is the TRIAL ISENTROPIC exit density (see :class:`ImpellerLossState`'s
+    docstring for why: this loss's own rho2/rho1 ratio would otherwise be circular
+    with the internal-loss total it is part of). The gap to the fully-converged
+    density is the ~2% internal-loss pressure correction documented in
+    ``turbodesign.centrifugal.solver`` -- immaterial to a ratio inside a square root.
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        assert state.rho2 is not None, (
+            "ImpellerClearanceJansen needs an exit-density estimate -- Stage.solve "
+            "must supply the trial isentropic rho2 to internal-loss evaluation (see "
+            "this class's and ImpellerLossState's docstrings)."
+        )
+        r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
+        Z = state.Z
+        Cu2 = state.Vt2
+        Cm1xi = state.Vm1
+        rho_ratio = state.rho2 / state.rho1
+        eps = state.tip_clearance
+
+        inner = (
+            (4.0 * math.pi / (b2 * Z))
+            * (r1s**2 - r1h**2)
+            / ((r2 - r1s) * (1.0 + rho_ratio))
+            * abs(Cu2)
+            * Cm1xi
+        )
+        dh = 0.6 * (eps / b2) * abs(Cu2) * math.sqrt(max(inner, 0.0))
+        return max(dh, 0.0)
+
+
+@dataclass(frozen=True)
+class ImpellerMixingAungier:
+    """Aungier jet/wake mixing loss -- the single-zone-friendly alternative to
+    Johnston & Dean (1966), used HERE INSTEAD OF Oh 1997's own literal choice
+    (research notes 02 S7b vs S7a; Zhang et al. 2021 Eqs. (43)-(45), verified).
+
+    **Deviation from the literal Oh 1997 set, documented.** Johnston & Dean's
+    ``Δh_mix`` needs a wake-width zeta and wake-mass-fraction lambda from Oh's own
+    two-zone (jet/wake) split procedure (research notes 02 S7a: "requires a two-zone
+    model, which is exactly why this loss is awkward in a single-zone code"). This
+    module carries one streamline per station -- there is no second zone to split
+    into, and no primary-sourced way to manufacture zeta/lambda from a single-zone
+    state. Inventing them from an unsourced correlation would be exactly the kind of
+    free knob this project has already had to kill twice (module docstring of
+    ``tests/unit/test_slice5_full_loss_set.py``). The catalog's OWN guidance for this
+    situation is explicit: "If you are single-zone, prefer 7b" (research notes 02
+    S7a), and separately "the practical single-zone choice; all three of Zhang's best
+    sets use it" (S7b). This class follows that guidance. INTERNAL: mixing out the
+    jet/wake non-uniformity at the impeller exit.
+
+        Δh_mix = 0.5 * (W_sep - W_out)^2
+        W_sep = W2                if D_eq <= 2
+              = W2 * D_eq / 2     if D_eq > 2
+        D_eq = W_max / W2,   W_max = (W1xi + W2 + dW) / 2
+        dW = 2*pi*D2*Cu2 / (Z * L_tilde)                        (blade-to-blade Delta-W)
+        W_out = sqrt( (Cm2*A2 / (pi*D2*b2))^2 + Wu1xi^2 ),  Wu1xi = U1 (no inlet swirl)
+
+    Coefficients: 0.5; the ``D_eq = 2`` (Lieblein) stall threshold (verified). ``A2``
+    is approximated as the ideal (blockage-free) exit area ``2*pi*r2*b2`` -- this
+    loss state does not carry the impeller's configured blockage fraction; at zero
+    blockage (this slice's ``Impeller.blockage`` default) it is exact, and at
+    ``A2 = pi*D2*b2`` the ``Cm2*A2/(pi*D2*b2)`` term reduces to ``Cm2`` exactly, left
+    unsimplified below so the formula stays traceable to the catalog.
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        r2, b2, Z = state.r2, state.b2, state.Z
+        D2 = 2.0 * r2
+        Cu2 = state.Vt2
+        W2 = state.W2
+        W1xi = math.hypot(state.Vm1, state.U1)
+        L_tilde = _camberline_length(state)
+
+        dW = 2.0 * math.pi * D2 * Cu2 / (Z * L_tilde)
+        W_max = (W1xi + W2 + dW) / 2.0
+        Deq = W_max / W2
+        W_sep = W2 if Deq <= 2.0 else W2 * Deq / 2.0
+
+        A2 = 2.0 * math.pi * r2 * b2
+        Wu1xi = state.U1
+        W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), Wu1xi)
+
+        dh = 0.5 * (W_sep - W_out) ** 2
+        return max(dh, 0.0)
+
+
+@dataclass(frozen=True)
+class ImpellerChokeAungier:
+    """Aungier inducer choke loss -- Zhang et al. 2021 Eqs. (19)-(21) (verified
+    transcription of Aungier 2000). NOT in Oh 1997's canonical set; required here
+    because Oh's omission "largely overestimat[es] efficiency near choke point"
+    (Zhang 2021 S7.1, verified) and this project sweeps to choke in slice 10.
+    INTERNAL: onset loss as the inducer throat approaches sonic.
+
+        Δh_ch = W1xi * (0.05*x + x^7) / 2     if x > 0,  else 0
+        x = 10 * (1.1 - Cr*A_th / A*_th),     Cr = A1*sin(beta_1xi) / A_th
+
+    Coefficients: 0.05; the 7th power; onset scale 10; onset threshold 1.1 (verified,
+    Zhang 2021 Eq. (21)).
+
+    ⚠ **Ratio inverted relative to the catalog's literal transcription, flagged --
+    not a coefficient change.** Research notes 02 S2a prints
+    ``x = 10*(1.1 - A*_th/(Cr*A_th))``. Implemented literally, that ratio is <1 for
+    EVERY subsonic operating point (it -> 0 as flow -> 0, -> 1 only exactly at
+    choke), so ``x > 0`` -- and the onset polynomial fires -- almost everywhere,
+    including deep subsonic conditions (checked numerically at the HECC design point,
+    M1s,rel = 0.84: the literal form gives ``x = +6.5``, ``Delta h_ch`` ~5.5e7 J/kg,
+    an obvious blow-up). That contradicts the plain-English sentence next to the
+    equation in the SAME source ("Only active when the inducer throat is near or
+    past sonic") and the catalog's own separate flag on this equation ("check ...
+    before trusting the magnitude" -- notes 02 S2a; the source PDF's equation here is
+    exactly the kind of vector-rendered object notes 02 S14 warns transcribes
+    unreliably). The reciprocal ratio, ``Cr*A_th/A*_th`` -- the AVAILABLE throat
+    area over the REQUIRED sonic area, diverging to infinity at zero flow and
+    dropping to 1 (x -> 1 > 0, loss switches on) exactly as the flow approaches
+    choke -- matches the prose exactly and gives ``x = -11.1`` (loss = 0) at the
+    HECC design point, which is correctly subsonic. This class uses the reciprocal
+    form. Every published NUMBER (0.05, 10, 1.1, the 7th power) is unchanged.
+
+    ``A*_th`` (sonic/critical throat area) is the standard 1-D choking relation,
+    evaluated at the SHROUD (research notes 01 S1: the shroud is "what chokes"),
+    using the relative-frame stagnation state there and the absolute stagnation
+    speed of sound at the LE RMS station -- matching the catalog's own mixed-frame
+    form (``rho_0,rel a_0,rel`` prefactor, ``a_0`` -- absolute -- inside the bracket):
+
+        A*_th = mdot / (rho0R_1s * a0R_1s) *
+                [ (2 + (gamma-1)*(U1s/a0)^2) / (gamma+1) ] ** (-(gamma+1)/(2*(gamma-1)))
+
+    **Approximation, flagged.** This module has no independent inducer-throat area
+    (research notes 01 S1 calls "station 1th" "a sub-station, not always exposed").
+    ``A1``, the LE annulus geometric area, is recovered EXACTLY from LE continuity
+    (``A1 = mdot/(rho1*Vm1)``, since that is how Vm1 was solved for) and stands in
+    for ``A_th`` -- which makes ``Cr = sin(beta_1xi)`` exactly. The SAME throat-less
+    simplification is used by :class:`ImpellerEntranceDiffusionAungier`. Away from
+    choke (every operating point this slice tests) ``x < 0`` and the loss is zero by
+    construction -- the expected result AT a design point, not evidence of a broken
+    model. It becomes load-bearing, and needs a real throat station, once slice 10
+    sweeps to choke.
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        fluid = state.fluid
+        gamma, R, cp = fluid.gamma, fluid.R, fluid.cp
+        Vm1, U1, U1s = state.Vm1, state.U1, state.U1s
+        T1 = state.T1
+        P1 = state.rho1 * R * T1
+        n = cp / R
+
+        T01 = T1 + Vm1**2 / (2.0 * cp)
+        a0 = math.sqrt(gamma * R * T01)
+
+        W1s = state.W1s
+        T0R1s = T1 + W1s**2 / (2.0 * cp)
+        P0R1s = P1 * (T0R1s / T1) ** n
+        rho0R1s = P0R1s / (R * T0R1s)
+        a0R1s = math.sqrt(gamma * R * T0R1s)
+
+        A1 = state.mdot / (state.rho1 * Vm1)  # exact, from LE continuity
+        A_th = A1  # throat stand-in; see docstring
+        beta_1xi = math.atan2(U1, Vm1)
+        Cr = math.sin(beta_1xi)  # = A1*sin(beta_1xi)/A_th, with A_th := A1
+
+        bracket = (2.0 + (gamma - 1.0) * (U1s / a0) ** 2) / (gamma + 1.0)
+        A_star_th = (
+            state.mdot / (rho0R1s * a0R1s) * bracket ** (-(gamma + 1.0) / (2.0 * (gamma - 1.0)))
+        )
+
+        x = 10.0 * (1.1 - (Cr * A_th) / A_star_th)  # reciprocal ratio -- see docstring
+        if x <= 0.0:
+            return 0.0
+        W1xi = math.hypot(Vm1, U1)
+        dh = W1xi * (0.05 * x + x**7) / 2.0
+        return max(dh, 0.0)
+
+
+@dataclass(frozen=True)
+class ImpellerEntranceDiffusionAungier:
+    """Aungier entrance-diffusion loss -- Zhang et al. 2021 Eqs. (22)-(24) (verified
+    transcription of Aungier 2000). NOT in Oh 1997's canonical set; required here for
+    the SAME reason as :class:`ImpellerChokeAungier` (Zhang 2021 S7.1's documented
+    near-choke over-prediction). INTERNAL: corrects incidence models under-predicting
+    loss at positive incidence, where the dominant effect is diffusion from the LE to
+    the inducer throat.
+
+        Δh_edf = max(0, 0.4*(W1xi - Wth)^2 - Δh_inc)
+
+    (Kosuge's stall branch, active when ``W1s/Wth > 1.75``, is not implemented --
+    under this class's throat approximation below, ``W1xi - Wth`` is already 0, so
+    the branch is moot at every point this slice tests.)
+
+    Coefficients: 0.4; 0.5 and 1.75 for the (unimplemented) Kosuge branch (verified).
+
+    **Approximation, flagged.** ``Wth`` (inducer-throat relative velocity) comes from
+    Kosuge's 3-equation nonlinear system in the general case (research notes 02 S3),
+    which needs an inducer throat area this module does not model. Consistent with
+    :class:`ImpellerChokeAungier`'s SAME approximation (throat == LE annulus), this
+    class takes ``Wth := W1xi`` (the LE RMS relative velocity). Combined with
+    ``Δh_inc == 0`` at this slice's design point (:class:`ImpellerIncidenceConrad`'s
+    docstring), this loss is IDENTICALLY ZERO everywhere this slice tests --
+    reported, not hidden. It stops being a good approximation once a real throat
+    station exists (slice 10).
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        W1xi = math.hypot(state.Vm1, state.U1)
+        Wth = W1xi  # throat == LE annulus stand-in; see docstring
+        dh_inc = ImpellerIncidenceConrad().delta_h(state)
+        dh = 0.4 * (W1xi - Wth) ** 2 - dh_inc
+        return max(dh, 0.0)
+
+
 # -------------------------------------------------------------------------- parasitic
 
 
@@ -352,12 +722,155 @@ class ImpellerDiscFrictionDaily:
         return max(dh, 0.0)
 
 
+@dataclass(frozen=True)
+class ImpellerRecirculationOh:
+    """Oh, Yoon & Chung (1997) recirculation loss -- "the only genuinely Oh-original
+    equation in the Oh set" (research notes 02 S9b; Zhang et al. 2021 Eq. (49),
+    verified; confirmed independently by CIMdes ``loss.py::RecirculationLoss``).
+    PARASITIC: backflow from the diffuser into the impeller tip, growing sharply with
+    exit swirl -- this is what shapes the surge-side efficiency rollover.
+
+        Δh_rc = 8e-5 * sinh(3.5*alpha2^3) * D_f^2 * U2^2,     alpha2 in RADIANS
+
+    Coefficients: 8e-5; 3.5; the cubic power inside sinh (verified). ``D_f`` from
+    :func:`_diffusion_factor` (the same one the blade-loading loss uses -- research
+    notes 01 S4.2: "D_f ... drives #4 and #9").
+
+    ⚠ **Known bug, avoided.** Reading ``turbodesign/loss/compressor/otac.py`` line
+    669 (``ImpellerRecirculationOh``, upstream's translation of this same
+    correlation) turned up ``np.sinh(3.5 * (np.radians(row.alpha2) ** 3))`` where
+    ``row.alpha2`` is ALREADY in radians -- a SECOND ``np.radians()`` call shrinks a
+    ~0.5 rad angle to ~0.009 rad, cubes it to ~7e-7, and the loss comes out about
+    five orders of magnitude too small, silently (effectively zeroing it). This
+    implementation computes ``alpha2`` directly from ``atan2`` (radians by
+    construction, the Python ``math`` module's convention) and applies NO further
+    unit conversion.
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        Df = _diffusion_factor(state)
+        alpha2 = math.atan2(state.Vt2, state.Cm2)  # radians already -- no further
+        # math.radians()/np.radians() call (see the otac.py bug noted above).
+        dh = 8e-5 * math.sinh(3.5 * alpha2**3) * Df**2 * state.U2**2
+        return max(dh, 0.0)
+
+
+@dataclass(frozen=True)
+class ImpellerLeakageAungier:
+    """Aungier tip-leakage loss, rigorous form -- Oh, Yoon & Chung (1997)'s selection
+    for leakage (research notes 02 S10a, "Recommended"; Zhang et al. 2021 S3.1.6).
+    PARASITIC: extra shaft work spent pumping the recirculated tip-leakage mass flow
+    -- distinct from the clearance loss's (S6a) aerodynamic tip-vortex penalty.
+
+        Δh_lk = mdot_cl * Ucl / (2*mdot)
+        Ucl = 0.816 * sqrt(2*dP_cl / rho2)
+        mdot_cl = (rho1+rho2) * Z * eps * Lm * Ucl / 2
+        dP_cl = mdot*(D2*Cu2 - D1xi*Cu1xi) / (Z*Dbar*bbar*Lm)
+        Dbar = (D1xi+D2)/2,   bbar = (b1+b2)/2,   Cu1xi = 0 (no inlet swirl)
+
+    Coefficient: 0.816 (= sqrt(2/3), the gap discharge coefficient; verified,
+    research notes 02 S6d). ``eps`` is ``Impeller.tip_clearance`` (this slice's new
+    field).
+
+    **Approximations, flagged.**
+    - ``Lm`` (impeller MERIDIONAL length, LE to TE along the flow path) is not a
+      quantity this module carries (no throat/meridional-length station exists).
+      The blade mean CAMBERLINE length L-tilde (:func:`_camberline_length`, itself
+      **# UNVERIFIED** -- no primary citation) stands in for it: both are flow-path
+      length scales of the same order; this is a documented geometric simplification,
+      not an independently tuned value.
+    - ``b1`` (inlet blade height) is taken as ``r1s - r1h`` -- the LE annulus span,
+      an EXACT geometric quantity (not an approximation of a different one).
+    """
+
+    kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        assert state.rho2 is not None, (
+            "ImpellerLeakageAungier needs the converged impeller-exit density -- "
+            "evaluate parasitic losses AFTER internal losses/continuity have "
+            "converged, not inside the same trial step."
+        )
+        r1h, r1s, r2, b2 = state.r1h, state.r1s, state.r2, state.b2
+        Z = state.Z
+        Cu2 = state.Vt2
+        D2 = 2.0 * r2
+        r1xi = math.sqrt(0.5 * (r1h**2 + r1s**2))
+        D1xi = 2.0 * r1xi
+        b1 = r1s - r1h
+        Lm = _camberline_length(state)  # stand-in for the meridional length; see docstring
+
+        Dbar = (D1xi + D2) / 2.0
+        bbar = (b1 + b2) / 2.0
+        dP_cl = state.mdot * (D2 * Cu2) / (Z * Dbar * bbar * Lm)  # Cu1xi = 0
+
+        Ucl = 0.816 * math.sqrt(max(2.0 * dP_cl / state.rho2, 0.0))
+        mdot_cl = (state.rho1 + state.rho2) * Z * state.tip_clearance * Lm * Ucl / 2.0
+
+        dh = mdot_cl * Ucl / (2.0 * state.mdot)
+        return max(dh, 0.0)
+
+
+# ----------------------------------------------------------------------- the Oh 1997 set
+
+
+@dataclass(frozen=True)
+class OhLossSet(LossSet):
+    """The Oh, Yoon & Chung (1997) canonical loss set, plus Aungier's choke and
+    entrance-diffusion additions (research notes 02 S16-S17; Zhang et al. 2021 Table
+    3, "Set Oh"). See ``tests/unit/test_slice5_full_loss_set.py``'s module docstring
+    for why the two Aungier additions are not optional here (Oh's set alone "largely
+    overestimat[es] efficiency near choke point", Zhang 2021 S7.1).
+
+    INTERNAL (destroy P02, add no work): incidence (Conrad), blade loading (Coppage),
+    skin friction (Jansen), clearance (Jansen), mixing (Aungier -- see
+    :class:`ImpellerMixingAungier`'s docstring for why this deviates from Oh's
+    literal Johnston & Dean choice), choke (Aungier), entrance diffusion (Aungier).
+
+    PARASITIC (add work, add no pressure): disc friction (Daily & Nece), recirculation
+    (Oh), leakage (Aungier).
+
+    Every coefficient inside every model below is frozen at its cited published
+    value -- this class takes no constructor arguments of its own (the individual
+    classes still keep their own calibration knobs, e.g.
+    ``ImpellerSkinFrictionJansen(Cf=...)``, for callers who explicitly want to vary
+    one). ``OhLossSet()`` exists to be the ONE, un-tunable "reference Oh set"
+    configuration this project validates psi/eta against.
+    """
+
+    models: Sequence[LossModel] = field(
+        default_factory=lambda: (
+            ImpellerIncidenceConrad(),
+            ImpellerBladeLoadingCoppage(),
+            ImpellerSkinFrictionJansen(),
+            ImpellerClearanceJansen(),
+            ImpellerMixingAungier(),
+            ImpellerChokeAungier(),
+            ImpellerEntranceDiffusionAungier(),
+            ImpellerDiscFrictionDaily(),
+            ImpellerRecirculationOh(),
+            ImpellerLeakageAungier(),
+        )
+    )
+
+
 __all__ = [
     "EvaluatedLosses",
+    "ImpellerBladeLoadingCoppage",
+    "ImpellerChokeAungier",
+    "ImpellerClearanceJansen",
     "ImpellerDiscFrictionDaily",
+    "ImpellerEntranceDiffusionAungier",
+    "ImpellerIncidenceConrad",
+    "ImpellerLeakageAungier",
     "ImpellerLossState",
+    "ImpellerMixingAungier",
+    "ImpellerRecirculationOh",
     "ImpellerSkinFrictionJansen",
     "LossModel",
     "LossSet",
     "NO_LOSSES",
+    "OhLossSet",
 ]

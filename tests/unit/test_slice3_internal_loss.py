@@ -30,8 +30,6 @@ efficiency curve cannot roll over at any coefficient value.
 
 import pytest
 
-import pytest
-
 from turbodesign.centrifugal import (
     Air,
     Impeller,
@@ -90,9 +88,16 @@ def test_internal_loss_destroys_pressure_without_changing_work(path):
     te_1 = lossy.stations.impeller_te
 
     assert te_1.P0 < te_0.P0, "an internal loss MUST destroy total pressure"
-    assert te_1.T0 == pytest.approx(te_0.T0, rel=1e-9), (
-        "an internal loss MUST NOT change the work input -- if T02 moved, "
-        "this loss is being treated as parasitic"
+    # NOT exact (rel=1e-9 was wrong -- see test_internal_loss_adds_no_work_term for
+    # the actual exact invariant). Internal loss is coupled into the continuity solve:
+    # lower P02 -> lower rho2 -> (same mdot) higher Cm2 -> lower Vt2 (beta2b < 0) ->
+    # lower Euler work -> T02 genuinely falls, by design. At the HECC design point
+    # this is ~0.70 K on a T02 of ~186 K (~0.4%); rel=5e-3 leaves headroom without
+    # papering over a real regression in the coupling.
+    assert te_1.T0 == pytest.approx(te_0.T0, rel=5e-3), (
+        "an internal loss shifts T02 only through the velocity triangle (Cm2/Vt2 "
+        "coupling), not directly -- a shift far outside this band means something "
+        "else moved, likely a genuine work term leaking in"
     )
 
 
@@ -105,11 +110,18 @@ def test_internal_loss_lowers_pressure_ratio_and_efficiency(path):
     assert lossy.eta_poly > 0.5, "one skin-friction term should not destroy half the work"
 
 
-def test_internal_loss_does_not_change_the_work_factor(path):
-    """psi = Cp*dT0/U2^2. Internal losses do not touch T0, so psi is untouched."""
-    lossless = _solve(path, losses=None)
+def test_internal_loss_adds_no_work_term(path):
+    """An internal loss destroys pressure. It adds NO WORK TERM to the energy equation.
+
+    It DOES shift T02 slightly -- via the velocity triangle, because a lower rho2
+    raises Cm2, and Vt2 = sigma*U2 + Cm2*tan(beta2b) with beta2b < 0 then falls.
+    That coupling is real (~0.7 K at the HECC design point) and must NOT be
+    suppressed. The invariant is on the energy BOOKKEEPING, not on the number:
+    """
     lossy = _solve(path, losses=LossSet([ImpellerSkinFrictionJansen()]))
-    assert lossy.psi == pytest.approx(lossless.psi, rel=1e-9)
+    # no parasitic loss present -> the actual work equals the Euler work exactly
+    assert lossy.work_actual == pytest.approx(lossy.work_euler, rel=1e-9)
+    assert lossy.losses.parasitic_total == 0.0
 
 
 def test_entropy_rises_across_an_internal_loss(path):

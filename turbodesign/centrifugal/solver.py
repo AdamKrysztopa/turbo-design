@@ -204,8 +204,7 @@ def _solve_coupled_meridional_velocity(
     Cm, info = brentq(residual, eps, V_star, xtol=1e-10, maxiter=max_iter, full_output=True)
     if not info.converged:
         raise NotConverged(
-            f"{station}: coupled continuity solve did not converge within "
-            f"{max_iter} iterations"
+            f"{station}: coupled continuity solve did not converge within {max_iter} iterations"
         )
     rel_resid = abs(residual(Cm)) / mdot
     if rel_resid > residual_tol:
@@ -341,7 +340,9 @@ class Stage:
             )
             return sigma * U2 + Cm2 * tan_b2b
 
-        def _internal_losses_at(Cm2: float, Vt2: float, W2: float, T2: float) -> dict:
+        def _internal_losses_at(
+            Cm2: float, Vt2: float, W2: float, T2: float, rho2_is: float
+        ) -> dict:
             """Every configured INTERNAL loss's delta_h at a trial (Cm2, Vt2, W2, T2)
             velocity triangle, keyed by class name.
 
@@ -362,6 +363,13 @@ class Stage:
             unconditional invariant this slice's tests check
             (``test_internal_loss_adds_no_work_term``): ``work_actual == work_euler``
             bit-for-bit whenever no parasitic loss is configured.
+
+            ``rho2_is`` is the TRIAL ISENTROPIC (loss-free) exit density at this Cm2 --
+            the caller already holds it as an intermediate (from ``P0R2_is``) before
+            applying any internal loss, so passing it through costs nothing and lets
+            an internal loss that itself needs a rho2/rho1 compressibility ratio
+            (Jansen clearance, slice 5) avoid depending circularly on its own output.
+            See ``turbodesign.centrifugal.losses.ImpellerLossState``'s docstring.
             """
             if self.losses is None:
                 return {}
@@ -379,12 +387,13 @@ class Stage:
                 rho1=rho1,
                 r2=self.impeller.r_te,
                 b2=te_geom.b,
+                tip_clearance=self.impeller.tip_clearance,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,
                 W2=W2,
                 T2=T2,
-                rho2=None,
+                rho2=rho2_is,
             )
             return {
                 type(m).__name__: m.delta_h(state)
@@ -415,7 +424,14 @@ class Stage:
             T0R2 = T2 + W2**2 / (2.0 * cp)
             # THE fix: never P0R2_is = P0R1 (valid only if U1 == U2).
             P0R2_is = P0R1 * (T0R2 / T0R1) ** n
-            internal = _internal_losses_at(Cm2, Vt2, W2, T2)
+            # Trial ISENTROPIC (loss-free) exit density at this Cm2 -- an intermediate
+            # the internal-loss/continuity solve needs anyway, exposed to
+            # _internal_losses_at so a loss with its own rho2/rho1 dependence (Jansen
+            # clearance) does not become circular with the internal-loss total it is
+            # part of (see that function's docstring).
+            P2_is = P0R2_is * (T2 / T0R2) ** n
+            rho2_is = P2_is / (R * T2)
+            internal = _internal_losses_at(Cm2, Vt2, W2, T2, rho2_is)
             ds_internal = sum(internal.values()) / T2
             P0R2 = P0R2_is * math.exp(-ds_internal / R)  # Denton 1993 S2
             P2 = P0R2 * (T2 / T0R2) ** n
@@ -466,12 +482,14 @@ class Stage:
         )
         T0R2 = T2 + W2**2 / (2.0 * cp)
         P0R2_is = P0R1 * (T0R2 / T0R1) ** n
+        P2_is = P0R2_is * (T2 / T0R2) ** n
+        rho2_is = P2_is / (R * T2)
 
         # Recompute the internal-loss/pressure state at the CONVERGED Cm2 -- bit-for-
         # bit the same values ``te_residual`` used on its last (converged) call, just
         # named for the rest of this function (rho2 now feeds the parasitic block and
         # the returned station state).
-        internal = _internal_losses_at(Cm2, Vt2, W2, T2)
+        internal = _internal_losses_at(Cm2, Vt2, W2, T2, rho2_is)
         internal_total = sum(internal.values())
         ds_internal = internal_total / T2  # same conversion as in te_residual, at Cm2's root
         P0R2 = P0R2_is * math.exp(-ds_internal / R)
@@ -498,6 +516,7 @@ class Stage:
                 rho1=rho1,
                 r2=self.impeller.r_te,
                 b2=te_geom.b,
+                tip_clearance=self.impeller.tip_clearance,
                 U2=U2,
                 Cm2=Cm2,
                 Vt2=Vt2,
