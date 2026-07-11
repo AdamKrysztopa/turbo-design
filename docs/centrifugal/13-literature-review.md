@@ -142,8 +142,19 @@ Needs **only `A_th`**, which we have. Solved for HECC on the subsonic branch:
 real internal loss that was structurally dead, and it does not close the gap.* The original section
 reached the right conclusion for the wrong reason.
 
-**Still open, and now sharper:** the term is strongly off-design (1.7 kJ/kg at 70 % flow), so it is
-load-bearing for the surge-side speedline — where it was previously contributing *nothing*.
+**R11 (`docs/centrifugal/20-review-fixes.md`): the design-point number above is
+CONVENTION-SENSITIVE, downgrading an earlier "REFUTED" that was too strong.** "The brief's
+velocities are not the model's" (above) and "the pre-registered null reconstructs almost exactly
+under a mean-radius, not RMS, blade-speed convention" (`tests/unit/test_inducer_throat.py`'s
+module docstring) are the SAME finding, not two independent root causes — say it once: this
+section's retraction is the narrative account, `data/coefficients.md` §3.1 is the numeric one
+(raw 9 J/kg → net ≈0 under mean-radius; raw 309 → net 248.3 under this codebase's established
+RMS convention — the 200 J/kg refutation bar sits INSIDE that band). RMS was kept because it is
+what every sibling loss in the same closure already reads, not because it fits. **Still open,
+and now sharper:** the term is strongly off-design (1.7 kJ/kg at 70 % flow), so it is
+load-bearing for the surge-side speedline — where it was previously contributing *nothing* — and
+that off-design growth, not the convention-sensitive design-point figure, is what makes the term
+robust.
 
 Provenance corrections stand: Zhang's ref [12] is **Aungier 1995**, *J. Turbomach.* 117(3) 360–366 —
 not the 2000 book; both paywalled ⇒ **UNVERIFIED against the primary.** The `− Δh_inc` term is a

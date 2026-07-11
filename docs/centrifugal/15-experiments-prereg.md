@@ -47,14 +47,24 @@ alone**. Any change bundled with it becomes unattributable.
 
 ---
 
-## E2 — Entrance diffusion. ⚠️ **THE PREDICTION WAS REFUTED. RESULT RECORDED.**
+## E2 — Entrance diffusion. ⚠️ **THE PREDICTION IS CONVENTION-SENSITIVE. RESULT RECORDED.**
 
 **Hypothesis (as pre-registered).** `W_th := W₁ξ` makes the loss identically zero. Solving the real
 throat (Meroni 2018 Eqs. 3–5) makes it live — but it will stay **≈0 at design**, because HECC's
 inducer throat is "matched" (`A₁·cos β₁` = 0.02058 vs `A_th` = 0.020525, a 0.3 % difference).
 **Refutation bar: >200 J/kg at design.**
 
-### The bar was crossed. Δh_edf = **248.3 J/kg** at design.
+### The bar was crossed under the RMS convention. Δh_edf = **248.3 J/kg** at design — but that bar sits INSIDE the convention band, not cleanly past it.
+
+R11 (`docs/centrifugal/20-review-fixes.md`) downgrades an earlier flat "REFUTED" here: under this
+codebase's established RMS blade-speed convention the raw term is 309 J/kg (net 248.3 after the
+`− Δh_inc` guard); under the ARITHMETIC-MEAN convention that reconstructs this plan's own quoted
+numbers almost exactly, the raw term is ≈9 J/kg (net ≈0) — **the null HOLDS** there. The 200 J/kg
+bar pre-registered above sits INSIDE that 0–309 J/kg band. The RIGHT convention (RMS) was kept —
+it is what every sibling loss in the same closure already reads, not a choice tuned to cross the
+bar. See `data/coefficients.md` §3.1 for the full numeric account (canonical — this section and
+`tests/unit/test_ledger_truth.py` both point there rather than re-deriving it). What IS robust
+regardless of convention: the OFF-DESIGN growth below.
 
 **The prediction was built on inlet velocities that are not the model's.** The brief said
 `Vm1 ≈ 152, U1 ≈ 154 m/s`; the converged inlet is **`Vm1 = 139.07`, `U1(RMS) = 183.27 m/s`**. Redone

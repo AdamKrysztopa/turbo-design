@@ -295,7 +295,7 @@ resolution and fix the other.** Two numbers for one quantity is how a ledger sto
 | R7 | Choke `Cr` √ restored; inertness recorded | ⚠️ verify: still 0 on HECC |
 | R8 | Meroni — acquire or mark UNVERIFIED | ✅ |
 | **R9** | **`Z_eff` → 30 at the exit (clearance + mixing).** The seventh instance. | ❌ **PR ~+5.67 → ~+5.9 % (WORSE)** |
-| R10 | Diffuser friction count — one convention, applied consistently | ⚠️ small |
+| R10 | Diffuser friction count — one convention, applied consistently | ❌ **VERIFIED, not assumed: stage PR 4.950241→4.952051 (+0.0018, further from NASA); ψ bit-identical. PENDING, own commit — see `data/coefficients.md` §3.4a** |
 | R11 | "REFUTED" → "convention-sensitive"; one root cause, stated once | ✅ |
 | R12 | `dbeta_dm_te` — record the band, not the point | ✅ |
 | R13 | Choke flow: 5.86 vs 5.82 — reconcile | ✅ |

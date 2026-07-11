@@ -62,19 +62,23 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # Slice S3 (docs/centrifugal/17-tdd-plan.md; tests/unit/test_inducer_throat.py) moves
 # stage_PR AGAIN, from 5.0040 (+6.82%) to 4.9914 (+6.55%) -- BETTER this time, and NOT
 # pre-registered: the plan predicted the design point would be UNCHANGED (Delta h_edf =
-# 0 +- 50 J/kg, "the throat is matched to 0.3%"). That null is REFUTED --
-# ``ImpellerEntranceDiffusionAungier`` was un-phantomed (Meroni et al. 2018 Eqs. 3-5;
-# Wth solved from ``A_th = 0.020525 m2`` instead of the old ``Wth := W1xi`` stand-in)
-# and it fires a real 248.3 J/kg at design, not the predicted ~0. See
-# tests/unit/test_inducer_throat.py's module docstring for the full accounting: the
-# pre-registered numbers (Wth=217.4, Kosuge=1.33) reconstruct almost exactly if the
-# rothalpy's U1 term uses the MEAN of the hub/shroud blade speeds instead of the RMS
-# ("area-representative") radius this codebase has used for the identical symbol since
-# slice S1 -- a convention mismatch in the pre-registration's own independent solve,
-# not a defect in this implementation. This slice keeps the codebase's established RMS
-# convention (consistent with the guard and the ``- Delta h_inc`` term inside the SAME
-# ``delta_h``), and reports the disagreement rather than adjusting the code to hit the
-# predicted null.
+# 0 +- 50 J/kg, "the throat is matched to 0.3%"). ``ImpellerEntranceDiffusionAungier``
+# was un-phantomed (Meroni et al. 2018 Eqs. 3-5; Wth solved from ``A_th = 0.020525 m2``
+# instead of the old ``Wth := W1xi`` stand-in) and fires a real 248.3 J/kg at design
+# under this codebase's established RMS convention.
+#
+# R11 (docs/centrifugal/20-review-fixes.md): that null is CONVENTION-SENSITIVE, not
+# cleanly REFUTED -- an earlier version of this comment (and of docs/centrifugal/
+# 13-literature-review.md Sec 1.1, commit 4fdb518) each independently explained the
+# same fact two different ways ("bad brief velocities" vs "a convention mismatch").
+# They are ONE fact, said once: data/coefficients.md Sec 3.1 is the canonical, fully
+# worked account (raw 9 J/kg -> net ~0 under a mean-radius U1 convention, vs raw 309 ->
+# net 248.3 under the RMS convention this module keeps -- the plan's own 200 J/kg bar
+# sits INSIDE that band). RMS was kept because it is what every sibling loss inside the
+# SAME ``delta_h`` already reads for "W1", not because it crosses the bar. The ROBUST,
+# convention-independent part is the off-design growth (665.7 / 1155.2 / 1708.9 J/kg at
+# 90/80/70% flow, tests/unit/test_inducer_throat.py) -- that is what makes the term
+# load-bearing, not the design-point figure.
 #
 # Slice S4 (docs/centrifugal/17-tdd-plan.md; tests/unit/test_exit_blockage.py) moves
 # stage_PR AGAIN, from 4.9914 (+6.55%) to 4.9798 (+6.30%) -- BETTER again, and this time
