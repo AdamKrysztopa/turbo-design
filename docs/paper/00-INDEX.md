@@ -57,6 +57,7 @@ because each change was true.**
 | G | **THE VALIDATION MATRIX = THE DESIGN SPACE** | `docs/centrifugal/19-validation-matrix.md` | ✅ **the paper's spine** |
 | H | **Coefficient ledger** — every number, its source, its status | `data/coefficients.md` | ✅ |
 | I | **Rig uncertainty** — traced to Braunscheidel 2014 | `data/hecc/UNCERTAINTY.md` | ✅ |
+| **I2** | **UNCERTAINTY: stated / DERIVED / SCALED** — ψ's band derived; the scaling policy for rigs that publish none | **`docs/paper/01-uncertainty.md`** | ✅ **changes the argument** |
 | J | **Physics rules** — the normative reference | `docs/PHYSICS-RULES.md` | ✅ |
 | K | Figure: speedline, model vs NASA | `my_scripts/outputs/hecc_speedline.png` | ⚠️ **regenerate — predates S0–S6** |
 | L | Multi-machine results | — | ⏳ **not run yet** |
@@ -117,13 +118,39 @@ Upstream NASA `turbodesign/` is **byte-identical to main** — verify:
 
 ---
 
-## 7. ⚠️ The open hole — and it is the one design needs most
+## 7. ψ's uncertainty — DERIVED, and it retires a target
 
-**ψ has NO STATED MEASUREMENT UNCERTAINTY ON ANY MACHINE IN THE MATRIX.** And **ψ and η are exactly
-what a design optimizer trades.**
+**No machine in the matrix publishes ψ's uncertainty.** It does not need to: it is derivable from
+quantities HECC *does* state. `ψ = cp·ΔT₀/U₂²`, with σ(ΔT₀) = √(1.28² + 1.39²) = 1.89 K (2σ):
 
-**Before ψ is called validated anywhere:** propagate its bar from the measured ΔT₀ (HECC states
-±1.28 K inlet / ±1.39 K exit, 2σ). `ψ = cp·ΔT₀/U₂²` ⇒ derivable, though unpublished.
+```
+psi_measured = 0.8100 +- 0.0080   (2 sigma, DERIVED -- docs/paper/01-uncertainty.md)
+```
+
+| quantity | error | **error / (2σ)** |
+|---|---|---|
+| **stage PR_tt** | +0.2655 | **36×** |
+| **ψ** | +0.0090 | **1.12×** |
+
+> **ψ is BARELY falsified — it sits at the edge of the measurement noise. PR is falsified by 36×.**
+>
+> **Independent, quantitative confirmation of the parasitic probe**, by a methodologically unrelated
+> route (instrument metrology vs a model sensitivity sweep): **ψ and PR do not share a cause.**
+>
+> **And it retires a target.** Every ψ gate this project has passed and failed against (±0.03 —
+> *engineering judgement*) was arguing about a quantity whose true 2σ band is **±0.008** and whose
+> residual is **1.1σ**. **The paper's central claim rests on PR alone, and it must say so.**
+
+### ⚠️ SCALED uncertainties — the policy
+
+CC3 and SRV2 publish **none**. Their bands are **SCALED from the nearest rig with a stated one**
+(`docs/paper/01-uncertainty.md` §3), under four rules: a scaled band may only **widen**, never narrow;
+it can **never** be used to claim a machine *passed* — only to judge whether a **miss** is significant;
+every scaled number is tagged **`# SCALED — UNVERIFIED`** with its donor rig named; and **any
+conclusion resting on a scaled band is SUSPENDED** until the real number is found.
+
+CC3 scales from HECC — **same rig, same hardware, same instrumentation** — which is nearly a transfer.
+SRV2 scales from Eckardt (same lab, decades apart, different rig) and is **thin; say so.**
 
 ---
 
