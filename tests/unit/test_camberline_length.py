@@ -27,7 +27,6 @@ this slice's diagnosis says it is.
 from __future__ import annotations
 
 import ast
-import csv
 import dataclasses
 import inspect
 import math
@@ -175,21 +174,43 @@ def test_the_old_flow_coefficient_form_is_unreachable():
 # ------------------------------------------------------------- l_blade_m: measured, not proxied
 
 
-def test_blade_length_matches_nasa_appendix_c():
-    """Impeller.l_blade_m (HECC) ~ 0.2925 m +- 5%, DERIVED from NASA Appendix C.
+def test_blade_length_is_the_measured_arc_not_the_LE_angle_projection():
+    """Impeller.l_blade_m (HECC) = 0.237875 m -- the MEASURED 3-D camberline arc.
 
-    Re-derived here independently of my_scripts/extract_hecc_blade_angles.py's own
-    internals: l_blade_m = l_main_m / mean(cos(beta1b_deg)), span-averaged over the 11
-    main-blade sections already published in data/hecc/blade_angles.csv (itself
-    extracted from NASA/CR-2014-218114/REV1 Appendix C, Tables C.3-C.13).
+    ds = sqrt(dm^2 + (r*dtheta)^2), integrated along each of NASA Appendix C's 11
+    main-blade sections (Tables C.3-C.13) and span-averaged. It needs NO blade angle at
+    all: it is the geometry.
+
+    THIS TEST EXISTS TO REJECT A SPECIFIC WRONG ANSWER. The tempting derivation is
+    l_main_m / mean(cos(beta1b)) = 0.292395 m, which divides the WHOLE blade's meridional
+    length by the cosine of the INDUCER LEADING-EDGE angle (45.46 deg) -- a one-station
+    quantity applied to the whole blade. HECC's blade is S-shaped (NASA Fig 18: a
+    mid-chord beta minimum near 14-20 deg, where cos(beta) ~ 0.95, not 0.70), so it
+    inflates the length by 23% and the skin-friction loss with it.
+
+    That is this project's signature failure mode -- A QUANTITY VALID AT ONE STATION USED
+    AT ANOTHER (docs/PHYSICS-RULES.md) -- and it was very nearly adopted here, because it
+    happened to agree with a rough L_m/<cos beta> figure quoted in the slice-S1 plan.
+    AGREEING WITH YOUR OWN ESTIMATE IS NOT VALIDATION.
     """
-    L_MAIN_M = 0.209875  # span-averaged meridional camberline length, Impeller.l_main_m
-    rows = list(csv.DictReader(open(REPO / "data" / "hecc" / "blade_angles.csv")))
-    assert len(rows) == 11, "expected the 11 main-blade spans (0-100%, step 10%)"
-    cosbar = sum(math.cos(math.radians(float(r["beta1b_deg"]))) for r in rows) / len(rows)
-    derived = L_MAIN_M / cosbar
+    sys.path.insert(0, str(REPO / "my_scripts"))
+    from extract_hecc_blade_angles import _lines, blade_length_estimates, find_sections
 
-    assert derived == pytest.approx(0.2925, rel=0.05)
+    lines = _lines()
+    est = blade_length_estimates(lines, find_sections(lines, "IMPELLER MAIN BLADE"))
+
+    measured_arc = est["l_blade_m"]
+    le_projection = est["l_blade_m_le_angle_projection"]
+
+    assert measured_arc == pytest.approx(0.237875, rel=0.01)
+
+    # The rejected proxy must stay visibly different -- if these ever converge, the arc
+    # integration has silently degenerated into the projection.
+    assert le_projection / measured_arc == pytest.approx(1.23, rel=0.03), (
+        f"the LE-angle projection ({le_projection:.6f} m) should exceed the measured arc "
+        f"({measured_arc:.6f} m) by ~23%. If it does not, one of the two is no longer "
+        "computing what its name says."
+    )
 
     from hecc_stage import IMPELLER  # my_scripts/hecc_stage.py's wired-in value
 
@@ -198,17 +219,24 @@ def test_blade_length_matches_nasa_appendix_c():
         "skin friction and mixing fall back to the UNVERIFIED closure, not NASA's "
         "measured geometry"
     )
-    assert IMPELLER["l_blade_m"] == pytest.approx(derived, rel=0.02)
+    assert IMPELLER["l_blade_m"] == pytest.approx(measured_arc, rel=0.01)
+    assert IMPELLER["l_blade_m"] != pytest.approx(le_projection, rel=0.05), (
+        "l_blade_m has regressed to the LE-angle projection"
+    )
 
 
 # ------------------------------------------------------------- the pre-registered result
 
 
 def test_skin_friction_at_hecc_design_point():
-    """Delta_h_sf: 2580 J/kg (shipped) -> ~1430 J/kg, at the full HECC design point.
+    """Delta_h_sf: 2580 J/kg (shipped) -> ~1160 J/kg, at the full HECC design point.
 
-    REFUTED IF this does not land inside 1430 +- 150 J/kg: the loss would not be
-    scaling with L~ the way Jansen's own form requires.
+    2580 is what the buggy closure gave (L~ = 0.522 m, an impeller longer than it is
+    wide). 1160 is what NASA's measured camberline arc (0.237875 m) gives.
+
+    REFUTED IF this does not land inside 1160 +- 150 J/kg: the loss would not be scaling
+    with L~ the way Jansen's own form requires, and the bug is not where this slice's
+    diagnosis says it is.
     """
     from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build
 
@@ -217,8 +245,8 @@ def test_skin_friction_at_hecc_design_point():
         op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
     dh_sf = op.losses.internal["ImpellerSkinFrictionJansen"]
-    assert dh_sf == pytest.approx(1430.0, abs=150.0), (
-        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~1430 +- 150 (shipped: 2580). If "
+    assert dh_sf == pytest.approx(1160.0, abs=150.0), (
+        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~1160 +- 150 (shipped: 2580). If "
         "this misses, the loss is not scaling as Delta_h_sf = 2*Cf*(L~/d_h)*W_bar**2 "
         "requires, and the bug is not where this slice's diagnosis says it is."
     )

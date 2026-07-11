@@ -272,21 +272,24 @@ def blade_length_estimates(lines: list[str], secs: dict[int, tuple[int, int]]) -
     17-tdd-plan.md slice S1 -- derived two independent ways from the SAME Appendix C
     sections already parsed for beta1b/beta2b above.
 
-    Method 1 (adopted): l_blade_m = L_main_avg / mean(cos(beta1b_deg)), span-averaged
-    over all 11 main-blade sections. This is what Gambini & Vellini's closure
-    STRUCTURE does (a meridional length divided by a mean cos(beta)) -- applied here to
-    NASA's own measured meridional length and LE metal angle, instead of the closure's
-    estimator formula. Reproduces the value this project's S0/S1 research (data/
-    coefficients.md) had already validated the pre-registered prediction against
-    (0.2925 m) to <0.1%.
+    Method 1 (ADOPTED): direct numerical integration of the true 3-D camberline arc
+    length, ds = sqrt(dm^2 + (r*dtheta)^2), along each section's camber line, then
+    span-averaged. **0.237875 m.** This is the through-blade length, MEASURED from
+    NASA's own coordinates -- not estimated from anything.
 
-    Method 2 (cross-check, NOT adopted): direct numerical integration of the true 3-D
-    camberline arc length, ds = sqrt(dm^2 + (r*dtheta)^2), along each section's camber
-    line, then span-averaged. This is the more literal "along-blade length" but lands
-    ~19% lower (~0.238 m) -- the S-shaped blade's mid-chord beta minimum (Fig 18)
-    contributes less extra arc length than a constant-LE-angle projection would, so the
-    two are not expected to agree exactly. Reported, not reconciled -- see
-    data/coefficients.md.
+    Method 2 (REJECTED): l_blade_m = L_main_avg / mean(cos(beta1b_deg)) = 0.292395 m.
+    ``beta1b`` is the INDUCER LEADING-EDGE metal angle (45.46 deg). This divides the
+    WHOLE blade's meridional length by the cosine of the angle at ONE station -- and the
+    blade is S-shaped, so beta is nowhere near its LE value over most of the chord (Fig
+    18: a mid-chord minimum near 14-20 deg, where cos(beta) ~ 0.95, not 0.70). It
+    therefore inflates the length by 23%.
+
+    That is the failure mode this project has hit six times: A QUANTITY VALID AT ONE
+    STATION USED AT ANOTHER (docs/PHYSICS-RULES.md; Z_eff at the inlet, A_th := A1, the
+    shaft-centerline Z_eff). It was very nearly adopted here because it happened to
+    reproduce a rough L_m/<cos beta> figure quoted in the slice-S1 plan -- i.e. it
+    agreed with an estimate made the same crude way. AGREEING WITH YOUR OWN ESTIMATE IS
+    NOT VALIDATION. The arc integral needs no beta at all; it is the geometry.
     """
     L_main_list: list[float] = []
     cos_b1b_list: list[float] = []
@@ -311,8 +314,10 @@ def blade_length_estimates(lines: list[str], secs: dict[int, tuple[int, int]]) -
     return {
         "L_main_avg_m": L_main_avg,
         "mean_cos_beta1b": cosbar,
-        "l_blade_m": L_main_avg / cosbar,
-        "l_blade_m_arc_crosscheck": sum(arc_len_list) / len(arc_len_list),
+        # ADOPTED: the measured 3-D arc. Needs no blade angle at all.
+        "l_blade_m": sum(arc_len_list) / len(arc_len_list),
+        # REJECTED: the LE-angle projection. Kept only so the 23% gap stays visible.
+        "l_blade_m_le_angle_projection": L_main_avg / cosbar,
     }
 
 
@@ -370,11 +375,15 @@ def main() -> None:
     est = blade_length_estimates(lines, secs)
     print(f"L_main, span-avg            {est['L_main_avg_m']:.6f} m")
     print(f"mean(cos(beta1b)), span-avg {est['mean_cos_beta1b']:.4f}")
-    print(f"l_blade_m = L_main/cosbar   {est['l_blade_m']:.6f} m  <-- adopted (Impeller.l_blade_m)")
     print(
-        f"l_blade_m, 3-D arc x-check  {est['l_blade_m_arc_crosscheck']:.6f} m  (~19% lower; reported"
+        f"l_blade_m, 3-D camber arc   {est['l_blade_m']:.6f} m  <-- ADOPTED "
+        "(Impeller.l_blade_m); MEASURED, needs no blade angle"
     )
-    print("                            not reconciled -- see data/coefficients.md)")
+    print(
+        f"  vs L_main/cos(beta1b)     {est['l_blade_m_le_angle_projection']:.6f} m  "
+        "REJECTED: divides the whole blade by the cosine of the"
+    )
+    print("                            LEADING-EDGE angle -- a one-station quantity. +23%.")
 
 
 if __name__ == "__main__":

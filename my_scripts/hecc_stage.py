@@ -61,15 +61,24 @@ IMPELLER = dict(
     l_splitter_m=0.145580,
     # TRUE through-blade (camberline) length -- docs/centrifugal/17-tdd-plan.md slice
     # S1. Feeds skin friction + mixing (NOT leakage, which uses l_main_m above -- a
-    # different quantity). DERIVED: l_main_m / mean(cos(beta1b_deg)), span-averaged
-    # over NASA Appendix C's 11 main-blade sections (data/hecc/blade_angles.csv) =
-    # 0.209875 / 0.717782 = 0.292394 m. Re-derivable via
-    # my_scripts/extract_hecc_blade_angles.py (prints this exact derivation).
+    # DIFFERENT quantity).
+    #
+    # MEASURED, not estimated: the 3-D camberline arc ds = sqrt(dm^2 + (r*dtheta)^2),
+    # integrated along each of NASA Appendix C's 11 main-blade sections and span-averaged
+    # (my_scripts/extract_hecc_blade_angles.py). It needs NO blade angle at all -- it is
+    # the geometry.
+    #
+    # NOT l_main_m / cos(beta1b) = 0.292395 m (+23%). That divides the WHOLE blade's
+    # meridional length by the cosine of the INDUCER LEADING-EDGE angle (45.46 deg) --
+    # a one-station quantity applied to the whole blade. HECC's blade is S-shaped, so
+    # beta is nowhere near its LE value over most of the chord (NASA Fig 18: a mid-chord
+    # minimum near 14-20 deg, cos ~ 0.95, not 0.70). Sixth instance of this project's
+    # signature failure mode -- see docs/PHYSICS-RULES.md.
+    #
     # Replaces the shipped closure's L_tilde = 0.522 m, which used the LE flow
     # coefficient (Vm1/U1 = 0.759) where the source's own third term is the GLOBAL
-    # flow coefficient (0.0608) -- 12.5x too large, in the dominant term of the
-    # closure's L_z (data/coefficients.md).
-    l_blade_m=0.292394,
+    # flow coefficient (0.0608) -- 12.5x too large in the dominant term (data/coefficients.md).
+    l_blade_m=0.237875,
     throat_area=0.020525,  # min-distance between adjacent MAIN blades; 15 passages
     # LE TANGENTIAL BLADE THICKNESS, for Conrad's blockage-corrected optimum-incidence
     # angle. Read the definition before you trust the number.

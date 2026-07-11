@@ -1,120 +1,54 @@
-"""Post-S1 baseline guard (docs/centrifugal/17-tdd-plan.md).
+"""The design-point guard: the HECC number, pinned, so no slice moves it by accident.
 
-**Renamed from the S0 guard.** This test used to pin (psi, stage_PR,
-stage_eta_poly_realgas) to the values captured BEFORE slice S0's docstring-only edits,
-as a guard that a docs-only slice stayed docs-only. Slice S1 (the camberline-length
-bug: ``_camberline_length``'s dominant term used the LE flow coefficient ``Vm1/U1``
-where Gambini & Vellini's own closure uses the GLOBAL flow coefficient, 12.5x smaller
--- ``data/coefficients.md``, ``docs/centrifugal/17-tdd-plan.md`` slice S1) is NOT a
-no-op: it is a pre-registered, numeric-affecting bug fix, and it correctly changed
-these three numbers. The S0 pins are therefore RETIRED (they would fail forever now,
-for the RIGHT reason) and replaced with the post-S1 baseline below.
+WHY THIS FILE IMPORTS THE DRIVER INSTEAD OF COPYING IT
+-----------------------------------------------------
+The first version of this guard COPIED ``my_scripts/hecc_stage.py``'s ``IMPELLER`` dict,
+with the comment *"kept byte-identical so this test builds the exact same machine the
+driver does"*. That is a promise the code cannot keep, and it broke within the hour: slice
+S1 corrected ``l_blade_m`` in the driver (0.292394 -> 0.237875 m), the copy kept the old
+value, and this test went on **passing at rel=1e-12** while the machine it claimed to be
+guarding had changed underneath it.
 
-**Rename reflects new purpose.** This is no longer "did docs stay docs-only" -- it is
-"does the honest, geometry-measured camberline length still produce these numbers".
-The next numeric-affecting slice (S2, Galvas's K_BL) retires this pinning in turn.
+A regression guard that duplicates the configuration it guards **cannot fail for the
+reason it exists**. It certifies a machine that no longer exists. That is precisely this
+project's signature defect -- a term that cannot fire cannot be caught being wrong
+(docs/PHYSICS-RULES.md) -- reproduced inside the very test written to prevent it.
 
-REFUTED IF any of the three numbers moves at all (rel tolerance 1e-12, i.e. bit-for-bit
-modulo the last ULP or two of solver iteration order) without a corresponding,
-pre-registered slice justifying the move.
+So: import the driver. One machine, one definition. If the driver's geometry changes, this
+test FAILS, loudly, and someone has to decide whether the change was intended and re-pin
+the number in the same commit. That failure is the whole point of the file.
 """
 
 from __future__ import annotations
 
+import sys
 import warnings
 from pathlib import Path
 
 import pytest
 
-from turbodesign.centrifugal import (
-    Air,
-    Impeller,
-    InletState,
-    MeridionalPath,
-    OhLossSet,
-    Stage,
-    WiesnerSlip,
-)
-from turbodesign.centrifugal.diffusion import ExitGuideVanes, VanedDiffuser, VanelessSpace
+from turbodesign.centrifugal import InletState
 
 REPO = Path(__file__).resolve().parents[2]
-IN = 0.0254  # in -> m
+sys.path.insert(0, str(REPO / "my_scripts"))
 
-RPM = 21789.0
-MDOT_DESIGN = 4.9269  # kg/s corrected
-P01, T01 = 101325.0, 288.15
-BACKSWEEP = -36.0  # NASA CR-2014-218114/REV1 Fig 18, span-averaged
+from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E402
 
-# Same IMPELLER dict as my_scripts/hecc_stage.py -- kept byte-identical so this test
-# builds the exact same machine the driver does.
-IMPELLER = dict(
-    n_blades=15,
-    n_splitters=15,
-    r_te=0.21581,
-    splitter_le_r=0.0675,
-    tip_clearance=0.000305,
-    inducer_blade_angle_deg=45.46,
-    l_main_m=0.209875,
-    l_splitter_m=0.145580,
-    # TRUE through-blade (camberline) length, slice S1 -- see my_scripts/hecc_stage.py
-    # for the full derivation. Feeds skin friction + mixing; l_main_m above (a
-    # DIFFERENT, meridional quantity) feeds leakage.
-    l_blade_m=0.292394,
-    throat_area=0.020525,
-    le_blade_thickness=0.00418982,
-)
-
-# Design-point truth, captured on the working tree AFTER slice S1's camberline-length
-# fix (uv run python -c "... repr(op.psi) ..." against my_scripts/hecc_stage.py,
-# 2026-07-11). Slice S1 raised stage_PR from 4.9222 (+5.07%) to 4.9795 (+6.29%) --
-# WORSE, and pre-registered as such (docs/centrifugal/17-tdd-plan.md slice S1,
-# 15-experiments-prereg.md E1): the shipped closure's L_tilde = 0.522 m was inflating
-# Jansen skin friction (2580 -> 1429 J/kg), masking 1.2-1.7 points of the true PR gap.
-PSI_AFTER_S1 = 0.8280937158524817
-STAGE_PR_AFTER_S1 = 4.979486269079158
-STAGE_ETA_POLY_REALGAS_AFTER_S1 = 0.8633487115909645
-
-
-def diffusion_system() -> list:
-    """Vaneless space -> vaned diffuser -> EGV. Identical to hecc_stage.py's."""
-    return [
-        VanelessSpace(r3=9.1074 * IN, b3=0.559 * IN),
-        VanedDiffuser(
-            r3=9.1074 * IN,
-            r4=11.2044 * IN,
-            b=0.559 * IN,
-            n_vanes=20,
-            n_splitters=20,
-            beta_le_deg=79.64,
-            beta_te_deg=36.71,
-            chord=2.097 * IN,
-            blockage=0.031,
-            throat_area=0.005983,
-        ),
-        ExitGuideVanes(
-            r_mean=12.056 * IN,
-            b=0.4803 * IN,
-            n_vanes=60,
-            chord=2.434 * IN,
-            beta_le_deg=48.1,
-            beta_te_deg=3.2,
-        ),
-    ]
-
-
-def build() -> Stage:
-    path = MeridionalPath.from_csv(
-        REPO / "data" / "hecc" / "flowpath_hub.csv",
-        REPO / "data" / "hecc" / "flowpath_shroud.csv",
-    )
-    return Stage(
-        path=path,
-        impeller=Impeller(backsweep_deg=BACKSWEEP, **IMPELLER),
-        slip=WiesnerSlip(),
-        losses=OhLossSet(),
-        fluid=Air(),
-        components=diffusion_system(),
-    )
+# Design-point truth, captured on the working tree after slice S1's camberline-length fix,
+# with l_blade_m = 0.237875 m -- NASA's MEASURED 3-D camberline arc (Appendix C), not the
+# leading-edge-angle projection (0.292395 m) that S1 first adopted and that this project's
+# cross-station rule rejects.
+#
+# Slice S1 moved stage_PR from 4.9222 (+5.07%) to 4.9930 (+6.58%). THE MODEL GOT WORSE, and
+# that is the finding: the buggy closure (L~ = 0.522 m -- an impeller longer than it is
+# wide) was inflating Jansen skin friction (2580 -> 1160 J/kg) and MASKING ~1.5 points of
+# the true pressure-ratio gap. The missing internal loss is ~6-7 kJ/kg, not ~4.75.
+#
+# Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
+# commit message why they moved. Never widen the tolerance.
+PSI_AFTER_S1 = 0.8291880538968849
+STAGE_PR_AFTER_S1 = 4.9929650360112445
+STAGE_ETA_POLY_REALGAS_AFTER_S1 = 0.8638996163090581
 
 
 def test_hecc_design_point_is_bit_identical_after_s1():
@@ -123,7 +57,7 @@ def test_hecc_design_point_is_bit_identical_after_s1():
         # ImpellerRecirculationOh's exponential-warning region by design (see
         # data/coefficients.md S4); that is not what this test is checking.
         warnings.simplefilter("ignore")
-        op = build().solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
+        op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
     assert op.psi == pytest.approx(PSI_AFTER_S1, rel=1e-12)
     assert op.stage_PR == pytest.approx(STAGE_PR_AFTER_S1, rel=1e-12)
