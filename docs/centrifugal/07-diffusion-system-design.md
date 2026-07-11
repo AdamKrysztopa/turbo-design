@@ -161,3 +161,64 @@ decomposed before it is believed.
 3. α_exit and M_exit are checked FIRST, because they are loss-insensitive. Only once the
    kinematics are right does it mean anything to look at PR and η.
 4. The miss gets reported. Again.
+
+---
+
+# RESULT (post-run) — the gate is open and the model fails it
+
+```
+                        model      NASA
+work factor psi        0.8427    0.8100
+STAGE PR_tt             5.289    4.6847
+STAGE eta_poly         0.8909    0.8553
+exit alpha (deg)        11.61      15.0   (design INTENT; 34.3 = measured)
+exit Mach               0.128      0.18
+```
+
+## The ridge is dead
+
+Along the iso-ψ family that used to rescue the model, **every point now fails stage PR**:
+
+| backsweep | Z_eff | ψ | ψ gate | stage PR | PR gate |
+|---|---|---|---|---|---|
+| −39.00 | 27.15 | 0.8075 | PASS | 5.105 | **MISS** |
+| −37.50 | 25.40 | 0.8125 | PASS | 5.131 | **MISS** |
+| −36.00 | 23.58 | 0.8159 | PASS | 5.147 | **MISS** |
+| −34.50 | 21.79 | 0.8179 | PASS | 5.155 | **MISS** |
+
+No combination of backsweep and Z_eff makes the model look right any more. It is now
+**falsifiable — and falsified.** That was the entire purpose of this slice.
+
+## What is right, and what is wrong
+
+**The kinematics are right.** Exit swirl 11.6° vs NASA's 15° design intent; exit Mach
+0.128 vs 0.18. These are the *loss-insensitive* checks — fixed by geometry and continuity
+— so they independently corroborate the Appendix C vane-angle extraction and Carter's
+deviation rule.
+
+**The bookkeeping is right.** Feeding NASA's OWN ψ (0.81) and η (0.8553) through our
+thermodynamics reproduces PR = 4.715 against their published 4.6847 — 0.6%. The
+T₀/PR/η relations are self-consistent with NASA's published triple. The errors are in the
+physics models, not the plumbing.
+
+**The losses are wrong, and the work is wrong — separably:**
+
+```
+DECOMPOSITION of the 5.289 -> 4.685 gap:
+  too little LOSS  (eta 0.8909 vs 0.8553):  +0.340 of PR
+  too much WORK    (dT0 203 vs 195 K):      +0.234 of PR
+  total                                     +0.574   (actual gap +0.604)
+```
+
+1. **~3.6 efficiency points of missing loss.** The whole diffusion system destroys only
+   1.8% of P₀ (545.9 → 535.9 kPa) where it should destroy ~12%. The thin first cut
+   (incidence + skin friction) is missing the dominant diffusion/blockage and wake-mixing
+   losses. **This is the next task.**
+2. **~4% excess work.** The ψ / backsweep / 5°-blade-angle question — now cleanly
+   *isolated* from the loss error rather than tangled with it.
+
+## The pre-registered prediction was WRONG, which is why it was worth writing
+
+The prediction above said stage PR would land in **4.8–5.1**. It came in at **5.289** —
+outside the band. The diffusion losses are even weaker than assumed. Without the
+prediction on record, 5.289 would have been rationalised as "close enough, moving on".
