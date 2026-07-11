@@ -67,14 +67,39 @@ mixing loss's larger A₂-driven Δh feeding the coupled continuity solve's Cm�
 | blockage in the velocity-triangle area **alone** (old, unblocked mixing) | +1.96 % → **+1.09 %** (**−0.87 pt — essentially all of it**) |
 | the mixing-A₂ fix **on top** | +1.09 % → +1.11 % (**+0.018 pt, OPPOSITE sign, negligible**) |
 
-**The real mechanism:** the prereg's −0.27 pt *is* the correct first-order chain
-(`ΔCm₂ = Cm₂·B → ΔVt₂ = ΔCm₂·tan 36° → Δψ ≈ −0.28 pt`). The **internal-loss/continuity feedback**
-in `te_residual` then amplifies `ΔCm₂` by **~2.5×** through *every* internal loss's state response —
-**not** through the A₂ term the text names.
+**The mechanism this section originally proposed — ~~the prereg's −0.27 pt is the correct first-order
+chain (`ΔCm₂ = Cm₂·B → ΔVt₂ = ΔCm₂·tan 36° → Δψ ≈ −0.28 pt`), and the internal-loss/continuity
+feedback in `te_residual` then amplifies `ΔCm₂` by ~2.5× through every internal loss's state
+response~~ — is itself ⚠️ REFUTED.** Measured while executing this very fix:
 
-**Fix:** correct the mechanism in `test_ledger_truth.py` and `data/coefficients.md`. The commit
-message cannot be edited — **note the correction in the ledger and say the commit is wrong.**
-**The number was honest; the physics we wrote down was not.**
+- ΔCm₂ = **1.511 m/s** against a naive `Cm₂·B` = 1.436 m/s — **1.05×**, not 2.5×.
+- With the internal-loss/continuity coupling switched **off entirely** (`losses=None` ⇒
+  `_internal_losses_at` returns `{}`, `te_residual` is pure continuity): ΔCm₂ = **1.485 m/s** (1.02×)
+  and Δψ = **−0.271 pt**. The prereg's chain reproduces almost exactly **with no loss feedback at all.**
+
+**The mechanism of record** (`ψ = (work_euler + parasitic_total)/U₂²`, exactly — both channels verified
+to sum to the total):
+
+| channel | Δψ | |
+|---|---|---|
+| Euler (`U₂·Vt₂`) | **−0.275 pt** | the prereg's first-order chain. **It was RIGHT, and essentially un-amplified.** |
+| **PARASITIC** | **−0.592 pt** | **the entire overshoot** — `ImpellerRecirculationOh`'s `sinh(3.5·α₂³)`, EXPONENTIAL in the exit swirl angle, responding to the shifted Cm₂/Vt₂ |
+
+Blockage therefore reaches ψ **mainly through a PARASITIC channel** — which by rule 6 adds *work, not
+pressure*, and so is nearly invisible to PR. That independently explains **falsification #4** (ψ needs
+B ≈ 0.09, PR needs B ≈ 0.18 — different physics, so no single B satisfies both) and agrees with the
+**parasitic probe** (deleting 90 % of parasitic work moves PR by 0.2 %).
+
+**Fix (done):** `data/coefficients.md` §3.1b is the correction of record; `tests/unit/test_ledger_truth.py`
+carries the same decomposition. Commit `4cb610e`'s stated mechanism is **wrong and cannot be edited** —
+it is named as wrong in both.
+
+> **⚠️ THE META-FINDING, and it is the point.** The S4 mechanism has now been written down wrong
+> **twice**: once in commit `4cb610e`, and once **here — in this project's own review document, written
+> the same day, whose entire purpose was to catch the first error.** Both times the *number* was honest
+> and the *explanation* was invented. ***Verify against the source, not against our own summary*** — and
+> the summary was ours, again. An explanation is part of the provenance system: a wrong one propagates
+> into the next reader's reasoning exactly like a wrong coefficient would.
 
 ---
 

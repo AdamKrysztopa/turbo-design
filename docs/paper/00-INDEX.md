@@ -91,6 +91,8 @@ Upstream NASA `turbodesign/` is **byte-identical to main** — verify:
 2. **Parasitic probe** — deleting Oh's recirculation (**90 % of all parasitic work**) moves PR by **0.2 %.** ⇒ rule 6: *parasitic adds work, not pressure.* **ψ and PR have different causes.**
 3. **Slip-Z probe** — no blade count reconciles ψ, PR, η and choke. **Z = 30 (the defensible reading) makes everything worse.**
 4. **Exit blockage** — ψ needs B ≈ 0.09; **PR needs B ≈ 0.18.** The lever is the wrong *shape*.
+   *(Items 2 and 4 have a common cause, measured independently in `data/coefficients.md` §3.1b:
+   blockage reaches ψ mainly through a **parasitic** channel, which by rule 6 adds work, not pressure.)*
 5. **D_f envelope** — across *every* defensible (Z, K_BL), PR spans 0.64 points. **Supplies 8 % of the requirement.**
 
 **And even a perfectly free slip factor fails: ψ demands σ = 0.898, PR demands σ = 0.872.**

@@ -201,7 +201,7 @@ Internal losses destroy P₀ and add no work; parasitic losses add work and no p
 | `Impeller.blockage` (HECC) `components.py:54` | **0.015837** (was 0.0) | **DERIVED — GEOMETRY, per-machine, NOT a coefficient** | NASA/CR-2014-218114/REV1 Appendix C, Tables C.3–C.13 (main blade) and C.14–C.24 (splitter blade). `B_geom = (Z_main·t_main,TE + Z_splitter·t_splitter,TE) / (2πr2)` = `(15·0.032200 + 15·0.024164) / (2π·8.4965)` [inches] = **0.015837**. `my_scripts/extract_hecc_te_blockage.py` | No — this IS the geometry (solid blade metal at the exit plane), not an empirical fit | HECC design point | **SOLID METAL, not the aerodynamic blockage killed below §5.** Both blade rows (15 main + 15 splitter) reach the TE and both have nonzero TANGENTIAL thickness there — exactly the same physics already accepted for the vaned diffuser's `blockage=0.031` (`my_scripts/hecc_stage.py`, TE thicknesses 0.0900 in main / 0.0192 in splitter). Derived by the SAME method already accepted for the LE thickness `t1` (§2b): tangential thickness `|r·θ_pressure − r·θ_suction|`, which NASA tabulates directly as `r·θ` (inches) — **no `cos β` factor**, because the thickness is already measured in the tangential direction. |
 | **Station choice — the SAME lever `t1` has** | 100% chord: 0.0158; 99%: 0.0736; 98%: 0.0935 | ADOPTED: 100% (true exit plane) | — | — | — | NASA's tabulated main/splitter surfaces close to a near-point at the TE (main blade tangential thickness: 0.0322 in at 100% chord, 0.1381 in at 99%, 0.1714 in at 98% — span-averaged; splitter: 0.0242 / 0.1240 / 0.1613 in). A **>5× lever** between 100% and 98% chord — "the TE thickness" is a STATION CHOICE, exactly like `t1`, not a raw measurement. **100% (the exit plane) is adopted because there is no metal downstream of r2** — the same reasoning that pinned `t1` to the inducer throat (the station where the physical quantity the correction represents is actually established), not because of what it does to the answer. The 98%/99% values are recorded so the lever is visible, not so a different one could be picked. |
 | **Independent read (the `t1` standard: ~1%)** | linear-interpolation (adopted): B = 0.01584; local-quadratic cross-check: B = 0.01579 | agreement: **0.32%** | — | — | — | Both methods interpolate each blade surface's cumulative-arc-length table (`extract_hecc_le_thickness._surface_arcs`, reused, not reimplemented) at the SAME common-chord target station, differing only in the local numerical method (2-point linear vs 3-point Lagrange quadratic) — a genuinely different, independently-coded read of the same tables. A cruder first attempt (nearest tabulated row, no interpolation) was tried and rejected: it disagreed by 4–9%, because the two blade surfaces converge NON-linearly at the TE (one surface's `r·θ` curve nearly plateaus while the other keeps rising) — a discrete nearest-point read is a cruder estimator exactly where curvature is highest, not evidence the adopted number is wrong. |
-| **Effect on the design point** | ψ 0.8259 (+1.96%) → 0.8190 (+1.11%); stage PR 4.9914 (+6.55%) → 4.9798 (+6.30%) | — | — | — | — | **Pre-registered: ψ ≈ −0.27 pt, PR ≈ −0.36 pt.** Measured: PR moved **−0.25 pt** (close to prereg); ψ moved **−0.85 pt** — about 3× the predicted magnitude, though in the SAME direction (both toward NASA's measurement). Reported, not adjusted to match the prereg: an INTERNAL loss (mixing) adds no work term directly (`docs/PHYSICS-RULES.md` rule 6), but its larger `A2`-driven `delta_h` feeds the coupled continuity solve's `Cm2`, which — via `Vt2 = σ·U2 + Cm2·tan(β2b)` on a BACKSWEPT blade — moves Vt2, and hence Euler work and T02, more than the prereg's order-of-magnitude estimate anticipated. This is the same coupling mechanism `solver.py`'s `_internal_losses_at` docstring already documents; the direction (toward the measurement on BOTH ψ and PR) is exactly the prereg's own qualifying condition. |
+| **Effect on the design point** | ψ 0.8259 (+1.96%) → 0.8190 (+1.11%); stage PR 4.9914 (+6.55%) → 4.9798 (+6.30%) | — | — | — | — | **Pre-registered: ψ ≈ −0.27 pt, PR ≈ −0.36 pt.** Measured: PR moved **−0.25 pt** (close to prereg); ψ moved **−0.85 pt** — about 3× the predicted magnitude, though in the SAME direction (both toward NASA's measurement). Reported, not adjusted to match the prereg. **The MECHANISM is §3.1b below — and it is NOT the one commit `4cb610e` and this row originally stated.** |
 | `L_z` closure `2·r₂·(0.014 + 0.023·r₂/r1h + 1.58·φ)` and `L̃` `losses.py:_axial_length_Lz, _camberline_length` | 0.014, 0.023, 1.58, π/4 | **SUPERSEDED BY MEASUREMENT, slice S1 — retained only as a fallback** | Gambini & Vellini, *Turbomachinery: Fundamentals, Selection and Preliminary Design*, Springer (2021), Ch. 6 — book is **paywalled**; equation number **UNVERIFIED** | Used ONLY when `Impeller.l_blade_m` is not supplied | **Debt D4, CLOSED for HECC.** HECC now supplies measured lengths (see the two new rows below), so this closure is never reached in the HECC fixtures. It remains the fallback for a machine whose geometry is unknown — and its FORMULA is now fixed (next row), so a future caller without measured geometry no longer gets the 12.5× bug. |
 | ⚠️ **The 12.5× transcription bug — FIXED, slice S1** (found during the §0 lineage search; docs/centrifugal/17-tdd-plan.md) | shipped: `phi = Vm1/U1 = 0.759`; fixed: `phi_t = ((r1s/r2)² − (r1h/r2)²)·(Vm1/U2) = 0.0608` | **WAS WRONG, NOW CORRECTED** | Source's third term is the **GLOBAL** flow coefficient `1.58·(dt²−dh²)·(C1m/U2)` — dimensionally consistent (and numerically 0.0608 for HECC) if `dt`,`dh` are the NORMALIZED diameter ratios `D1s/D2`, `D1h/D2` (Whitfield & Baines-style notation); the shipped `phi = Vm1/U1` was the LE, not global, flow coefficient — **12.5× too large** | `L_z`: 0.580 m (shipped, BUG) → **0.104 m (fixed)**, vs NASA's true hub LE→TE axial extent of 0.162 m — the shipped code believed the impeller (`D2 = 0.432 m`) was longer than it is wide; `test_Lz_cannot_exceed_the_impeller_diameter` (`tests/unit/test_camberline_length.py`) pins this | The formula is corrected IN PLACE — `phi = Vm1/U1` is UNREACHABLE from any code path now (`_axial_length_Lz`). Re-solved with each `L̃` (skin friction only, holding everything else fixed): `L̃ = 0.522 m` (shipped, BUG) → `Δh_sf = 2580 J/kg` → ψ 0.8235, PR 4.9222 (+5.07%); `L̃ = 0.237875 m` (MEASURED camberline arc, NOW IN USE) → `1160 J/kg` → ψ 0.8292, PR 4.9930 (+6.58%). **The bug was masking 1.2–1.7 points of the PR error** — correcting it makes agreement WORSE, not better (same pattern as backsweep §1 and slip §5). |
 | **`Impeller.l_blade_m` — through-blade (camberline) length, NEW slice S1** | **0.237875 m** (HECC) | **MEASURED** | Direct numerical integration of the true 3-D camberline arc, `ds = sqrt(dm² + (r·dθ)²)`, along each of the 11 main-blade sections of NASA Appendix C (Tables C.3–C.13), span-averaged. Re-derivable via `my_scripts/extract_hecc_blade_angles.py`. **It needs no blade angle at all — it is the geometry.** | HECC design point | Feeds `ImpellerSkinFrictionJansen` and `ImpellerMixingAungier` via `ImpellerLossState.L_blade`. **IDENTIFICATION marked `# UNVERIFIED` against Jansen (1967) primary** (not held): that Jansen's `Cf` acts over the *along-blade* length is an inference from the closure's structure, not a citation to Jansen's own definition. |
@@ -213,6 +213,62 @@ Internal losses destroy P₀ and add no work; parasitic losses add work and no p
 | Entrance-diffusion sign guard: apply `Δh_edf` only when `W1xi > Wth` `losses.py` (`ImpellerEntranceDiffusionAungier.delta_h`) | — | **UNVERIFIED, slice S3** | Zhang 2021 Eq. (22) as printed is unguarded on sign | Yes — an ADDED restriction, not in the transcription | Prevents ~1700 J/kg of spurious loss above design mdot (double-count against `ImpellerChokeAungier`'s already-owned near-choke physics); `tests/unit/test_inducer_throat.py::test_entrance_diffusion_does_not_fire_on_acceleration` | **`# UNVERIFIED` against Aungier's own primary** (Aungier 1995, *J. Turbomach.* 117(3):360-366 — PAYWALLED, NOT HELD): whether Aungier himself restricts the term to `W1xi > Wth` is unknown; this guard is this project's own addition. **FLAGGED, not fixed:** `delta_h` instantiates its own `ImpellerIncidenceConrad()` at the default `f_inc=0.6` for the `− Δh_inc` double-count guard — if a caller ever configures a `LossSet` with a non-default `f_inc`, this guard desynchronizes from the incidence loss actually reported. |
 | Kosuge stall criterion `0.5`, `1.75` `losses.py` (`kosuge_stall_ratio`) | 0.5, 1.75 | **CITED-ONLY diagnostic, slice S3** (was "unimplemented") | Kosuge, Ito & Nakanishi (1982), *ASME J. Eng. Power* 104(4):782-787, via Meroni 2018 / Zhang 2021 Eqs. (23)-(24) | — | HECC DP: `W1s/Wth` = **1.390** (RMS-consistent; reconstructs to 1.330, matching the pre-registered 1.33, under the mean-radius convention above) | **Diagnostic only — NOT wired into any loss.** Kosuge's own primary is PAYWALLED and NOT HELD; the 0.5/1.75 constants are cited via Meroni/Zhang, not verified against Kosuge directly. Stall threshold (1.75) crosses at roughly 72% of design flow. |
 | Inducer choke mass flow (diagnostic) `losses.py` (`inducer_choke_mdot`) | — | **NEW, slice S3, diagnostic only** | Same Meroni 2018 closure, evaluated at `Ma_th = 1` | — | HECC DP: **5.864 kg/s** (the model's existing diffuser-row choke independently fires at 5.86 kg/s — the two mechanisms land within ~0.1% of each other for HECC, apparently coincidentally) | FOR FREE from `throat_relative_velocity`'s own subsonic-branch solve; not wired into any loss or into the reported stage choke flow. |
+
+### 3.1b The S4 ψ overshoot — the MECHANISM OF RECORD. The first two we wrote down were WRONG.
+
+The number in §3.1a (ψ −0.85 pt against a pre-registered −0.27) has never been in dispute. **The
+explanation attached to it has now been invented twice**, and both inventions are refuted by direct
+measurement:
+
+- **Commit `4cb610e`'s message**, and the original §3.1a note, and `tests/unit/test_ledger_truth.py`:
+  *"the mixing loss's larger `A2`-driven `delta_h` feeds the coupled continuity solve's `Cm2`."*
+  **WRONG.** A commit message cannot be edited; **this section is the correction of record.**
+- **`docs/centrifugal/20-review-fixes.md` §R2** — this project's OWN review document, which caught the
+  first error and then proposed a second one: *"the internal-loss/continuity feedback in `te_residual`
+  amplifies `ΔCm₂` by ~2.5× through every internal loss's state response."* **ALSO WRONG.** Measured
+  amplification: **1.05×**. Marked REFUTED in that document.
+
+**The measured decomposition** (each step re-solved at the HECC design point, holding everything else
+fixed; the mixing loss is un-blocked by forcing `ImpellerLossState.blockage2 = 0.0` while leaving
+`Impeller.blockage` — and hence the velocity-triangle area — untouched):
+
+| step | ψ error | Δψ |
+|---|---|---|
+| S3 baseline, `blockage = 0` everywhere | +1.958 % | — |
+| blockage in the velocity-triangle area **alone** (mixing still un-blocked) | +1.090 % | **−0.867 pt — essentially the whole effect** |
+| the mixing-`A2` fix **on top** | +1.108 % | **+0.018 pt — OPPOSITE sign, ~2 % of the effect** |
+
+So the `A2` term the old text names contributes ~2 % of the move, **in the wrong direction.**
+
+**Where the −0.867 pt actually comes from.** `ψ = work_actual/U₂² = (work_euler + parasitic_total)/U₂²`
+exactly (verified numerically, both channels sum to the total to 4 decimals):
+
+| channel | Δψ | what it is |
+|---|---|---|
+| Euler (`U₂·Vt₂`) | **−0.275 pt** | the prereg's own first-order chain: `ΔCm₂ = Cm₂·B → ΔVt₂ = ΔCm₂·tan 36° → Δψ`. **The prereg predicted −0.27. It was RIGHT.** |
+| **PARASITIC (`parasitic_total`)** | **−0.592 pt** | **the entire overshoot** — `ImpellerRecirculationOh`'s `sinh(3.5·α₂³)`, EXPONENTIAL in the exit swirl angle, responding to the shifted Cm₂/Vt₂ |
+
+**And there is no `ΔCm₂` amplification to speak of.** ΔCm₂ = 1.511 m/s against a naive `Cm₂·B` =
+1.436 m/s — **1.05×**. With the internal-loss/continuity coupling switched off entirely (`losses=None`,
+so `_internal_losses_at` returns `{}` and `te_residual` is pure continuity), ΔCm₂ = 1.485 m/s —
+**1.02×**, and Δψ = **−0.271 pt**, i.e. the prereg's chain reproduced almost exactly with no loss
+feedback at all. The ~3.2× total (−0.867 / −0.271) is real, but it does **not** live in `Cm₂`.
+
+**Why this matters beyond bookkeeping — it corroborates two results already in the record, by an
+independent route.** Exit blockage reaches ψ *mainly through a PARASITIC channel*, and a parasitic
+loss adds **work, not pressure** (`docs/PHYSICS-RULES.md` rule 6) — so it is nearly invisible to PR:
+
+- It independently explains **falsification #4** (`docs/paper/00-INDEX.md` §5.4): ψ needs B ≈ 0.09 while
+  PR needs B ≈ 0.18. The two quantities respond to blockage **through different physics**, so no single
+  B can satisfy both. The lever is the wrong *shape* — and now we know *why*.
+- It agrees with the **parasitic probe** (`docs/paper/00-INDEX.md` §5.2): deleting 90 % of all parasitic
+  work moves PR by only 0.2 %. Same rule-6 asymmetry, seen from the other side.
+
+**The methodology finding — this is the point.** *Verify against the source, not against our own
+summary* (`docs/paper/00-INDEX.md` §6.5) — **and the summary was ours, again.** Twice now the ψ number
+was honest and the physics written down next to it was invented. An explanation is part of the
+provenance system: a wrong one propagates into the next reader's reasoning exactly like a wrong
+coefficient would.
 
 ### 3.2 Parasitic
 

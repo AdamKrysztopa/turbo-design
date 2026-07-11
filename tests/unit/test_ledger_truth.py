@@ -95,16 +95,60 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # stage PR ~ -0.36 pt (+6.55% -> ~+6.2%). What was MEASURED: PR moved -0.25 pt
 # (+6.55% -> +6.30%, matching the prediction closely) but psi moved -0.85 pt
 # (+1.96% -> +1.11%) -- about 3x the predicted magnitude, though in the SAME direction
-# (both toward the measurement). REPORTED, not adjusted to match the prereg: psi is not
-# directly touched by an INTERNAL loss (docs/PHYSICS-RULES.md rule 6 -- internal losses
-# do not add a work term), but the mixing loss's larger A2-driven delta_h feeds into the
-# coupled continuity solve's Cm2, which -- via ``Vt2 = sigma*U2 + Cm2*tan(beta2b)`` on a
-# BACKSWEPT blade -- moves Vt2, and hence Euler work and T02, more than the prereg's
-# order-of-magnitude estimate anticipated. That indirect channel is real physics (the
-# same mechanism ``_internal_losses_at``'s docstring documents), not a sign of a bug;
-# the direction (toward the measurement, on BOTH psi and PR) is exactly the prereg's
-# qualifying condition ("REFUTED IF a zero-blockage run is not bit-identical... or the
-# mixing loss does not respond to blockage"), and both hold.
+# (both toward the measurement). REPORTED, not adjusted to match the prereg.
+#
+# ---- THE MECHANISM. The FIRST TWO explanations of this number were WRONG. ----
+#
+# The NUMBER above has never been in dispute. The PHYSICS written down next to it was
+# invented, twice:
+#
+#   (1) Commit 4cb610e's message, data/coefficients.md S3.1a, and THIS comment all said:
+#       "the mixing loss's larger A2-driven delta_h feeds the coupled continuity solve's
+#       Cm2." WRONG. A commit message cannot be edited -- data/coefficients.md S3.1b and
+#       this comment are the CORRECTION OF RECORD.
+#   (2) docs/centrifugal/20-review-fixes.md S R2 -- this project's OWN review document --
+#       caught (1) and then proposed a SECOND wrong mechanism: "the internal-loss/
+#       continuity feedback in te_residual amplifies dCm2 by ~2.5x through every internal
+#       loss's state response." ALSO WRONG. Measured amplification: 1.05x. That section is
+#       now marked REFUTED in its own document.
+#
+# MEASURED DECOMPOSITION (each step re-solved at the HECC design point; the mixing loss is
+# un-blocked by forcing ImpellerLossState.blockage2 = 0.0 while leaving Impeller.blockage,
+# and hence the velocity-triangle area, untouched):
+#
+#   S3 baseline (blockage = 0 everywhere)                          psi err +1.958%
+#   blockage in the VELOCITY-TRIANGLE AREA ALONE (mixing unblocked)      +1.090%  (-0.867 pt)
+#   the mixing-A2 fix ON TOP                                             +1.108%  (+0.018 pt)
+#
+# The A2 term the old text blamed is +0.018 pt -- OPPOSITE in sign, ~2% of the effect.
+#
+# WHERE THE -0.867 pt ACTUALLY LIVES. psi = work_actual/U2**2 = (work_euler +
+# parasitic_total)/U2**2, exactly. Split at the design point:
+#
+#   Euler channel (U2*Vt2):        -0.275 pt   <- the prereg's own first-order chain
+#                                                 (dCm2 = Cm2*B -> dVt2 = dCm2*tan36 -> dpsi).
+#                                                 THE PREREG PREDICTED -0.27. IT WAS RIGHT.
+#   PARASITIC channel:             -0.592 pt   <- THE ENTIRE OVERSHOOT. ImpellerRecirculationOh's
+#                                                 sinh(3.5*alpha2**3): EXPONENTIAL in the exit
+#                                                 swirl angle, responding to the shifted Cm2/Vt2.
+#
+# And there is NO dCm2 amplification: dCm2 = 1.511 m/s vs a naive Cm2*B = 1.436 m/s (1.05x).
+# With the internal-loss/continuity coupling off entirely (losses=None -> _internal_losses_at
+# returns {} and te_residual is pure continuity), dCm2 = 1.485 m/s (1.02x) and dpsi = -0.271 pt
+# -- the prereg's chain, reproduced with no loss feedback at all. The ~3.2x total is real; it
+# simply does not live in Cm2.
+#
+# WHY IT MATTERS BEYOND BOOKKEEPING: blockage reaches psi mainly through a PARASITIC channel,
+# and parasitic loss adds WORK, NOT PRESSURE (docs/PHYSICS-RULES.md rule 6) -- so it is nearly
+# invisible to PR. That independently explains falsification #4 (psi needs B ~ 0.09, PR needs
+# B ~ 0.18: the two respond through DIFFERENT PHYSICS, so no single B satisfies both) and agrees
+# with the parasitic probe (deleting 90% of parasitic work moves PR by 0.2%). See
+# data/coefficients.md S3.1b.
+#
+# The prereg's own qualifying condition still holds ("REFUTED IF a zero-blockage run is not
+# bit-identical... or the mixing loss does not respond to blockage") -- both do. What failed was
+# not the experiment. It was the story we told about it, twice: verify against the source, not
+# against our own summary -- and the summary was ours.
 #
 # ``blockage=0.0`` reproduces the S3 numbers above BIT-FOR-BIT
 # (test_exit_blockage.py::test_zero_blockage_is_bit_identical, and verified directly
