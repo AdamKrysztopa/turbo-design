@@ -81,14 +81,28 @@ class OperatingPoint:
     no stationary-component losses exist yet; ``diffuser`` is still ``None``-only).
     """
 
-    PR: float  # impeller total-to-total pressure ratio (P02/P01; no diffuser in slice 1)
+    PR: float  # IMPELLER total-to-total pressure ratio (P02/P01) -- NOT the stage value
     psi: float  # work factor, Cp*dT0 / U2**2
     stations: StationSeries
     losses: EvaluatedLosses = NO_LOSSES
     work_euler: float = 0.0
     work_actual: float = 0.0
-    eta_poly: float = 1.0
+    eta_poly: float = 1.0  # IMPELLER polytropic efficiency -- NOT the stage value
     eta_is: float = 1.0
+
+    # The stationary flow path, when Stage.components is configured. THESE are the numbers
+    # comparable to NASA's published STAGE values (PR_tt 4.6847, eta_poly 0.8553);
+    # ``PR``/``eta_poly`` above are impeller-only and are comparable to NOTHING. Keeping
+    # both, separately named, so no one can accidentally compare the wrong pair -- that
+    # confusion is precisely what let psi be the sole constrained output.
+    stage_states: tuple = ()
+    stage_PR: Optional[float] = None  # P0_exit / P01
+    stage_eta_poly: Optional[float] = None
+
+    @property
+    def stage_exit(self):
+        """The final stationary state, or None if no components are configured."""
+        return self.stage_states[-1] if self.stage_states else None
 
 
 def _sonic_root(C0: float, C1: float, C2: float, fluid: Air) -> float:
@@ -238,10 +252,21 @@ class Stage:
     slip: Optional[object] = None
     losses: Optional[LossSet] = None
     fluid: Air = Air()
+    # The stationary flow path downstream of the impeller, solved in order: vaneless
+    # space -> vaned diffuser -> EGV (turbodesign.centrifugal.diffusion). Empty means the
+    # model stops at the impeller TE, in which case op.PR and op.eta_poly are
+    # IMPELLER-ONLY and are NOT comparable to NASA's stage values -- which is precisely
+    # what left psi as the only constrained output and made the fit unidentifiable
+    # (docs/centrifugal/07-diffusion-system-design.md).
+    components: Sequence[object] = ()
 
     def solve(self, mdot: float, rpm: float, inlet: InletState) -> OperatingPoint:
         if self.diffuser is not None:
-            raise NotImplementedError("diffusers are not yet implemented (slice 3)")
+            raise NotImplementedError(
+                "the legacy `diffuser=` slot is not implemented -- pass the stationary "
+                "flow path as `components=[VanelessSpace(...), VanedDiffuser(...), "
+                "ExitGuideVanes(...)]` instead"
+            )
 
         fluid = self.fluid
         cp, R = fluid.cp, fluid.R
@@ -586,6 +611,36 @@ class Stage:
         # yet in this module.
         eta_is = (work_euler - internal_total) / work_actual
 
+        # ---------------------------------------------------- the stationary flow path
+        # Solve the components in order. T0 is conserved across all of them (U = 0 -> no
+        # work), so the STAGE work factor is the impeller's -- but the stage PR and eta
+        # are not, because each component destroys P0. These are the numbers that are
+        # actually comparable to NASA's published stage values.
+        stage_states: list[object] = []
+        stage_exit = None
+        if self.components:
+            from .diffusion import state_from_totals
+
+            cur = state_from_totals(
+                P0=te_state.P0,
+                T0=te_state.T0,
+                Vm=te_state.Vm,
+                Vt=te_state.Vt,
+                r=self.impeller.r_te,
+                b=te_geom.b,
+                fluid=fluid,
+                s=te_state.s,
+            )
+            for comp in self.components:
+                cur = comp.solve(cur, mdot, fluid)
+                stage_states.append(cur)
+            stage_exit = cur
+
+        stage_PR = stage_exit.P0 / P01 if stage_exit is not None else None
+        stage_eta_poly = None
+        if stage_exit is not None:
+            stage_eta_poly = ((gamma - 1.0) / gamma) * math.log(stage_PR) / math.log(T02 / T01)
+
         return OperatingPoint(
             PR=PR,
             psi=psi,
@@ -595,4 +650,7 @@ class Stage:
             work_actual=work_actual,
             eta_poly=eta_poly,
             eta_is=eta_is,
+            stage_states=tuple(stage_states),
+            stage_PR=stage_PR,
+            stage_eta_poly=stage_eta_poly,
         )

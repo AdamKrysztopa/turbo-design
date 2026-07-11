@@ -1,0 +1,163 @@
+# Items 6 + 7 — the diffusion system, and why it is THE GATE
+
+## The problem it exists to solve
+
+The model currently ends at the impeller trailing edge (`diffuser=None`). That means its
+two headline outputs are **comparable to nothing**:
+
+| | model (impeller-only) | NASA (stage) |
+|---|---|---|
+| PR | 5.402 | 4.6847 |
+| η_poly | 0.9013 | 0.8553 |
+
+Those columns are not the same quantity. The model has not yet paid the diffuser's and
+EGV's losses, so of course its PR is higher and its η is higher. **Nothing can be
+concluded from either number.**
+
+So exactly one output is constrained: ψ. And an overfitting audit showed what that
+permits — ψ is a one-parameter family in backsweep (slope 0.0066/deg, spanning 0.069
+across NASA's own quoted band against a gate half-width of 0.030). Along a continuous
+(backsweep, Z_eff) ridge, ψ = 0.81 is hit exactly while **PR varies only 5.20–5.22 and η
+only 0.909–0.912** — no model output can distinguish those parameter sets. The fit is
+formally *unidentifiable*.
+
+**A diffuser is not "one more component". It is the thing that makes the model
+falsifiable.** With a stage exit, PR, η and ψ become checkable *simultaneously*, and a
+one-parameter family cannot satisfy three independent constraints. That is the whole
+point of this slice; the pressure recovery is almost incidental.
+
+## What we have — and it is more than expected
+
+NASA Table 2 gives the complete flow-path geometry:
+
+| quantity | value | SI |
+|---|---|---|
+| vaned diffuser inlet dia | 18.215 in | r₃ = 0.231331 m |
+| vaned diffuser outlet dia | 22.398 in | r₄ = 0.284455 m |
+| diffuser channel height | 0.559 in | b₃ = 0.014199 m |
+| vane/splitter pairs | 20 | Z = 20 (+20 splitters) |
+| deswirl inlet dia (hub/shroud) | 23.663 / 24.594 in | — |
+| deswirl exit dia (hub/shroud) | 23.737 / 24.610 in | — |
+| deswirl axial chord | 2.438 in | 0.061925 m |
+| deswirl vanes | 60 | — |
+
+Two things to notice.
+
+**The vaneless space is short**: r₂ = 0.21581 → r₃ = 0.231331, a radius ratio of **1.072**.
+Small, but this is precisely where impeller/diffuser matching happens, and NASA itself
+blames HECC's efficiency shortfall partly on *"an impeller/diffuser corrected flow-rate
+mismatch (and associated incidence levels)"*. It does not get to be a free pass.
+
+**There is a pinch**: the impeller exit blade height is 0.609 in but the diffuser channel
+height is 0.559 in — an 8.2% contraction. That is a real geometric feature and it must
+not be quietly dropped.
+
+**And the vane metal angles are derivable.** Appendix C tabulates the vane surfaces:
+C.25/C.26 (diffuser main vane), C.27/C.28 (diffuser splitter), C.29/C.30 (EGV), as
+(x, r·θ, r) at 2 spanwise sections — the same convention as the impeller blade, so the
+same cross-validated extraction applies (`my_scripts/extract_hecc_blade_angles.py`). The
+vane angles are therefore **sourced, not guessed**, which is what keeps this slice from
+adding more free parameters than it adds constraints.
+
+## Architecture — a uniform component seam
+
+```python
+class StationaryComponent(Protocol):
+    """Takes a flow state in, returns a flow state out. Owns its own LossSet."""
+    def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState: ...
+
+Stage(
+    impeller=Impeller(...),
+    components=[
+        VanelessSpace(r3=0.231331, b3=0.014199),
+        VanedDiffuser(r3, r4, b=0.014199, n_vanes=20, n_splitters=20, ...),
+        ExitGuideVanes(n_vanes=60, chord=0.061925, ...),
+    ],
+)
+```
+
+Solved in sequence. Each component is independently testable, reuses the internal/parasitic
+loss machinery that already works, and adding a volute later costs nothing.
+
+**Note on frames.** These are *stationary* rows: U = 0, so relative frame == absolute
+frame, and rothalpy reduces to enthalpy. `T0` is conserved across every one of them
+(no work is done). That is a strong, cheap invariant and each component gets a test
+asserting it — a stationary component that changes `T0` has a bug, full stop.
+
+## The physics, per component
+
+### 1. Vaneless space (r₂ → r₃)
+
+Free-vortex swirl with wall friction. Angular momentum would be conserved exactly
+(`r·Vt = const`) in the absence of friction; friction is what actually sets the
+diffuser inlet angle, and the inlet angle is what the vaned diffuser's incidence keys off.
+
+Thin version: integrate the 1-D vaneless-diffuser equations in `r`
+
+    d(r·Vt)/dr = -(cf · r · V · Vt) / (b · Vm)        # friction torque
+    d(Vm)/dr   from continuity: rho·Vm·2πr·b = mdot
+    dP/dr      from radial momentum
+
+with `cf` a skin-friction coefficient (Cf = 0.005 typical; must carry a citation).
+Deepen to the full Agromayor ODE later.
+
+**Conservation check**: with `cf = 0` this must reduce EXACTLY to `r·Vt = const` and
+`T0 = const`. That is the test.
+
+### 2. Vaned diffuser (r₃ → r₄)
+
+- **Deviation: Carter's rule.** ⚠️ `CLAUDE.md` rule 7 is binding: a slip model must
+  **NEVER** be applied here. With ω = 0 the Coriolis term vanishes and the slip
+  derivation collapses. This is a cascade, not a rotor.
+- **Incidence** off the derived vane LE metal angle — the same machinery as the impeller
+  inducer, and the same reason it matters.
+- **Loss**: skin friction + diffusion/blockage. Aungier's vaned-diffuser set.
+- The 20 vanes + 20 splitters mean an effective vane count for deviation, exactly as with
+  the impeller.
+
+### 3. EGV / deswirl (axial)
+
+Turns the flow back toward axial. 60 vanes, axial chord 0.061925 m. Carter's rule again
+for deviation; a profile loss. NASA's stage exit is α = 34.3°, M = 0.18 — so the deswirl
+does **not** fully axialise the flow, and a model that returns α_exit ≈ 0 is wrong.
+
+## What we predict, BEFORE running it
+
+Written down first, so that agreement means something and so that a "good" answer cannot
+be rationalised after the fact.
+
+We already know ψ misses **high**: 0.844 against NASA's 0.810, i.e. the model puts in ~4%
+too much work. Therefore:
+
+1. **Stage PR should OVERSHOOT NASA's 4.6847**, by roughly the work excess less whatever
+   the diffusion losses take back. Expect ~4.8–5.1.
+2. **Stage η should come out HIGH** (above 0.8553), because the loss set is still
+   incomplete — three internal losses are identically zero (choke, entrance diffusion,
+   and incidence's magnitude is untrustworthy), and the diffusion-system loss models are
+   the thin first cut.
+3. **α_exit** is the most honest check available, because it is nearly independent of the
+   loss set — it is set by GEOMETRY and continuity.
+
+   ⚠️ **CORRECTION (post-extraction).** The 34.3° in `data/hecc/design_point.csv` is the
+   **MEASURED** rig swirl, NOT a design target. NASA's design intent is **15°**
+   (`03-validation-matrix.md`: "measured 34.3° against a design intent of 14°"). The rig
+   **under-turns by ~20°**. So a correct, geometry-driven model should land near **15°**,
+   and a model tuned until it produced 34.3° would be reproducing a hardware defect by
+   corrupting its deviation rule. This spec originally called 34.3° "NASA's stage exit",
+   which is true but dangerously ambiguous — it would have made a *correct* model look
+   wrong by 19° and invited exactly the wrong fix.
+
+**If the stage PR lands exactly on 4.6847, that is now SUSPICIOUS, not reassuring.** It
+would mean the 4% work excess is being cancelled by an equal and opposite excess of
+diffusion loss — two errors agreeing. We have just been burned by exactly that pattern
+(ψ = 0.8132 was backsweep error cancelling Z_eff error). Any such agreement must be
+decomposed before it is believed.
+
+## Anti-tuning rules for this slice
+
+1. Vane angles come from Appendix C. They are geometry, not knobs.
+2. Every loss coefficient is frozen at its published value and goes in
+   `data/coefficients.md` before use.
+3. α_exit and M_exit are checked FIRST, because they are loss-insensitive. Only once the
+   kinematics are right does it mean anything to look at PR and η.
+4. The miss gets reported. Again.

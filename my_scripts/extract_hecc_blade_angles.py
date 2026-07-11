@@ -98,7 +98,18 @@ RAW = REPO / "research" / "notes" / "_medic_raw.txt"
 OUT = REPO / "data" / "hecc" / "blade_angles.csv"
 
 NUM = re.compile(r"-?\d+\.\d+")
-HDR = re.compile(r"TABLE C\.(\d+)\.—IMPELLER (MAIN BLADE|SPLITTER BLADE)—SECTION (\d+)")
+
+# The five bladed rows tabulated in Appendix C. The separator before SECTION is an em-dash
+# for the impeller and diffuser rows but a PLAIN SPACE for the EGV
+# ("TABLE C.29.—EGV SECTION 1"), so it must be matched as [—\s], not "—".
+ROW_KINDS = (
+    "IMPELLER MAIN BLADE",
+    "IMPELLER SPLITTER BLADE",
+    "DIFFUSER MAIN VANE",
+    "DIFFUSER SPLITTER VANE",
+    "EGV",
+)
+HDR = re.compile(r"TABLE C\.(\d+)\.—(" + "|".join(ROW_KINDS) + r")[—\s]SECTION (\d+)")
 # Any table header at all. A section ends at the next table of ANY kind -- not merely the
 # next blade section. The LAST blade table (splitter, section 11) has no blade header
 # after it, so terminating only on blade headers makes it run to end-of-file and swallow
@@ -117,7 +128,9 @@ def _lines() -> list[str]:
 
 
 def find_sections(lines: list[str], kind: str) -> dict[int, tuple[int, int]]:
-    """section number -> (start, end) line indices, for 'MAIN BLADE' or 'SPLITTER BLADE'."""
+    """section number -> (start, end) line indices, for any of ROW_KINDS."""
+    if kind not in ROW_KINDS:
+        raise ValueError(f"unknown row kind {kind!r}; expected one of {ROW_KINDS}")
     marks = [
         (i, m.group(2), int(m.group(3))) for i, ln in enumerate(lines) if (m := HDR.search(ln))
     ]
@@ -169,11 +182,20 @@ def parse_section(lines: list[str], start: int, end: int) -> list[list[float]]:
     return uniq
 
 
-def _camber(pts: list[list[float]], n: int = 400) -> tuple[list[tuple[float, float, float]], float]:
+def _camber(
+    pts: list[list[float]], n: int = 400, axial: bool = False
+) -> tuple[list[tuple[float, float, float]], float]:
     """Camber line [(m, theta, r)], m from the LE. The loop splits into two surfaces at
-    the LE (minimum radius); both share the same meridional path, differing only in theta,
-    so pairing them at equal meridional distance is exact, not an approximation."""
-    i_le = min(range(len(pts)), key=lambda i: pts[i][2])
+    the LE; both share the same meridional path, differing only in theta, so pairing them
+    at equal meridional distance is exact, not an approximation.
+
+    The LE is the point furthest UPSTREAM in the meridional direction. For a RADIAL row
+    (impeller, vaned diffuser -- flow runs r3 -> r4) that is the MINIMUM-RADIUS point. For
+    an AXIAL row (the EGV, tabulated at constant r) radius carries no information at all --
+    argmin(r) would return an arbitrary index -- so the LE is the MINIMUM-X point instead.
+    Pass axial=True for such a row."""
+    col = 0 if axial else 2  # x for an axial row, r for a radial one
+    i_le = min(range(len(pts)), key=lambda i: pts[i][col])
     surfaces = (pts[: i_le + 1][::-1], pts[i_le:])  # both run LE -> TE
 
     def arc(surf: list[list[float]]) -> list[tuple[float, float, float]]:
@@ -228,13 +250,21 @@ def _beta_extrapolated(cam: list[tuple[float, float, float]], L: float) -> float
     return abs(bbar - slope * mbar)
 
 
-def blade_angles(pts: list[list[float]]) -> tuple[float, float, float, float]:
+def blade_angles(pts: list[list[float]], axial: bool = False) -> tuple[float, float, float, float]:
     """(r_le, beta1b, r_te, beta2b) -- radii in inches, angles in degrees, magnitudes."""
-    cam, L = _camber(pts)
+    r_le, b1, r_te, b2, _ = blade_angles_chord(pts, axial)
+    return r_le, b1, r_te, b2
+
+
+def blade_angles_chord(
+    pts: list[list[float]], axial: bool = False
+) -> tuple[float, float, float, float, float]:
+    """(r_le, beta1b, r_te, beta2b, meridional chord) -- inches, degrees, magnitudes."""
+    cam, L = _camber(pts, axial=axial)
     beta1b = _beta_extrapolated(cam, L)
     cam_te = [(L - m, th, r) for (m, th, r) in cam][::-1]  # re-anchor on the TE
     beta2b = _beta_extrapolated(cam_te, L)
-    return cam[0][2], beta1b, cam[-1][2], beta2b
+    return cam[0][2], beta1b, cam[-1][2], beta2b, L
 
 
 def main() -> None:
@@ -244,7 +274,7 @@ def main() -> None:
             f"  pdftotext -layout research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf {RAW}"
         )
     lines = _lines()
-    secs = find_sections(lines, "MAIN BLADE")
+    secs = find_sections(lines, "IMPELLER MAIN BLADE")
     if sorted(secs) != list(range(1, 12)):
         raise SystemExit(f"expected main-blade sections 1..11, found {sorted(secs)}")
 
@@ -284,8 +314,8 @@ def main() -> None:
     print(f"LE dia shroud {2 * rows[-1]['r_le_m'] / IN_TO_M:.3f} in   (NASA Table 2: 8.479)")
     print(f"beta1b monotone hub->tip: {all(b1[i] <= b1[i + 1] + 0.5 for i in range(len(b1) - 1))}")
     print(f"beta2b band   {min(b2):.1f} .. {max(b2):.1f} deg")
-    print(f"NASA PROSE    32.0 .. 42.0 deg  <-- ~5 deg gap, UNRESOLVED (see module docstring)")
-    print(f"code uses     backsweep_deg = -37.5 (midpoint of the PROSE band, not geometry)")
+    print("NASA PROSE    32.0 .. 42.0 deg  <-- ~5 deg gap, UNRESOLVED (see module docstring)")
+    print("code uses     backsweep_deg = -37.5 (midpoint of the PROSE band, not geometry)")
 
 
 if __name__ == "__main__":

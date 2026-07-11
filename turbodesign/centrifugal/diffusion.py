@@ -1,0 +1,516 @@
+"""The diffusion system: vaneless space, vaned diffuser, exit guide vanes.
+
+WHY THIS EXISTS (docs/centrifugal/07-diffusion-system-design.md)
+---------------------------------------------------------------
+Without it the model stops at the impeller trailing edge, so its PR (5.40) and eta (0.90)
+are impeller-only and comparable to NOTHING -- NASA quotes STAGE values (4.6847, 0.8553).
+That left exactly ONE constrained output, psi, and an overfitting audit showed what that
+permits: psi is a one-parameter family in backsweep, and along a continuous
+(backsweep, Z_eff) ridge psi = 0.81 is hit exactly while PR moves only 5.20-5.22 and eta
+only 0.909-0.912. No model output could distinguish those parameter sets. The fit was
+formally UNIDENTIFIABLE.
+
+A diffuser is therefore not "one more component": it is what makes the model FALSIFIABLE.
+With a stage exit, PR, eta and psi become checkable SIMULTANEOUSLY, and a one-parameter
+family cannot satisfy three independent constraints.
+
+FRAME DISCIPLINE (CLAUDE.md rule 2)
+-----------------------------------
+These are STATIONARY rows: U = 0, so the relative frame IS the absolute frame and rothalpy
+reduces to enthalpy. Consequently:
+
+    T0 IS CONSERVED ACROSS EVERY COMPONENT HERE. No work is done.
+
+That is a strong, cheap invariant, and every component in this module is tested against
+it. A stationary component that changes T0 has a bug -- there is no physics that permits
+it. Losses show up in P0 only.
+
+SLIP MODELS ARE FORBIDDEN HERE (CLAUDE.md rule 7)
+-------------------------------------------------
+A slip model must NEVER be applied to a vaned diffuser. Slip is the centrifugal analogue
+of deviation and its derivation rests on the Coriolis term; with omega = 0 that term
+vanishes and the derivation collapses. A vaned diffuser is a CASCADE, not a rotor. Use
+Carter's rule. :class:`VanedDiffuser` and :class:`ExitGuideVanes` accept no slip model and
+there is no code path by which one could reach them.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Optional, Protocol, runtime_checkable
+
+from .state import Air, entropy
+
+
+@dataclass(frozen=True)
+class FlowState:
+    """The absolute-frame flow state at a stationary station.
+
+    Deliberately NOT ``ThermoState``: that carries U, W, P0R, T0R and rothalpy, none of
+    which mean anything where U = 0. Carrying them would invite exactly the frame confusion
+    CLAUDE.md rule 2 warns about. A stationary station has an absolute state and nothing else.
+    """
+
+    P0: float  # absolute total pressure, Pa
+    T0: float  # absolute total temperature, K -- CONSERVED across every component here
+    P: float  # static pressure, Pa
+    T: float  # static temperature, K
+    rho: float  # static density, kg/m3
+    Vm: float  # meridional velocity, m/s
+    Vt: float  # tangential velocity, m/s
+    r: float  # radius, m
+    b: float  # passage width, m
+    s: float  # specific entropy relative to the stage inlet, J/(kg K)
+
+    @property
+    def V(self) -> float:
+        return math.hypot(self.Vm, self.Vt)
+
+    @property
+    def alpha(self) -> float:
+        """Absolute flow angle FROM MERIDIONAL, radians. 0 = purely meridional (no swirl),
+        pi/2 = purely tangential. At a centrifugal impeller exit this is ~76 deg."""
+        return math.atan2(self.Vt, self.Vm)
+
+    @property
+    def alpha_deg(self) -> float:
+        return math.degrees(self.alpha)
+
+    def mach(self, fluid: Air) -> float:
+        return self.V / fluid.speed_of_sound(self.T)
+
+    def mach_meridional(self, fluid: Air) -> float:
+        """CLAUDE.md rule 5: choke is on the MERIDIONAL Mach number. The ABSOLUTE Mach
+        routinely exceeds 1 at a centrifugal impeller exit WITHOUT choking."""
+        return self.Vm / fluid.speed_of_sound(self.T)
+
+
+def state_from_totals(
+    P0: float, T0: float, Vm: float, Vt: float, r: float, b: float, fluid: Air, s: float
+) -> FlowState:
+    """Build a static state from totals and the velocity triangle (isentropic statics)."""
+    V2 = Vm * Vm + Vt * Vt
+    T = T0 - V2 / (2.0 * fluid.cp)
+    if T <= 0.0:
+        raise ValueError(
+            f"velocity {math.sqrt(V2):.1f} m/s exceeds the total enthalpy at T0={T0:.1f} K"
+        )
+    P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
+    return FlowState(P0=P0, T0=T0, P=P, T=T, rho=P / (fluid.R * T), Vm=Vm, Vt=Vt, r=r, b=b, s=s)
+
+
+def solve_vm_from_continuity(
+    P0: float, T0: float, Vt: float, area: float, mdot: float, fluid: Air
+) -> float:
+    """Meridional velocity satisfying rho(Vm)*Vm*area = mdot, at fixed P0, T0, Vt.
+
+    Takes the SUBSONIC (meridional) root -- bisection from the low side. The mass flux
+    rho*Vm rises with Vm up to Ma_m = 1 and falls after, so there are two roots; the
+    subsonic one is the physical branch for an unchoked passage (CLAUDE.md rule 5: the
+    criterion is on the MERIDIONAL Mach number, not the absolute one, which is routinely
+    supersonic here without choking).
+    """
+
+    def flux(Vm: float) -> float:
+        V2 = Vm * Vm + Vt * Vt
+        T = T0 - V2 / (2.0 * fluid.cp)
+        if T <= 1.0:
+            return -1.0
+        P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
+        return (P / (fluid.R * T)) * Vm * area - mdot
+
+    # Sonic meridional velocity bounds the subsonic branch.
+    lo, hi = 1e-6, 1.0
+    for _ in range(200):
+        V2 = hi * hi + Vt * Vt
+        T = T0 - V2 / (2.0 * fluid.cp)
+        if T <= 1.0 or hi >= fluid.speed_of_sound(max(T, 1.0)):
+            break
+        hi *= 1.05
+    if flux(lo) * flux(hi) > 0.0:
+        raise ValueError(
+            f"no subsonic solution for mdot={mdot:.4f} kg/s through area={area:.6f} m2 "
+            f"(the passage is CHOKED at this state, or the area is too small)"
+        )
+    for _ in range(300):
+        mid = 0.5 * (lo + hi)
+        if flux(lo) * flux(mid) <= 0.0:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+@runtime_checkable
+class StationaryComponent(Protocol):
+    """A stationary flow-path component. Takes a state in, returns the state out.
+
+    Every implementation MUST conserve T0 (U = 0 -> no work). Losses appear in P0 only.
+    """
+
+    name: str
+
+    def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState: ...
+
+
+# --------------------------------------------------------------------- vaneless space
+
+
+@dataclass(frozen=True)
+class VanelessSpace:
+    """The vaneless gap between the impeller TE and the diffuser vane LE (r2 -> r3).
+
+    Short on HECC (radius ratio 1.072) but NOT a free pass: it is exactly where
+    impeller/diffuser matching happens, and NASA blames HECC's efficiency shortfall partly
+    on "an impeller/diffuser corrected flow-rate mismatch (and associated incidence
+    levels)" (NASA/CR-2014-218114/REV1).
+
+    PHYSICS. In the absence of friction, angular momentum is conserved exactly:
+
+        r * Vt = const                      (free vortex)
+
+    Friction is what actually sets the diffuser inlet flow angle -- and the inlet angle is
+    what the vaned diffuser's incidence keys off, so it is first-order for the NEXT
+    component even though its own pressure loss is modest. Integrating in r:
+
+        d(r*Vt)/dr = -cf * r * V * Vt / (b * Vm)          # wall friction torque
+        dP0/dr     = -cf * rho * V**3 / (2 * b * Vm)      # friction dissipation
+
+    with continuity rho*Vm*2*pi*r*b*(1-blockage) = mdot closing Vm at each step, and
+    T0 = const throughout (stationary row -- no work).
+
+    Cf = 0.005: a standard smooth-wall vaneless-diffuser skin-friction coefficient
+    (Japikse, "Centrifugal Compressor Design and Performance", 1996, Ch. 4; the same
+    order as Aungier's 0.005 for a vaneless space). # UNVERIFIED against a primary
+    tabulation -- recorded in data/coefficients.md. Cf = 0.0 must reduce this component
+    EXACTLY to r*Vt = const and P0 = const, and there is a test asserting that.
+
+    A PINCH IS SUPPORTED: b3 may differ from the impeller exit b2 (HECC pinches from
+    0.609 in to 0.559 in, -8.2%). Passing b3 != b2 linearly tapers b across the gap.
+    """
+
+    r3: float  # vane leading-edge radius, m
+    b3: float  # channel height at r3, m (may differ from b2 -- HECC has a pinch)
+    blockage: float = 0.0
+    Cf: float = 0.005  # see docstring; # UNVERIFIED
+    n_steps: int = 50
+    name: str = "VanelessSpace"
+
+    def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
+        if self.r3 <= inlet.r:
+            raise ValueError(f"vaneless space must diffuse outward: r3={self.r3} <= r2={inlet.r}")
+        r, b2 = inlet.r, inlet.b
+        rVt = inlet.r * inlet.Vt
+        P0, T0 = inlet.P0, inlet.T0
+        dr = (self.r3 - inlet.r) / self.n_steps
+
+        for i in range(self.n_steps):
+            b = b2 + (self.b3 - b2) * (i / self.n_steps)  # linear taper across the pinch
+            area = 2.0 * math.pi * r * b * (1.0 - self.blockage)
+            Vt = rVt / r
+            Vm = solve_vm_from_continuity(P0, T0, Vt, area, mdot, fluid)
+            V = math.hypot(Vm, Vt)
+            T = T0 - V * V / (2.0 * fluid.cp)
+            P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
+            rho = P / (fluid.R * T)
+
+            d_rVt = -self.Cf * r * V * Vt / (b * Vm) if self.Cf else 0.0
+            dP0 = -self.Cf * rho * V**3 / (2.0 * b * Vm) if self.Cf else 0.0
+            rVt += d_rVt * dr
+            P0 += dP0 * dr
+            r += dr
+
+        area3 = 2.0 * math.pi * self.r3 * self.b3 * (1.0 - self.blockage)
+        Vt3 = rVt / self.r3
+        Vm3 = solve_vm_from_continuity(P0, T0, Vt3, area3, mdot, fluid)
+        out = state_from_totals(P0, T0, Vm3, Vt3, self.r3, self.b3, fluid, s=0.0)
+        return _with_entropy(out, inlet, fluid)
+
+
+# --------------------------------------------------------------------- cascade helpers
+
+
+def carters_deviation(camber_deg: float, solidity: float) -> float:
+    """Carter's rule: delta = m * theta / sqrt(solidity), degrees.
+
+    ``theta`` is the blade camber angle (LE metal angle - TE metal angle) and ``solidity``
+    is chord/pitch. ``m = 0.26`` is the standard circular-arc compressor-cascade value at
+    moderate stagger (Carter, A.D.S. (1950), "The Low Speed Performance of Related
+    Aerofoils in Cascade", ARC CP 29; as tabulated in Dixon & Hall, "Fluid Mechanics and
+    Thermodynamics of Turbomachinery", 7th ed., Eq. 3.31 and Fig. 3.16).
+
+    ⚠️ THIS -- NOT A SLIP MODEL -- IS THE DEVIATION RULE FOR A STATIONARY CASCADE
+    (CLAUDE.md rule 7). Slip rests on the Coriolis term; at omega = 0 that term vanishes
+    and the derivation collapses. Applying a slip factor to a vaned diffuser is a physics
+    error that returns a plausible number.
+
+    m = 0.26: # UNVERIFIED at this precision -- Carter's m is a function of stagger and is
+    read from a chart; 0.26 is the widely-quoted circular-arc value. See
+    data/coefficients.md.
+    """
+    if solidity <= 0.0:
+        raise ValueError(f"solidity must be > 0, got {solidity}")
+    return 0.26 * camber_deg / math.sqrt(solidity)
+
+
+def _with_entropy(out: FlowState, inlet: FlowState, fluid: Air) -> FlowState:
+    """Carry entropy forward: ds = cp*ln(T/Tref) - R*ln(P/Pref), evaluated on the statics."""
+    ds = entropy(out.T, out.P, inlet.T, inlet.P, fluid)
+    return FlowState(
+        P0=out.P0,
+        T0=out.T0,
+        P=out.P,
+        T=out.T,
+        rho=out.rho,
+        Vm=out.Vm,
+        Vt=out.Vt,
+        r=out.r,
+        b=out.b,
+        s=inlet.s + ds,
+    )
+
+
+@dataclass(frozen=True)
+class _Cascade:
+    """Shared machinery for a stationary bladed row: incidence, deviation, friction.
+
+    Both the vaned diffuser and the EGV are cascades. What differs is their geometry and
+    which direction they turn the flow -- not the physics.
+    """
+
+    beta_le_deg: float  # vane LE metal angle, deg from meridional
+    beta_te_deg: float  # vane TE metal angle, deg from meridional
+    n_vanes: int
+    chord: float  # m
+    Cf: float = 0.005
+    f_inc: float = 0.6  # incidence loss coefficient, same basis as the impeller's Conrad
+
+    def solidity(self, r_mean: float) -> float:
+        pitch = 2.0 * math.pi * r_mean / self.n_vanes
+        return self.chord / pitch
+
+    def exit_flow_angle_deg(self, r_mean: float) -> float:
+        """TE metal angle + Carter deviation. The flow does NOT leave at the metal angle."""
+        camber = self.beta_le_deg - self.beta_te_deg
+        return self.beta_te_deg + carters_deviation(camber, self.solidity(r_mean))
+
+    def incidence_loss(self, inlet: FlowState) -> float:
+        """Δh_inc = f_inc * (V * sin|alpha_in - beta_le|)**2 / 2.
+
+        The velocity component normal to the vane's leading edge is taken as destroyed --
+        the same model as the impeller inducer (Conrad), applied to a stationary row.
+        """
+        di = inlet.alpha - math.radians(self.beta_le_deg)
+        W_star = inlet.V * math.sin(abs(di))
+        return self.f_inc * 0.5 * W_star * W_star
+
+    def friction_loss(self, inlet: FlowState, outlet_V: float, d_h: float) -> float:
+        """Δh_sf = 2 * Cf * (L/d_h) * V_bar**2 -- the same form as Jansen's impeller
+        skin friction, with the mean of inlet and exit velocity."""
+        V_bar = 0.5 * (inlet.V + outlet_V)
+        return 2.0 * self.Cf * (self.chord / d_h) * V_bar * V_bar
+
+
+# --------------------------------------------------------------------- vaned diffuser
+
+
+@dataclass(frozen=True)
+class VanedDiffuser:
+    """The vaned (channel) diffuser, r3 -> r4. A CASCADE -- never a rotor.
+
+    Deviation by Carter's rule (:func:`carters_deviation`). ⚠️ A SLIP MODEL MUST NEVER BE
+    APPLIED HERE (CLAUDE.md rule 7): with omega = 0 the Coriolis term vanishes and the slip
+    derivation collapses. This class accepts no slip model and there is no path to one.
+
+    Losses (INTERNAL -- they destroy P0 and add no work, because a stationary row does no
+    work):
+      - incidence at the vane LE, off the DERIVED vane metal angle
+      - skin friction along the vane passage
+
+    Vane metal angles come from NASA Appendix C Tables C.25-C.28 (main + splitter vanes),
+    extracted by my_scripts/extract_hecc_blade_angles.py. They are GEOMETRY, not knobs.
+    """
+
+    r3: float
+    r4: float
+    b: float
+    n_vanes: int
+    beta_le_deg: float  # derived, Appendix C
+    beta_te_deg: float  # derived, Appendix C
+    n_splitters: int = 0
+    blockage: float = 0.0
+    Cf: float = 0.005
+    f_inc: float = 0.6
+    # True vane chord, m, from NASA Appendix C (main vane 2.097 in = 0.053264 m). If None,
+    # it is estimated from the radial extent and the mean metal angle -- a fallback, since
+    # the real chord IS tabulated and should be used.
+    chord: Optional[float] = None
+    name: str = "VanedDiffuser"
+
+    @property
+    def _cascade(self) -> _Cascade:
+        chord = self.chord
+        if chord is None:
+            chord = (self.r4 - self.r3) / math.cos(
+                math.radians(0.5 * (self.beta_le_deg + self.beta_te_deg))
+            )
+        return _Cascade(
+            beta_le_deg=self.beta_le_deg,
+            beta_te_deg=self.beta_te_deg,
+            n_vanes=self.n_vanes + self.n_splitters,
+            chord=chord,
+            Cf=self.Cf,
+            f_inc=self.f_inc,
+        )
+
+    def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
+        cas = self._cascade
+        r_mean = 0.5 * (self.r3 + self.r4)
+        T0 = inlet.T0  # stationary row: T0 conserved, no work
+
+        alpha4 = math.radians(cas.exit_flow_angle_deg(r_mean))
+        area4 = 2.0 * math.pi * self.r4 * self.b * (1.0 - self.blockage)
+
+        dh_inc = cas.incidence_loss(inlet)
+
+        # Iterate: exit velocity depends on P0 loss, which depends on exit velocity.
+        d_h = (
+            2.0
+            * self.b
+            * (2.0 * math.pi * r_mean / cas.n_vanes)
+            / (self.b + 2.0 * math.pi * r_mean / cas.n_vanes)
+        )
+        P0 = inlet.P0
+        Vm4 = inlet.Vm
+        for _ in range(60):
+            Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
+            V4 = Vm4 / math.cos(alpha4)
+            dh_sf = cas.friction_loss(inlet, V4, d_h)
+            dh_total = dh_inc + dh_sf
+            T4 = T0 - V4 * V4 / (2.0 * fluid.cp)
+            ds = dh_total / T4
+            P0_new = inlet.P0 * math.exp(-ds / fluid.R)
+            if abs(P0_new - P0) < 1e-6 * P0:
+                P0 = P0_new
+                break
+            P0 = P0_new
+
+        Vm4 = _vm_at_angle(P0, T0, alpha4, area4, mdot, fluid)
+        Vt4 = Vm4 * math.tan(alpha4)
+        out = state_from_totals(P0, T0, Vm4, Vt4, self.r4, self.b, fluid, s=0.0)
+        return _with_entropy(out, inlet, fluid)
+
+
+def _vm_at_angle(P0: float, T0: float, alpha: float, area: float, mdot: float, fluid: Air) -> float:
+    """Vm satisfying continuity when the flow angle is FIXED (a bladed row sets the angle).
+
+    Unlike the vaneless case, Vt is not independent here: Vt = Vm*tan(alpha).
+    """
+
+    def flux(Vm: float) -> float:
+        V2 = Vm * Vm * (1.0 + math.tan(alpha) ** 2)
+        T = T0 - V2 / (2.0 * fluid.cp)
+        if T <= 1.0:
+            return -1.0
+        P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
+        return (P / (fluid.R * T)) * Vm * area - mdot
+
+    lo, hi = 1e-6, 1.0
+    for _ in range(200):
+        V2 = hi * hi * (1.0 + math.tan(alpha) ** 2)
+        T = T0 - V2 / (2.0 * fluid.cp)
+        if T <= 1.0 or (hi >= fluid.speed_of_sound(max(T, 1.0))):
+            break
+        hi *= 1.05
+    if flux(lo) * flux(hi) > 0.0:
+        raise ValueError(
+            f"no subsonic solution: mdot={mdot:.4f} kg/s, area={area:.6f} m2, "
+            f"alpha={math.degrees(alpha):.1f} deg -- the row is CHOKED at this state"
+        )
+    for _ in range(300):
+        mid = 0.5 * (lo + hi)
+        if flux(lo) * flux(mid) <= 0.0:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+# --------------------------------------------------------------------- exit guide vanes
+
+
+@dataclass(frozen=True)
+class ExitGuideVanes:
+    """The deswirl row (EGV). A CASCADE -- Carter's rule, never slip.
+
+    Turns the flow back toward axial. Metal angles from NASA Appendix C Tables C.29-C.30:
+    LE 48.3 deg, TE 3.2 deg from meridional.
+
+    ⚠️ DO NOT VALIDATE THIS AGAINST 34.3 deg. That number (data/hecc/design_point.csv,
+    alpha_exit_deg) is the MEASURED rig swirl. NASA's DESIGN INTENT is 15 deg
+    (docs/centrifugal/03-validation-matrix.md: "measured 34.3 deg against a design intent
+    of 14 deg"). The rig UNDER-TURNS by ~20 deg relative to intent -- that is a real
+    physical shortfall of the hardware, not a target for a geometry-driven model to hit.
+
+    A model fed the true metal angles and a normal cascade deviation SHOULD land near
+    15 deg. If it were "corrected" until it produced 34.3 deg, it would be reproducing a
+    rig defect by mis-tuning the deviation rule -- fitting a model to a fault.
+    """
+
+    r_mean: float
+    b: float
+    n_vanes: int
+    chord: float
+    beta_le_deg: float
+    beta_te_deg: float
+    blockage: float = 0.0
+    Cf: float = 0.005
+    f_inc: float = 0.6
+    name: str = "ExitGuideVanes"
+
+    def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
+        cas = _Cascade(
+            beta_le_deg=self.beta_le_deg,
+            beta_te_deg=self.beta_te_deg,
+            n_vanes=self.n_vanes,
+            chord=self.chord,
+            Cf=self.Cf,
+            f_inc=self.f_inc,
+        )
+        T0 = inlet.T0
+        alpha_out = math.radians(cas.exit_flow_angle_deg(self.r_mean))
+        area = 2.0 * math.pi * self.r_mean * self.b * (1.0 - self.blockage)
+
+        dh_inc = cas.incidence_loss(inlet)
+        pitch = 2.0 * math.pi * self.r_mean / self.n_vanes
+        d_h = 2.0 * self.b * pitch / (self.b + pitch)
+
+        P0 = inlet.P0
+        for _ in range(60):
+            Vm = _vm_at_angle(P0, T0, alpha_out, area, mdot, fluid)
+            V = Vm / math.cos(alpha_out)
+            dh_total = dh_inc + cas.friction_loss(inlet, V, d_h)
+            T = T0 - V * V / (2.0 * fluid.cp)
+            P0_new = inlet.P0 * math.exp(-(dh_total / T) / fluid.R)
+            if abs(P0_new - P0) < 1e-6 * P0:
+                P0 = P0_new
+                break
+            P0 = P0_new
+
+        Vm = _vm_at_angle(P0, T0, alpha_out, area, mdot, fluid)
+        Vt = Vm * math.tan(alpha_out)
+        out = state_from_totals(P0, T0, Vm, Vt, self.r_mean, self.b, fluid, s=0.0)
+        return _with_entropy(out, inlet, fluid)
+
+
+__all__ = [
+    "FlowState",
+    "StationaryComponent",
+    "VanelessSpace",
+    "VanedDiffuser",
+    "ExitGuideVanes",
+    "carters_deviation",
+    "state_from_totals",
+    "solve_vm_from_continuity",
+]
