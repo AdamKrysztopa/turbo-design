@@ -61,7 +61,57 @@ contradicts.** The refuting number was quoted in support of the thing it refutes
 > mechanism — **stated the wrong one.** *An explanation is part of the provenance system: a wrong one
 > propagates into the next reader's reasoning exactly like a wrong coefficient would.*
 
-### The CORRECTED mechanism — TWO defects, not one
+### 🛑 SECOND RETRACTION — the *corrected* mechanism below is ALSO WRONG (`25-prereg-r2.md` E-R2b)
+
+The corrected account below blames the **pressure** error on the **mixing loss's `1/Z` collapse**
+(*"more blades ⇒ smaller ΔW ⇒ less mixing loss"*). **That is refuted by its own pre-registered probe.**
+
+`MixingBoundedLossSet` holds `Z` fixed at 25 for every machine, so the blade-count collapse **cannot
+occur by construction**. Result: **PR bit-identical to the frozen set on all three machines.** Sweeping
+`Z` directly through the frozen mixing term at HECC:
+
+| Z | 15 | 20 | **25** | **25.4** | **30** | **60** | **1 000 000** |
+|---|---|---|---|---|---|---|---|
+| mixing [J/kg] | 728.2 | 1590.4 | **1725.359155** | **1725.359155** | **1725.359155** | **1725.359155** | **1725.359155** |
+
+**The mixing loss is BIT-IDENTICAL from Z = 25 to Z = one million.** And the reason is a **branch**:
+
+    W_sep = W2                if D_eq <= 2        <-- dW, AND THEREFORE Z, VANISH ENTIRELY
+          = W2 * D_eq / 2     if D_eq >  2
+
+**Measured `D_eq` at each machine's decisive point:**
+
+| machine | Z | dW | W2 | **D_eq** | branch |
+|---|---|---|---|---|---|
+| HECC | 30 | 144.2 | 145.7 | **1.784** | UNSTALLED — `W_sep = W2`; **Z is inert** |
+| **Eckardt O** | 20 | 157.8 | 110.3 | **1.997** | UNSTALLED — **by 0.003** |
+| CC3 | 30 | 178.8 | 148.4 | **1.871** | UNSTALLED — `W_sep = W2`; **Z is inert** |
+
+**ALL THREE MACHINES ARE ON THE SAME SIDE.** Blade count has **no effect on the mixing loss on any of
+them**. The "6.6× collapse driven by Z" was never happening: mixing reduces to `0.5·(W2 − W_out)²` on
+every machine, a pure function of the **exit velocity triangle**. **The blade-count story is dead.**
+
+> ⚠️ **AND ECKARDT SITS 0.15 % FROM A DISCONTINUITY.** `D_eq = 1.997` against a threshold of **2.000**.
+> Its **largest internal loss term** is on a knife-edge: a perturbation smaller than its own geometric
+> uncertainty band flips it into the stalled branch, where `W_sep` jumps and `Z` abruptly becomes
+> load-bearing. **A validation case balanced on a discontinuity is not a validated case**, and no
+> previous document noticed.
+
+**So: TWO mechanisms proposed, TWO refuted by our own probes.** What survives is the *measurement*,
+not the *explanation*:
+
+| | status |
+|---|---|
+| **THE GAP (E-R2b b1) — the internal loss each measurement REQUIRES** | ✅ **SOLID.** HECC **+6 431 J/kg** (needs more), Eckardt **−4 359 J/kg** (needs less), CC3 **+21 690 J/kg** (needs more). **Opposite signs.** Independently reproduces the long-standing "6–7 kJ/kg missing on HECC" at **+6.43 kJ/kg**. |
+| recirculation is the pressure mechanism | ❌ **REFUTED** (a1: deleting it moves PR 0.20 %) |
+| mixing's `1/Z` collapse is the pressure mechanism | ❌ **REFUTED** (b2: Z is structurally inert on all three machines) |
+| **THE PRESSURE MECHANISM** | ❓ **UNIDENTIFIED. Say so.** |
+
+**The falsification stands and is quantified. The explanation does not exist yet.** Reporting the second
+without the first would be the fourth invented mechanism in this project's record — and this section is
+what stops it.
+
+### The (also-retracted) TWO-defect account — kept verbatim as the record of the error
 
 They are **correlated, not causally linked.** Both are keyed on the same two geometric facts (**high
 blade count**, **high exit swirl**), which is why they move together and why one was mistaken for the
