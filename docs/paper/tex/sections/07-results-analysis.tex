@@ -48,6 +48,7 @@ which is the largest threat to our conclusion. CC3's is a digitisation floor tha
 \KPRCthree{} bounds our own confidence in our own reading of a figure; it is not a measurement of
 CC3, and a scaled band cannot buy a pass.}
 \label{tab:07:signs}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{lccccc}
 \hline
 machine & model $PR_{tt}$ & measured $PR_{tt}$ & signed error & band & err/band \\
@@ -58,7 +59,7 @@ NASA CC3 \citep{kulkarni2014} & \PRmodelCthree{} & \PRmeasCthree{} & \PRCthree{}
 \hline
 \multicolumn{6}{l}{\footnotesize $^{\dagger}$ a bound on \emph{our} confidence, not a measurement of CC3. See the caption.} \\
 \multicolumn{6}{l}{\footnotesize $^{\ddagger}$ not a \PRBandHeccCoverage{} interval, and not stated to be one. See ``Eckardt's coverage factor is unstated'' below.} \\
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Eckardt~Rotor~O is low. HECC and CC3 are high. This is not a scatter about a mean that a single
@@ -125,7 +126,8 @@ control --- the same solver, the closures recovered from version control and re-
 transcribed --- the errors are \AdoptControlEck{}, \AdoptControlHecc{} and \AdoptControlCthree{}.
 Eckardt is negative and the two NASA machines are positive before the corrections, exactly as they
 are after. The corrections moved the magnitudes; they did not create the sign split, and no subset
-of them removes it. It is worth recording that \AdoptNWorse{} of the \AdoptNCorrections{} made the
+of them removes it. It is worth recording that \AdoptNoneImproveAll{} of the \AdoptNCorrections{}
+improves all three machines, and that on HECC --- the anchor --- \AdoptNWorse{} of them made the
 model worse and were adopted anyway --- and that the one which helps, Aungier's compressibility
 correction $f_c$, recovers \FcRecoveryHecc{} and \FcRecoveryCthree{} percentage points of error on
 HECC and CC3 while moving Eckardt by \FcRecoveryEck{}~percentage points, the wrong way. A correction
@@ -171,6 +173,7 @@ must not be read as a significance statement.
 scoreable: it is the only one of the three on which the source states an uncertainty for the quantity
 the model computes. The efficiency row deliberately carries no multiple.}
 \label{tab:07:hecc}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{lcccl}
 \hline
 quantity & model & measured & err/band & verdict \\
@@ -179,7 +182,7 @@ stage $PR_{tt}$ & \PRmodelHecc{} & \PRmeasHecc{} $\pm$\PRBandHecc{} \emph{(state
 $\psi$ & \PsiHecc{} & \PsiMeasHecc{} \emph{(band derived by us)} & \KPsi{} & past its band --- but only just \\
 $\eta_\mathrm{poly}$ & \EtaHecc{} & \EtaMeasHecc{} \emph{(band: \EtaBandHecc{})} & --- & \emph{unscoreable}: residual \EtaErrHecc{}~pp \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 The other two channels do not corroborate it, and we will not pretend otherwise.
@@ -187,8 +190,8 @@ The other two channels do not corroborate it, and we will not pretend otherwise.
 \paragraph{Efficiency cannot be scored at all, and an earlier draft of this paper said it could.}
 The efficiency the model computes is polytropic. HECC's source publishes a polytropic efficiency,
 \EtaMeasHecc{}, and publishes \emph{no uncertainty band on it whatever} --- the band in that report
-belongs to the total-to-total adiabatic efficiency, which is a different quantity and sits some three
-points away from it. An earlier draft of this section, and of the abstract, divided the polytropic
+belongs to the total-to-total adiabatic efficiency, which is a different quantity and is not the same quantity and does not
+sit at the same value. An earlier draft of this section, and of the abstract, divided the polytropic
 residual by the adiabatic band and reported the quotient as evidence that ``the efficiency is inside
 its band.'' That sentence was not a weaker version of the truth; it was a false statement, because the
 quantity it names has no band to be inside of. The macro that computed that quotient has been deleted
@@ -297,6 +300,7 @@ internal loss. No parasitic quantity appears in it, and none may be carried into
 modelling framework a parasitic term adds work and no pressure, so it cannot supply --- or relieve ---
 any part of a pressure deficit, at any value it takes.}
 \label{tab:07:gap}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{lccccc}
 \hline
 machine & $\Delta h_\mathrm{int}^\mathrm{req}$ & supplied & gap & gap & gap \\
@@ -306,7 +310,7 @@ Eckardt Rotor~O & \DhIntReqEck{} & \InternalTotalEck{} & \GapIntEck{} & \GapIntU
 NASA HECC & \DhIntReqHecc{} & \InternalTotalHecc{} & \GapIntHecc{} & \GapIntUsqHecc{} & \GapIntRelHecc{} \\
 NASA CC3 & \DhIntReqCthree{} & \InternalTotalCthree{} & \GapIntCthree{} & \GapIntUsqCthree{} & \GapIntRelCthree{} \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{Why there is no parasitic column in that table.} An earlier draft carried the frozen set's
@@ -418,6 +422,7 @@ machine's error interval crosses zero. This table is the geometric channel alone
 Table~\ref{tab:07:kcomb} folds it together with the measurement band, which is the honest
 denominator, and HECC lands on the bar in both.}
 \label{tab:07:geom}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{lccc}
 \hline
 machine & error & RSS geometric band [pp] & ratio (bar: \GeomGateBar{}, \emph{ours}) \\
@@ -426,7 +431,7 @@ Eckardt Rotor~O & \PREck{} & \GeomGateEck{} & \GeomGateRatioEck{} \\
 NASA HECC & \PRHecc{} & \GeomGateHecc{} & \GeomGateRatioHecc{} \emph{(exactly on the bar)} \\
 NASA CC3 & \PRCthree{} & \GeomGateCthree{} & \GeomGateRatioCthree{} \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 The signs are not a geometry artefact. But we will not oversell the margin, and we will not dress up
@@ -457,6 +462,7 @@ either table taken alone. HECC --- the anchor --- lands exactly on \GeomGateBar{
 set for itself. Eckardt falls below it. Nothing here changes a sign, and the sign is what the gate was
 built to test.}
 \label{tab:07:kcomb}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{lcccc}
 \hline
 machine & error & geometric band [pp] & combined band [pp] & combined multiple (bar: \GeomGateBar{}, \emph{ours}) \\
@@ -465,7 +471,7 @@ Eckardt Rotor~O & \PREck{} & \GeomGateEck{} & \UCombEck{} & \KCombEck{} \\
 NASA HECC & \PRHecc{} & \GeomGateHecc{} & \UCombHecc{} & \KCombHecc{} \\
 NASA CC3 & \PRCthree{} & \GeomGateCthree{} & \UCombCthree{} & \KCombCthree{} \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Read against the combined band, Eckardt's exceedance is \KCombEck{} --- below our own bar --- and
@@ -594,6 +600,7 @@ machine it does not move at all, because the model is built so that it cannot. R
 verification that the implementation honours the internal/parasitic split, not as a measurement of
 it.}
 \label{tab:07:para}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{lccc}
 \hline
 machine & share of parasitic work & $\Delta PR$ & $\Delta \psi$ \\
@@ -602,7 +609,7 @@ Eckardt Rotor~O & \ParaGateShareEck{} & \ParaGateDPREck{} & \ParaGateDPsiEck{} \
 NASA HECC & \ParaGateShareHecc{} & \ParaGateDPRHecc{} & \ParaGateDPsiHecc{} \\
 NASA CC3 & \ParaGateShareCthree{} & \ParaGateDPRCthree{} & \ParaGateDPsiCthree{} \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 On Eckardt~Rotor~O, deleting \ParaGateShareEck{} of all parasitic work moves the pressure ratio by
@@ -838,6 +845,10 @@ flow: rule~6 does not shield this observable.
 is digitised from a figure. It can fail, or be inconclusive. It cannot pass, and no future improvement
 to the model can change that --- it is a property of the measurement, not of the model.
 
-\paragraph{Not claimed: that efficiency or work coefficient falsify anything.} $\eta$ is inside its
-band at \KEta{} and is not evidence. $\psi$ is outside its derived band at \KPsi{}. The central claim
-rests on the pressure ratio alone.
+\paragraph{Not claimed: that efficiency or work coefficient falsify anything.} Efficiency is not
+scoreable on any machine in this matrix: HECC publishes a polytropic efficiency with \EtaBandHecc{},
+and the band it does publish belongs to a different quantity. The residual is \EtaErrHecc{}
+percentage points and it is not evidence for or against anything. $\psi$ is outside a band we derived
+ourselves, at \KPsi{}. The central claim rests on the pressure ratio alone --- and it is the only
+quantity, on any of the three machines, for which a source states an uncertainty on the thing the
+model computes.

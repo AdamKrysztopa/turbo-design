@@ -1,0 +1,222 @@
+% =====================================================================
+%  SECTION 0 -- INTRODUCTION, THE MODEL IN EQUATIONS, NOMENCLATURE.
+%  *** NEVER TYPE A NUMBER. *** Every derived number is a macro from
+%  generated/numbers.tex. Every equation below was verified against the
+%  code that actually solves it (turbodesign/centrifugal/{solver,losses,
+%  slip,state,geometry}.py); anything we could not verify is not here.
+% =====================================================================
+\section{Introduction}
+
+NASA's \texttt{turbo-design} library is an open meanline and throughflow code whose core was
+written for axial machines. We wanted to use it on radial ones. This paper reports what we
+assumed, what we did, and where it failed.
+
+The one-sentence version, so a reader can stop here and still have the result: we froze one
+published centrifugal loss set, ran it unchanged on three real compressors, and it missed their
+pressure ratios in two different directions --- so no single coefficient can absorb the error, and
+no added loss can fix it; we could not find out why; and the two-direction argument rests on one
+error bar whose source never says what kind of error bar it is.
+
+\paragraph{What we set out to do.} The library is open, in use, and axial-oriented: its
+compressor path assumes no radius change across a blade row and a meridional flow that is
+essentially axial. Neither assumption survives a centrifugal impeller, and the formulas that
+encode them do not fail loudly --- they return plausible numbers. We wanted a centrifugal
+capability with the same interface, and we wanted to know whether the standard published loss
+canon, taken at face value, would produce one.
+
+\paragraph{What we did.} We built a separate centrifugal module rather than patching the axial
+core, so the library's primary use case could not regress. We assembled a meanline loss set from
+the standard canon --- Coppage, Jansen, Aungier, Oh, Wiesner, Daily \& Nece, Lieblein, Carter ---
+implemented from the primary sources where we hold them, and \emph{froze every coefficient at its
+published value}. We then ran that one set, with no per-machine retuning, on three real
+compressors: Eckardt~Rotor~O, NASA~HECC and NASA~CC3. One coefficient set, all machines: a
+meanline code with this many correlations can be tuned onto any single design point, so hitting
+one point would have proved nothing.
+
+\paragraph{The result.} The signed stage-pressure-ratio errors are \PREck{} on Eckardt~Rotor~O,
+\PRHecc{} on HECC and \PRCthree{} on CC3. \textbf{They do not share a sign.} That is the whole
+finding, and it is what makes it a falsification rather than a calibration exercise. No rescaling
+of any coefficient absorbs a two-signed error: whatever you scale, you move all three machines the
+same way, and one of them moves further from its measurement. Nor can the error be repaired by
+adding physics we left out, because every candidate repair we could name is a \emph{missing
+internal loss} --- and an internal loss is non-negative and destroys total pressure, so it can only
+push predicted pressure \emph{down}. It cannot carry the low machine back up.
+
+\paragraph{The caveat, on the same page as the result.} The sign split needs Eckardt's \PREck{} to
+lie outside his measured band. It does, by \KPREck{}. But his source states its band as an
+estimated mean relative measurement error and \emph{never says whether that is one standard
+deviation, two, or a bound}: the coverage factor is \EckBandCoverage{}. If it is a bound or two
+standard deviations, the sign split stands. Under a one-standard-deviation reading, the doubled
+interval swallows \PREck{}, Eckardt falls inside its own instrument, and the cross-machine argument
+fails. This is the paper's single point of failure. We could not close it, and we are not going to
+guess a coverage factor to save our own conclusion --- the same complaint we make of the
+correlations' authors, that they never published the information that would let you check them,
+applies here to our own anchor.
+
+\paragraph{What we could not do.} We could not identify the mechanism.
+\NMechanismsProposed{} mechanisms were proposed; \NMechanismsRefuted{} were refuted;
+\NMechanismsDisclaimed{} were \emph{disclaimed} --- two tests we had counted as refutations could
+not have failed by construction, and we withdrew them rather than keep the credit. What remains is
+a defect we can bound, gate and reproduce, and cannot explain.
+
+\paragraph{The honest scope.} Only the \emph{pressure ratio} is falsified beyond its instrument.
+Efficiency is not scoreable on the anchor: HECC's polytropic efficiency is published with
+\EtaBandHecc{} --- the stated band in that source belongs to the adiabatic efficiency, a different
+quantity --- so we report the efficiency error and score nothing on it. CC3's band is a
+digitisation floor we invented, not a published measurement uncertainty, and a band we scaled
+ourselves can never buy a pass: \textbf{CC3 can only FAIL or be INCONCLUSIVE.} Eckardt is an
+impeller-only measurand, HECC and CC3 are stages, and each is rated at its own radius; we score
+each machine against its own source's measurand and never pool them.
+
+\paragraph{Roadmap.} Section~\ref{sec:01} reviews the loss canon and traces each correlation to the
+source that published it, including the ones whose sources publish no validity range.
+Section~\ref{sec:02} states what each of the three experiments actually measured and with what
+stated uncertainty. Section~\ref{sec:03} lists the model's correlations, assumptions,
+extrapolations, and the physics for which it carries no term at all. Section~\ref{sec:04} gives the
+three flowpaths the solver actually reads (Figure~\ref{fig:geometry}) and the boundary conditions.
+Section~\ref{sec:05} documents the upstream defects we had to fix before a radial case could be
+solved at all. Section~\ref{sec:06} states the validation protocol and the corrections we adopted
+from the primary sources. Section~\ref{sec:07} is the result: the three signed errors
+(Figure~\ref{fig:map}), the loss budget they come from (Figure~\ref{fig:budget}), the geometry gate
+(Figure~\ref{fig:tornado}), the matched-Mach gate that closes the compressibility escape
+(Figure~\ref{fig:notmach}), and the HECC speedline (Figure~\ref{fig:speedline}).
+Section~\ref{sec:08} is what we missed --- the mechanisms we proposed and could not confirm,
+including the mixing lead (Figure~\ref{fig:mixing}) --- and Section~\ref{sec:09} says what we would
+do next and what we would not.
+
+\subsection{The model, in equations}
+
+The claim of this paper is that \emph{this} model is falsified, so the model has to be in the
+paper. What follows is the impeller closure the solver actually executes
+(\texttt{turbodesign/centrifugal/solver.py}); the stationary rows and the individual loss
+correlations are in Section~\ref{sec:03} and in the repository modules
+\texttt{turbodesign/centrifugal/losses.py} and \texttt{diffusion.py}.
+
+Work is Euler work, with no inlet swirl anywhere in this model:
+\begin{equation}
+  \Delta h_{\mathrm{Euler}} = U_2 V_{\theta 2}, \qquad U = \omega r .
+  \label{eq:euler}
+\end{equation}
+The exit tangential velocity is closed by slip, and slip is a \emph{velocity} deficit, never an
+additive angle:
+\begin{equation}
+  V_{\theta 2} = \sigma U_2 + C_{m2}\tan\beta_{2b},
+  \label{eq:slip}
+\end{equation}
+with $\sigma = \sigma(\beta_{2b}, Z_{\mathrm{eff}})$ from Wiesner's fit to Busemann's inviscid
+solution \citep{wiesner1967} --- its coefficients frozen in
+\texttt{turbodesign/centrifugal/coefficients.py}. Because $\beta_{2b} < 0$ on a backswept
+impeller, Eq.~\eqref{eq:slip} couples the loss model to the work: a loss that lowers exit density
+raises the $C_{m2}$ that continuity settles on, which \emph{lowers} $V_{\theta 2}$. A slip model
+is never applied to the vaned diffuser, where $\omega = 0$ kills the Coriolis term the derivation
+rests on; the stationary rows use Carter's rule \citep{carter1950}.
+
+What is conserved across the rotor is rothalpy, not enthalpy:
+\begin{equation}
+  I = h + \tfrac{1}{2}W^2 - \tfrac{1}{2}U^2 .
+  \label{eq:rothalpy}
+\end{equation}
+The $-\tfrac{1}{2}U^2$ term is identically zero only when $U$ is constant, which is exactly the
+axial assumption the upstream core makes. Continuity is closed on one meridional velocity per
+station, against an area that is written the same way at any meridional inclination $\varphi$:
+\begin{equation}
+  \dot{m} = \rho\, C_m\, A, \qquad A = 2\pi r\, b\,(1-B).
+  \label{eq:continuity}
+\end{equation}
+
+Internal losses enter as an entropy rise imposed at the impeller exit and are converted to a
+pressure loss in the \emph{relative} frame (the standard Denton entropy relation, $T\,\Delta s
+\simeq \Delta h_{\mathrm{loss}}$ at the local static state, as implemented and cited in
+\texttt{turbodesign/centrifugal/losses.py}):
+\begin{equation}
+  \Delta s_{\mathrm{int}} = \frac{f_c \sum_i \Delta h_{\mathrm{int},i}}{T_2},
+  \qquad
+  P_{0R2} = P_{0R2,\mathrm{is}} \exp\!\left(-\frac{\Delta s_{\mathrm{int}}}{R}\right),
+  \label{eq:denton}
+\end{equation}
+where $f_c$ is Aungier's head-loss (compressibility) correction, which scales the internal sum
+only \citep{aungier1995}. The ideal exit relative total pressure in Eq.~\eqref{eq:denton} is
+\begin{equation}
+  P_{0R2,\mathrm{is}} = P_{0R1}\left(\frac{T_{0R2}}{T_{0R1}}\right)^{\gamma/(\gamma-1)},
+  \qquad
+  T_{0R} = T + \frac{W^2}{2 c_p},
+  \label{eq:p0r_ideal}
+\end{equation}
+and \emph{never} $P_{0R2,\mathrm{is}} = P_{0R1}$. That identity holds only if $U_1 = U_2$; it is
+the first upstream defect we found (Section~\ref{sec:05}), and in a centrifugal it discards most
+of the pressure rise. Equations~\eqref{eq:slip}--\eqref{eq:p0r_ideal} are solved together: the
+internal loss is re-evaluated at every trial $C_{m2}$ inside the continuity residual, not applied
+afterwards as a correction.
+
+\paragraph{The internal/parasitic split.} Internal losses (incidence, skin friction, clearance,
+mixing, entrance diffusion, choke) destroy $P_0$ and \emph{add no work}. Parasitic losses (disc
+friction, recirculation, leakage) \emph{add work} and add no pressure. The solver builds $P_{02}$
+from the aerodynamic $T_{02}$ --- the Euler-work value, before any parasitic term is added --- so
+predicted pressure is independent of the parasitic set \emph{by construction}, and the parasitic
+work appears only in the reported $T_{02}$ and in the denominator of the efficiency:
+\begin{equation}
+  T_{02} = T_{01} + \frac{\Delta h_{\mathrm{Euler}} + \Delta h_{\mathrm{par}}}{c_p},
+  \qquad
+  \eta = \frac{\Delta h_{\mathrm{Euler}} - \Delta h_{\mathrm{int}}}
+              {\Delta h_{\mathrm{Euler}} + \Delta h_{\mathrm{par}}} .
+  \label{eq:split}
+\end{equation}
+This split is a \emph{sourced modelling choice, not something we measured}. It is Oh's algebra
+\citep{oh1997}: his Eq.~(1) carries the internal losses only, and the parasitic terms enter his
+Eq.~(2) as additional work input. We adopted it, and everything the paper says about parasitic
+terms being unable to move pressure follows from it.
+
+\paragraph{Choke.} Choke is on the \emph{meridional} Mach number, $Ma_m = 1$. The continuity solve
+is bracketed on $[0, C_m^*]$, where $C_m^*$ is the meridional velocity at $Ma_m = 1$, and a mass
+flow the station cannot pass at $Ma_m = 1$ raises a named exception rather than walking on into a
+negative static temperature. The \emph{absolute} Mach number routinely exceeds unity at a
+centrifugal impeller exit without the machine choking, so a test on $|V|/a$ would reject valid
+operating points.
+
+\subsection{Nomenclature}
+
+\begin{table}[!htbp]
+\centering
+\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+symbol & meaning & units \\
+\midrule
+$\varphi$ & meridional inclination of a station ($0$ = axial, $\pi/2$ = radial) & rad \\
+$\phi$ & inlet flow coefficient, the axis Aungier's validity range is stated on & -- \\
+$\psi$ & work coefficient, $c_p (T_{02}-T_{01})/U_2^2$ & -- \\
+$\alpha_2$ & absolute flow angle at impeller exit, from meridional & deg \\
+$\beta_{2b}$ & exit blade metal angle (backsweep; negative on a backswept impeller) & deg \\
+$\sigma$ & slip factor, Eq.~\eqref{eq:slip} & -- \\
+$D_f$ & Coppage/Galvas impeller diffusion factor (drives blade loading and recirculation) & -- \\
+$D_{eq}$ & Lieblein equivalent diffusion ratio, $W_{\max}/W_2$ & -- \\
+$M_u$ & rotational (tip-speed) Mach number, $U_2/a_{01}$ & -- \\
+$M_{w1s}$ & relative Mach number at the inducer shroud & -- \\
+$Ma_m$ & meridional Mach number, $C_m/a$; choke is at $Ma_m = 1$ & -- \\
+$b_2$ & impeller exit passage height, measured along $x$ at a radial station & m \\
+$r_2$, $r_3$ & impeller exit radius; rating-station radius & m \\
+$B$ & aerodynamic blockage fraction, Eq.~\eqref{eq:continuity} & -- \\
+$Z_{\mathrm{main}}$ & number of main (full) blades & -- \\
+$Z_{\mathrm{eff}}$ & splitter-aware effective blade count, $Z_{FB} + Z_{SB}(L_{SB}/L_{FB})$ & -- \\
+$\varepsilon$ & impeller tip clearance (reported as $\varepsilon/b_2$) & m \\
+$f_c$ & Aungier's head-loss (compressibility) correction; scales the internal sum only & -- \\
+$Re_{df}$ & disc-friction Reynolds number, $\rho U_2 r_2/\mu$ & -- \\
+$I$ & rothalpy, Eq.~\eqref{eq:rothalpy} & J\,kg$^{-1}$ \\
+$U$ & blade speed, $\omega r$ & m\,s$^{-1}$ \\
+$V$, $W$ & absolute and relative velocity magnitude & m\,s$^{-1}$ \\
+$C_m$ & meridional velocity component & m\,s$^{-1}$ \\
+$V_\theta$ & tangential (swirl) component of the absolute velocity & m\,s$^{-1}$ \\
+$P_0$, $T_0$ & absolute total pressure and temperature & Pa, K \\
+$P_{0R}$, $T_{0R}$ & \emph{relative} total pressure and temperature (where impeller loss lives) & Pa, K \\
+$\Delta h_{\mathrm{int}}$ & internal loss: destroys $P_0$, adds no work & J\,kg$^{-1}$ \\
+$\Delta h_{\mathrm{par}}$ & parasitic loss: adds shaft work, adds no pressure & J\,kg$^{-1}$ \\
+$k$ & a loss correlation's leading coefficient (e.g. Coppage's blade-loading $k$) & -- \\
+$c_p$, $R$, $\gamma$ & specific heat, gas constant, ratio of specific heats & J\,kg$^{-1}$K$^{-1}$, --- \\
+$\omega$, $\dot{m}$ & shaft angular velocity; mass flow & rad\,s$^{-1}$, kg\,s$^{-1}$ \\
+\bottomrule
+\end{tabular}}
+\caption{Nomenclature. Subscripts: 1 = impeller leading edge (inducer eye), 2 = impeller trailing
+edge, 3 = rating station; $s$/$h$ = shroud/hub; $\mathrm{is}$ = isentropic (loss-free).}
+\label{tab:nomenclature}
+\end{table}

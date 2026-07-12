@@ -45,10 +45,11 @@ in order to discover that they are extrapolating. That is an observation about t
 not an indictment of any one author, and \S\ref{sec:03}--\S\ref{sec:07} are what it rests on.
 
 We then state, as plainly as we can, what we still do not know. \NMechanismsProposed{} mechanisms have
-been proposed for the pressure error in the course of this work and \NMechanismsRefuted{} have been
+been proposed for the pressure error in the course of this work; \NMechanismsRefuted{} have been
 refuted --- several of them ours, and several refuted by the very documents written to catch the
-previous one. The pressure mechanism is not identified. That is where we ended up, and we report it
-rather than repairing it with a seventh invention.
+previous one --- and \NMechanismsDisclaimed{} are disclaimed rather than refuted, because the tests we
+aimed at them could not have failed. The pressure mechanism is not identified. That is where we ended
+up, and we report it rather than repairing it with a seventh invention.
 
 % =====================================================================
 \subsection{The correlations were never shown a machine of this class, and you cannot learn that from
@@ -56,10 +57,15 @@ reading them}
 \label{sec:08:noranges}
 
 Of the \NCorrelations{} correlations in the frozen set --- \NCoefficients{} coefficients between them
---- \NWithPublishedRange{} publishes a numeric validity range (\S\ref{sec:03:range}). Every other one
---- Oh's recirculation, Coppage's diffusion-and-blade-loading, Jansen's skin friction and clearance,
-Wiesner's slip, Daily and Nece's disc friction, Carter's deviation --- states no range at all. Not a
-pressure ratio, not a Mach number, not a flow coefficient, not a blade count.
+--- \NCorrelationsWithRange{} carry a numeric validity range (\S\ref{sec:03:range}). All
+\NCorrelationsWithRange{} of them inherit it from one author: Aungier. The count of \emph{authors} in
+this canon who published a range is therefore \NWithPublishedRange{}, and the two counts must not be
+swapped, as an earlier draft of this paper swapped them. And on those \NCorrelationsWithRange{}
+correlations --- the only ones in the set against which the question can even be asked ---
+\NOutOfRangeOnAllSix{}. Every remaining correlation --- Oh's recirculation, Coppage's
+diffusion-and-blade-loading, Jansen's skin friction and clearance, Wiesner's slip, Daily and Nece's
+disc friction, Carter's deviation --- states no range at all. Not a pressure ratio, not a Mach number,
+not a flow coefficient, not a blade count.
 
 This is worth separating from the ordinary complaint that a correlation has been used outside its
 range. Ours is a stranger statement: a user of this canon cannot determine, from the primary sources,
@@ -190,9 +196,10 @@ we chose, and not physics: it is the bound the source declines to set, invented 
 source. The diffusion factor both Coppage and Oh key on sits at \DfEck{}, \DfHecc{} and \DfCthree{}.
 Jansen's clearance loss keys on $\varepsilon/b_2$ --- \EpsBtwoEck{}, \EpsBtwoHecc{}, \EpsBtwoCthree{}
 --- from a paper we do not hold, and whose canonical citation is mis-attributed throughout the
-secondary literature; we therefore do not cite it, and the two internal terms that rest on it are
-marked accordingly. Its friction coefficient, $C_f=\JansenCf{}$, we take from \citet{galvas1973}, who
-prints it. Daily and Nece's disc friction --- an enclosed-rotating-disk experiment
+secondary literature. We cite Jansen for provenance --- to say whose name is on the term, and that we
+have not read it --- and never as the authority for a value: no number in this model is taken on his
+word, and the two internal terms that rest on his correlations are marked as unverified against a
+primary. Its friction coefficient, $C_f=\JansenCf{}$, we take from \citet{galvas1973}, who prints it. Daily and Nece's disc friction --- an enclosed-rotating-disk experiment
 \citep{dailynece1960} --- is evaluated on an open impeller back-face at $Re_{df}$ of \RedfEck{},
 \RedfHecc{} and \RedfCthree{}. Conrad's incidence coefficient is published as an interval,
 \ConradFincLo{}--\ConradFincHi{}, and Oh never discloses which value he used: an undisclosed free
@@ -201,7 +208,13 @@ inviscid, two-dimensional, no-splitter theory \citep{wiesner1967}; Eckardt's \Zm
 count, but HECC's and CC3's effective counts, \ZeffHecc{} and \ZeffCthree{}, are a convention we chose
 on top of \ZmainHecc{} and \ZmainCthree{} physical full blades. Lieblein's stall threshold,
 $D_{eq}=\LiebleinDeqLimit{}$, is a low-speed two-dimensional axial cascade result whose author's own
-word for it is ``taken'' \citep{lieblein1959} --- and Eckardt's decisive point now sits at \DeqEck{},
+word for it is ``taken'' --- ``blade stall was taken to occur at a diffusion ratio of'' that value,
+``since it represented the region of possible large rise in loss,'' while ``in many cases $\ldots$
+considerably larger values of diffusion ratio were noted without any sudden rise in loss''
+\citep{lieblein1957rm}. That is a calculation choice, not a measured stall boundary. We key the
+quotation to RM~E57A28, which we hold and have read, and not to the 1959 journal paper, which we do
+not hold; the words are verbatim in the former, and the latter is cited elsewhere in this paper only
+as the correlation's canonical reference. Eckardt's decisive point now sits at \DeqEck{},
 across it, while HECC (\DeqHecc{}) and CC3 (\DeqCthree{}) sit below. Carter's deviation rule, another
 low-speed axial cascade \citep{carter1950}, sets the exit flow angle of both radial stationary rows ---
 on a fixed exponent $m=\CarterM{}$, carried over unchanged from that cascade to a radial vaned
@@ -283,9 +296,12 @@ that fires when the bug is in the probe rather than in the code.
 \end{figure}
 
 
-\NMechanismsProposed{} mechanisms have been proposed for the pressure error and \NMechanismsRefuted{}
-have been refuted. We walk them, because the next reader will propose at least three of them again ---
-and because four of the six were ours.
+\NMechanismsProposed{} mechanisms have been proposed for the pressure error. \NMechanismsRefuted{}
+have been refuted, and \NMechanismsDisclaimed{} we \emph{disclaim} rather than claim to have refuted:
+the tests we pointed at them could not have failed, so they settle nothing, and ``disclaimed'' is the
+weaker and the honest word. An earlier draft counted all \NMechanismsProposed{} as refuted, which was
+an over-claim of exactly the kind this section exists to catch. We walk them, because the next reader
+will propose at least three of them again --- and because most of them were ours.
 
 \paragraph{Two were ours, and the second was proposed by the document written to catch the first.} A
 work-coefficient overshoot was first attributed to a mixing-area term feeding back through the coupled
@@ -397,8 +413,8 @@ the source says. An input is adopted because it is right, not because it helps.
 
 \paragraph{What that leaves.} The failure reported in \S\ref{sec:07} now stands against a model that has
 been given every correction its own primary sources publish --- \AdoptNCorrections{} of them, adding
-\AdoptNFreeParams{} free parameters, of which \AdoptNWorse{} made the agreement worse and were adopted
-anyway. From the pre-adoption control (\AdoptControlEck{}, \AdoptControlHecc{}, \AdoptControlCthree{}) to
+\AdoptNFreeParams{} free parameters, of which \AdoptNoneImproveAll{} improves all three machines and,
+scored on HECC, \AdoptNWorse{} made the agreement worse. They were adopted anyway. From the pre-adoption control (\AdoptControlEck{}, \AdoptControlHecc{}, \AdoptControlCthree{}) to
 the adopted set (\AdoptAllEck{}, \AdoptAllHecc{}, \AdoptAllCthree{}), the errors moved. The sign split did
 not close. The required-internal-loss gaps of \S\ref{sec:07:gap} --- \GapIntKjEck{}, \GapIntKjHecc{} and
 \GapIntKjCthree{}~kJ\,kg$^{-1}$, in two directions --- are the same finding written in the currency a loss
@@ -408,10 +424,12 @@ error. It is a restatement, it is useful because it is denominated in J\,kg$^{-1
 corroboration. It is not a mechanism either: it says the internal loss is mis-split across the map. It
 does not say which term, and we do not know which term.
 
-So the pressure mechanism is not identified, and we decline to name a seventh. Six were proposed in this
-project and six died --- four of them killed by evidence we went looking for ourselves. The probability
-that a seventh, proposed under the pressure of finishing a paper, would survive the same treatment is not
-one we are willing to charge to the reader.
+So the pressure mechanism is not identified, and we decline to name a seventh. \NMechanismsProposed{}
+were proposed in this project; \NMechanismsRefuted{} died on evidence, most of it evidence we went
+looking for ourselves, and \NMechanismsDisclaimed{} are disclaimed because the tests we aimed at them
+could not have failed. Not one survived as an explanation. The probability that a seventh, proposed
+under the pressure of finishing a paper, would survive the same treatment is not one we are willing to
+charge to the reader.
 
 % =====================================================================
 \subsection{Honest sourcing cost us accuracy, and we published it anyway}
@@ -449,8 +467,40 @@ published correlations. The other is a finding about typing.
 \subsection{What we missed in our own instruments}
 \label{sec:08:instruments}
 
-This section is not only about the literature. Four of our own failures generalise, and all four have the
+This section is not only about the literature. Five of our own failures generalise, and all five have the
 same shape: an instrument that cannot register a defect will report its absence.
+
+\paragraph{The identifiability sweep had a dead dimension, and it was the dimension that mattered.}
+The claim that no coefficient anywhere in its legal range can rescue this model rests on a Monte-Carlo
+sweep over the box formed by the correlations' own published ranges (\S\ref{sec:02:falsifications}).
+That sweep sampled Coppage's blade-loading coefficient and never passed the sampled value into the
+loss model. It constructed the model with no argument, so every one of its samples ran at the ledger
+value. The coefficient it failed to vary is the one carrying \CoppageShareHecc{} of HECC's internal
+loss budget --- the largest single internal term in the anchor machine, and the one its own author
+called a hypothesis. Our headline instrument was blind along precisely the axis its headline was about.
+We found this while auditing the probe for this paper; the code is fixed, and the sweep is now live in
+that dimension.
+
+Swept properly, it does what a blind sweep could never have shown: the coefficient \emph{can} zero
+HECC. At $k = \KloadRescue{}$ --- \KloadRatio{} times the ledger value --- the model's HECC pressure
+error goes to zero exactly.
+
+And it is still not a rescue, which is the point, now actually tested rather than asserted. At that
+same coefficient Eckardt's error is \PREckAtKload{} --- driven \emph{further} negative, away from its
+measurement --- and CC3's is \PRCthreeAtKload{}. The signs still disagree. The coefficient that buys
+HECC sells Eckardt, which is exactly what the sign structure of \S\ref{sec:07:signs} says any
+monotone rescaling must do. The difference is that we have now bought and sold it, in the dimension
+that carries the most internal loss in the set, rather than inferring it.
+
+One thing we must not say about that coefficient, and did say in an earlier draft: that
+$k = \KloadRescue{}$ is ``outside its published range.'' It is not, because there is no published
+range. \citet{coppage1956} introduces \CoppageK{} as ``based on AiResearch experience,'' with no data,
+no figure, no uncertainty and no bound, and disowns the expression it sits in. You cannot be outside
+the published range of a coefficient that was never published with one --- and that sentence is this
+section's own thesis, which we are obliged to apply to our own headline before we apply it to anybody
+else's paper. The honest statement is narrower and it is enough: a value \KloadRatio{} times the
+published one zeroes the anchor, breaks the other two, and nothing in the source tells a user that
+either value is more legitimate than the other.
 
 \paragraph{A gate that cannot fail is not a gate.} Two sensitivity gates in this project passed with a
 spread of exactly zero across every reconstruction of an unpublished internal flow path --- once on
@@ -466,7 +516,8 @@ pretend to.
 And a gate that can fail still has to be scored against a bar somebody chose. The bar the geometry gate is
 scored against --- an error of at least \GeomGateBar{} the RSS geometric band --- is ours. No source sets
 it; no convention in this literature sets it; we adopted it, and it is a floor for the confidence we are
-willing to claim, not a criterion we inherited. HECC clears it by the narrowest margin of the three.
+willing to claim, not a criterion we inherited. HECC does not clear it: on the combined geometric and
+measurement band it lands exactly on it (\KCombHecc{}), and Eckardt falls below it (\KCombEck{}).
 Anyone who wishes to move the bar is entitled to, and should be told whose bar they are moving.
 
 \paragraph{A shelf is not a search.} We left a loss term knowingly broken for months, marked in the code
@@ -565,8 +616,12 @@ impeller-exit total pressure, an instrumented exit boundary, and a published thr
 this same frozen set, with no retuning --- would discriminate between the exit-boundary lead and the
 tip-blockage lead in a single experiment. We do not hold one. Every candidate we examined and rejected was
 rejected by opening the source and reading the caption --- never by a test, never by a review: headline
-figures labelled \emph{estimated}, or sitting under a heading that reads \emph{design requirements}
-\citep{hathaway1991,mckain1997}; a machine whose only published performance is total-to-static past a
+figures labelled \emph{estimated} \citep{hathaway1991}, or sitting under a table captioned
+``\textsc{design requirements}'' --- a pressure ratio, a work factor and an efficiency floor stated as
+targets rather than measurements, printed verbatim in that form in \citet{medic2014}, which we hold and
+have opened. (The CC3 coordinate report \citep{mckain1997} carries the same figures, but the copy we
+hold is a scan with no text layer: we can read nothing out of it, so we cite it for the geometry it
+supplies and quote it for nothing.) Also rejected: a machine whose only published performance is total-to-static past a
 volute this code does not model; a transonic case with no stated uncertainty and no shock path in this
 model \citep{srv2gt2011}.
 
@@ -576,8 +631,14 @@ model \citep{srv2gt2011}.
 
 \begin{itemize}
 \item \textbf{Not} that the pressure mechanism is identified. It is not. \NMechanismsProposed{} proposed,
-      \NMechanismsRefuted{} refuted. This is the section in which the temptation to name it at last is
-      strongest, and it is refused.
+      \NMechanismsRefuted{} refuted, \NMechanismsDisclaimed{} disclaimed --- and disclaimed is not
+      refuted. This is the section in which the temptation to name it at last is strongest, and it is
+      refused.
+
+\item \textbf{Not} that Coppage's blade-loading coefficient is out of range at the value that zeroes
+      HECC. It cannot be: he published no range. What we claim is that a value \KloadRatio{} times his
+      published one zeroes the anchor and drives Eckardt to \PREckAtKload{} --- and that nothing in the
+      source distinguishes the two values.
 
 \item \textbf{Not} that a missing inducer shock loss explains the two high machines. All three relative
       inlet Mach numbers are subsonic; \citet{galvas1973}'s own caveat is conditioned on a relative Mach

@@ -40,6 +40,18 @@
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{5}
 
+% ---- AND TABLES MUST NOT RUN OFF THE PAGE.
+% Four tables were overflowing the right margin -- the correlation audit (five prose columns),
+% the machine table, and the signed-error table. Every wide tabular is now wrapped in
+% \adjustbox{max width=\textwidth}{...}, which shrinks a table ONLY if it would otherwise
+% overflow and leaves narrow ones untouched. A table the reader cannot see the right-hand
+% column of is a table that is not in the paper.
+\usepackage{adjustbox}
+\usepackage{array}
+% Fixed-width, ragged-right paragraph column, for the prose-heavy audit cells: they must
+% WRAP, not extend.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
 % ---- THE NUMBERS. GENERATED. DO NOT EDIT.
 \input{generated/numbers}
 
@@ -64,22 +76,33 @@ rescaling of a coefficient can absorb them; and every repair we could think of i
 loss, which is non-negative and can only push predicted pressure down, so no added loss term lifts
 the low machine back up. Inverting each measured pressure for the internal loss it requires gives
 gaps of \GapIntKjEck{}, \GapIntKjHecc{} and \GapIntKjCthree{}~kJ\,kg$^{-1}$ --- but that inversion is
-the pressure error in different units, not a second result, and we do not count it as one. Only the
-pressure ratio is falsified beyond its instrument: on HECC the miss is \KPR{} the published band,
-while polytropic efficiency is inside its band and the work coefficient is at \KPsi{} of its own. The
-result survives the published geometric tolerances (HECC clears our own \GeomGateBar{} bar by
-\GeomGateRatioHecc{}, and two of the three flowpaths needed an unpublished internal passage
-reconstructed, an uncertainty our gates cannot bound), matched relative inlet Mach number, deletion of
-the dominant parasitic loss, removal of the diffusion system, re-scoring at a common rating station,
-and \AdoptNCorrections{} corrections the primary sources themselves publish (\AdoptNFreeParams{} free
-parameters; \AdoptNWorse{} of them make the model worse, and were adopted anyway).
-\NWithPublishedRange{} of the \NCorrelations{} correlations publishes a validity range at all. One
-caveat we cannot close: the sign split needs Eckardt's \PREck{} to lie outside his measured band,
-which it does by \KPREck{} --- but his source never states whether that band is one standard
-deviation, two, or a bound, and on a one-standard-deviation reading Eckardt falls inside his
-instrument and the cross-machine argument fails. We did not identify the mechanism.
+the pressure error in different units, not a second result, and we do not count it as one. The stage
+pressure ratio is the only channel, on any of the three machines, that carries a stated uncertainty on
+the quantity we score, and it is therefore the only channel we can falsify anything with: on HECC the
+miss is \KPR{} the published band. Efficiency is not scoreable here --- the efficiency we compute is
+polytropic, HECC publishes a polytropic value with \EtaBandHecc{}, and our residual against it is
+\EtaErrHecc{}~pp with no scale to read it against --- and the work coefficient, at \KPsi{}, is scored
+against a band we derived ourselves. Two confounds had a real way to fail and did not flip a sign:
+perturbation of every published geometric tolerance, and deletion of the entire diffusion system at
+every measured flow. Folding the geometric and the measurement band together, as one must, HECC ---
+our anchor --- lands exactly on the \GeomGateBar{} bar we set ourselves, at \KCombHecc{}; and two of
+the three flowpaths needed an unpublished internal passage reconstructed, an uncertainty our gates
+cannot bound. The result also survives \AdoptNCorrections{} corrections the primary sources themselves
+publish (\AdoptNFreeParams{} free parameters; \AdoptNoneImproveAll{} of them improves all three
+machines, and the one that helps two hurts the third --- adopted anyway). A coefficient sweep, once
+repaired so that it actually varied the largest internal loss in the set, finds a value of Coppage's
+blade-loading constant --- \KloadRatio{} times his published one --- that zeroes HECC's error exactly
+and drives Eckardt to \PREckAtKload{}: it buys one machine by selling another, and Coppage published
+no range within which either value could be called the legitimate one. \NCorrelationsWithRange{} of
+the \NCorrelations{} correlations carry a published validity range at all, all
+\NCorrelationsWithRange{} inherited from a single author, and \NOutOfRangeOnAllSix{}. One caveat we
+cannot close: the sign split needs Eckardt's \PREck{} to lie outside his measured band, which it does
+by \KPREck{} --- but his source never states whether that band is one standard deviation, two, or a
+bound, and on a one-standard-deviation reading Eckardt falls inside his instrument and the
+cross-machine argument fails. We did not identify the mechanism.
 \end{abstract}
 
+\input{sections/00-introduction}
 \input{sections/01-literature-and-experiments}
 \input{sections/02-experiments-summary}
 \input{sections/03-correlations-and-physics}

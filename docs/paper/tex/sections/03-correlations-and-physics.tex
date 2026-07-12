@@ -59,12 +59,16 @@ produced it, what validity range did its author publish, and where do our three 
 relative to it; (C)~the out-of-range register; and (D)~the physics for which we carry no term at
 all.
 
-The frozen set contains \NCorrelations{} correlations. Exactly \NWithPublishedRange{} of them
-publishes a numeric validity range. That one is \citet{aungier1995}: stage flow coefficients from
-\AungierPhiMin{} to \AungierPhiMax, and pressure ratios up to about \AungierPRMax. Every other
-correlation in the stack --- Oh's, Coppage's, Jansen's, Wiesner's, Daily and Nece's, Carter's ---
-states no range at all. A user of this stack therefore cannot, from the primary literature,
-determine whether they are extrapolating.
+The frozen set contains \NCorrelations{} correlations. \NCorrelationsWithRange{} of them carry a
+numeric validity range, and the number of \emph{authors} who published one is
+\NWithPublishedRange{}: \citet{aungier1995}. The distinction matters, and we keep it explicit
+throughout. His range --- stage flow coefficients from \AungierPhiMin{} to \AungierPhiMax, and
+pressure ratios up to about \AungierPRMax{} --- is inherited by all six of his correlations in our
+stack: mixing, choke, entrance diffusion, leakage, the compressibility correction $f_c$, and the
+diffuser choke constants. Every other correlation --- Oh's, Coppage's, Jansen's, Wiesner's, Daily
+and Nece's, Carter's --- states no range at all. A user of this stack therefore cannot, from the
+primary literature, determine whether they are extrapolating on those; and on the six where he can,
+\NOutOfRangeOnAllSix{} (\S\ref{sec:03:range}).
 
 We distinguish a \emph{validation base} from a \emph{stated range}. \citet{oh1997} validated
 against \OhNImpellers{} impellers --- three of them Eckardt's --- whose maximum pressure ratio
@@ -87,6 +91,7 @@ code never states is an assumption a user never gets the chance to reject.
 \caption{Layer A --- model assumptions (not correlations). ``stated: after audit'' means the
 assumption was nowhere documented until this work.}
 \label{tab:assumptions}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}l p{0.38\textwidth} l l p{0.25\textwidth}@{}}
 \toprule
 \# & assumption & stated? & tested? & what would falsify it \\
@@ -130,7 +135,7 @@ A18 & $\eta=(\Delta h_{\mathrm{Euler}}-\Delta h_{\mathrm{int}})/
 A19 & The camberline-length closure is correct & yes, as \texttt{UNVERIFIED} & no & primary
       paywalled and unopened; it feeds skin friction, mixing \emph{and} leakage \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Four of these carry the weight.
@@ -168,6 +173,7 @@ Every entry is re-solved from the model, not transcribed.
 \small
 \caption{The quantities the correlations key on, at each machine's design point.}
 \label{tab:evidence}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}l l l l@{}}
 \toprule
 keyed-on quantity & Eckardt O & NASA HECC & NASA CC3 \\
@@ -188,7 +194,7 @@ $Z_{\mathrm{eff}}$ fed to Wiesner         & \ZeffEck     & \ZeffHecc      & \Zef
 splittered?                               & no           & yes            & yes \\
 $f_c$ (Aungier, design point)             & \FcEck       & \FcHecc        & \FcCthree \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Tables~\ref{tab:internal} and~\ref{tab:parasitic} carry the audit itself. Two notes on how to read
@@ -203,6 +209,7 @@ could be asked.
 \footnotesize
 \caption{Layer B.1 --- impeller \emph{internal} losses: they destroy $P_0$ and add no work.}
 \label{tab:internal}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}p{0.20\textwidth} l p{0.20\textwidth} p{0.17\textwidth} p{0.17\textwidth}@{}}
 \toprule
 correlation & physics or fit? & source experiment & published range & verdict \\
@@ -229,7 +236,7 @@ Entrance diffusion (Aungier Eq.~17) & fit & \citet{aungier1995} & PR $\le$ \Aung
 $f_c$, compressibility (Aungier Eq.~32) & physics; zero free parameters &
   \citet{aungier1995} & PR $\le$ \AungierPRMax & OUT (HECC, CC3) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[!htbp]
@@ -237,6 +244,7 @@ $f_c$, compressibility (Aungier Eq.~32) & physics; zero free parameters &
 \footnotesize
 \caption{Layer B.2--B.4 --- parasitic terms, slip and deviation, and the stationary rows.}
 \label{tab:parasitic}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}p{0.20\textwidth} l p{0.20\textwidth} p{0.17\textwidth} p{0.17\textwidth}@{}}
 \toprule
 correlation & physics or fit? & source experiment & published range & verdict \\
@@ -247,8 +255,9 @@ Disc friction (Daily \& Nece) & physics + fit & \citet{dailynece1960} ---
 Recirculation (Oh) & pure fit --- Oh's own, undocumented & \citet{oh1997}: justified
   in two sentences, with no derivation and no fit statistics & none. No bound on
   $\alpha_2$ anywhere in the paper & UNKNOWN \\
-Leakage (Aungier Eq.~10) & physics & \citet{aungier1995}; \citet{oh1997} Table~6
-  agrees & PR $\le$ \AungierPRMax & OUT (HECC, CC3) \\
+Leakage (Aungier Eq.~10) & physics & \citet{aungier1995}. \citet{oh1997} Table~6 prints
+  it too, but credits Aungier in his own reference column: it is one primary, printed
+  twice, not two & PR $\le$ \AungierPRMax & OUT (HECC, CC3) \\
 \addlinespace
 Slip (Wiesner --- the default) & a fit to a \emph{theory}, not to data &
   \citet{wiesner1967}: a curve-fit to Busemann's 1928 inviscid, 2-D, no-splitter
@@ -256,10 +265,11 @@ Slip (Wiesner --- the default) & a fit to a \emph{theory}, not to data &
   UNDEFINED on a splittered machine \\
 Deviation (Carter, $m=\CarterM$) & fit & \citet{carter1950} --- a low-speed axial
   cascade & none stated for radial use & UNKNOWN \\
-$D_{eq}=\LiebleinDeqLimit$ stall threshold & a calculation choice & \citet{lieblein1959}
-  --- a low-speed 2-D axial cascade; his own word is ``\emph{taken}'' (read by us in
-  NACA RM~E57A28 \citep{lieblein1957rm}, the copy we hold; the journal paper is not on our
-  shelf) & axial cascade only & asserted into radial use \\
+$D_{eq}=\LiebleinDeqLimit$ stall threshold & a calculation choice & \citet{lieblein1957rm},
+  NACA RM~E57A28 --- a low-speed 2-D axial cascade, the copy we hold and read; his own
+  word is ``\emph{taken}''. The journal paper the correlation literature cites
+  \citep{lieblein1959} is not on our shelf & axial cascade only & asserted into radial
+  use \\
 \addlinespace
 Vaneless-diffuser $C_f$ & fit & Stanitz / Aungier & none stated & UNKNOWN \\
 Vaned-diffuser cascade constants & mixed & mixed & none stated & UNKNOWN \\
@@ -267,15 +277,16 @@ Diffuser choke constants & fit & \citet{aungier1995} & PR $\le$ \AungierPRMax &
   OUT (HECC, CC3) --- and this is the copy that actually fires \\
 Exit-guide-vane constants & mixed & mixed & none stated & UNKNOWN \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 % =====================================================================
 \subsection{The one published range --- and what it does, and does not, discriminate}
 \label{sec:03:range}
 
-\citet{aungier1995} publishes two axes: flow coefficient and pressure ratio. We checked both, and
-the outcome is not symmetric.
+\citet{aungier1995} publishes two axes: flow coefficient and pressure ratio, inherited by the
+\NCorrelationsWithRange{} correlations of his that we run. We checked both, and the outcome is not
+symmetric.
 
 On flow coefficient his stated range is \AungierPhiMin{} to \AungierPhiMax. Our machines sit at
 \PhiflowEck{} (Eckardt), \PhiflowHecc{} (HECC) and \PhiflowCthree{} (CC3). All three are inside it.
@@ -284,8 +295,8 @@ Flow coefficient separates nothing here; any account of our results that leans o
 On pressure ratio his bound is about \AungierPRMax. Eckardt, at \PRmeasEck, is inside it. HECC, at
 \PRmeasHecc, and CC3, at \PRmeasCthree, are outside --- HECC beyond even the turbocharger pressure
 ratio of \AungierPRTurbo{} that Aungier brackets with the remark that test uncertainty there is
-much greater. The violation is on pressure ratio, and on pressure ratio alone. We say that, and no
-more.
+much greater. The violation is on pressure ratio, and on pressure ratio alone --- but it applies to
+every correlation that carries the range: \NOutOfRangeOnAllSix{}. We say that, and no more.
 
 Where the signs fall then matters. The model's stage-pressure-ratio error is \PREck{} on Eckardt,
 \PRHecc{} on HECC and \PRCthree{} on CC3: the one machine inside the only published range is the
@@ -424,6 +435,7 @@ range in which it was validated.
 \footnotesize
 \caption{Layer C --- where the model must be extrapolating. This is not a bug list.}
 \label{tab:register}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}l p{0.36\textwidth} p{0.42\textwidth}@{}}
 \toprule
 \# & violation & consequence \\
@@ -449,7 +461,7 @@ C6 & An enclosed-disk friction law on an open impeller back-face & parasitic, so
 C7 & A loss set no paper ever validated as a set (A17) & we cannot cite ``Oh's set''
      for what we run \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Two entries deserve a sentence of their own.
@@ -479,6 +491,7 @@ impellers also.'' An axial-cascade threshold moved into a radial machine, by ass
 \footnotesize
 \caption{Layer D --- physics for which the model carries no term at all.}
 \label{tab:missing}
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}l p{0.34\textwidth} p{0.44\textwidth}@{}}
 \toprule
 \# & missing physics & who has one, and why it matters here \\
@@ -505,7 +518,7 @@ D9 & Inducer throat blockage / discharge coefficient & no source we opened
      close the choke gap exactly --- and would hide the pressure error behind a plausible
      number. It is not adopted; $C_d=1$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 D9 is the temptation. A single scalar --- an inducer throat discharge coefficient --- would close
@@ -517,26 +530,31 @@ pressure error intact but invisible. We did not adopt it.
 
 Two provenance gaps belong here rather than in a footnote. Jansen's skin-friction and clearance
 losses --- two of the three surviving internal terms --- rest on a paper we do not hold, and whose
-canonical citation is mis-attributed throughout the secondary literature. We therefore do not cite
-it, and the terms are marked accordingly. And the camberline-length closure (A19), which feeds skin
-friction, mixing and leakage, is marked \texttt{UNVERIFIED} in the code because its primary is
-paywalled and we have not opened it. Holding a source is not reading it.
+canonical citation is mis-attributed throughout the secondary literature. We cite \citet{jansen1970}
+only for provenance, to say where the terms came from; we never cite him as the authority for a
+value, because we have not read him. The skin-friction coefficient we actually run, $C_f=\JansenCf$,
+is taken from \citet{galvas1973}, which we hold and have opened. And the camberline-length closure
+(A19), which feeds skin friction, mixing and leakage, is marked \texttt{UNVERIFIED} in the code
+because its primary is paywalled and we have not opened it. Holding a source is not reading it.
 
 % =====================================================================
 \subsection{What this section claims, and what it does not}
 \label{sec:03:claims}
 
-It claims: that of \NCorrelations{} correlations in the frozen set, \NWithPublishedRange{}
-published a numeric validity range at all, so a user cannot know they are extrapolating; that on
-the one axis of that range which discriminates, pressure ratio, two of our three machines are
-outside it, while flow coefficient --- the other axis Aungier publishes --- places all three inside
-and separates nothing; that the only machine inside the only published range is the only machine
-whose error carries the negative sign; that the largest internal loss on every machine is an
-expression its author called a hypothesis; and that several terms in the canon are structurally
-incapable of firing at all.
+It claims: that of \NCorrelations{} correlations in the frozen set, only \NCorrelationsWithRange{}
+carry a numeric validity range and only \NWithPublishedRange{} author published one, so a user
+cannot know they are extrapolating on the rest; that on the six that do carry a range,
+\NOutOfRangeOnAllSix{}; that on the one axis of that range which discriminates, pressure ratio, two
+of our three machines are outside it, while flow coefficient --- the other axis Aungier publishes
+--- places all three inside and separates nothing; that the only machine inside the only published
+range is the only machine whose error carries the negative sign; that the largest internal loss on
+every machine is an expression its author called a hypothesis; and that several terms in the canon
+are structurally incapable of firing at all.
 
 It does not claim that the pressure mechanism is identified. It is not: \NMechanismsProposed{}
-mechanisms were proposed and \NMechanismsRefuted{} were refuted. It does not claim that the
+mechanisms were proposed and \NMechanismsRefuted{} were refuted, while \NMechanismsDisclaimed{}
+tests that an earlier draft presented as refutations are disclaimed rather than refuted, because
+they could not have failed. It does not claim that the
 out-of-range parasitic terms explain the pressure error --- and we are equally careful about why:
 the internal/parasitic partition is a sourced modelling choice that the solver enforces by
 construction, so the deletion experiment verifies the implementation and bounds what the term
