@@ -90,24 +90,88 @@ this.** It was found by plotting the line.
 
 > ### A SPEEDLINE NOTHING PLOTS IS A SPEEDLINE NOTHING CHECKS.
 
-**THE LEAD, and it is strong:** `ImpellerChokeAungier` is **STRUCTURALLY ZERO ON ALL THREE MACHINES**
-(`CURRENT-NUMBERS.md` §7). **The choke-loss term literally cannot fire — and the choke flow is 11 %
-wrong.** *A term that cannot fire cannot be caught being wrong*, and **this is the bill arriving.**
+#### ✅ CHARACTERISATION — ALREADY DONE. Read this before you form a hypothesis; it KILLS the obvious one.
 
-**Pre-register, in a new `31-prereg-choke.md`, BEFORE you instrument anything:**
-- **WHERE** does `Stage.solve` actually raise `Choked`? Which station, which Mach? (`PHYSICS-RULES`
-  rule 5: choke is on the **MERIDIONAL** Mach, never `|V|`. Verify the code obeys its own rule.)
-- **WHY is `ImpellerChokeAungier` inert on HECC**, which *does* publish a throat area
-  (`my_scripts/extract_hecc_throat_areas.py`)? Is `x` never > 0? Is it wired to the wrong area?
-- **Predict**, with numbers, what closing the throat/blockage does to the choke flow **and** to the
-  design-point PR — *then* run it.
-- **Falsifier:** if fixing the choke term moves the design-point PR error materially, this is not a
-  separate defect — it is a **candidate for the unidentified pressure mechanism**, and that rewrites
-  the paper. **If so, say so; do not bury it because the falsification is the story already drafted.**
+These are structural facts (read from the source) and measurements of the **current** model. No
+counterfactual was run, so no pre-registration was owed. **Re-verify every one of them yourself.**
 
-**Report it whichever way it lands. Nothing is adopted without a new pre-registration and a new blob.**
+1. **The solver has NO throat continuity constraint.** `Stage.solve` raises `Choked` at exactly two
+   stations — **"impeller inlet"** (the annulus) and **"impeller exit"**. `Impeller.throat_area` IS
+   passed into the solver (`solver.py:432, 596`) — but **only into `ImpellerLossState`, for the loss
+   models.** The continuity/choke limit never reads it.
+2. **`ImpellerChokeAungier` = 0.00 J/kg at EVERY point on the entire HECC speedline**, right up to the
+   model's own limit. **It never fires. Anywhere.** *(A term that cannot fire cannot be caught being
+   wrong — measured, not assumed.)*
+3. **The model's speedline does not even terminate at the impeller.** It dies at **mdot = 5.82** inside
+   a **DIFFUSION row** (`ValueError: no subsonic solution ... area=0.024602 m2, alpha=46.4 deg`).
+   **IDENTIFY WHICH COMPONENT.** The impeller is never the limiter.
 
-### D2. THE PI'S TWO DECISIONS — carry them out, do not re-litigate
+> #### 🛑 AND THE OBVIOUS HYPOTHESIS IS ALREADY DEAD. DO NOT PRE-REGISTER IT.
+>
+> *"The solver is missing a throat continuity constraint"* — **REFUTED before it was registered**, by an
+> independent closed-form oracle. The inducer throat-sonic mass flow is Vm-independent
+> (`T0R1 = T01 + U1²/2cp` — the Vm terms cancel exactly), so it has a closed form:
+>
+> ```
+> m_choke = A_th · P0R1/√T0R1 · √(γ/R) · (2/(γ+1))^((γ+1)/(2(γ-1)))
+> ```
+>
+> | | kg/s | vs NASA |
+> |---|---|---|
+> | NASA measured choke | **5.240** | — |
+> | model chokes at | 5.800 | **+10.7 %** |
+> | **IDEAL 1-D throat-sonic (oracle)** | **5.864** | **+11.9 %** |
+>
+> **Adding an ideal throat constraint would change essentially NOTHING — the model already sits AT its
+> own inviscid throat limit.** (The annulus is 34.8 % larger than the throat, but the annulus limit is
+> on the *meridional* Mach while the throat limit is on the *relative* Mach, and the two nearly
+> coincide. Physics, not coincidence.)
+
+#### THE REAL QUESTION — and the trap that makes it hard
+
+**NASA chokes 10.6 % BELOW the inviscid 1-D limit.** That is exactly what **THROAT BLOCKAGE**
+(boundary layer + shock) does to a transonic inducer. **The model has no throat-blockage input at all.**
+
+> ### ⚠️ THE TRAP: FITTING A BLOCKAGE TO REPRODUCE 5.24 kg/s IS **TUNING**, AND THE ANSWER IS ALREADY
+> ### KNOWN (10.6 %). THAT IS NOT AN EXPERIMENT. IT IS A FIT WEARING AN EXPERIMENT'S CLOTHES.
+>
+> **The experiment is VALID ONLY IF the blockage comes from an INDEPENDENT, SOURCED value** — NASA's
+> own CR (`hecc_medic_2017_CR-2014-218114-REV1.pdf`, `hecc_braunscheidel_2014.pdf`), or a *published*
+> inducer-throat-blockage correlation, cited and held.
+>
+> **IF NO INDEPENDENT SOURCE EXISTS: DO NOT FIT IT.** The honest outcome is then a **REPORTED FINDING**
+> — *"the choke error is quantitatively consistent with ~10.6 % throat blockage, which is physically
+> plausible but UNSOURCED, and the model carries no throat-blockage input"* — **and that is a perfectly
+> good, publishable result.** **THE PI HAS EXPLICITLY RULED: REPORT THE GAP, DO NOT FIT IT.**
+
+**Pre-register in `31-prereg-choke.md` and COMMIT IT before running any counterfactual:**
+
+| # | prediction | falsified if |
+|---|---|---|
+| **P1** | With a **SOURCED** throat blockage, the choke flow falls to within the measurement band of **5.24 kg/s**. | it does not — then blockage is not the mechanism either, and the choke error is **UNEXPLAINED**. Say so. |
+| **P2** | ⭐ **The DESIGN-POINT PR error moves by < 0.5 pp.** | **it moves materially ⇒ this is NOT an isolated choke defect. It is a CANDIDATE FOR THE UNIDENTIFIED PRESSURE MECHANISM, and it REWRITES THE PAPER.** Say so. **Do not bury it because the falsification is the story already drafted. BOTH OUTCOMES ARE PUBLISHABLE.** |
+| **P3** | `ImpellerChokeAungier` **starts to fire** near choke once the flow can reach the real throat limit. | it stays 0.00 ⇒ the term is inert for a **second, independent reason**, and that is an **eleventh** "term that cannot fire". |
+| **P4** | **H_doctrine SURVIVES.** No sign flips on any machine. | **ANY sign flips ⇒ H_doctrine is DEAD and THAT is the headline.** |
+
+**Nothing is adopted without a new pre-registration and a new ledger blob. NOTHING IS TUNED.**
+
+### D1b. E-R7 — Z-INERTNESS AT ECKARDT'S **STALLED** POINTS *(cheap; closes a live gap)*
+
+E-R2b killed the blade-count mechanism by showing `Z` is **structurally inert** in the mixing loss —
+but it only ever tested the machines' **DECISIVE** points, where all three sit on the **unstalled**
+branch (`W_sep = W2`, and `Z` drops out entirely).
+
+**Two of Eckardt's five measured points are on the STALLED branch** (`CURRENT-NUMBERS.md` §4):
+`14 000 rpm / 4.53 kg/s → D_eq = 2.2115` and `18 000 rpm / 7.40 kg/s → D_eq = 2.1293`. There
+`W_sep = W2·D_eq/2`, and **`Z` becomes load-bearing.** And the 18 000 rpm point is the one **F3's
+same-Mach argument leans on.**
+
+**Sweep `Z` through the mixing term at those two points.** *Falsifier:* if `Z` moves PR there, E-R2b's
+refutation is **narrower than claimed**, and `24-the-map.md` §2a must say so. *(Expected to be small —
+the Phase-B retraction showed the branch is C0-continuous and worth 0.01 pp — but "expected" is not
+"measured", and this project has been wrong about exactly that before.)*
+
+### D2. THE PI'S RULINGS — carry them out, do not re-litigate
 
 1. **`28-prereg-aungier.md`: LEAVE IT BYTE-UNTOUCHED.** A pre-registration is a historical record; you
    supersede it, you never edit it. `29-prereg` already declares it **NOT DISCHARGED** (it locked
@@ -115,6 +179,9 @@ wrong.** *A term that cannot fire cannot be caught being wrong*, and **this is t
    still needs the book. **Its stale counterfactuals are flagged in `03-phase-b-findings.md` §5,
    which is where flagging is allowed.**
 2. **The choke finding IS a registered experiment.** That is D1.
+3. **ON THE CHOKE BLOCKAGE: REPORT THE GAP, DO NOT FIT IT.** If no independent, sourced throat-blockage
+   value exists, the result is a reported finding — **not a tuned coefficient.** This is a PI ruling,
+   not a judgement call left to the next session.
 
 ### D3. ACQUIRE AUNGIER — it is now cheap and it closes two things at once
 
