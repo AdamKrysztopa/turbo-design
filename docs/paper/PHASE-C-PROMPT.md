@@ -11,7 +11,9 @@ data/coefficients.md §3.5, §6b, §10; docs/paper/01-uncertainty.md; docs/paper
 ## STATE
 
 HEAD = <FILL>. `uv run pytest -q` -> 343 passed, 4 xfailed. Tree clean.
-FROZEN COEFFICIENT SET: data/coefficients.md. tests/validation/test_frozen_coefficients.py
+FROZEN COEFFICIENT SET: data/coefficients.md, blob 7cb80c15c237a02013916731c1ca87dd45c19bcc
+(RE-PINNED TWICE, both times DELIBERATELY and with proof: once for the fabricated-author fix
+(values provably untouched), once for E-R3 (values DID move -- see below)). tests/validation/test_frozen_coefficients.py
 enforces ledger==code BOTH ways. IF IT GOES RED, A CONTROL IS CONTAMINATED -- STOP.
 INVARIANTS, permanently: `git diff main..HEAD -- turbodesign/ ':!turbodesign/centrifugal/'` MUST be
 empty. The assistant-tooling grep guard (see the session brief for the literal command; the token is
@@ -40,9 +42,14 @@ Verify the bibliography against the PDF title page YOURSELF before submission.
 
 ## WHAT SURVIVES, AND IS THE PAPER
 
-**H_doctrine.** ONE frozen coefficient set, THREE machines, PR errors of OPPOSITE SIGN:
-Eckardt O -4.57% (5 measured pts, impeller-only) | HECC +5.79% (STAGE) | CC3 +20.94% (impeller-only,
-digitized, contaminated). NOT Mach (HECC M_w1s=0.840 -> +5.79%; Eckardt@18k 0.857 -> -7.07%).
+**H_doctrine.** ONE frozen coefficient set, THREE machines, PR errors of OPPOSITE SIGN.
+*** USE THE POST-E-R3 NUMBERS. THE PRE-E-R3 ONES ARE SUPERSEDED (26/27-prereg-r3): ***
+  Eckardt O  -4.51%  (impeller-only, decisive; was -4.57%)
+  HECC       +5.30%  (STAGE;          was +5.79%; PR 4.932766316914807)
+  CC3       +19.24%  (impeller-only, digitized, contaminated; was +20.94%)
+  psi 0.8202614768286391 | eta_poly 0.8647596926867122
+H_doctrine SURVIVED E-R3 -- the one experiment that could have killed it (P2). The opposite signs
+are NOT an artefact of the two transcription defects. NOT Mach (same-Mach opposite signs).
 NOT geometry (my_scripts/geometry_sensitivity.py: 3.59x / 7.38x / 5.27x the RSS band; no sign flips).
 Nothing was tuned; the freeze commit PREDATES both out-of-sample machines.
 
@@ -66,9 +73,11 @@ is NOT our bug -- but it is Eckardt's LARGEST internal loss (2766 J/kg, ~50% of 
 and the exit-frame reading moves Eckardt -4.57% -> -1.74%. All three readings are pathological
 (exit-frame => the term is IDENTICALLY ZERO at zero blockage; Aungier's book reportedly uses a
 meridional-only difference). ADJUDICATING NEEDS AUNGIER (2000), WHICH IS NOT HELD.
-*** IF YOU ACQUIRE IT: PRE-REGISTER THE PREDICTION BEFORE YOU OPEN THE PDF. *** The three resolutions
-move the three machines in DIFFERENT directions; deciding after looking is how this project has
-invented four mechanisms already.
+*** THE PRE-REGISTRATION IS ALREADY WRITTEN AND COMMITTED: docs/centrifugal/28-prereg-aungier.md. ***
+READ IT BEFORE ACQUIRING THE BOOK. If you open Aungier (2000) first, THE EXPERIMENT IS VOID.
+It locks Q1-Q5, including the one that matters: Q4 -- if the corrected form CLOSES the HECC gap, the
+paper's central claim CHANGES from a falsification to a MECHANISM, and that must not be suppressed
+because the falsification is the story already drafted. BOTH OUTCOMES ARE PUBLISHABLE.
 
 ## YOUR TASK -- PHASE C: FIGURES FIRST, THEN THE PAPER. ARXIV-FIRST.
 
@@ -152,18 +161,26 @@ ratio. RE-RUN EVERY NUMBER. Cite the script that produced it.
    appear in the paper without it. It is a DIAGNOSTIC PROBE, never a model.
 4. candidates.py is OUTSIDE the freeze guard's PHYSICS_MODULES -- k=0.02 and z_reference=25.0 have no
    chain of custody. Either bring them under the guard or state they are outside it.
-5. TWO PHYSICS DEFECTS -- *** CONFIRMED BY THE PI ***, REPORTED, NOT FIXED
+5. [CLOSED] The two physics defects are now FIXED and PRE-REGISTERED (E-R3, 26/27-prereg-r3.md).
+   *** AND THE FREEZE GUARD STAYED GREEN THROUGH BOTH -- 120/120, THE WHOLE TIME. ***
+   Neither was a NAMED coefficient; both were STRUCTURAL LITERALS (a `2.0 *` in an expression, a
+   `/2.0` in an ODE). They moved HECC's PR by 1.0 pp and the ledger guard could not see them.
+       A COEFFICIENT LEDGER GUARDS THE NUMBERS YOU THOUGHT TO NAME.
+       THESE WERE FACTORS OF TWO HIDING IN THE ALGEBRA, NOT IN THE LEDGER.
+   PUT THIS IN THE PAPER. It joins "a term that cannot fire", "a test that cannot fire", and "a
+   geometry nothing plots" -- a control that watches only enumerated VALUES is blind to the FORM of
+   the equations they sit in. (Historical detail, for the register only:
    (docs/paper/03-phase-b-findings.md S4). BOTH move published numbers. NEITHER may be quietly
    edited into the frozen set -- each needs a NEWLY PRE-REGISTERED experiment and a new blob.
      (a) ImpellerSkinFrictionJansen d_h (losses.py:583) carries a factor 2.0 that Kovar Eq. (29)
          DOES NOT HAVE, and that its own adjacent term2 does not have either. Ledger says
          "VERBATIM". It is not. MEASURED: HECC PR 4.9558 -> 4.9691, +5.79% -> +6.06%.
          *** THE SEVENTH TIME HONEST SOURCING MOVED THE MODEL AWAY FROM THE MEASUREMENT. ***
-     (b) VanelessSpace's two friction ODEs (diffusion.py:220-221) disagree by EXACTLY 2. The RATIO
-         of the two is rho*V^2/(r*Vt), INDEPENDENT of the Cf convention; the code's ratio is half
-         that, so NO definition of Cf makes both lines right. MEASURED: HECC PR -0.729%
-         (+5.79% -> ~+5.02%), CC3 -1.63%, Eckardt -0.05%. It moves HECC and CC3 TOWARD NASA and
-         leaves Eckardt alone -- it does NOT close the sign split. H_doctrine survives it.
+     (b) VanelessSpace's two friction ODEs disagreed by EXACTLY 2 -- the RATIO of the two is
+         rho*V^2/(r*Vt), INDEPENDENT of the Cf convention, so NO Cf made both right.)
+   NOTE for the paper: D1 (Jansen) makes HECC WORSE in isolation (+5.79 -> +6.06%) -- THE SEVENTH
+   "honest sourcing moved it away". D2's improvement is NOT a sourcing fix; it is an
+   internal-consistency repair that needed no source. Do not conflate them.
 6. Five tables/figures have NO regeneration script (D4 blockage lever; D5 D_f envelope; D6 free slip;
    00-INDEX §4 six-corrections; the digitization pipeline). Either script them or cut them.
 
