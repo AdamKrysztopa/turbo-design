@@ -116,6 +116,21 @@ def build() -> str:
         w(f"\\newcommand{{\\InternalTotal{s}}}{{{r['internal_total']:.0f}}}")
     w("")
 
+    # ---- Eckardt's WHOLE speedline: the Mach gate lives at 18 000 rpm, NOT at the
+    # decisive point. Solved here so the gate's numbers come from the model, not from prose.
+    import eckardt_stage  # noqa: PLC0415
+
+    eck_st = eckardt_stage.build_stage(eckardt_stage.HUB_CSV, eckardt_stage.SHROUD_CSV)
+    cn_eck_rows = [
+        dict(
+            rpm=r.n_rpm,
+            mdot=r.mdot,
+            err=100.0 * (r.op.stage_PR / r.pr_measured - 1.0),
+            m_w1s=r.m_w1s,
+        )
+        for r in eckardt_stage.solve_all(eck_st)
+    ]
+
     # ---- HECC anchor: psi, eta, bands, k-multiples (from the canonical generator)
     cn._CAP.clear()
     _, hecc_op = cn.solve_hecc()
@@ -145,6 +160,36 @@ def build() -> str:
         m += 0.02
     choke_model = flows[-1]
     choke_nasa = max(p[0] for p in cn.hecc_stage.nasa_speedline())
+    # ---- THE MACH GATE. This is a LOAD-BEARING argument and it has its OWN operating point.
+    #
+    # *** DO NOT USE \Mwis<machine> FOR THE MACH GATE. *** Those are DECISIVE-point values,
+    # and Eckardt's decisive point (14 000 rpm) sits at M_w1s ~ 0.65 -- nowhere near HECC's.
+    # The gate compares Eckardt's 18 000 rpm point, where M_w1s MATCHES HECC's, and asks:
+    # do the errors share a sign? THEY DO NOT. A missing shock loss would have pushed BOTH
+    # high. It did not -- which is why the GALVAS/shock hypothesis is REJECTED.
+    #
+    # A section author who reached for \MwisEck here would have stated the gate at the wrong
+    # operating point and made a false claim. The agent writing S2 spotted this and REFUSED
+    # to assert it rather than guess. These macros exist so nobody has to.
+    eck_rows_18k = [r for r in cn_eck_rows if r["rpm"] == 18000.0]
+    gate = max(eck_rows_18k, key=lambda r: r["mdot"])
+    w("% ---------- THE MACH GATE (Eckardt at 18 000 rpm, where M_w1s MATCHES HECC's)")
+    w("%  The GALVAS/shock hypothesis dies here: at MATCHED relative inlet Mach the two")
+    w("%  measured machines carry OPPOSITE SIGNS. A missing shock loss pushes BOTH high.")
+    w(f"\\newcommand{{\\MachGateMwisEck}}{{{gate['m_w1s']:.3f}}}")
+    w(f"\\newcommand{{\\MachGatePREck}}{{{_pct(gate['err'])}}}")
+    w(f"\\newcommand{{\\MachGateRpmEck}}{{{gate['rpm']:.0f}}}")
+    w("")
+
+    w("% ---------- efficiency: the 'eta is INSIDE its band' leg of the spine")
+    w(f"\\newcommand{{\\EtaHecc}}{{{hecc_op.stage_eta_poly_realgas:.4f}}}")
+    w("\\newcommand{\\EtaMeasHecc}{0.8553}  % NASA eta_tt; band +/-1.1 pt.")
+    w("% ⚠️ eta_poly has NO STATED BAND on HECC. The +/-1.1 pt is eta_tt's, quoted FOR SCALE")
+    w("%    ONLY. It must NEVER be presented as eta_poly's own band.")
+    eta_err = hecc_op.stage_eta_poly_realgas - 0.8553
+    w(f"\\newcommand{{\\KEta}}{{{abs(eta_err) / 0.011:.2f}$\\times$}}")
+    w("")
+
     w("% ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)")
     w(f"\\newcommand{{\\ChokeModel}}{{{choke_model:.2f}}}")
     w(f"\\newcommand{{\\ChokeNasa}}{{{choke_nasa:.2f}}}")
@@ -157,12 +202,55 @@ def build() -> str:
     w("\\newcommand{\\AungierPRMax}{3.5}")
     w("\\newcommand{\\AungierPRTurbo}{4.2}")
     w("")
+    w("% ======================================================================")
+    w("%  PUBLISHED CONSTANTS -- from the PRIMARY SOURCES, not from the model.")
+    w("%  These are NOT model outputs. They cannot go stale, but authors must not")
+    w("%  TYPE them either: a typo is as bad as a stale value, and harder to see.")
+    w("%  EVERY ONE CARRIES ITS SOURCE.")
+    w("% ======================================================================")
+    w("")
+    w("% Lieblein (1959), ASME JBE 81:387-400. Stall was ``TAKEN'' to occur here;")
+    w('% "considerably larger values" occur. A CALCULATION CHOICE, not a measurement.')
+    w("\\newcommand{\\LiebleinDeqLimit}{2.0}")
+    w("")
+    w("% Coppage et al. (1956), WADC TR 55-257, Eq. (2.34), p.16 --")
+    w('% "based on AiResearch experience". NO data, NO figure, NO range.')
+    w("\\newcommand{\\CoppageK}{0.050}")
+    w("")
+    w("% Galvas, NASA TN D-7487 (1973), ``Skin friction loss'' -- verbatim.")
+    w("\\newcommand{\\JansenCf}{0.004}")
+    w("")
+    w("% Conrad et al., via Oh (1997) Table 6. The ONLY coefficient INTERVAL in Oh --")
+    w("% and Oh NEVER DISCLOSES WHICH VALUE HE USED. An undisclosed free parameter")
+    w("% in his own published results.")
+    w("\\newcommand{\\ConradFincLo}{0.5}")
+    w("\\newcommand{\\ConradFincHi}{0.7}")
+    w("")
+    w("% Oh, Yoon & Chung (1997): the validation base. Four impellers -- THREE OF THEM")
+    w("% ECKARDT'S -- plus KIMM. Max PR anywhere in that base is ~2.5. Vaneless.")
+    w("% NO Mach number is printed ANYWHERE in the paper.")
+    w("\\newcommand{\\OhNImpellers}{four}")
+    w("\\newcommand{\\OhPRMax}{2.5}")
+    w("")
+    w("% Aungier (1995) Eq. (18) / Kosuge et al. (1982): the inducer-stall criterion.")
+    w("\\newcommand{\\AungierInducerStall}{1.75}")
+    w("")
+    w("% ---------- the measurement bands (docs/paper/01-uncertainty.md)")
+    w(
+        f"\\newcommand{{\\EckBand}}{{{100 * cn.ECK_PR_BAND_REL:.1f}\\%}}  % STATED, TM-75232 Table 5.1"
+    )
+    w(
+        f"\\newcommand{{\\CthreeBand}}{{{100 * cn.CC3_PR_BAND_REL:.1f}\\%}}  "
+        "% DIGITIZATION FLOOR -- a SCALED band can NEVER buy a pass"
+    )
+    w("")
     w("% ---------- counts (update HERE, never in prose)")
     w("\\newcommand{\\NMechanismsProposed}{six}")
     w("\\newcommand{\\NMechanismsRefuted}{six}")
     w("\\newcommand{\\NTermsCannotFire}{twelve}")
     w("\\newcommand{\\NHonestSourcingAway}{nine}")
     w("\\newcommand{\\NCorrelations}{22}")
+    w("\\newcommand{\\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary")
     w("\\newcommand{\\NWithPublishedRange}{one}")
     return "\n".join(L) + "\n"
 

@@ -223,9 +223,41 @@ def _decimals(token: str) -> int:
     return len(body.split(".")[1]) if "." in body else 0
 
 
-def _strip(line: str) -> str:
+# LaTeX SYNTAX that contains digits but asserts NOTHING about the model. Stripped before
+# the number-hunt, or the guard cries wolf on `p{0.38\textwidth}` and gets suppressed --
+# and a guard that gets suppressed guards nothing.
+#
+# ⚠️ Each entry is TYPOGRAPHY or a CROSS-REFERENCE. None of them is a physical quantity.
+# Do NOT add a pattern here to silence a real number. That is the one way to defeat this file.
+TEX_NOT_A_QUANTITY = [
+    re.compile(r"%.*$"),  # a TeX comment. Not paper text.
+    re.compile(r"\d*\.?\d+\s*\\(?:text|line|column|page|par)width"),  # p{0.38\textwidth}
+    re.compile(r"\\(?:label|ref|eqref|cite[a-z]*|input|include)\s*\{[^}]*\}"),  # \label{tab:3}
+    # "Eq.~(33)", "Eq.~21", "Eqs. 3-5" -- A SOURCE'S OWN NUMBERING, not a quantity.
+    re.compile(r"Eqs?\.?~?\s*\(?\d+[a-z]?(?:\s*[-–]\s*\d+)?\)?", re.I),
+    re.compile(r"Table~?\s*\d+|Tab\.~?\s*\d+|p\.~?\s*\d+", re.I),  # Table 6, p.11
+    re.compile(r"\d+\s*(?:\\degree|\^\\circ|\\,\^\\circ)"),  # 90\degree -- a geometric angle
+    re.compile(r"\\begin\{[^}]*\}|\\end\{[^}]*\}"),
+    re.compile(r"\\[a-zA-Z]+\d+"),  # a macro whose NAME ends in a digit
+]
+
+
+def _strip(line: str, *, tex: bool = False) -> str:
+    """Remove syntax that carries digits but asserts nothing.
+
+    *** `tex=` IS LOAD-BEARING. *** The TeX rules must NOT be applied to markdown: `%` is a
+    COMMENT in TeX and a PERCENT SIGN in prose. Applying the TeX comment-stripper to
+    `CURRENT-NUMBERS.md` deleted everything after the first `%` on every line -- silently
+    truncating the CANONICAL SET, so that genuinely canonical numbers stopped resolving and
+    the guard reported them as invented. I did exactly that, and the guard caught it.
+
+    A parser that mangles the source of truth turns a guard into a random number generator.
+    """
     line = MD_LINK.sub(" ", line)
     line = INLINE_CODE.sub(" ", line)
+    if tex:
+        for pattern in TEX_NOT_A_QUANTITY:
+            line = pattern.sub(" ", line)
     for pattern in NOT_A_QUANTITY:
         line = pattern.sub(" ", line)
     return line
@@ -260,7 +292,7 @@ def numeric_literals(path: Path) -> list[tuple[int, str, str]]:
             continue
         if in_fence or exempt is not None:
             continue
-        for match in NUMBER.finditer(_strip(raw)):
+        for match in NUMBER.finditer(_strip(raw, tex=path.suffix == ".tex")):
             out.append((lineno, match.group(0), raw.strip()))
     if in_fence or exempt is not None:
         raise AssertionError(f"{path.name}: unterminated code fence or numbers:exempt region")

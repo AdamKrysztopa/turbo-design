@@ -1,8 +1,257 @@
 % SECTION STUB -- owned by ONE agent. Do not edit another section's file.
 %
 % *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+%
+% COLLECTOR: this section deliberately contains NO typed numerals. Several quantities it
+% needs have NO MACRO yet (measuring-station radius ratios, blade counts, the station-shift
+% span, the throat discharge coefficient that was NOT adopted, the reconstruction-gate
+% spreads, the CC3 digitization floor). They are listed in the agent's report. Where a macro
+% is missing the prose is deliberately qualitative -- fill it once the generator emits them.
+%
+% One bib key used below does not exist yet: `medic2017` (NASA/CR-2014-218114/REV1, Medic,
+% Sharma et al., Oct-2017 revision -- HELD and OPENED). It is named in prose, not \citep'd,
+% until that entry is added.
 
 \section{Analysed geometries and boundary conditions}
 \label{sec:04}
 
-% TODO
+Three machines carry the falsification: \textbf{Eckardt Rotor~O} (DLR), \textbf{NASA HECC}
+and \textbf{NASA CC3}. This section states, for each, where its geometry came from,
+\emph{what was never published}, where its performance was actually measured, and what
+boundary condition the model imposes at exit. The last of these is the section's
+substantive contribution --- and it is the one a reader is most likely to over-read, so we
+set out both what the evidence shows and, explicitly, what it does not.
+
+\subsection{The three rigs}
+\label{sec:04:rigs}
+
+\begin{table}[htbp]
+\centering
+\caption{The three machines. Every numeric cell is a macro, re-solved from the model. The
+geometric scalars a reader will expect and not find here --- blade counts, radii, passage
+widths, station radius ratios --- are exactly those for which no generated macro exists
+yet; per this project's rule they are described, not typed.}
+\label{tab:rigs}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \textbf{Eckardt Rotor~O} & \textbf{NASA HECC} & \textbf{NASA CC3} \\
+\midrule
+blading                & unsplittered                & splittered                  & splittered \\
+$Z$ / $Z_\mathrm{eff}$ & \ZeffEck\ (a \emph{count})  & \ZeffHecc\ (a \emph{convention}) & \ZeffCthree\ (a \emph{convention}) \\
+measurand              & impeller-only               & stage \emph{and} impeller-only & impeller-only \\
+target                 & \textbf{measured}           & \textbf{measured}           & \textbf{digitized from a figure} \\
+geometry               & \citet{kovar2021} Tab.~1,   & CR-2014-218114/REV1 App.~C  & \citet{kulkarni2014} Tab.~1, \\
+                       & \citet{eckardt1978}         & (``hot'', design-intent)    & \citet{mckain1997} Tabs.~II--IV \\
+PR measured            & \PRmeasEck                  & \PRmeasHecc                 & \PRmeasCthree \\
+PR model               & \PRmodelEck                 & \PRmodelHecc                & \PRmodelCthree \\
+\textbf{signed error}  & \textbf{\PREck}             & \textbf{\PRHecc}            & \textbf{\PRCthree} \\
+$\phi$                 & \PhiflowEck                 & \PhiflowHecc                & \PhiflowCthree \\
+$M_{w1s}$              & \MwisEck                    & \MwisHecc                   & \MwisCthree \\
+$M_u = U_2/a_{0T}$     & \MuEck                      & \MuHecc                     & \MuCthree \\
+$\alpha_2$             & \AlphaTwoEck                & \AlphaTwoHecc               & \AlphaTwoCthree \\
+$D_\mathrm{eq}$        & \textbf{\DeqEck} (stalled)  & \DeqHecc                    & \DeqCthree \\
+throat area            & \textbf{never published}    & published, \emph{unread}    & \textbf{never published} \\
+exit metal blockage    & \textbf{never published}    & published                   & published \\
+uncertainty tier       & STATED                      & STATED                      & \textbf{SCALED} \\
+impeller isolated from & \textbf{yes --- by design}  & no                          & \textbf{unknown} \\
+downstream, in the rig?&                             &                             & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Eckardt Rotor~O.} A radial-bladed, unsplittered impeller discharging into a
+\emph{vaneless} diffuser. Its geometry is taken from \citet{kovar2021}, Table~1 --- an
+open, numeric table of inducer hub and shroud radii, exit radius, exit passage width, axial
+length, meridional and camberline blade lengths, blade angles, blade count, blade thickness
+and tip clearance --- and cross-checked against \citet{eckardt1978} (NASA TM-75232, the
+NASA-sponsored translation of Eckardt's RWTH Aachen dissertation), whose Table~4.1 fixes
+the exit radius independently through $U_2/\omega$ and whose text fixes the blade count and
+the radially-ending (zero-backsweep) trailing edge. Because the rotor is unsplittered, its
+blade count is a \emph{count}: $Z = Z_\mathrm{eff} = \ZeffEck$. It is consequently the only
+one of the three machines on which Wiesner's slip factor --- a curve fit to Busemann's
+inviscid, two-dimensional, \emph{no-splitter} solution \citep{wiesner1967} --- is handed a
+quantity that exists in the theory it fits. Its measured, total-to-total,
+\emph{impeller-only} pressure ratios come from TM-75232 Table~6.1: tabulated numbers at
+five operating points, not a curve and not a digitization.
+
+\paragraph{NASA HECC.} A splittered impeller --- equal numbers of full and splitter blades
+--- in a complete stage: vaneless space, vaned diffuser, $90^\circ$ bend, exit guide vane.
+Its meridional flow path is Appendix~C of NASA/CR-2014-218114/REV1 (Medic \emph{et al.}),
+which tabulates hub and shroud contours from the inlet all the way to the EGV exit, in
+inches, converted at the I/O boundary. That appendix is titled \emph{Hot Coordinates}: it
+is the predicted \emph{running} shape, and \textbf{no as-manufactured coordinate table
+exists anywhere in the report.} The measured stage pressure ratio, and the only uncertainty
+analysis published for any HECC quantity, are \citet{braunscheidel2014}.
+
+\paragraph{NASA CC3.} A splittered impeller, again with equal full and splitter counts,
+tested here in its \emph{vaneless} configuration; geometrically, a scale-up of an Allison
+engine compressor. Its geometry is \citet{kulkarni2014} Table~1, with hub/shroud coordinate
+tables and the vaned-diffuser geometry from the scanned \citet{mckain1997}. Three inlet and
+flow-path ratios exist in \emph{no CC3-specific source at all} and are taken from the CC3
+column of a comparison table in NASA/CR-2014-218114/REV1 --- a \emph{HECC} design report.
+Those same two sources also disagree about the trailing-edge backsweep, and we report the
+disagreement rather than silently resolve it: \citet{kulkarni2014} and \citet{mckain1997}
+agree with one another; the HECC report, describing a comparison figure and possibly using
+a different angle convention, does not.
+
+\subsection{What was never published --- and what each omission costs}
+\label{sec:04:missing}
+
+\paragraph{Eckardt: two loss terms are structurally zero, and one gate was vacuous.}
+TM-75232 publishes no \emph{throat area} and no \emph{exit metal blockage} for Rotor~O. The
+blockage is therefore set to zero --- not invented --- and the two Aungier terms that key on
+the throat, the choke loss and the entrance-diffusion loss \citep{aungier1995}, are
+\textbf{structurally zero on this machine}. They cannot fire; and \emph{a term that cannot
+fire cannot be caught being wrong.}
+
+The third omission is the instructive one. The \emph{internal flow-path arc} between
+Eckardt's published stations was never published either. We reconstructed it, and built a
+gate around the reconstruction: re-solve across a family of admissible arcs, score the
+spread in the pressure-ratio error, and refuse to proceed if the spread is material.
+\textbf{The gate returned a spread of exactly zero} --- not a small number: \emph{zero}. The
+cause is not that the arc is unimportant; the passage height varies substantially through
+the turn. The cause is that \textbf{the meanline solver never reads the arc.} It reads the
+endpoints and the blade lengths, and every one of those is a published scalar.
+\textbf{A gate that cannot fail is not a gate}, and this one had been recorded as a PASS.
+The same pattern then recurred \emph{independently on CC3} --- a sweep of shape and
+axial-length variants, again a spread of exactly zero --- which makes it a property of the
+model, not an accident of one machine's data.
+
+\paragraph{CC3: it can only fail, or be inconclusive. It can never pass.} Three of its
+inputs are untraceable. There are \textbf{no measured blade lengths}, so skin friction,
+mixing and leakage all fall back on an unverified camberline closure. There is \textbf{no
+throat area}, so both Aungier throat terms are structurally zero here as they are on
+Eckardt. And --- decisively --- \textbf{there is no measured pressure ratio at all.} The
+pressure ratio, work factor and efficiency routinely quoted for CC3 come from a table
+captioned, verbatim, \emph{``DESIGN REQUIREMENTS,''} whose efficiency cell contains not a
+value but an inequality: a floor, written with a $\ge$ sign. \textbf{You cannot measure a
+lower bound.} The target actually scored against is \emph{digitized from a published
+figure} \citep{kulkarni2014}, and it is scored against a digitization floor, because
+\emph{a band can never be tighter than the ruler used to read the number.}
+
+CC3's instrument band is therefore \textbf{SCALED} --- assumed from HECC, on the warrant of
+a shared facility whose identifier appears in \emph{zero} held CC3 sources. Our uncertainty
+policy forbids a SCALED band from ever buying a pass: an agreement inside an assumed band is
+an assumption agreeing with itself. \textbf{We state it plainly, because it constrains what
+this paper may conclude: CC3 is structurally incapable of validating this model. It can
+only fail, or be inconclusive.} Its sign (\PRCthree) is robust and it corroborates; its
+magnitude is explicitly contaminated; \textbf{and no claim in this paper rests on it.}
+
+\paragraph{HECC: the number that does not exist, and the fit we did not make.} HECC is the
+one machine whose throat areas \emph{are} published: the inducer throat and the
+vaned-diffuser throat both sit populated in the model's inputs. \textbf{Neither is read by
+the continuity solve}, which chokes instead on the diffuser's geometric \emph{exit annulus}
+--- a station with no physical claim to being the limiter. The model chokes at
+\ChokeModel~kg/s against NASA's measured \ChokeNasa~kg/s: an error of \ChokeErr.
+
+What does \emph{not} exist is the \textbf{inducer throat blockage} --- equivalently, a
+discharge coefficient, or an effective throat area. We searched for it systematically. The
+NASA report uses the word \emph{inducer} zero times; ``throat'' appears only in diffuser
+contexts; its only numeric blockage is an impeller-\emph{exit} data-reduction constant given
+with no source; and \citet{harrison2020}, writing a doctoral thesis on these very machines,
+records that the correlations are not available in the open literature and simply
+\emph{assumes} a constant. \textbf{The quantity does not exist in the open literature.}
+
+A discharge coefficient slightly below unity closes the choke discrepancy \emph{exactly}.
+\textbf{It is not adopted. $C_d = 1$ throughout.} Adopting it would have been a fit wearing
+an experiment's clothes. The residual is not a blockage at all: it is a \emph{pressure}
+error. The model delivers materially more total pressure to the throat than the throat's own
+sonic condition requires, and because sonic capacity is linear in $P_0$, the choke error and
+the pressure error are \textbf{one defect with two signatures, not two independent
+falsifications, and this paper does not double-count them.} Fitting a plausible blockage
+would have hidden the pressure error behind it --- which is precisely why the gap is
+\emph{reported} and not closed.
+
+\subsection{Measuring stations: the measurand is not the same}
+\label{sec:04:stations}
+
+\textbf{A comparison across machines is valid only if the quantity compared is the same
+quantity.} It very nearly was not here, and the differences must be stated:
+
+\begin{itemize}
+  \item \textbf{Eckardt Rotor~O} is measured essentially \emph{at the impeller lip}: the
+        relevant column of TM-75232 Table~6.1 is headed with its own radius ratio, a very
+        small fraction of a radius past the trailing edge \citep{eckardt1978}.
+  \item \textbf{CC3} is measured after a substantial span of vaneless diffusion, at the exit
+        rating station defined in \citet{kulkarni2014} --- markedly further out than
+        Eckardt's.
+  \item \textbf{HECC's stage} pressure ratio spans the inlet plenum to the EGV-exit rating
+        plane: past a vaned diffuser, a bend and a vane row \citep{braunscheidel2014}.
+        \textbf{HECC also has a \emph{measured impeller-only} rating plane}, at the diffuser
+        leading edge, and the model's rating plane was \emph{asserted} to coincide with it
+        in code, not assumed to in prose.
+\end{itemize}
+
+The station difference is real and it is not negligible: re-scoring CC3 at Eckardt's station
+moves its error by several percentage points, and we quantify that shift rather than wave it
+away. \textbf{It is nonetheless far too small to flip a sign.} The opposite-signed spread
+between the machines is several times larger than the entire station effect; Eckardt remains
+negative and CC3 remains strongly positive under every station choice available to us.
+\textbf{The opposite signs are not a measurand artefact} --- and that is now \emph{measured},
+where in an earlier draft of this work it was merely asserted. The strongest same-measurand
+pair is Eckardt's impeller-only plane against HECC's impeller-only plane: both measured, both
+from held primaries, separated by a far smaller vaneless span than the one that separates
+Eckardt from CC3.
+
+\subsection{Boundary conditions: the model has none}
+\label{sec:04:bc}
+
+\textbf{The model imposes no exit boundary condition.} Mass flow is specified; the stationary
+rows solve one-way; nothing downstream of the impeller can react back onto it; there is no
+impeller--diffuser matching iteration. This is not inferred from reading the code. It is
+measured: \textbf{delete the entire downstream flow path --- vaneless space, vaned diffuser,
+bend, exit guide vane, all of it --- and HECC's impeller solution is bit-identical.} The
+impeller is \emph{configuration-blind}, totally.
+
+That assumption is not automatically wrong. It is a claim about the \emph{machine} as much
+as about the model --- and \textbf{on one of the three rigs it is demonstrably true of the
+hardware.} Eckardt built his rig so that it would be. Downstream of the vaneless diffuser he
+placed a throttle ring which, in TM-75232's own words, reaches \emph{``a critical state''} in
+its narrowest cross-section, \emph{``and thus downstream disturbances cannot react on the
+bladeless diffuser''}; and he left the diffuser unbladed because that \emph{``permits
+unfalsified analysis of the impeller outlet flow''} \citep{eckardt1978}. \textbf{Eckardt
+choked his own throttle ring on purpose, in order to isolate the impeller from everything
+behind it.} That is exactly the model's assumption, realised in steel.
+
+\textbf{HECC's rig was not built that way, and CC3's is not described as having been.}
+HECC's impeller discharges into a vaned diffuser and thence, through a bend and an EGV, to a
+facility throttle valve. CC3's discharges into a vaneless diffuser, a ring of structural
+pins and an S-bend. For CC3 we cannot even say \emph{how the mass flow was set}: \textbf{no
+held source describes it}, and that gap is reported here rather than filled.
+
+The resulting alignment is uncomfortable, and it must be stated with its hedge attached:
+
+\begin{quote}
+\textbf{The model's blindness to its own exit is physically justified on exactly the one
+machine that carries the negative error sign, and unjustified on both machines that carry
+the positive sign.}
+\end{quote}
+
+\paragraph{This is a LEAD. It is not a mechanism, and it is not claimed as one.} We say this
+as precisely as we can, because the sentence above is the kind that gets quoted without its
+qualifier. An alignment between a structural modelling assumption and a sign map is
+\emph{exactly} what several already-refuted hypotheses in this work looked like before their
+own probes killed them: \NMechanismsProposed\ mechanisms have been proposed for the pressure
+error and \NMechanismsRefuted\ have been refuted, two of them by the documents written to
+catch the first. No exit boundary condition has been implemented; no result in this paper
+depends on one; and the hypothesis that its \emph{absence} causes the positive-signed errors
+is \textbf{untested}. We record it here, in the section that describes the boundary
+conditions, so that it can never afterwards be presented as a prediction this work made.
+
+\subsection{What this section does not claim}
+\label{sec:04:notclaimed}
+
+\begin{itemize}
+  \item \textbf{Not} that the exit-boundary-condition asymmetry explains the pressure error.
+        It is a lead with a sign alignment and no probe (\S\ref{sec:04:bc}).
+  \item \textbf{Not} that CC3 passes, or could. Its band is SCALED and its target is
+        digitized from a figure whose caption reads \emph{design requirements}. It
+        corroborates a sign, and nothing more.
+  \item \textbf{Not} that the choke discrepancy is a second, independent falsification.
+        \textbf{One defect, two signatures.}
+  \item \textbf{Not} that the geometries used here are free of reconstruction. Two of the
+        three required an unpublished internal flow path to be reconstructed --- and the
+        gates built to test those reconstructions proved \emph{vacuous}, because the solver
+        never reads what they perturb. We report that as a finding, not as a pass.
+\end{itemize}

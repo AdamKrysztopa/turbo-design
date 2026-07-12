@@ -119,6 +119,36 @@ SOURCES: list[dict] = [
         note="🛑 **NOT HELD.** **Güllü (2015) cites THE BOOK and prints the MERIDIONAL mixing form -- which the 1995 PAPER CONTRADICTS.** Either Güllü mis-transcribed, **or Aungier CHANGED the model between 1995 and 2000.** **WE HOLD 1995. WE DO NOT KNOW WHICH, AND WE DO NOT GUESS.**",
     ),
     dict(
+        cite="Kulkarni, Beach & Skoch (2014), Computational Study of the CC3 Impeller",
+        filename="cc3_skoch_computational_2014.pdf",
+        used_for="**CC3's ONLY measured performance** -- Fig. 8, DIGITIZED (p.6)",
+        note="⚠️ **CC3 publishes NO measurement uncertainty.** Its band is a **DIGITIZATION FLOOR**, and `01-uncertainty.md` rule 2 forbids a SCALED band from ever buying a pass ⇒ **CC3 CAN ONLY FAIL OR BE INCONCLUSIVE. IT CAN NEVER PASS.**",
+    ),
+    dict(
+        cite="McKain & Holbrook (1997), NASA CR-204134 -- CC3 coordinates",
+        filename="cc3_mckain_holbrook_CR-204134_coordinates.pdf",
+        used_for="CC3 blade/flowpath coordinates",
+        note="Geometry only. Its 4.0 / 0.60 / >=86 figures come from a table captioned **'DESIGN REQUIREMENTS'** -- **you cannot measure '>=86 %'.**",
+    ),
+    dict(
+        cite="Braunscheidel et al. (2014) -- NASA HECC",
+        filename="hecc_braunscheidel_2014.pdf",
+        used_for="**HECC's measured stage PR_tt and its STATED uncertainty band**",
+        note="**The ONLY machine in the set with a stated band on the exact quantity we score.**",
+    ),
+    dict(
+        cite="Eckardt (1978), NASA TM-75232",
+        filename="eckardt_1978_TM-75232_dissertation_jetwake.pdf",
+        used_for="**Eckardt Rotor O measured impeller-only PR** (Table 6.1); the rig",
+        note="⭐ Its throttle ring was **CHOKED BY DESIGN**: *'downstream disturbances cannot react on the bladeless diffuser.'* **HECC's and CC3's rigs were not.** *(A LEAD, NOT A MECHANISM.)*",
+    ),
+    dict(
+        cite="Kovar, Tater, Macak & Vampola (2021), Energies 14(24):8545",
+        filename="zhang-2021-energies-loss-model-set.pdf",
+        used_for="the transcription our loss set was built from",
+        note="⚠️ **THE FILENAME ON DISK IS WRONG -- it is NOT Zhang.** 🛑 **His Eq. (45) prints `W_u1xi` -- a station subscript that is NOT IN AUNGIER.** It is an **ADDITION, not a transcription**, and our code was byte-faithful to it. **Cite him as a DATAPOINT ABOUT TRANSCRIPTION, never as an authority for Aungier's equation.**",
+    ),
+    dict(
         cite="Gambini & Vellini (2021), Springer, Ch. 6",
         filename=None,
         used_for="the `_camberline_length` closure -- feeds skin friction, mixing AND leakage",

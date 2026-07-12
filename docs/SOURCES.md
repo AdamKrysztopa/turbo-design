@@ -28,7 +28,7 @@ formula we had knowingly shipped BROKEN for months *'pending the primary'*.**
 
 ---
 
-## ✅ HELD — 10 sources, verified present on disk
+## ✅ HELD — 15 sources, verified present on disk
 
 | source | used for | what the primary actually says |
 |---|---|---|
@@ -42,6 +42,11 @@ formula we had knowingly shipped BROKEN for months *'pending the primary'*.**
 | **Kosuge, Ito & Nakanishi (1982), ASME J. Eng. Power 104:782-787**<br>`kosuge_ito_nakanishi_1982_stall_surge_limits.pdf` | the 1.75 inducer-stall constant | Aungier Eq. (18) cites the same paper for the same parameter. |
 | **Galvas, NASA TN D-6729 / TN D-7487**<br>`galvas-1973-NASA-TN-D-7487-offdesign-centrifugal.pdf` | `Cf = 0.004`; the blade-loading `0.05` (verbatim restatement) | ⭐ **The GALVAS/SHOCK argument is REJECTED (F8):** his caveat is conditioned on relative Mach *'appreciably in excess of unity'*; **ours are 0.65 / 0.84 / 0.83 -- ALL SUBSONIC.** |
 | **Harrison (2020), PhD, Purdue**<br>`harrison-2020-purdue-dissertation-slip-work-input.pdf` | secondary: blockage discussion; his Table 2.10 mixing loss | 🛑 **HIS BIBLIOGRAPHY IS DEFECTIVE:** he prints *"Aungier, R. H., & Cassin, I. (2003)"* -- a **co-author who does not exist** and a **wrong year** (the monograph is Aungier **2000**, sole author). **DO NOT PROPAGATE.** And **do not promote his hedge**: he wrote *"the only approaches KNOWN TO THE AUTHOR"*, scoped to velocity-triangle blockage. |
+| **Kulkarni, Beach & Skoch (2014), Computational Study of the CC3 Impeller**<br>`cc3_skoch_computational_2014.pdf` | **CC3's ONLY measured performance** -- Fig. 8, DIGITIZED (p.6) | ⚠️ **CC3 publishes NO measurement uncertainty.** Its band is a **DIGITIZATION FLOOR**, and `01-uncertainty.md` rule 2 forbids a SCALED band from ever buying a pass ⇒ **CC3 CAN ONLY FAIL OR BE INCONCLUSIVE. IT CAN NEVER PASS.** |
+| **McKain & Holbrook (1997), NASA CR-204134 -- CC3 coordinates**<br>`cc3_mckain_holbrook_CR-204134_coordinates.pdf` | CC3 blade/flowpath coordinates | Geometry only. Its 4.0 / 0.60 / >=86 figures come from a table captioned **'DESIGN REQUIREMENTS'** -- **you cannot measure '>=86 %'.** |
+| **Braunscheidel et al. (2014) -- NASA HECC**<br>`hecc_braunscheidel_2014.pdf` | **HECC's measured stage PR_tt and its STATED uncertainty band** | **The ONLY machine in the set with a stated band on the exact quantity we score.** |
+| **Eckardt (1978), NASA TM-75232**<br>`eckardt_1978_TM-75232_dissertation_jetwake.pdf` | **Eckardt Rotor O measured impeller-only PR** (Table 6.1); the rig | ⭐ Its throttle ring was **CHOKED BY DESIGN**: *'downstream disturbances cannot react on the bladeless diffuser.'* **HECC's and CC3's rigs were not.** *(A LEAD, NOT A MECHANISM.)* |
+| **Kovar, Tater, Macak & Vampola (2021), Energies 14(24):8545**<br>`zhang-2021-energies-loss-model-set.pdf` | the transcription our loss set was built from | ⚠️ **THE FILENAME ON DISK IS WRONG -- it is NOT Zhang.** 🛑 **His Eq. (45) prints `W_u1xi` -- a station subscript that is NOT IN AUNGIER.** It is an **ADDITION, not a transcription**, and our code was byte-faithful to it. **Cite him as a DATAPOINT ABOUT TRANSCRIPTION, never as an authority for Aungier's equation.** |
 
 ---
 

@@ -67,6 +67,20 @@
 \newcommand{\KPsi}{1.85$\times$}
 \newcommand{\PRBandHecc}{0.16\%}
 
+% ---------- THE MACH GATE (Eckardt at 18 000 rpm, where M_w1s MATCHES HECC's)
+%  The GALVAS/shock hypothesis dies here: at MATCHED relative inlet Mach the two
+%  measured machines carry OPPOSITE SIGNS. A missing shock loss pushes BOTH high.
+\newcommand{\MachGateMwisEck}{0.857}
+\newcommand{\MachGatePREck}{-4.14\%}
+\newcommand{\MachGateRpmEck}{18000}
+
+% ---------- efficiency: the 'eta is INSIDE its band' leg of the spine
+\newcommand{\EtaHecc}{0.8620}
+\newcommand{\EtaMeasHecc}{0.8553}  % NASA eta_tt; band +/-1.1 pt.
+% ⚠️ eta_poly has NO STATED BAND on HECC. The +/-1.1 pt is eta_tt's, quoted FOR SCALE
+%    ONLY. It must NEVER be presented as eta_poly's own band.
+\newcommand{\KEta}{0.61$\times$}
+
 % ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)
 \newcommand{\ChokeModel}{5.78}
 \newcommand{\ChokeNasa}{5.24}
@@ -78,10 +92,48 @@
 \newcommand{\AungierPRMax}{3.5}
 \newcommand{\AungierPRTurbo}{4.2}
 
+% ======================================================================
+%  PUBLISHED CONSTANTS -- from the PRIMARY SOURCES, not from the model.
+%  These are NOT model outputs. They cannot go stale, but authors must not
+%  TYPE them either: a typo is as bad as a stale value, and harder to see.
+%  EVERY ONE CARRIES ITS SOURCE.
+% ======================================================================
+
+% Lieblein (1959), ASME JBE 81:387-400. Stall was ``TAKEN'' to occur here;
+% "considerably larger values" occur. A CALCULATION CHOICE, not a measurement.
+\newcommand{\LiebleinDeqLimit}{2.0}
+
+% Coppage et al. (1956), WADC TR 55-257, Eq. (2.34), p.16 --
+% "based on AiResearch experience". NO data, NO figure, NO range.
+\newcommand{\CoppageK}{0.050}
+
+% Galvas, NASA TN D-7487 (1973), ``Skin friction loss'' -- verbatim.
+\newcommand{\JansenCf}{0.004}
+
+% Conrad et al., via Oh (1997) Table 6. The ONLY coefficient INTERVAL in Oh --
+% and Oh NEVER DISCLOSES WHICH VALUE HE USED. An undisclosed free parameter
+% in his own published results.
+\newcommand{\ConradFincLo}{0.5}
+\newcommand{\ConradFincHi}{0.7}
+
+% Oh, Yoon & Chung (1997): the validation base. Four impellers -- THREE OF THEM
+% ECKARDT'S -- plus KIMM. Max PR anywhere in that base is ~2.5. Vaneless.
+% NO Mach number is printed ANYWHERE in the paper.
+\newcommand{\OhNImpellers}{four}
+\newcommand{\OhPRMax}{2.5}
+
+% Aungier (1995) Eq. (18) / Kosuge et al. (1982): the inducer-stall criterion.
+\newcommand{\AungierInducerStall}{1.75}
+
+% ---------- the measurement bands (docs/paper/01-uncertainty.md)
+\newcommand{\EckBand}{1.5\%}  % STATED, TM-75232 Table 5.1
+\newcommand{\CthreeBand}{2.0\%}  % DIGITIZATION FLOOR -- a SCALED band can NEVER buy a pass
+
 % ---------- counts (update HERE, never in prose)
 \newcommand{\NMechanismsProposed}{six}
 \newcommand{\NMechanismsRefuted}{six}
 \newcommand{\NTermsCannotFire}{twelve}
 \newcommand{\NHonestSourcingAway}{nine}
 \newcommand{\NCorrelations}{22}
+\newcommand{\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary
 \newcommand{\NWithPublishedRange}{one}
