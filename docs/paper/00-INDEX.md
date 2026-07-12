@@ -1,5 +1,13 @@
 # Paper — component index
 
+> ## 🛑 CANONICAL NUMBERS LIVE IN `docs/paper/CURRENT-NUMBERS.md`
+> That file is **GENERATED** by `my_scripts/current_numbers.py` from a full re-solve, and
+> `tests/validation/test_current_numbers.py` **fails if it drifts by a single digit**. Any number in
+> *this* document that disagrees with it is stale. **Cite the generated file, never a prose summary.**
+> Rows below marked *(post-E-R3)* are current; rows recording an experiment **as it was run** keep
+> their original numbers on purpose — they are the historical record, not a status report.
+
+
 **Status:** collecting components. **The paper is NOT being written yet.**
 
 **⚠️ THIS FILE REFERENCES. IT DOES NOT COPY.**
@@ -11,7 +19,8 @@ folder full of copied numbers rots the same way.** Re-derive; never transcribe.
 **Reproduce every number in this index:**
 ```bash
 uv run python my_scripts/hecc_stage.py     # the design point + speedline
-uv run pytest -q                            # 343 passed, 4 xfailed
+uv run python my_scripts/current_numbers.py  # THE CANONICAL NUMBERS (generated, guarded)
+uv run pytest -q                            # 347 passed, 4 xfailed
 ```
 
 ---

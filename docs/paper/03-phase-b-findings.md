@@ -160,6 +160,26 @@ But it puts an **inlet**-frame tangential velocity into an **exit** mixed-out st
 **Counterfactual (exit frame):** Eckardt **−4.57 % → −1.74 %** (into the noise band); HECC → **+7.7 %**;
 CC3 → **+22.6 %**. **The sign split SURVIVES even this** — Eckardt stays negative at all 5 points.
 
+> ### ⚠️ THOSE THREE COUNTERFACTUALS ARE PRE-E-R3 AND ARE **STALE**.
+> Re-solved post-E-R3 by `my_scripts/figures/fig05_mixing_lead.py` (which defines the exit-frame
+> reading as a probe in its own script, never in `turbodesign/`):
+>
+> | reading | Eckardt O | HECC | CC3 |
+> |---|---|---|---|
+> | **A** — `W_u1ξ = U₁`, as published, as shipped | **−4.51 %** | **+5.30 %** | **+19.24 %** |
+> | **B** — exit frame *(UNTESTED HYPOTHESIS, not a result)* | **−1.68 %** | **+7.21 %** | **+20.86 %** |
+> | **C** — Aungier's book form | **?** | **?** | **?** — **NOT COMPUTABLE, NOT HELD** |
+>
+> **The conclusion is unchanged: the sign split survives reading B.** Only the digits moved.
+>
+> Also **measured, not assumed**: reading B is *not* identically zero on Eckardt (2.5 J/kg) despite
+> its zero blockage — removing the loss walks the converged solution across the D_eq = 2 stall
+> threshold, so `W_sep` switches on. That is **exactly the on-switch `28-prereg-aungier.md` §2
+> predicted.** On CC3 it is **0.0 exactly**.
+>
+> The numbers above are kept **as written** because `28-prereg-aungier.md` §2 quotes them and **a
+> pre-registration is not edited after the fact.**
+
 **Adjudicating requires Aungier (2000), which is NOT HELD.**
 
 > ### ⚠️ IF AUNGIER (2000) IS ACQUIRED: PRE-REGISTER BEFORE OPENING THE PDF.

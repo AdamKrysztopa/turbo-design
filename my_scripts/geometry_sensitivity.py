@@ -178,7 +178,7 @@ class Row:
 class MachineResult:
     name: str
     rows: List[Row]
-    # ⚠️ HISTORICAL. The pre-E-R3 published number (24-the-map.md). It is NOT what the
+    # ⚠️ The PUBLISHED number, re-pinned to the post-E-R3 values. It is NOT what the
     # gate scores against -- `base[0]`, the RE-SOLVED error, is. This field survives ONLY
     # as a drift tripwire (see machine_table). Scoring a control against a transcribed
     # summary is the defect the control exists to catch.
@@ -510,7 +510,7 @@ def run_hecc() -> MachineResult:
         )
     )
 
-    return MachineResult(name="HECC", rows=rows, reported_error_pct=5.79, base=base)
+    return MachineResult(name="HECC", rows=rows, reported_error_pct=5.30, base=base)
 
 
 # ============================================================================ Eckardt O
@@ -741,7 +741,7 @@ def run_eckardt() -> MachineResult:
         )
     )
 
-    return MachineResult(name="Eckardt O", rows=rows, reported_error_pct=-4.57, base=base)
+    return MachineResult(name="Eckardt O", rows=rows, reported_error_pct=-4.51, base=base)
 
 
 # ============================================================================ CC3
@@ -917,7 +917,7 @@ def run_cc3() -> MachineResult:
         )
     )
 
-    return MachineResult(name="CC3", rows=rows, reported_error_pct=20.94, base=base)
+    return MachineResult(name="CC3", rows=rows, reported_error_pct=19.24, base=base)
 
 
 # ============================================================================ reporting

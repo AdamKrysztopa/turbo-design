@@ -1,5 +1,20 @@
 # The decisive run — Eckardt O. **H_doctrine is CONFIRMED.**
 
+> ## 🛑 SUPERSEDED BY E-R3. THE NUMBERS BELOW ARE PRE-E-R3 AND ARE STALE.
+>
+> This document records the Eckardt result **as it was run**, and is kept for that reason. Its PR
+> errors (−1.74 … −7.07 %, decisive −4.57 %) and its ledger blob were **superseded** by E-R3
+> (`26-prereg-r3.md` / `27-r3-result.md`). Current values:
+>
+> | | 10k/3.81 | 14k/6.07 | **14k/5.31 (decisive)** | 14k/4.53 | 18k/7.40 |
+> |---|---|---|---|---|---|
+> | **PR error** | −1.70 % | −3.88 % | **−4.51 %** | −4.09 % | −6.99 % |
+>
+> **The result is unchanged — Eckardt misses LOW at every point, opposite in sign to HECC.** Only
+> the digits moved. **CANONICAL: `docs/paper/CURRENT-NUMBERS.md`** (generated + guarded).
+> The same-Mach pair is now HECC 0.840 (**+5.30 %**) vs Eckardt @18k 0.857 (**−6.99 %**).
+
+
 **Pre-registered in `21-prereg.md` §11–§12, before the driver existed. Nothing was tuned.**
 Reproduce: `uv run python my_scripts/eckardt_stage.py` (and `--sensitivity`).
 
