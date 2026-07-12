@@ -2,11 +2,18 @@
 %
 % *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
 %
-% COLLECTOR: this section deliberately contains NO typed numerals. Several quantities it
-% needs have NO MACRO yet (measuring-station radius ratios, blade counts, the station-shift
-% span, the throat discharge coefficient that was NOT adopted, the reconstruction-gate
-% spreads, the CC3 digitization floor). They are listed in the agent's report. Where a macro
-% is missing the prose is deliberately qualitative -- fill it once the generator emits them.
+% COLLECTOR: this section contains NO typed numerals.
+%
+% MOST of what it was missing NOW EXISTS (F1/F2): the measuring-station ratios
+% (\RthreeRtwo*), the blade counts (\Zmain*, \Zeff*), THE STATION SHIFT (\StationShiftCthree,
+% \StationErrCthreeAtEck -- this section used to PROMISE to quantify it and then write
+% "several percentage points"), the leakage Cd (\LeakageCd), the geometry-gate spreads
+% (\GeomGate*), and the CC3 digitization floor (\CthreeBand).
+%
+% STILL MISSING, and the prose is deliberately qualitative where so: the reconstruction
+% uncertainty on the two rebuilt flowpaths (the gates for it are VACUOUS -- the solver never
+% reads the arc shape -- so it is UNBOUNDED, not small), and the Z_eff-convention spread.
+% Do NOT fill those with a number until something re-solves them.
 %
 % One bib key used below does not exist yet: `medic2017` (NASA/CR-2014-218114/REV1, Medic,
 % Sharma et al., Oct-2017 revision -- HELD and OPENED). It is named in prose, not \citep'd,
@@ -184,10 +191,11 @@ quantity.} It very nearly was not here, and the differences must be stated:
 \end{itemize}
 
 The station difference is real and it is not negligible: re-scoring CC3 at Eckardt's station
-moves its error by several percentage points, and we quantify that shift rather than wave it
-away. \textbf{It is nonetheless far too small to flip a sign.} The opposite-signed spread
-between the machines is several times larger than the entire station effect; Eckardt remains
-negative and CC3 remains strongly positive under every station choice available to us.
+($r_3/r_2 = \RthreeRtwoEck$ in place of $\RthreeRtwoCthree$, everything else held) moves its
+error by $\StationShiftCthree$~percentage points, from \PRCthree{} to \StationErrCthreeAtEck.
+\textbf{It is nonetheless far too small to flip a sign.} CC3 remains \emph{strongly} positive
+at Eckardt's own station, and Eckardt remains negative; the opposite-signed spread between the
+machines is several times the entire station effect.
 \textbf{The opposite signs are not a measurand artefact} --- and that is now \emph{measured},
 where in an earlier draft of this work it was merely asserted. The strongest same-measurand
 pair is Eckardt's impeller-only plane against HECC's impeller-only plane: both measured, both

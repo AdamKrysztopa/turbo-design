@@ -380,6 +380,37 @@ def build() -> str:
     w(f"\\newcommand{{\\RthreeRtwoCthree}}{{{cc3_stage.R3 / cc3_stage.R2:.4f}}}")
     w("")
 
+    # ---- ⭐ THE STATION GATE. §4 claimed the rating-station difference "moves its error by
+    # several percentage points" and is "far too small to flip a sign" -- in a sentence that
+    # PROMISES "we quantify that shift rather than wave it away". IT DID NOT QUANTIFY IT.
+    # The number existed only in prose. Here it is, RE-SOLVED: CC3 (rated at r3/r2 = 1.18)
+    # re-scored at ECKARDT's station (1.017), everything else held.
+    #
+    # The point is NOT that the shift is small. It is that the shift is SMALL COMPARED WITH
+    # THE OPPOSITE-SIGNED SPREAD -- so the disagreement in sign is not a measurand artefact.
+    import dataclasses  # noqa: PLC0415
+
+    from turbodesign.centrifugal.diffusion import VanelessSpace  # noqa: PLC0415
+
+    cc3_st = cc3_stage.build_stage(cc3_stage.HUB_CSV, cc3_stage.SHROUD_CSV)
+    r3_at_eck_station = (eckardt_stage.R3 / eckardt_stage.R2) * cc3_stage.R2
+    cc3_shifted = dataclasses.replace(
+        cc3_st, components=[VanelessSpace(r3=r3_at_eck_station, b3=cc3_stage.B3)]
+    )
+    _meas = cc3_stage.load_measured_pr_tt()
+    _res = cc3_stage.solve_all(cc3_shifted, _meas)
+    _i = min(range(len(_res)), key=lambda i: abs(_res[i].mdot_corr - cc3_stage.DECISIVE_MDOT_CORR))
+    err_shifted = 100.0 * (_res[_i].op.stage_PR / _res[_i].pr_measured - 1.0)
+    shift_pp = err_shifted - rows["NASA CC3"]["err"]
+
+    w("% ---------- ⭐ THE STATION GATE: CC3 re-scored at ECKARDT's rating station.")
+    w("%  §4 promised to quantify this and then wrote 'several percentage points'. Here it is.")
+    w("%  The shift is real -- and it is far smaller than the OPPOSITE-SIGNED SPREAD between")
+    w("%  the machines. The disagreement in sign is NOT a measurand artefact.")
+    w(f"\\newcommand{{\\StationShiftCthree}}{{{shift_pp:+.2f}}}")
+    w(f"\\newcommand{{\\StationErrCthreeAtEck}}{{{_pct(err_shifted)}}}")
+    w("")
+
     # ---- the parameters the OTHER correlations key on (already in the audit; never emitted)
     w("% ---------- what the REMAINING correlations key on, per machine")
     for name, s in SUFFIX.items():
@@ -591,6 +622,7 @@ def build() -> str:
     w("% nobody has enumerated the nine -- DO NOT raise it without listing them.")
     w("\\newcommand{\\NStaleLiterals}{nine}")
     w("\\newcommand{\\NCorrelations}{22}")
+    w(f"\\newcommand{{\\NCoefficients}}{{{len(FROZEN)}}}  % COUNTED from the ledger, not typed")
     w("\\newcommand{\\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary")
     w("\\newcommand{\\NWithPublishedRange}{one}")
     return "\n".join(L) + "\n"

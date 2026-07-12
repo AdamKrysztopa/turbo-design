@@ -195,8 +195,13 @@ def build_document() -> str:
     w("Any prose document that disagrees with it is, by construction, stale — and that includes")
     w("this project's own summaries, which have been wrong five times.")
     w("")
+    # COUNTED, not typed. It was `57` as a literal -- correct today, and one added
+    # coefficient away from being a lie in the file whose whole job is to not go stale.
+    from turbodesign.centrifugal.coefficients import FROZEN  # noqa: PLC0415
+
     w(
-        "`data/coefficients.md` guards the model's **inputs** (57 named coefficients, ledger == code)."
+        f"`data/coefficients.md` guards the model's **inputs** ({len(FROZEN)} named "
+        "coefficients, ledger == code)."
     )
     w(
         "It stayed **120/120 green** through both E-R3 defects, because both were factors of two hiding"
