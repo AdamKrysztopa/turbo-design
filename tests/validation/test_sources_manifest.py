@@ -159,3 +159,56 @@ def test_no_live_document_calls_a_held_paper_not_held(
         "while that primary sat in research/papers/, cited in the same file for eight other terms.\n\n"
         "Check research/papers/, then fix the claim (or retire it to docs/SOURCES.md)."
     )
+
+
+# =========================================================================================
+# READABILITY. *** POSSESSION IS NOT READABILITY. ***
+#
+# This guard used to ask `is_file()`. `coppage_1956_WADC-TR-55-257.pdf` is TRUNCATED -- no
+# %%EOF, and poppler extracts ZERO characters from it -- and it sailed through as ✅ HELD.
+# The paper then quoted it VERBATIM FOUR TIMES, with a page number and an equation number,
+# from a file nobody could open. An adversarial provenance audit found it. The guard did not,
+# because it never asked the only question that matters: CAN YOU READ IT?
+#
+#     A SHELF IS NOT A SEARCH -- AND THE GUARD BUILT TO ENFORCE THAT MOTTO
+#     COULD NOT EVEN ENFORCE THE SHELF.
+# =========================================================================================
+
+# Sources we hold as a FILE but cannot extract text from. STRICT xfail: each is an OPEN
+# DEFECT, kept RED, never disguised as a skip. Delete an entry the day the file is replaced.
+KNOWN_UNREADABLE = {
+    "coppage_1956_WADC-TR-55-257.pdf": (
+        "TRUNCATED (~2.2 MB missing, no %%EOF). *** THE PAPER QUOTES IT VERBATIM FOUR TIMES "
+        "AND CITES p.11 AND Eq. (2.34) FROM IT. *** Every one of those quotations is currently "
+        "UNVERIFIABLE. RE-DOWNLOAD FROM DTIC AND RE-VERIFY EACH QUOTE BEFORE SUBMISSION."
+    ),
+    "cc3_mckain_holbrook_CR-204134_coordinates.pdf": (
+        "A SCAN with no text layer. Used for CC3 GEOMETRY ONLY -- no quotation depends on it -- "
+        "but nobody can grep it, so any claim about its contents rests on a human having read "
+        "the images."
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    "src", [s for s in sm.SOURCES if s["filename"]], ids=lambda s: s["filename"]
+)
+def test_every_held_source_is_actually_readable(src):
+    """A file you cannot open is not a source. It is a filename."""
+    fn = src["filename"]
+    if not (sm.PAPERS / fn).is_file():
+        pytest.skip(f"{fn} is genuinely NOT HELD -- covered by the manifest's NOT-HELD table")
+
+    n = sm.readable_chars(fn)
+    assert n >= 0, "pdftotext is not installed, so THE READABILITY GUARD CANNOT RUN."
+
+    if fn in KNOWN_UNREADABLE:
+        pytest.xfail(f"{fn}: {KNOWN_UNREADABLE[fn]}")
+
+    assert n >= sm.MIN_EXTRACTABLE_CHARS, (
+        f"\n*** {fn} IS ON DISK AND CANNOT BE READ ({n} characters extracted). ***\n\n"
+        "docs/SOURCES.md would mark it HELD. It is not held in any sense that matters:\n"
+        "nobody can check a quotation, an equation number or a page cite against it.\n\n"
+        "Re-acquire the file, or add it to KNOWN_UNREADABLE with a reason and re-verify\n"
+        "EVERY claim the paper makes from it. DO NOT SILENCE THIS."
+    )

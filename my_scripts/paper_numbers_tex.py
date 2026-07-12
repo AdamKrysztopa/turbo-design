@@ -237,7 +237,17 @@ def build() -> str:
 
     w("% ---------- efficiency: the 'eta is INSIDE its band' leg of the spine")
     w(f"\\newcommand{{\\EtaHecc}}{{{hecc_op.stage_eta_poly_realgas:.4f}}}")
-    w("\\newcommand{\\EtaMeasHecc}{0.8553}  % NASA eta_tt; band +/-1.1 pt.")
+    # IMPORTED from hecc_stage.NASA -- the SAME dict this generator already imports psi and
+    # PR_tt from. It was TYPED here: the canonical source guarded against a copy of itself,
+    # which is defect d08786b, reappearing.
+    #
+    # 🛑 AND THERE IS AN UNRESOLVED LABEL CONFLICT ON THIS NUMBER. `hecc_stage.NASA` calls
+    #    0.8553 **eta_poly**. The comment that used to sit on this line called it **eta_tt**.
+    #    The +/-1.1 pt band belongs to eta_tt. THE ABSTRACT'S CLAIM THAT "THE POLYTROPIC
+    #    EFFICIENCY IS INSIDE ITS BAND" DEPENDS ON WHICH OF THE TWO THIS IS.
+    #    *** NOBODY HAS SETTLED IT AGAINST Braunscheidel (2014) Table 5. UNTIL SOMEBODY DOES,
+    #        \KEta IS A RATIO WHOSE NUMERATOR AND DENOMINATOR MAY BE DIFFERENT QUANTITIES. ***
+    w(f"\\newcommand{{\\EtaMeasHecc}}{{{cn.hecc_stage.NASA['eta_poly']:.4f}}}")
     w("% ⚠️ eta_poly has NO STATED BAND on HECC. The +/-1.1 pt is eta_tt's, quoted FOR SCALE")
     w("%    ONLY. It must NEVER be presented as eta_poly's own band.")
     eta_err = hecc_op.stage_eta_poly_realgas - 0.8553
@@ -572,14 +582,16 @@ def build() -> str:
     w("")
     w("% Lieblein (1959), ASME JBE 81:387-400. Stall was ``TAKEN'' to occur here;")
     w('% "considerably larger values" occur. A CALCULATION CHOICE, not a measurement.')
-    w("\\newcommand{\\LiebleinDeqLimit}{2.0}")
+    w(
+        f"\\newcommand{{\\LiebleinDeqLimit}}{{{FROZEN['impeller.mixing.lieblein_deq_threshold']:.1f}}}"
+    )
     w("")
     w("% Coppage et al. (1956), WADC TR 55-257, Eq. (2.34), p.16 --")
     w('% "based on AiResearch experience". NO data, NO figure, NO range.')
-    w("\\newcommand{\\CoppageK}{0.050}")
+    w(f"\\newcommand{{\\CoppageK}}{{{FROZEN['impeller.blade_loading.k']:.3f}}}")
     w("")
     w("% Galvas, NASA TN D-7487 (1973), ``Skin friction loss'' -- verbatim.")
-    w("\\newcommand{\\JansenCf}{0.004}")
+    w(f"\\newcommand{{\\JansenCf}}{{{FROZEN['impeller.skin_friction.cf']:.3f}}}")
     w("")
     w("% Conrad et al., via Oh (1997) Table 6. The ONLY coefficient INTERVAL in Oh --")
     w("% and Oh NEVER DISCLOSES WHICH VALUE HE USED. An undisclosed free parameter")

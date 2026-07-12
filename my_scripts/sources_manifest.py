@@ -30,6 +30,7 @@ never went stale and is NOT generated. It lives in `docs/DO-NOT-FIT.md`, by hand
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -200,6 +201,42 @@ SOURCES: list[dict] = [
 ]
 
 
+MIN_EXTRACTABLE_CHARS = 500
+
+
+def readable_chars(fn: str) -> int:
+    """How much text can actually be extracted from the PDF. 0 => the file is UNUSABLE.
+
+    🛑 THIS FUNCTION EXISTS BECAUSE THE GUARD WAS CHECKING `is_file()`.
+
+    `research/papers/coppage_1956_WADC-TR-55-257.pdf` is TRUNCATED -- no %%EOF, and poppler
+    cannot extract a single character from it. The manifest marked it ✅ HELD anyway, and
+    the paper went on to quote it VERBATIM FOUR TIMES, with a page number and an equation
+    number, from a file NOBODY COULD OPEN.
+
+        POSSESSION IS NOT READABILITY.
+        A FILE ON DISK IS NOT A SOURCE. A SHELF IS NOT A SEARCH -- AND THE GUARD BUILT TO
+        ENFORCE THAT MOTTO COULD NOT EVEN ENFORCE THE SHELF.
+
+    An adversarial provenance audit found this. The guard did not, because it never asked
+    the only question that matters: CAN YOU READ IT?
+    """
+    path = PAPERS / fn
+    if not path.is_file():
+        return 0
+    # A sidecar .txt is how several of these were actually read; count it as readable.
+    txt = path.with_suffix(".txt")
+    if txt.is_file():
+        return len(txt.read_text(errors="ignore"))
+    try:
+        out = subprocess.run(
+            ["pdftotext", str(path), "-"], capture_output=True, timeout=60, check=False
+        )
+        return len(out.stdout)
+    except (FileNotFoundError, subprocess.TimeoutExpired):  # pragma: no cover
+        return -1  # pdftotext unavailable -- UNKNOWN, never silently "fine"
+
+
 def build_document() -> str:
     L: list[str] = []
     w = L.append
@@ -208,7 +245,10 @@ def build_document() -> str:
     for s in SOURCES:
         fn = s["filename"]
         on_disk = bool(fn) and (PAPERS / fn).is_file()
-        (held if on_disk else missing).append({**s, "on_disk": on_disk})
+        chars = readable_chars(fn) if on_disk else 0
+        (held if on_disk else missing).append(
+            {**s, "on_disk": on_disk, "chars": chars, "readable": chars >= MIN_EXTRACTABLE_CHARS}
+        )
 
     w("# SOURCES — generated, canonical, guarded")
     w("")
@@ -244,12 +284,35 @@ def build_document() -> str:
     w("")
     w("---")
     w("")
-    w(f"## ✅ HELD — {len(held)} sources, verified present on disk")
+    unreadable = [s for s in held if not s["readable"]]
+    if unreadable:
+        w("## 🛑🛑 HELD BUT **UNREADABLE** — THE FILE IS ON DISK AND CANNOT BE OPENED")
+        w("")
+        w("> ### POSSESSION IS NOT READABILITY.")
+        w("> This guard used to check `is_file()`. A **truncated, unopenable PDF passed as**")
+        w("> **✅ HELD** — and the paper went on to quote it **verbatim, with a page number**")
+        w("> **and an equation number.** *A shelf is not a search — and the guard built to")
+        w("> enforce that motto could not even enforce the shelf.*")
+        w(">")
+        w("> **EVERY QUOTATION AND EVERY PAGE CITE TAKEN FROM A SOURCE BELOW IS UNVERIFIED.**")
+        w("> Re-acquire the document, then re-verify each quote against it.")
+        w("")
+        w("| source | extractable characters | what depends on it |")
+        w("|---|---|---|")
+        for s in unreadable:
+            n = "pdftotext UNAVAILABLE" if s["chars"] < 0 else f"**{s['chars']}**"
+            w(f"| **{s['cite']}**<br>`{s['filename']}` | {n} | {s['used_for']} |")
+        w("")
+        w("---")
+        w("")
+
+    w(f"## ✅ HELD — {len(held)} sources present on disk ({len(held) - len(unreadable)} readable)")
     w("")
-    w("| source | used for | what the primary actually says |")
-    w("|---|---|---|")
+    w("| source | readable? | used for | what the primary actually says |")
+    w("|---|---|---|---|")
     for s in held:
-        w(f"| **{s['cite']}**<br>`{s['filename']}` | {s['used_for']} | {s['note']} |")
+        flag = "✅" if s["readable"] else "🛑 **UNREADABLE**"
+        w(f"| **{s['cite']}**<br>`{s['filename']}` | {flag} | {s['used_for']} | {s['note']} |")
     w("")
     w("---")
     w("")
