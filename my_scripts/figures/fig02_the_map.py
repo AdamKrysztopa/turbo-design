@@ -88,13 +88,28 @@ print(f"  CC3        {cc3_err:+7.2f} %")
 #   Eckardt +-1.5  %  STATED   (TM-75232 Table 5.1, the WIDER end -- a band may widen, never narrow)
 #   CC3     +-2.0  %  the DIGITIZATION floor, wider than the SCALED instrument band. A SCALED band
 #                     can NEVER buy a pass: CC3 may only FAIL or be INCONCLUSIVE (rule 2).
-# GEOMETRY bands (RSS, my_scripts/geometry_sensitivity.py -- D7/G6 in the register):
+# GEOMETRY bands (RSS) -- COMPUTED by running the gate, never retyped.
+#
+# These used to be three hardcoded literals (0.62 / 1.61 / 3.98) copied out of
+# 24-the-map.md. They were stale: the gate's own current values are 0.632 / 1.598 / 3.795,
+# and CC3's was off by 0.19 pp. A figure carrying a number that no script produces is
+# exactly the defect this pack exists to make impossible, so the gate is now IMPORTED and
+# RUN, and its RSS is read straight off the result.
+import geometry_sensitivity as gs  # noqa: E402 -- THE GATE. Imported, not transcribed.
+
+print("running the geometry gate for the RSS bands (this re-solves each machine) ...")
+_GEOM = {
+    mr.name: gs._rss([r.absmax_pr for r in mr.rows])
+    for mr in (gs.run_eckardt(), gs.run_hecc(), gs.run_cc3())
+}
+print(f"  RSS geometry bands [pp]: {', '.join(f'{k} {v:.4f}' for k, v in _GEOM.items())}")
+
 MACHINES = [
     dict(
         name="Eckardt\nRotor O",
         err=eck_err,
         meas=1.5,
-        geom=0.62,
+        geom=_GEOM["Eckardt O"],
         measurand="IMPELLER-ONLY",
         pts=eck_errs,
         note="5 measured points\ntabulated (TM-75232 Table 6.1)",
@@ -103,7 +118,7 @@ MACHINES = [
         name="NASA\nHECC",
         err=hecc_err,
         meas=0.16,
-        geom=1.61,
+        geom=_GEOM["HECC"],
         measurand="STAGE",
         pts=None,
         note="measured, tabulated\n(Braunscheidel 2014)",
@@ -112,7 +127,7 @@ MACHINES = [
         name="NASA\nCC3",
         err=cc3_err,
         meas=2.0,
-        geom=3.98,
+        geom=_GEOM["CC3"],
         measurand="IMPELLER-ONLY",
         pts=None,
         note="digitized from a figure\nCAN NEVER PASS (rule 2)",
@@ -284,7 +299,9 @@ fig.text(
     0.5,
     -0.015,
     "Every error RE-SOLVED by this script from the drivers, not copied from a document. No machine's sign can be flipped inside its own geometry band "
-    "(3.6× / 7.4× / 5.3× the RSS band).\n"
+    + "("
+    + " / ".join(f"{abs(m['err']) / m['geom']:.1f}×" for m in MACHINES)
+    + " the RSS band).\n"
     "The confound is stated, not buried: HECC is a STAGE measurand routed through a vaned diffuser at "
     "$D_f$ = 1.14 — outside every fitted range. The clean same-measurand pair is Eckardt(−) vs CC3(+).",
     ha="center",
