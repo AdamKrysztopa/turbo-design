@@ -1,0 +1,57 @@
+# HECC IMPELLER-ONLY, VANED CONFIGURATION -- MEASURED. 100% Nc.
+#
+# SOURCE: NASA/CR-2014-218114/REV1 (Medic et al. 2017), TABLE A.5, SECTION (b) "Data".
+#   Transcribed verbatim from research/notes/_medic_raw.txt lines 7803-7823.
+#   Table A.5 is the data behind Figures 121-126.
+#
+# *** SECTION (b) "Data" == MEASURED. ***
+# *** SECTION (a) of the SAME TABLE is "Pre-test CFD prediction" and is NOT transcribed here. ***
+#     This project has been burned repeatedly by design/CFD values read as measurements
+#     (the CC3 ">=86" DESIGN REQUIREMENT; Eckardt's Table 4.1 design-code output). The two
+#     halves of Table A.5 sit on the same page. DO NOT MIX THEM.
+#
+# RATING PLANE -- verified, not assumed:
+#   The impeller PR is rated TO THE DIFFUSER LEADING EDGE. Medic section 8.2.2: the diffuser
+#   total pressure loss is "computed from diffuser LE to EGV LE", so the impeller's own ratio
+#   ends where the diffuser's begins.
+#   Diffuser LE radius = 9.108 in (users guide Table 4/6); impeller exit radius = 8.497 in
+#   (Table 3)  =>  r_rating / r2 = 1.072.
+#   THE VANELESS BUILD USES THE SAME PLANE: GT2023-103128's nomenclature reads
+#   "Impeller Exit Rating Station (Vaned Diffuser LE)". SAME IMPELLER, SAME PLANE, TWO
+#   DIFFERENT DOWNSTREAM SYSTEMS -- this is what makes E-R9 possible.
+#
+# WHY THIS FILE EXISTS: the project has cited ONE column of this table for months (the
+# 7.168% diffusion-system loss cap, at 10.860 lbm/s) while the column NEXT TO IT is an
+# IMPELLER-ONLY VALIDATION TARGET that was never used. HECC's "STAGE measurand" confound was
+# never as binding as the paper assumed.
+#
+# UNCERTAINTY: NOT STATED for the impeller-only quantities in the CR. The stage PR band is
+# +-0.16% (Braunscheidel, STATED). Do NOT silently reuse it here -- see docs/paper/01-uncertainty.md.
+#
+# mdot_corr_lbm_s : inlet corrected mass flow, lbm/s (as printed)
+# mdot_corr_kgs   : the same, converted (1 lbm/s = 0.45359237 kg/s). CONVERSION ONLY, no rounding.
+# PR_tt_impeller  : total pressure ratio for impeller (MEASURED)
+# eta_tt_impeller : adiabatic (T-T) efficiency for impeller, % (MEASURED)
+# TTR             : total temperature ratio for compressor (MEASURED)
+# dP0_diff_to_exit: total pressure loss from the diffuser to exit, % (MEASURED)
+mdot_corr_lbm_s,mdot_corr_kgs,PR_tt_impeller,eta_tt_impeller,TTR,dP0_diff_to_exit
+11.550,5.239992,4.963,87.680,1.658,29.807
+11.550,5.239992,4.962,87.590,1.659,26.271
+11.530,5.230920,4.962,87.500,1.659,22.791
+11.550,5.239992,4.969,87.400,1.661,20.723
+11.540,5.235456,4.967,87.380,1.661,18.585
+11.530,5.230920,4.959,87.380,1.660,16.667
+11.460,5.199168,4.960,87.340,1.661,14.574
+11.420,5.181025,4.969,87.360,1.661,12.822
+11.350,5.148274,4.988,87.390,1.663,11.264
+11.240,5.098378,5.023,87.480,1.666,9.539
+11.030,5.002124,5.046,87.570,1.668,8.075
+10.860,4.925013,5.072,87.470,1.671,7.168
+10.680,4.843367,5.117,87.440,1.676,6.508
+10.480,4.752648,5.175,87.720,1.679,6.561
+10.480,4.752648,5.174,87.700,1.679,6.535
+10.460,4.743576,5.178,87.750,1.679,6.564
+10.430,4.730968,5.199,87.860,1.680,6.655
+10.400,4.717361,5.203,87.930,1.680,6.717
+10.380,4.708289,5.213,87.950,1.681,6.730
+10.330,4.685609,5.230,88.100,1.682,6.844
