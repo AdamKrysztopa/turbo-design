@@ -515,9 +515,14 @@ for i, tag in enumerate(("A", "B", "D")):
             color=COL[tag] if v >= 1.0 else "#c0392b",
         )
 
+# *** THE CALLOUT GOES ABOVE THE DATA, NEVER ON TOP OF IT. ***
+# An earlier draft floated this box in the middle of the axes, where it COVERED the HECC
+# bar (1735 J/kg) and its label completely. A figure that hides a bar is a figure nobody
+# can check -- the same defect as the F3 loop and the self-intersecting passage.
+# The y-limit below is set from the tallest bar so the box can never collide with one.
 axL.text(
-    0.62,
-    0.72,
+    0.5,
+    0.985,
     "CORRECT THE STATION AND THE TERM VANISHES.\n"
     "$\\Delta h_{mix}$: 2769 / 1735 / 1198  →  ≈ 0 J kg$^{-1}$\n\n"
     "At zero blockage on an ATTACHED impeller,\n"
@@ -525,8 +530,8 @@ axL.text(
     "readings are ANALYTICALLY ZERO.",
     transform=axL.transAxes,
     ha="center",
-    va="center",
-    fontsize=9.6,
+    va="top",
+    fontsize=9.4,
     fontweight="bold",
     color="#c0392b",
     linespacing=1.6,
@@ -535,8 +540,18 @@ axL.text(
 axL.set_xticks(x)
 axL.set_xticklabels(MACH, fontsize=10, fontweight="bold")
 axL.set_ylabel("impeller mixing loss  $\\Delta h_{mix}$   [J kg$^{-1}$]", fontsize=10.5)
-axL.set_ylim(0, 3450)
-axL.legend(loc="upper right", fontsize=7.8, frameon=False, labelspacing=0.8)
+_tallest = max(_mixing_of(data[t][m][0]) for t in ("A", "B", "D") for m in MACH)
+axL.set_ylim(0, _tallest * 2.15)  # headroom for the callout, computed from the bars
+axL.legend(
+    loc="center left",
+    # Over the SHORT bars and BELOW the callout -- collides with neither. The tallest bar
+    # (Eckardt) reaches ~0.47 of the axis and its data label sits just above that, so the
+    # legend must not extend left across it.
+    bbox_to_anchor=(0.42, 0.50),
+    fontsize=7.8,
+    frameon=False,
+    labelspacing=0.8,
+)
 axL.grid(axis="y", color="#eee", lw=0.8, zorder=0)
 axL.set_axisbelow(True)
 for s in ("top", "right"):
