@@ -59,6 +59,7 @@ RUN_MULTISTREAMLINE = False  # Phase 3: DISABLED — centrifugal radeq hangs for
 # degenerate; solve_ivp runs in C and cannot be interrupted by SIGALRM)
 MULTISTREAMLINE_TIMEOUT_S = 90  # seconds per multi-SL solve before giving up (unused)
 OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "nasa-hecc"
+REPO = Path(__file__).resolve().parents[1]
 
 # ===================================================================
 # 1. MERIDIONAL GEOMETRY — NASA HECC Design-Intent (exact values)
@@ -68,59 +69,59 @@ OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "nasa-hecc"
 
 
 def build_hecc_endwalls():
-    """Build NASA HECC meridional passage using smooth interpolation.
+    """Read NASA's HECC meridional passage from the committed flowpath.
 
-    This uses Design-Intent geometry from NASA HECC documentation.
-    Smooth curves with dense points prevent radial equilibrium solver instability.
-    Referenced from NASA/CR-2014-218114 and TM-20240003692.
+    THIS FUNCTION USED TO CARRY FIFTEEN HAND-TYPED CONTROL POINTS. They were wrong, and
+    they were wrong in this project's signature way -- silently, plausibly, and for
+    months. Recorded here because the geometry that replaced them is not interesting; the
+    way the old one failed is.
+
+    The impeller trailing edge was written as
+
+        hub    TE = [0.250, 0.21575]   # "x aligned with shroud TE"
+        shroud TE = [0.250, 0.21587]   # "b2 = 0.01547 m, x aligned with hub TE"
+
+    -- both walls at the SAME x, separated in RADIUS by 0.12 mm, beside a comment
+    claiming b2 = 15.47 mm. That is docs/PHYSICS-RULES.md rule 4 exactly inverted: at a
+    RADIAL station hub and shroud share the RADIUS and are separated in X. The passage
+    height is the x-gap, not the r-gap.
+
+    Measured consequences of the inverted rule:
+      * impeller exit area 0.000156 m^2 against the correct 0.020977 m^2 -- 134x too small
+        (this is registered upstream defect A2, "129x too small", found and never fixed here);
+      * the span went NEGATIVE -- hub outboard of shroud -- from x = 0.341 to x = 0.361,
+        i.e. a self-intersecting passage with negative area.
+
+    None of the 340 tests could see any of it. It was found by a human being looking at
+    the plot. That is the visual twin of this project's most-repeated lesson: a term that
+    cannot fire cannot be caught being wrong, and a geometry nothing PLOTS is a geometry
+    nothing CHECKS. tests/unit/test_hecc_passage_geometry.py is now that check.
+
+    The fix is not to retype the numbers correctly. It is to stop keeping a second copy of
+    the geometry at all: data/hecc/flowpath_{hub,shroud}.csv is the flowpath that
+    turbodesign.centrifugal.geometry.MeridionalPath.from_csv already reads, and it is
+    correct (b2 = 15.475 mm measured along x, exit area 0.020984 m^2, minimum wall-to-wall
+    clearance 11.08 mm, never self-intersecting). One source of truth, imported, not
+    duplicated.
     """
-    # Hub control points [x(m), r(m)] — inlet → impeller → diffuser → EGV
-    # Calibrated to exact NASA Design-Intent radii + typical HECC curvature
-    hub_ctrl = np.array(
-        [
-            [0.000, 0.04051],  # Impeller LE hub (1.595 in)
-            [0.085, 0.0450],  # Smooth transition
-            [0.155, 0.0920],  # Knee region
-            [0.215, 0.1750],  # Bend to radial section
-            [0.250, 0.21575],  # Impeller TE hub (8.494 in) — EXACT (x aligned with shroud TE)
-            [0.295, 0.2280],  # Diffuser start (slight pinch)
-            [0.365, 0.2840],  # Diffuser mid-section
-            [0.455, 0.30145],  # EGV exit hub (11.868 in)
-        ]
+    hub = np.genfromtxt(REPO / "data" / "hecc" / "flowpath_hub.csv", delimiter=",", names=True)
+    shroud = np.genfromtxt(REPO / "data" / "hecc" / "flowpath_shroud.csv", delimiter=",", names=True)
+
+    # The upstream Passage pairs hub and shroud by INDEX, so it requires equal-length
+    # arrays; NASA's two curves are 350 and 310 points. Resample both to a common count by
+    # normalised arc length -- this changes no geometry, only the sampling.
+    n_points = 300
+
+    def _resample(x, r):
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(x), np.diff(r)))])
+        s /= s[-1]
+        t = np.linspace(0.0, 1.0, n_points)
+        return np.interp(t, s, x), np.interp(t, s, r)
+
+    x_hub, r_hub = _resample(np.asarray(hub["x_m"], float), np.asarray(hub["r_m"], float))
+    x_shroud, r_shroud = _resample(
+        np.asarray(shroud["x_m"], float), np.asarray(shroud["r_m"], float)
     )
-
-    # Shroud control points [x(m), r(m)]
-    shroud_ctrl = np.array(
-        [
-            [0.000, 0.10770],  # Impeller LE shroud (4.240 in)
-            [0.085, 0.1090],  # Axial section
-            [0.155, 0.1480],  # Start of centrifugal section
-            [
-                0.250,
-                0.21587,
-            ],  # Impeller TE shroud (8.499 in) — EXACT (b₂=0.01547m, x aligned with hub TE)
-            [0.295, 0.23134],  # Diffuser inlet (9.108 in) — EXACT
-            [0.365, 0.28445],  # Diffuser exit (11.199 in)
-            [0.455, 0.31255],  # EGV exit shroud (12.305 in)
-        ]
-    )
-
-    # Generate smooth curves with many points for stable radial equilibrium (220+ points)
-    n_points = 220
-
-    # Step 1.2: Use PCHIP interpolation — preserves monotonicity, prevents oscillations
-    t_hub = np.linspace(0, len(hub_ctrl) - 1, n_points)
-    t_shroud = np.linspace(0, len(shroud_ctrl) - 1, n_points)
-
-    f_hub_x = PchipInterpolator(np.arange(len(hub_ctrl)), hub_ctrl[:, 0])
-    f_hub_r = PchipInterpolator(np.arange(len(hub_ctrl)), hub_ctrl[:, 1])
-    f_shroud_x = PchipInterpolator(np.arange(len(shroud_ctrl)), shroud_ctrl[:, 0])
-    f_shroud_r = PchipInterpolator(np.arange(len(shroud_ctrl)), shroud_ctrl[:, 1])
-
-    x_hub = f_hub_x(t_hub)
-    r_hub = f_hub_r(t_hub)
-    x_shroud = f_shroud_x(t_shroud)
-    r_shroud = f_shroud_r(t_shroud)
 
     # Small numerical extensions (required by radial-equilibrium solver)
     dx = 0.012
