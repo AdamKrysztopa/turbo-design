@@ -31,12 +31,27 @@ mdot_exit_corrected_kgs: 1.36     # 3.0 lbm/s per Kulkarni Table 1 ("Design exit
 
 U2_ms: 492                # Impeller exit tip speed. Kulkarni Table 1.
 
-PR_tt: 4.0                 # Stage total-to-total pressure ratio, design intent.
-  # Medic et al. Table 1, CC3 column, "Stage pressure ratio" = 4 (exact). Kulkarni's
-  # Introduction and title refer to CC3 generically as the "4:1 Pressure Ratio" compressor;
-  # note the vaned-diffuser speedline plot (Kulkarni Fig. 2) shows measured total-to-static
-  # PR spanning roughly 2.9-4.4 depending on operating point (no tabulated numbers, see
-  # speedline.csv.MISSING) — 4.0 is the nominal DESIGN point, not a measured constant.
+### !!! DESIGN VALUES -- NOT MEASURED. NEVER SCORE A MODEL AGAINST ANYTHING BELOW. !!!
+# Every value this file takes from Medic et al. Table 1 (PR_tt, eta_poly_tt, work factor,
+# exit swirl, exit Mach, exit temperature) is a DESIGN value, not a measurement. Established
+# 2026-07-11 by reading the caption and surrounding prose (research/notes/09-cc3.md, section
+# "WHAT CC3 ACTUALLY MEASURES", para 1):
+#   - The table's caption is literally "TABLE 1.—DESIGN REQUIREMENTS".
+#   - Medic is a HECC design report; its CC3 column is a COMPARISON reference ("Also included
+#     are values for the existing NASA CC3 rig"), not a CC3 test result.
+#   - Proof it is a spec table, not a measurement: the CC3 polytropic-efficiency cell reads
+#     ">=86". You cannot MEASURE ">=86%".
+# This is the same trap ("Estimated" design predictions presented as performance) that got
+# NASA LSCC cancelled as a validation case. The MEASURED CC3 target is NOT here -- it is the
+# "Data" series of Kulkarni Fig. 8, available only via data/cc3/speedline_digitized.csv
+# (rows with PR_type=PR_tt). See the measured_target block at the bottom of this file.
+
+PR_tt: 4.0                 # DESIGN INTENT -- NOT MEASURED. Do not use as a validation target.
+  # Medic et al. Table 1 ("DESIGN REQUIREMENTS"), CC3 column, "Stage pressure ratio" = 4
+  # (exact). Kulkarni's Introduction and title refer to CC3 generically as the "4:1 Pressure
+  # Ratio" compressor -- i.e. 4.0 is the machine's NAME/design intent. The measured PR_tt at
+  # the near-peak-efficiency point is ~4.167 (digitized, see measured_target below), which is
+  # NOT 4.0 -- another reason never to score against this number.
 
 eta_poly_tt: 0.86           # Polytropic efficiency, total-to-total, design intent, "≥86%".
   # Medic et al. Table 1, CC3 column, "Polytropic efficiency, TT, %" = "≥86". Recorded here
@@ -57,7 +72,12 @@ eta_adiabatic_tt: null      # NOT given as a single design-point number in eithe
   # geometrical changes, i.e. reduced area ratio diffuser and the 90° annular bend" -- the
   # diffuser was not a pure scale-up (see geometry.yaml scale_note). Checked 2026-07-11.
 
-work_factor_dH0_U2sq: 0.60   # Medic et al. Table 1, CC3 column, "Work factor, dH0/U2^2".
+work_factor_dH0_U2sq: 0.60   # DESIGN INTENT -- NOT MEASURED. Do not use as a validation
+  # target. Medic et al. Table 1 ("DESIGN REQUIREMENTS"), CC3 column, "Work factor, dH0/U2^2".
+  # See the DESIGN VALUES banner above. No MEASURED psi for CC3 exists in any held source
+  # (it would require a measured T0 ratio, which is plotted -- Kulkarni Fig. 8's middle
+  # sub-plot -- but never printed as a number, and was not digitized into
+  # speedline_digitized.csv).
 
 exit_swirl_angle_deg: 60     # Medic et al. Table 1, CC3 column, "Exit swirl angle, deg."
                               # CHECKED (2026-07-11): this remains a SINGLE-SOURCE number.
@@ -136,3 +156,72 @@ uncertainty:
                                    # HECC's stated T0/speed uncertainties, not a directly
                                    # published psi band), then SCALED again to CC3 -- two
                                    # layers of assumption stacked. Widen accordingly if used.
+
+# THE ONLY MEASURED CC3 PERFORMANCE TARGET. A driver should consume THIS, not the design
+# values above. Established 2026-07-11; full derivation in research/notes/09-cc3.md, section
+# "WHAT CC3 ACTUALLY MEASURES -- AND IN WHAT FORM".
+measured_target:
+  exists: true
+  form: FIGURE_ONLY_DIGITIZED   # <-- read this before writing a driver.
+    # NO absolute measured CC3 performance number is printed in ANY held source -- not in a
+    # table, not in running text. Kulkarni 2014's only table (Table 1) is a GEOMETRY table.
+    # The paper quotes measured performance solely as CFD-minus-data RELATIVE deltas ("8.3
+    # points lower in efficiency ... than the data"), from which the data value cannot be
+    # back-solved (the CFD absolutes are not printed either).
+    # The only numeric form is the digitization: data/cc3/speedline_digitized.csv.
+  source_figure: "Kulkarni/Beach/Skoch 2014, Figure 8, printed p.6, 'Data' series"
+  data_file: data/cc3/speedline_digitized.csv
+  filter_required: "PR_type == 'PR_tt'"   # 16 rows. MUST filter -- see excluded_rows below.
+  config: vaneless          # NOT the 24-vane wedge diffuser config.
+  quantities: [PR_tt, eta_tt]
+  definition: total-to-total    # Fig. 8 caption: "Total pressure ratio, total temperature
+    # ratio, and adiabatic efficiency of CC3 vaneless diffuser configuration at design speed."
+    # Confirmed independently by the instrumentation: the exit rakes measure BOTH total
+    # pressure and total temperature, which is exactly what t-t PR + adiabatic t-t eta need.
+  station_inlet: >
+    Inlet probe, 2.54 cm (1.0 in) upstream of the impeller MAIN BLADE leading edge.
+    Kulkarni p.3: "An inlet probe was used to acquire spanwise total pressure at a station
+    2.54 cm (1.0 inch) upstream of the impeller main blade leading edge (Fig. 4)."
+  station_exit: >
+    Exit rating station, R/R_TE = 1.18 (r = 254.3 mm), INSIDE THE VANELESS DIFFUSER.
+    Kulkarni Fig. 3 caption: "A is the exit rating station, R/RTE=1.18". Kulkarni p.3: "Total
+    pressure and total temperature exit rakes were located at eight evenly spaced
+    circumferential locations at radius ratio R/RTE=1.18. ... Performance parameters were
+    calculated using arithmetic averages of these rake elements."
+    This plane is UPSTREAM of the 16 structural pins (R/R_TE=1.45), upstream of the
+    radial-to-axial S-bend, and upstream of any collector/volute. It is impeller + a short
+    vaneless radial diffuser run -- a plane a meanline code can actually model. This is the
+    OPPOSITE of the LUT failure mode (post-volute, unmodelable station).
+  speed: design speed only (21,789 rpm). No other CC3 speedline was ever published.
+    # NOTE: `speed_pct=100` in the CSV is an INFERENCE -- both figures say only "design
+    # speed"; neither prints "100% Nc". Flagged in data/DIGITIZED_README.md.
+  near_peak_efficiency_point:   # the paper's own filled symbol on Fig. 8
+    mdot_corr_kgs: 4.563
+    PR_tt: 4.167
+    eta_tt: 0.8664
+    caveat: DIGITIZED -- NOT A PRINTED VALUE. +/-1-2% (vector extraction, no tabulated truth
+      to cross-check against; see data/DIGITIZED_README.md).
+  excluded_rows:
+    PR_ts_vaned_13_rows: >
+      DO NOT USE for scoring. The 13 PR_type=PR_ts rows (Kulkarni Fig. 2, vaned config) carry
+      THREE compounding unknowns: (1) STATION UNDEFINED -- Kulkarni says only "Computed static
+      pressures at the exit rating station were area-averaged" (p.2) and NEVER states where the
+      VANED configuration's rating station is; the one station he defines (R/RTE=1.18) is
+      explicitly the VANELESS rig cross-section. (2) total-to-STATIC, not t-t. (3) the vaned
+      diffuser's as-tested geometry is unverified 1982 design intent (see geometry.yaml
+      diffuser.vaned.provenance_caveat). Unknown station is exactly what disqualified LUT.
+  scoring_constraint: >
+    CRITICAL. The digitization uncertainty (+/-1-2%) is ~10x WIDER than the SCALED-from-HECC
+    PR band (+/-0.16%), and it is a RECONSTRUCTION uncertainty stacked on top of an instrument
+    one. CC3 therefore CANNOT support a fine-grained PR verdict in either direction. And per
+    docs/paper/01-uncertainty.md rule 2, the SCALED band may NEVER be used to claim CC3
+    PASSED -- only to judge whether a MISS is significant. CC3 can support: "the model misses
+    CC3's measured PR_tt by X%, which is/is not large compared to the +/-1-2% digitization
+    floor". Nothing tighter. It can NEVER be cited as a CC3 PASS.
+  best_route_to_a_real_number: >
+    Skoch, G.J., Prahst, P.S., Wernet, M.P., Wood, J.R., Strazisar, A.J., "Laser Anemometer
+    Measurements of the Flow Field in a 4:1 Pressure Ratio Centrifugal Impeller", ASME
+    97-GT-342 (1997). NOT HELD. This is the CC3 EXPERIMENT paper that Kulkarni footnotes (his
+    ref. 7) for both the rig cross-section (Fig. 3) and the measured clearance schedule -- the
+    most likely holder of a TABULATED measured point. Acquiring it would convert CC3 from
+    "digitized figure" to "published number".

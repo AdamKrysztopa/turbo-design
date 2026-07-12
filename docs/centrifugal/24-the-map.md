@@ -1,0 +1,168 @@
+# THE MAP — three machines, one frozen coefficient set, and the term that breaks it
+
+**The deliverable was never "does the model match."** It is *a map of where the model is right, where
+it is wrong, by how much, and in which direction* (`21-prereg.md` §8). Here it is — and it turned out
+to have a **mechanism**, not just a shape.
+
+Frozen ledger blob `2ddced1b98fe10df2b64639c230da8e47ed2000e`, **unchanged across every run below.**
+No coefficient was touched. Reproduce:
+
+```bash
+uv run python my_scripts/hecc_stage.py
+uv run python my_scripts/eckardt_stage.py      # --sensitivity
+uv run python my_scripts/cc3_stage.py
+```
+
+---
+
+## 1. The map
+
+| machine | splitters | α₂ | measurand | **signed PR error** | verdict |
+|---|---|---|---|---|---|
+| **Eckardt O** (5 pts) | **none** | 67.9° | impeller-only, **measured, tabulated** | **−1.74 … −7.07 %** | **falsified LOW** |
+| **HECC** | 15+15 | 76.3° | stage, **measured, tabulated** | **+5.79 %** (k ≈ 37) | **falsified HIGH** |
+| **CC3** | 15+15 | 78.2° | impeller-only, **measured but FIGURE-ONLY (digitized ±2 %)** | **+20.94 %** | **falsified HIGH** ⚠ contaminated, §4 |
+| ~~LSCC~~ | — | — | **no measured quantity exists** | — | **NOT RUN** (`23-…`/`22-…`) |
+| ~~LUT~~ | 9+9 | — | total-to-static, **past a volute** | — | **NOT RUN** (`23-lut-not-run.md`) |
+| ~~Eckardt A~~ | none | — | **no measured target in any held source** | — | **NOT RUN** |
+
+**H_doctrine confirmed** (`22-eckardt-result.md`): the errors do not share a sign, so there is no bias
+to calibrate out; and HECC (M_w1s 0.840) and Eckardt @18k (0.857) sit at **the same Mach with opposite
+signs**, so it is not compressibility either.
+
+---
+
+## 2. ⚠️ THE MECHANISM — and it is ONE TERM
+
+Normalise every loss by `U₂²`, so machines of different size and speed become comparable:
+
+| machine | α₂ | PR error | **INTERNAL loss** (destroys pressure) | **RECIRCULATION** (adds work, no pressure) |
+|---|---|---|---|---|
+| **Eckardt O** | 67.9° | **−4.57 %** | **6.48 %** | **0.49 %** |
+| **HECC** | 76.3° | **+5.79 %** | **3.49 %** | **4.85 %** |
+| **CC3** | 78.2° | **+20.94 %** | **2.48 %** | **7.38 %** |
+
+**Monotonic, and the two columns move in OPPOSITE directions.** As exit swirl rises, the internal
+channel **collapses 2.6×** while Oh's recirculation **explodes 15×**. **The PR error tracks it exactly.**
+
+**`ImpellerRecirculationOh` is `8e-5 · sinh(3.5·α₂³) · D_f² · U₂²` — EXPONENTIAL in the exit swirl
+angle.** By `docs/PHYSICS-RULES.md` **rule 6**, a parasitic loss **adds work and no pressure**. So as α₂
+grows, the frozen loss set **silently migrates the loss budget out of the pressure-destroying channel
+and into the work-adding one.** The consequence is forced:
+
+- pressure is **under**-destroyed ⇒ **PR too HIGH** (HECC +5.79 %, CC3 +20.94 %)
+- work is **over**-added ⇒ **ψ too HIGH** (HECC +1.14 %; CC3's model ψ = 0.82 against a *design* 0.60)
+- on a **low-swirl, splitter-free** wheel the internal channel stays fat and recirculation is
+  negligible ⇒ pressure is **over**-destroyed ⇒ **PR too LOW** (Eckardt −4.57 %)
+
+**One term, exponential in a computed (never measured) angle, explains all three signs.**
+
+### The internal collapse is led by MIXING
+
+| term (% of U₂²) | Eckardt | HECC | CC3 |
+|---|---|---|---|
+| **mixing** | **3.22 %** | **0.71 %** | **0.49 %** | ⬅ **6.6× collapse** |
+| blade loading | 1.80 % | 1.40 % | 1.27 % |
+| skin friction | 0.54 % | 1.00 % | 0.41 % |
+| clearance | 0.86 % | 0.36 % | 0.19 % |
+| incidence | 0.07 % | 0.03 % | 0.12 % |
+| **recirculation** | **0.49 %** | **4.85 %** | **7.38 %** | ⬅ **15× explosion** |
+| disc friction | 0.23 % | 0.52 % | 0.58 % |
+
+Aungier's mixing loss is driven by `ΔW = 2πD₂·Cu₂ / (Z · L̃)`: **more blades ⇒ smaller ΔW ⇒ less mixing
+loss.** The splittered machines carry `Z = 30` against Eckardt's `20`. So **the same two geometric
+facts — high exit swirl and a high blade count — simultaneously starve the internal channel and gorge
+the parasitic one.** They are not independent failures; they are one failure seen twice.
+
+### This corroborates two results already in the record, by an independent route
+
+- The **parasitic probe** (`docs/paper/00-INDEX.md` §5.2): deleting 90 % of HECC's parasitic work moves
+  PR by **0.2 %**. Of course it does — parasitic work cannot move pressure. **The pressure error and the
+  work error have different causes, and the pressure error is the real one.**
+- **Falsification #4**: ψ needs blockage ≈ 0.09, PR needs ≈ 0.18 — *"the lever is the wrong shape"*,
+  because blockage reaches ψ through the parasitic channel. **Same rule-6 asymmetry, third sighting.**
+
+**The 6–7 kJ/kg of "missing internal loss" on HECC was never missing. It was MISFILED — sitting in the
+parasitic column, adding work instead of destroying pressure.**
+
+---
+
+## 3. What is NOT claimed
+
+- **This is a hypothesis with three data points, not a proof.** It is written down *now*, before any
+  coefficient is touched, so that if it is tested it cannot be presented as a discovery made after the
+  fact. **Nothing was tuned. The set stays frozen.**
+- **α₂ is a computed output, not a measurement** — `data/coefficients.md` §4 has warned for weeks that
+  `sinh(3.5·α₂³)` sits so deep in its exponential region that **a 1° error in α₂ swings the term by
+  ~32 %**, and that α₂ is set by slip × backsweep × blockage × Cm₂, *none of which is independently
+  validated*. **That warning is now a measured failure across three machines.** The tripwire
+  (`alpha2_warn_deg = 70.0`) fires on HECC and CC3 and **not** on Eckardt — exactly the split above.
+- **Oh's correlation states no validity range for α₂** (the 70° threshold is our own engineering
+  judgement, `# UNVERIFIED`). Running it at 76–78° is running it **outside any fitted range**, which
+  `docs/PHYSICS-RULES.md` calls *an error, not an extrapolation*. **We are not entitled to it, and the
+  map is what that costs.**
+
+---
+
+## 4. ⚠️ CC3 is CONTAMINATED — its sign is robust, its magnitude is not
+
+CC3 amplifies the trend; **it does not establish it.** HECC and Eckardt both carry **measured** blade
+lengths and **alone** produce the 6.48 % → 3.49 % internal collapse. CC3 adds a third point, but with
+three untraceable inputs, and they must be stated:
+
+1. **No measured blade lengths.** `l_blade_m = None` ⇒ skin friction, mixing and leakage fall back to
+   the **`# UNVERIFIED` Gambini & Vellini closure** (debt D4). **Those are two of the three terms in the
+   internal collapse** — so CC3's internal numbers are **partly an artefact of a fallback**, not a
+   measurement of the model's physics.
+2. **`Z_eff = 30` (naive).** McKain's splitter-at-30 %-chord fact implies **25.5**. The value used
+   **overstates solidity by 17.6 %** — reported, not corrected (correcting it needs the untranscribed
+   McKain table body).
+3. **The target is DIGITIZED from a figure (±1–2 %)** — wider than the entire SCALED-from-HECC
+   instrument band (±0.16 %). And per `docs/paper/01-uncertainty.md` **rule 2, a SCALED band can never
+   buy a PASS: CC3 can only FAIL or be INCONCLUSIVE. It is never cited as a pass.**
+
+**Its +20.94 % is far outside any of these**, so the *direction* stands. **The number does not.**
+
+---
+
+## 5. The honest state of the matrix
+
+**Three machines ran. Three were cancelled — every one of them for the same reason.**
+
+| | our summary said | **the source said** |
+|---|---|---|
+| **LSCC** | measured PR 1.17 ± 0.042 % | **"Estimated"** — a design prediction |
+| **Eckardt** | measured PR 2.683 | **1969 Daimler-Benz design-code output** *(but Table 6.1 IS measured ⇒ it ran)* |
+| **LUT** | measured PR_tt 2.34, impeller in isolation | **total-to-STATIC, past a VOLUTE** |
+| **CC3** | measured PR_tt 4.0, ψ 0.60 | **"TABLE 1.—DESIGN REQUIREMENTS"**, and the efficiency cell reads **"≥ 86"** — *you cannot measure "≥ 86 %"* |
+| **Eckardt A** | backsweep axis | **no measured data in any held source** |
+
+**Five machines. Five times, the number this project called "measured" was not.** Not one was caught by
+a test, a review, or a plan — **only by opening the source and reading the caption.** *Verify against
+the source, not against our own summary — and the summary was ours.*
+
+**Consequences for the matrix, stated plainly:**
+- the **backsweep axis is unmeasurable** (Eckardt A, LUT and CC3-vs-HECC all fail to isolate it);
+- the **splitters-at-low-Mach cell is empty** (it was LUT's, and LUT is gone);
+- **n = 3.** `21-prereg.md` §4 requires ≥ 4 runs before a *shape* verdict (BIAS/SLOPE/SCATTER) may be
+  declared. **No shape verdict is declared.** H_doctrine needs only a sign disagreement, and it has one.
+
+---
+
+## 6. The next experiment — pre-registered here, NOT performed
+
+**If the recirculation split is the cause, then removing that one term's α₂ dependence should move all
+three machines TOWARD their measurements, in three different directions, at once.** No other single
+change can do that — which is what makes it a test rather than a fit.
+
+**Falsifiable prediction, recorded before the run:** replacing `sinh(3.5·α₂³)` with any α₂-bounded form
+will (a) *raise* Eckardt's PR toward its measurement, (b) *lower* HECC's and CC3's, and (c) do it
+**without any per-machine coefficient.** If it does not — if it needs a different coefficient on each
+machine — **the doctrine is falsified more deeply than reported here**, and that is the result.
+
+⚠️ **This requires CHANGING A FROZEN COEFFICIENT, which by construction FAILS CI and INVALIDATES the
+pre-registration** (`21-prereg.md` §0, §7). **That is the correct behaviour, not an obstacle.** It must
+be done as an explicitly re-declared, newly pre-registered experiment with a new ledger blob — **never
+as a quiet edit that makes a case go green.**
+
+**A coefficient changed to rescue a case has hidden something, not fixed it.**
