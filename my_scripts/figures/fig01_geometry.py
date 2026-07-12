@@ -129,10 +129,14 @@ for col, m in enumerate(MACHINES):
         f"$b_2$ = {b2_meas * 1e3:.2f} mm\n(measured along $x$)",
         xy=(0.5 * (xh_te + xs_te), r2),
         xycoords="data",
-        xytext=(0.58, 0.99),
+        # NOT at the top-right: on HECC that region is occupied by the DIFFUSER DUCT, and the
+        # label was being drawn straight through it. A label over a curve hides the curve --
+        # the same defect as F5's callout covering a bar. This spot sits BELOW the duct and
+        # ABOVE the impeller bend, and is clear on all three machines.
+        xytext=(0.60, 0.76),
         textcoords="axes fraction",
         ha="left",
-        va="top",
+        va="center",
         fontsize=8.3,
         color=accent,
         fontweight="bold",
