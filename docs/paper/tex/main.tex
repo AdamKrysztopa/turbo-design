@@ -54,35 +54,30 @@
 \begin{abstract}
 % Written LAST, by the collector, after reading all eight sections in full.
 % *** NEVER TYPE A NUMBER HERE EITHER. ***
-A meanline centrifugal loss set assembled from the standard canon --- Coppage, Jansen, Aungier,
-Oh, Wiesner, Daily \& Nece, Lieblein, Carter --- was frozen at its published coefficient values
-and run, with no per-machine retuning, on three centrifugal compressors: Eckardt Rotor~O, NASA
-HECC and NASA CC3. The signed stage-pressure-ratio errors are \PREck{}, \PRHecc{} and
-\PRCthree{}. \textbf{They do not share a sign}, so no rescaling of any coefficient can absorb
-them --- and since every candidate repair is a \emph{missing internal loss}, which is non-negative
-and can therefore only take predicted pressure \emph{down} on every machine, no added loss term ---
-at any coefficient value, under any Mach or pressure-ratio scaling --- can carry the low machine back
-up. Inverting each measured pressure for the internal loss it requires, inside each machine's own
-converged solution, restates that result in the currency a loss modeller can act in: gaps of
-\GapIntKjEck{}, \GapIntKjHecc{} and \GapIntKjCthree{}~kJ\,kg$^{-1}$, Eckardt needing \emph{less}
-internal loss and HECC and CC3 \emph{more}. \textbf{That inversion is the pressure error in
-J\,kg$^{-1}$, not a second finding, and it is not counted as one.} We are explicit about the scope:
-\textbf{only the pressure ratio is falsified beyond its instrument.} On HECC, the one machine with a
-stated uncertainty on the quantity scored, the miss is \KPR{} the published band, while the
-polytropic efficiency is \emph{inside} its band and the work coefficient is at \KPsi{} of its own.
-The result survives the published geometric tolerances (HECC clears our own --- not the
-literature's --- \GeomGateBar{} bar by the narrowest margin, \GeomGateRatioHecc{}; and two of the
-three flowpaths required an unpublished internal passage to be reconstructed, an uncertainty the
-gates built to test it \textbf{cannot bound}), matched relative inlet Mach number, deletion of the
-dominant parasitic loss, removal of the entire diffusion system, re-scoring at a common rating
-station, and \AdoptNCorrections{} corrections the primary sources themselves publish
-(\AdoptNFreeParams{} free parameters; \AdoptNWorse{} of them make the model \emph{worse}, and were
-adopted anyway). \NWithPublishedRange{} of the \NCorrelations{} correlations publishes a validity
-range at all: a user cannot learn from the sources that they are extrapolating. \textbf{And the one
-caveat we cannot close is of exactly that kind, turned on ourselves}: the sign split requires
-Eckardt's \PREck{} to lie outside his measured band, which it does by \KPREck{} --- but his source
-never states whether that band is one standard deviation, two, or a bound. The mechanism is not
-identified.
+We tried to extend NASA's \texttt{turbo-design} library, whose core was written for axial machines,
+to centrifugal compressors. This paper reports what we assumed, what we did, and where it failed.
+We assembled a meanline centrifugal loss set from the standard canon --- Coppage, Jansen, Aungier,
+Oh, Wiesner, Daily \& Nece, Lieblein, Carter --- froze every coefficient at its published value, and
+ran it with no per-machine retuning on Eckardt Rotor~O, NASA HECC and NASA CC3. The signed
+stage-pressure-ratio errors are \PREck{}, \PRHecc{} and \PRCthree{}. They do not share a sign, so no
+rescaling of a coefficient can absorb them; and every repair we could think of is a missing internal
+loss, which is non-negative and can only push predicted pressure down, so no added loss term lifts
+the low machine back up. Inverting each measured pressure for the internal loss it requires gives
+gaps of \GapIntKjEck{}, \GapIntKjHecc{} and \GapIntKjCthree{}~kJ\,kg$^{-1}$ --- but that inversion is
+the pressure error in different units, not a second result, and we do not count it as one. Only the
+pressure ratio is falsified beyond its instrument: on HECC the miss is \KPR{} the published band,
+while polytropic efficiency is inside its band and the work coefficient is at \KPsi{} of its own. The
+result survives the published geometric tolerances (HECC clears our own \GeomGateBar{} bar by
+\GeomGateRatioHecc{}, and two of the three flowpaths needed an unpublished internal passage
+reconstructed, an uncertainty our gates cannot bound), matched relative inlet Mach number, deletion of
+the dominant parasitic loss, removal of the diffusion system, re-scoring at a common rating station,
+and \AdoptNCorrections{} corrections the primary sources themselves publish (\AdoptNFreeParams{} free
+parameters; \AdoptNWorse{} of them make the model worse, and were adopted anyway).
+\NWithPublishedRange{} of the \NCorrelations{} correlations publishes a validity range at all. One
+caveat we cannot close: the sign split needs Eckardt's \PREck{} to lie outside his measured band,
+which it does by \KPREck{} --- but his source never states whether that band is one standard
+deviation, two, or a bound, and on a one-standard-deviation reading Eckardt falls inside his
+instrument and the cross-machine argument fails. We did not identify the mechanism.
 \end{abstract}
 
 \input{sections/01-literature-and-experiments}
