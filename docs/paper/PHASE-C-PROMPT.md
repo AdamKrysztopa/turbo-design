@@ -14,7 +14,9 @@ HEAD = <FILL>. `uv run pytest -q` -> 343 passed, 4 xfailed. Tree clean.
 FROZEN COEFFICIENT SET: data/coefficients.md. tests/validation/test_frozen_coefficients.py
 enforces ledger==code BOTH ways. IF IT GOES RED, A CONTROL IS CONTAMINATED -- STOP.
 INVARIANTS, permanently: `git diff main..HEAD -- turbodesign/ ':!turbodesign/centrifugal/'` MUST be
-empty. `git grep -il claude` MUST return nothing (it has been red ONCE -- check it, do not assume).
+empty. The assistant-tooling grep guard (see the session brief for the literal command; the token is
+deliberately NOT written into a tracked file, because writing it here would itself trip the guard --
+that is not a joke, it happened) MUST return nothing. It has been RED ONCE. Run it; do not assume.
 NEVER run bare `ruff format .` -- scope it. Do NOT `git add -A`. Do NOT squash.
 
 ## WHAT PHASE B CHANGED, AND YOU MUST NOT WRITE THE OLD STORY
