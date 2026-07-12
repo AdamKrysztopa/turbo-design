@@ -75,19 +75,29 @@ it is a **low-speed 2-D AXIAL cascade**, applied here to a **radial impeller's m
 
 ---
 
-## 💳 STILL MISSING — the paid/hard list
+## ✅ ALSO ACQUIRED — second drop
 
-| # | DOI | citation | why |
-|---|---|---|---|
-| **1** | *(NO DOI — book chapter)* | **Eckardt, D. (1980)**, *"Flow Field Analysis of Radial and Backswept Centrifugal Compressor Impellers, Part 1: Flow Measurements Using a Laser Velocimeter"*, in ***Performance Prediction of Centrifugal Pumps and Compressors*** (eds. Gopalakrishnan & Japikse), **ASME, New Orleans, March 1980, pp. 77–86** | ⭐ **ROTOR A's MEASURED PR/η/map** — the **backsweep axis of the entire validation matrix**, and **Oh fitted to it**. ⚠️ **NOT an 80-GT-xx paper.** Out of print → **ILL / university library**. Possibly in **AGARD CP-282** (free, DTIC **ADA094912** — TOC unverified). |
-| **2** | *(NO DOI — confirmed)* | **Jansen, W. (1970)**, *"A Method for Calculating the Flow in a Centrifugal Impeller When Entropy Gradients Are Present"*, **IMechE, *Internal Aerodynamics (Turbomachinery)*, pp. 133–146** (conf. Cambridge **1967**). **LCCN 72180515** | Skin friction + clearance. 🛑 **OUR CITATION SAYS "NASA SP-304" — THAT IS THE WRONG PAPER.** Route: **British Library / IMechE Library, or ILL quoting LCCN 72180515.** |
-| **3** | **10.1115/1.3230792** | **Pampreen, R.C. (1981)**, *"A Blockage Model for Centrifugal Compressor Impellers"*, ASME **JEP 103(4):698–707** | Would close **E-R6's P5** — the throat-blockage gap we currently **report and refuse to fit**. |
-| **4** | **10.1115/1.3677568** | **Rodgers, C. (1964)**, *"Typical Performance Characteristics of Gas Turbine Radial Compressors"*, ASME **JEP 86(2):161–170** | The only published route to a **sourced inducer-choke criterion** (Galvas's Ref. 9). |
-| **5** | **10.1115/1.3227344** | **Kosuge, H.; Ito, T.; Nakanishi, K. (1982)**, *"A Consideration Concerning Stall and Surge Limitations Within Centrifugal Compressors"*, ASME **JEP 104(4):782–787** | The **0.5 / 1.75** stall constants — currently **CITED-ONLY**. |
-| **6** | **10.1016/j.apenergy.2018.09.210** | **Meroni, A.; Zühlsdorf, B.; Elmegaard, B.; Haglind, F. (2018)**, *"Design of centrifugal compressors for heat pump systems"*, **Applied Energy 232:139–156** | 🟢 **FREE via DTU Orbit (green OA)** — search `orbit.dtu.dk`. Fixes defect **R8**. |
-| **7** | *(DOI NOT YET LOOKED UP)* | **Conrad, O. et al. (1979)** — the **incidence-loss** model behind `f_inc = 0.6` | Currently **SECONDARY-ONLY via Kovář**. *(Needs a Crossref lookup.)* |
-| 8 | **10.1115/1.800938** | **Aungier (2000)**, *Centrifugal Compressors*, ASME Press, ISBN 0-7918-0093-8 | **$105.** ⚠️ **Probably UNNECESSARY now** that the 1995 paper is in hand. |
-| 9 | *(no DOI)* | **Japikse (1996)**, *Centrifugal Compressor Design and Performance*, ISBN 0-933283-03-2 | The vaneless `Cf = 0.005`. **Out of print** → ILL, OCLC 35073887. Low priority. |
+| paper | file | what it unblocks |
+|---|---|---|
+| **Pampreen, R.C. (1981)** `10.1115/1.3230792`, *A Blockage Model for Centrifugal Compressor Impellers*, ASME JEP 103(4):698–707 | `pampreen_1981_blockage_model_impellers.pdf` | ⭐ **A SOURCED BLOCKAGE CORRELATION.** ⚠️ **This does NOT retroactively change E-R6** — that experiment was scored honestly against what was held at the time, and it STANDS AS SCORED. **It opens a NEW, pre-registerable experiment (E-R10)** with a genuinely independent blockage. *(Must first check: does it give an **INDUCER THROAT** blockage, or only impeller-passage/exit accumulation?)* |
+| **Rodgers, C. (1964)** `10.1115/1.3677568` | `rodgers_1964_radial_compressor_performance.pdf` | Galvas's **Ref. 9** — the inducer choking-incidence base. The only published route to a **sourced inducer-choke criterion**. |
+| **Kosuge, Ito & Nakanishi (1982)** `10.1115/1.3227344` | `kosuge_ito_nakanishi_1982_stall_surge_limits.pdf` | The **0.5 / 1.75** stall constants, previously **CITED-ONLY**. |
+| **Meroni et al. (2018)** `10.1016/j.apenergy.2018.09.210` | `meroni_2018_centrifugal_compressor_design.pdf` | Fixes defect **R8** — equation numbers were once cited to this paper **unread**. |
+
+---
+
+## 🅿️ PARKED — not worth chasing now
+
+**Nothing below blocks the paper.** Revisit only if a specific claim needs it.
+
+| paper | why parked |
+|---|---|
+| **Aungier (2000) book** — `10.1115/1.800938` **(DOI VERIFIED CORRECT**: *Centrifugal Compressors: A Strategy for Aerodynamic Design and Analysis*, ASME Press, 2000, ISBN 978-0-7918-0093-5**)** | 💰 **$105 — DO NOT BUY YET.** **Aungier 1995 is already in hand** and is the primary for the loss models. Read it first; if it settles Q1–Q5 (which is what it exists to do), the book buys **nothing**. |
+| **Eckardt (1980)** — Rotor A, *Performance Prediction of Centrifugal Pumps and Compressors*, ASME, pp. 77–86 | ⚠️ **THE ONE GENUINE LOSS.** No DOI, out of print, **ILL only** — so it cannot simply be bought. It holds **Rotor A's measured map** (the backsweep axis, and one of the four impellers **Oh fitted to**). **Parked, not forgotten:** without it, Eckardt A stays CANCELLED and backsweep stays unmeasurable. |
+| **Jansen (1970)** — IMechE, LCCN **72180515** | No DOI, **ILL only** (British Library / IMechE Library). 🛑 **Fix the citation regardless — it is NOT in NASA SP-304.** |
+| **Conrad et al. (1979)** — incidence loss, `f_inc = 0.6` | Stays **SECONDARY-ONLY via Kovář** (which is held). `f_inc = 0.6` is the mid-point of a published 0.5–0.7 spread; low leverage. |
+| **Japikse (1996)** — ISBN 0-933283-03-2, OCLC 35073887 | Out of print. Only backs the vaneless `Cf = 0.005`. Low leverage. |
+| **Busemann (1928)** | Wiesner (1967) is now **held**, and Wiesner *is* the fit to Busemann. The original is charts-only, in German. Not needed. |
 
 ### 🛑 DO NOT BUY — this citation is CORRUPT
 **"Aungier and Cassin (2003)"** — cited by **Harrison (2020)** as a blockage model. **NO SUCH WORK
