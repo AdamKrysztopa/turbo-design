@@ -321,15 +321,92 @@ class EvaluatedLosses:
 NO_LOSSES = EvaluatedLosses(internal={}, parasitic={})
 
 
+def head_loss_correction(state: ImpellerLossState) -> float:
+    """Aungier (1995) Eq. (32) -- ``f_c``, the head-loss (compressibility) correction.
+
+        f_c = [2*T'_T2 / (T'_T1 + T'_T2)] * [2*(P'_T1 - P1) / (rho1*W1**2)]
+
+    ADOPTED E-R11 (C3), PI sign-off (docs/centrifugal/41-prereg-adoption.md S5).
+    Result: docs/centrifugal/42-r11-result.md.
+
+    WHY IT EXISTS -- Aungier, p.363, verbatim:
+
+        "the impeller loss models have been developed as adiabatic head (enthalpy)
+         losses. This is strictly valid for incompressible flow, only. ... the losses
+         occur in the blade passage, but are imposed at the impeller tip. ... The
+         consequence of these two factors is a DETERIORATION IN PREDICTION ACCURACY AS
+         ROTATIONAL MACH NUMBER (OR PRESSURE RATIO) INCREASES."
+
+    and:
+
+        "With this head loss correction procedure, the analysis has been used for stage
+         pressure ratios up to 3.5 with no observable difference in prediction accuracy
+         for different pressure ratios. WITHOUT this procedure, the deterioration of
+         prediction accuracy with pressure ratio was quite noticeable."
+
+    Both factors exceed 1 in a compressor and BOTH GROW WITH MACH/PR, so f_c raises the
+    internal loss and LOWERS predicted PR, by more at higher PR.
+
+    *** IT ADDS NO FREE PARAMETER. *** f_c is computed from thermodynamic state alone --
+    there is nothing here to tune, so adopting it cannot be a fit. Measured AT THE DESIGN
+    POINT: f_c = 1.2075 (Eckardt) / 1.2883 (HECC) / 1.3059 (CC3).
+
+    ⚠️ THOSE ARE DESIGN-POINT VALUES ONLY. f_c VARIES WITH OPERATING POINT -- on HECC it
+    falls monotonically with flow: 1.2883 (100 %) -> 1.2753 (90 %) -> 1.2648 (80 %) ->
+    1.2562 (70 %). Never quote one number per machine as if it were a constant.
+
+    ⚠️ AND IT IS NOT A POST-HOC MULTIPLIER. That is how it is APPLIED, not how it BEHAVES:
+    more internal loss -> lower rho2 -> continuity must find a HIGHER Cm2 -> W_bar changes
+    -> the correlations return DIFFERENT RAW NUMBERS before f_c ever multiplies them. HECC
+    raw skin friction: 913.6 (control) -> 897.9 (f_c off) -> 912.1 (f_c on) J/kg -- it moved
+    TWICE, IN OPPOSITE DIRECTIONS. Anyone reasoning about f_c as "just a x1.29 on the loss
+    sum" is WRONG for every quantity downstream of rho2. See 42-r11-result.md S8.
+
+    >>> THE ASSUMPTION, STATED WHERE IT IS MADE. <<<
+    Aungier's Eq. (33) applies f_c to "the various loss coefficients PRESENTED IN THIS
+    PAPER". OUR SET IS A HYBRID (Oh + Aungier + Jansen + Coppage + Conrad) that NO
+    PUBLISHED PAPER EVER VALIDATED AS A SET. Applying f_c to it rests on the argument
+    that Aungier's critique is of the FORMULATION -- adiabatic head losses imposed at the
+    tip -- and not of his particular correlations; Oh's terms share that formulation
+    exactly. THAT ARGUMENT IS OURS, NOT AUNGIER'S. It is an assumption, and it is
+    reported as one (data/coefficients.md; docs/ASSUMPTIONS-AND-CORRELATIONS.md).
+
+    AND IT DOES NOT RESCUE THE MODEL: it recovers 2.13 pp of HECC's 5.30 pp error and
+    makes ECKARDT WORSE (-4.51 -> -5.14 %). Pre-registered as C3c and CONFIRMED. It is
+    a MISSING TERM, not a unifying mechanism -- do not present it as one.
+    """
+    W1 = math.hypot(state.Vm1, state.U1)
+    cp = state.fluid.cp_at(state.T1)
+
+    TT1r = state.T1 + W1**2 / (2.0 * cp)  # relative total T, station 1
+    TT2r = state.T2 + state.W2**2 / (2.0 * cp)  # relative total T, station 2
+
+    P1 = state.rho1 * state.fluid.R * state.T1  # static P, station 1
+    g = state.fluid.gamma_mean(state.T1, TT1r)
+    PT1r = P1 * (TT1r / state.T1) ** (g / (g - 1.0))  # relative total P, station 1
+
+    return (2.0 * TT2r / (TT1r + TT2r)) * (2.0 * (PT1r - P1) / (state.rho1 * W1**2))
+
+
 @dataclass(frozen=True)
 class LossSet:
     """A configured collection of loss models, e.g. ``LossSet([ImpellerSkinFrictionJansen()])``.
 
     ``Stage.solve`` (``turbodesign.centrifugal.solver``) evaluates this against the
     impeller's converged operating state and reports the result as ``OperatingPoint.losses``.
+
+    ``apply_head_loss_correction`` switches Aungier's ``f_c`` (Eq. 32) on. It scales the
+    INTERNAL sum ONLY -- Eq. (33) subtracts ``f_c*SUM(dq)`` from the BLADE work ``I_B``,
+    while the parasitic terms are SEPARATE work inputs in his Eq. (1). Scaling parasitic
+    work by f_c would ADD WORK that no source puts there, violating rule 6.
+
+    It defaults to ``False`` so that the PRE-ADOPTION FROZEN SET REMAINS EXACTLY
+    REPRODUCIBLE as the published CONTROL: ``OhLossSet(apply_head_loss_correction=False)``
+    is bit-identical to the set every pre-E-R11 number was produced with.
     """
 
     models: Sequence[LossModel]
+    apply_head_loss_correction: bool = False
 
     def evaluate(self, state: ImpellerLossState) -> EvaluatedLosses:
         """Run every configured model and split the result by ``kind``.
@@ -354,6 +431,12 @@ class LossSet:
                     "LossModel.kind has no default because guessing wrong inverts the "
                     "physics (docs/PHYSICS-RULES.md rule 6)."
                 )
+
+        if self.apply_head_loss_correction and internal:
+            # INTERNAL ONLY -- see the class docstring and rule 6.
+            fc = head_loss_correction(state)
+            internal = {k: fc * v for k, v in internal.items()}
+
         return EvaluatedLosses(internal=internal, parasitic=parasitic)
 
 
@@ -777,40 +860,54 @@ class ImpellerMixingAungier:
     (research notes 02 S7b vs S7a; Kovář et al. 2021 Eqs. (43)-(45), verified).
 
     ============================================================================
-    ⚠️  W_u1xi BELOW IS, ON THE BALANCE OF EVIDENCE, A TYPO IN KOVÁŘ Eq. (45),
-        AND THIS CODE REPRODUCES IT FAITHFULLY.  DO NOT "FIX" IT HERE.
+    ✅  THE STATION IS CORRECTED, AND THE PRIMARY IS NOW HELD. ADOPTED E-R11 (C1).
     ============================================================================
-    FOUR independent SECONDARY restatements of Aungier's mixing loss (Güllü 2015
-    MSc METU -- which cites the BOOK; Sanz Solaesa 2016 MSc KTH; Gong & Chen 2014;
-    Harrison 2020 PhD Purdue Table 2.10 p.57) ALL place the tangential velocity at
-    STATION 2 (the EXIT relative tangential, U2 - Vt2). Kovář Eq. (45) prints
-    W_u1xi -- station 1 -- and is the SOLE OUTLIER. Harrison prints Kovář's
-    equation TERM FOR TERM with that ONE subscript different.
+    Aungier (1995), ASME J. Turbomach. 117(3):360-366 -- HELD -- Eq. (26) prints:
+
+        W_OUT**2 = [C_m2*A2/(pi*d2*b2)]**2 + W_u**2
+
+    with a BARE ``W_u``: *** NO STATION SUBSCRIPT AT ALL. *** Not 1, not 2, not
+    "1xi". Every OTHER symbol in the equation is at station 2 (C_m2, d2, b2, and
+    A2 = "the discharge area inside the blades"), and W_SEP = W2. A station-1
+    tangential inside an all-station-2 mixed-out state is incoherent.
+
+    ==> Kovář et al. (2021) Eq. (45)'s ``W_u1xi`` is AN ADDITION KOVÁŘ MADE, NOT A
+        TRANSCRIPTION. This code was byte-faithful to it for months, and its
+        docstring called that transcription "verified" -- IT WAS VERIFIED AGAINST
+        SOMETHING THE SOURCE NEVER SAID.
 
         BEING BYTE-FAITHFUL TO A PUBLISHED SOURCE IS NOT THE SAME AS BEING RIGHT.
-        The transcription below was "verified" -- AGAINST THE TYPO.
+        ONLY A SECOND SOURCE CAN CATCH A WRONG ONE.
 
-    It is left AS SHIPPED, deliberately, because:
-      * the frozen coefficient set is a CONTROL, and changing it requires a NEW
-        pre-registration and a NEW ledger blob (21-prereg.md S0, S7);
-      * the primary (Aungier 2000 / 1995) is STILL NOT HELD -- all five sources
-        above are SECONDARY;
-      * and correcting it makes the model WORSE, not better: HECC's stage PR error
-        goes +5.30 % -> +7.21 % (E-R5). Adopting it to "be correct" would be a
-        change made without the primary, that moves the model away from the
-        measurement. That decision belongs to the PI, not to this docstring.
+    Four independent secondaries (Güllü 2015 METU; Sanz Solaesa 2016 KTH; Gong &
+    Chen 2014; Harrison 2020 Purdue Table 2.10) all place it at station 2 -- and
+    were right about the STATION while three of them were WRONG about the ALGEBRA
+    (they print a meridional difference; Aungier prints a relative one). A
+    head-count of secondaries got one axis right and the other backwards.
+    See docs/centrifugal/40-aungier-primary-result.md.
 
-    MEASURED (E-R5, docs/centrifugal/30-r5-result.md; probes live in
-    my_scripts/figures/fig05_mixing_lead.py, NEVER here): correcting the station
-    ANNIHILATES this term. At zero blockage on an attached impeller (D_eq <= 2),
-    W_sep = W2 = hypot(Cm2, W_u2), so the corrected loss is ANALYTICALLY ZERO --
-    dh_mix falls 2769/1735/1198 -> ~0 J/kg on Eckardt/HECC/CC3. It can fire ONLY
-    through exit blockage or the D_eq > 2 stall branch. A TENTH "term that cannot
-    fire" -- and this one is IN THE CANON, not in our code.
+    *** THIS CORRECTION ANNIHILATES THE TERM -- AND THAT IS THE RESULT. ***
+    MEASURED at each machine's REAL blockage (E-R11, docs/centrifugal/42-r11-result.md S7):
 
-    Pre-registered: docs/centrifugal/29-prereg-aungier-secondary.md (locked BEFORE
-    the counterfactual was run). Result: docs/centrifugal/30-r5-result.md.
-    H_doctrine SURVIVES the correction: signs unchanged (-1.68 / +7.21 / +20.86 %).
+        dh_mix:  Eckardt 2769 -> 2.15 J/kg    HECC 1735 -> 0.54    CC3 1198 -> 0.00
+
+    Exit blockage does NOT rescue it: W_sep = hypot(Cm2, W_u2) vs
+    W_out = hypot(Cm2*(1-B2), W_u2), and in a backswept impeller W_u2 >> Cm2, so
+    trimming the MERIDIONAL leg by a few percent moves the HYPOTENUSE by a
+    SECOND-ORDER amount -- which is then SQUARED.
+
+    ==> AUNGIER'S MIXING LOSS, AT THE STATION HIS OWN EQUATION IMPLIES, IS
+        STRUCTURALLY NEAR-ZERO FOR ANY ATTACHED IMPELLER. It fires ONLY through the
+        D_eq > 2 STALL branch. IT IS A STALL TERM WEARING A MIXING TERM'S NAME --
+        the ELEVENTH "term that cannot fire", and this one is IN THE CANON.
+
+    And it makes the model WORSE: HECC's stage PR error goes +5.30 % -> +7.21 %.
+    IT IS ADOPTED ANYWAY, because it is what the primary says. Adopting a change
+    that moves the model AWAY from the measurement is the whole point of a control.
+
+    Pre-registered: docs/centrifugal/41-prereg-adoption.md (locked, committed
+    BEFORE the counterfactual). PI sign-off recorded there.
+    H_doctrine SURVIVES: signs unchanged (-1.68 / +7.23 / +20.86 %).
     ============================================================================
 
     **Deviation from the literal Oh 1997 set, documented.** Johnston & Dean's
@@ -895,8 +992,9 @@ class ImpellerMixingAungier:
         # this is bit-identical to the old `2*pi*r2*b2` whenever a caller (or an
         # Impeller with blockage=0.0) does not populate it.
         A2 = 2.0 * math.pi * r2 * b2 * (1.0 - state.blockage2)
-        Wu1xi = state.U1
-        W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), Wu1xi)
+        # THE EXIT relative tangential -- Aungier (1995) Eq. (26). ADOPTED E-R11 (C1).
+        Wu2 = state.U2 - Cu2
+        W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), Wu2)
 
         dh = self.mixing_k * (W_sep - W_out) ** 2
         return max(dh, 0.0)
@@ -1442,47 +1540,58 @@ class ImpellerLeakageAungier:
     recirculated tip-leakage mass flow -- distinct from the clearance loss's (S6a)
     aerodynamic tip-vortex penalty.
 
-        Δh_lk = mdot_cl * Ucl / (2*mdot)          # BROKEN -- see below
+        Δh_lk = mdot_cl * Ucl * U2 / (2*mdot)     # REPAIRED, E-R11 (C2)
         Ucl = 0.816 * sqrt(2*dP_cl / rho2)
         mdot_cl = (rho1+rho2) * Z * eps * Lm * Ucl / 2
         dP_cl = mdot*(D2*Cu2 - D1xi*Cu1xi) / (Z*Dbar*bbar*Lm)
         Dbar = (D1xi+D2)/2,   bbar = (b1+b2)/2,   Cu1xi = 0 (no inlet swirl)
 
     Coefficient: 0.816 (= sqrt(2/3), the gap discharge coefficient; verified,
-    research notes 02 S6d). ``eps`` is ``Impeller.tip_clearance`` (this slice's new
-    field).
+    research notes 02 S6d). ``eps`` is ``Impeller.tip_clearance``.
 
-    R1 (docs/centrifugal/20-review-fixes.md) -- BROKEN, dimensionally m/s, not J/kg.
-    DO NOT TRUST. Unit algebra on ``Δh_lk = mdot_cl * Ucl / (2*mdot)``:
+    ========================= REPAIRED, E-R11 (C2). DEBT D6 CLOSED. =========================
+    This term shipped for months as ``mdot_cl*Ucl/(2*mdot)`` -- dimensionally **m/s**, not
+    J/kg, one factor short of a specific energy. It was left BROKEN, deliberately, under
+    one instruction: *"DO NOT GUESS THE MISSING FACTOR."* That instruction was RIGHT, and
+    it is now VINDICATED BY THE PRIMARIES.
 
-        [mdot_cl] = kg/s,  [Ucl] = m/s,  [mdot] = kg/s
-        [Δh_lk] = (kg/s * m/s) / (kg/s) = m/s
+    *** THE MISSING FACTOR IS U2. IT IS NOT Ucl. ***
 
-    A specific work (rothalpy/enthalpy) term must be J/kg = m^2/s^2. This is a
-    VELOCITY, not a specific energy -- one power of ``Ucl`` short. Confirmed by a
-    scaling argument (``tests/unit/test_camberline_length.py::
-    test_leakage_delta_h_scales_as_a_specific_energy_not_a_velocity``): scaling
-    ``mdot`` and ``Cu2`` uniformly by ``k`` scales ``Ucl`` by ``k`` and ``mdot_cl`` by
-    ``k``, so a genuine J/kg quantity built from them must scale as ``k**2``; this
-    formula scales as ``k**1`` instead -- the unmistakable signature of the missing
-    factor. **The returned magnitude is UNCHANGED in this commit** (still
-    ~1.914812 J/kg, i.e. really 1.91 m/s) -- pending R1's own instruction: DO NOT GUESS
-    THE MISSING FACTOR. A ``* Ucl`` (giving ``mdot_cl * Ucl**2 / (2*mdot)``, true J/kg)
-    is the structurally obvious candidate but is NOT adopted here without a primary
-    source, because inventing a factor to restore dimensions is the exact magic-number
-    failure this project exists to prevent. The model therefore carries a
-    KNOWN-BROKEN parasitic term, reported as such (data/coefficients.md debt D6,
-    RE-OPENED as BROKEN, not merely "effectively inert").
+    TWO INDEPENDENT PRIMARIES, BOTH NOW HELD, AGREE:
 
-    CITATION CORRECTION: this was previously sourced to "Aungier via Kovář et al. 2021
-    S3.1.6". **That citation is FABRICATED / NOT FOUND.** Kovář et al. 2021 S3.1.6 contains no
-    leakage equation at all -- its Eqs. (38)-(41) are the *clearance* loss
-    (``Δh_cl = mdot_cl*dP_cl/(mdot*rho)``), and the word "leak" does not appear in that
-    section. Source status: **UNVERIFIED / NOT FOUND**. Aungier (2000)'s own leakage
-    section must be obtained before this formula is repaired --
-    ``research/notes/02-loss-models-catalog.md`` S10a already flags its sibling S10b
-    variant as dimensionally broken and then presented THIS one, equally broken,
-    unchecked; both notes are corrected together in this commit.
+      * Aungier (1995) Eq. (10), OPEN impellers:
+            I_DF + I_L = C_MD*rho2*U2*r2**2/(2*mdot)  +  mdot_cl*Ucl/(2*mdot*U2)
+        and ``I`` is a WORK-INPUT COEFFICIENT, I == dh/U2**2 (his Eq. 1 + Nomenclature),
+        so   dh_L = I_L * U2**2 = mdot_cl * Ucl * U2 / (2*mdot).
+      * Oh, Yoon & Chung (1997) Table 6 prints, independently:
+            dh_lk = mdot_cl * Ucl * U2 / (2*mdot)
+
+    THE OLD DOCSTRING CALLED ``* Ucl`` "the structurally obvious candidate" FOR THE
+    MISSING FACTOR. IT WAS THE WRONG ONE. Both ``*Ucl`` and ``*U2`` restore J/kg. Only
+    ``*U2`` is the physics -- and they are not close: U2 = 492.4 m/s on HECC, while Ucl is
+    a gap throughflow velocity an order of magnitude smaller.
+
+        DIMENSIONAL ANALYSIS DOES NOT DETERMINE A MISSING FACTOR.
+        TWO DIFFERENT VELOCITIES RESTORE THE UNITS; ONLY ONE IS THE PHYSICS.
+
+    AND THE SOURCE WAS ON OUR SHELF THE WHOLE TIME. This docstring previously said the
+    citation was "FABRICATED / NOT FOUND" and that *"Aungier (2000)'s own leakage section
+    MUST BE OBTAINED before this formula is repaired."* IT DID NOT NEED TO BE. The correct
+    formula is in **Table 6 of Oh, Yoon & Chung (1997)** -- the paper this loss set is
+    NAMED AFTER, held in research/papers/ from the start, and already cited as the
+    authority for EIGHT OTHER TERMS IN THIS FILE. We searched for an Aungier term in an
+    Aungier paper and never opened the Oh paper that transcribes it.
+
+        A SHELF IS NOT A SEARCH. HOLDING A SOURCE IS NOT READING IT.
+
+    (The Kovář et al. 2021 S3.1.6 attribution remains WRONG and is not restored: that
+    section's Eqs. (38)-(41) are the *clearance* loss, a different term.)
+
+    PARASITIC (rule 6): it ADDS WORK, it does NOT destroy pressure. Measured on adoption:
+    dh_lk = 936 J/kg on HECC (was ~1.91, i.e. really 1.91 m/s), and stage PR moved by
+    0.020 pp -- rule 6 holds, and the solver does not leak parasitic work into pressure.
+    See docs/centrifugal/40-aungier-primary-result.md S3 and 43-oh-primary-result.md S4.
+    =========================================================================================
 
     ``Lm`` (impeller MERIDIONAL length, LE to TE along the flow path -- A DIFFERENT
     QUANTITY from the through-blade camberline length ``L_tilde`` the skin-friction and
@@ -1535,12 +1644,20 @@ class ImpellerLeakageAungier:
         Ucl = self.discharge_coeff * math.sqrt(max(2.0 * dP_cl / state.rho2, 0.0))
         mdot_cl = (state.rho1 + state.rho2) * Z * state.tip_clearance * Lm * Ucl / 2.0
 
-        # BROKEN -- dimensionally m/s, not J/kg. DO NOT TRUST. See class docstring
-        # (R1, docs/centrifugal/20-review-fixes.md): [mdot_cl * Ucl / mdot] =
-        # (kg/s * m/s) / (kg/s) = m/s, one power of Ucl short of J/kg = m^2/s^2.
-        # Value intentionally UNCHANGED pending a primary-sourced fix -- do not guess
-        # the missing factor.
-        dh = mdot_cl * Ucl / (2.0 * state.mdot)
+        # REPAIRED, E-R11 (C2). The missing factor is U2 -- NOT Ucl.
+        #
+        #   Aungier (1995) Eq. (10), OPEN impellers:  I_L = mdot_cl*Ucl/(2*mdot*U2),
+        #   and I == dh/U2**2, so  dh_L = mdot_cl * Ucl * U2 / (2*mdot)   [J/kg].
+        #   Oh, Yoon & Chung (1997) Table 6 prints the SAME formula, independently.
+        #   TWO PRIMARIES AGREE.
+        #
+        # This class previously shipped `mdot_cl*Ucl/(2*mdot)` -- dimensionally m/s --
+        # and its docstring named `* Ucl` "the structurally obvious candidate" for the
+        # missing factor. IT WAS THE WRONG ONE. Both restore J/kg; only U2 is the
+        # physics, and on HECC they differ by ~an order of magnitude (U2 = 492.4 m/s).
+        # DIMENSIONAL ANALYSIS DOES NOT DETERMINE A MISSING FACTOR. Refusing to guess
+        # was right, and the primaries settled it -- see docs/centrifugal/40- and 43-.
+        dh = mdot_cl * Ucl * state.U2 / (2.0 * state.mdot)
         return max(dh, 0.0)
 
 
@@ -1569,6 +1686,16 @@ class OhLossSet(LossSet):
     ``ImpellerSkinFrictionJansen(Cf=...)``, for callers who explicitly want to vary
     one). ``OhLossSet()`` exists to be the ONE, un-tunable "reference Oh set"
     configuration this project validates psi/eta against.
+
+    ⚠️ **THIS SET IS A HYBRID THAT NO PUBLISHED PAPER EVER VALIDATED AS A SET.** Oh's own
+    nine terms (E2, docs/centrifugal/43-oh-primary-result.md) contain **NO choke loss and
+    NO entrance-diffusion loss**, and his mixing loss is **Johnston & Dean's, not
+    Aungier's**. We swapped one term and added two. Neither the substitution nor the union
+    was validated by Oh, by Aungier, or by anyone else. **Say so, every time.**
+
+    ``apply_head_loss_correction`` defaults to **True** here: Aungier's ``f_c`` (Eq. 32)
+    was ADOPTED in E-R11 with PI sign-off. Pass ``False`` to reproduce the PRE-ADOPTION
+    frozen set exactly -- that configuration remains the published CONTROL.
     """
 
     models: Sequence[LossModel] = field(
@@ -1585,6 +1712,7 @@ class OhLossSet(LossSet):
             ImpellerLeakageAungier(),
         )
     )
+    apply_head_loss_correction: bool = True
 
 
 __all__ = [

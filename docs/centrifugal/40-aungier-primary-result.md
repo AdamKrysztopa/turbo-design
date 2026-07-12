@@ -77,10 +77,28 @@ on by (i) **exit blockage**, since `A₂` is the area *inside the blades* and is
 full annulus `π·d₂·b₂` whenever the blades have thickness, and (ii) the **`D_eq > 2` stall branch**.
 It is a **blockage-and-separation** term, not a design-point term.
 
-**⇒ It is NOT a tenth "term that cannot fire."** `losses.py`'s docstring (lines 805–809) says the
-corrected form is *"ANALYTICALLY ZERO"* and calls it *"a TENTH term that cannot fire."* **That is
-true only at zero blockage — a condition no real impeller satisfies.** The docstring overstates it,
-and that must be corrected in E4.
+> ## 🛑 CORRECTION (added after E-R11 measured it — see `42-r11-result.md` §7)
+>
+> **The paragraph that stood here was WRONG, and it is left visible rather than deleted.**
+>
+> It argued: *"⇒ It is NOT a tenth 'term that cannot fire.' `losses.py`'s docstring says the
+> corrected form is ANALYTICALLY ZERO … That is true only at zero blockage — a condition no real
+> impeller satisfies. The docstring overstates it."*
+>
+> **MEASURED, at each machine's REAL blockage, with the correction adopted:**
+> **Eckardt 2.15 J/kg · HECC 0.54 J/kg · CC3 0.00 J/kg** — down from **2769 / 1735 / 1198**.
+>
+> **THE DOCSTRING WAS RIGHT. I WAS WRONG.** Exit blockage does **not** rescue the term:
+> `W_sep = hypot(Cm₂, W_u2)` vs `W_out = hypot(Cm₂(1−B₂), W_u2)`, and in a backswept impeller
+> **W_u2 ≫ Cm₂**, so a few per cent off the *meridional* leg moves the *hypotenuse* by a
+> **second-order** amount — which is then **squared**.
+>
+> **Aungier's mixing loss, at the station his own equation implies, is STRUCTURALLY NEAR-ZERO for
+> any attached impeller. It can fire ONLY through the `D_eq > 2` stall branch. It is a stall term
+> wearing a mixing term's name — the ELEVENTH "term that cannot fire".**
+>
+> *I asserted the algebra instead of running it. That is the same error this project has now made
+> eleven times, and I made it in the document written to correct the last one.*
 
 ### 1d. `D_eq` and `ΔW` — our transcription is CORRECT
 

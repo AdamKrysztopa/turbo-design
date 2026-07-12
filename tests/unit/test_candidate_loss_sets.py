@@ -43,8 +43,18 @@ from turbodesign.centrifugal.losses import ImpellerLossState  # noqa: E402
 # Bit-identical to tests/unit/test_ledger_truth.py::PSI_AFTER_S5 / STAGE_PR_AFTER_S5 -- a
 # SEPARATE pin, not a duplicate for its own sake: this file's whole purpose is to guard that
 # nothing this experiment adds has, even accidentally, disturbed OhLossSet.
-PSI_FROZEN = 0.8202614768286391  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 0.8192631815566565)
-STAGE_PR_FROZEN = 4.932766316914807  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 4.955847012745787; +5.79% -> +5.30% vs NASA)
+#
+# E-R11 (docs/centrifugal/41-prereg-adoption.md; results 42-r11-result.md) re-pins BOTH.
+# "Frozen" here means "not contaminated by THIS experiment's candidate sets" -- it does NOT
+# mean "immune to an adopted, pre-registered correction to the shared loss library". The
+# three adopted corrections (C1 mixing station -> exit; C2 the missing *U2 in leakage;
+# C3 f_c, Aungier's head-loss correction, default-ON) all live INSIDE OhLossSet, so the
+# control legitimately moves with them. Kept bit-identical to
+# tests/unit/test_ledger_truth.py::PSI_AFTER_S5 / STAGE_PR_AFTER_S5, as before.
+PSI_FROZEN = 0.82479529307983035  # E-R11 (C1+C2+C3); was 0.8202614768286391
+STAGE_PR_FROZEN = (
+    4.9424308497058096  # E-R11 (C1+C2+C3); was 4.932766316914807 (+5.30% -> +5.50% vs NASA)
+)
 
 
 def test_oh_loss_set_is_unchanged():

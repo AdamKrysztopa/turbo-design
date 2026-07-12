@@ -290,27 +290,74 @@ def build_document() -> str:
     w("> of them can see this. It was found by plotting the line (F7).")
     w("> **A SPEEDLINE NOTHING PLOTS IS A SPEEDLINE NOTHING CHECKS.**")
     w("")
-    w("> ## 🛑 RETRACTED — THIS SECTION USED TO CALL THIS *\"a SECOND, INDEPENDENT disagreement\"*")
+    w('> ## 🛑 RETRACTED — THIS SECTION USED TO CALL THIS *"a SECOND, INDEPENDENT disagreement"*')
     w("> and to say that whether it shares a cause with the design-point PR error was")
-    w("> *\"UNKNOWN and is not claimed.\"* **E-R6 answered it, and the answer is that IT IS NOT")
+    w('> *"UNKNOWN and is not claimed."* **E-R6 answered it, and the answer is that IT IS NOT')
     w("> INDEPENDENT** (`docs/centrifugal/32-r6-result.md`).")
     w(">")
     w("> Throat-sonic capacity is **LINEAR in P₀**, so one can simply ask the diffuser throat what")
-    w("> pressure it needs. At NASA's measured choke flow it needs **475.0 kPa**; NASA's own measured")
+    w(
+        "> pressure it needs. At NASA's measured choke flow it needs **475.0 kPa**; NASA's own measured"
+    )
     w("> choke-onset PR independently implies **474.3 kPa** (agreeing to 0.14 %, by a different")
-    w("> route); **the model delivers 531.5 kPa — +11.9 % too high.** Since `mdot_choke ∝ P₀`, that")
-    w("> **+11.9 % pressure error maps ~1:1 onto the +10.7 % choke-flow error.** They are not two")
-    w("> similar numbers — **they are the same number.**")
+    w(
+        "> route); **the model delivered 531.5 kPa — +11.9 % too high.** Since `mdot_choke ∝ P₀`, that"
+    )
+    w(
+        "> **+11.9 % pressure error mapped ~1:1 onto the +10.7 % choke-flow error.** They were not two"
+    )
+    w("> similar numbers — **they were the same number.**")
     w(">")
     w("> **THE PAPER MUST NOT DOUBLE-COUNT THIS AS A SECOND FALSIFICATION.**")
-    w("> **ONE defect. TWO signatures.** The pressure error is not a constant offset — it **GROWS**")
-    w("> along the speedline (**+5.30 %** at the design point → **+11.9 %** at NASA's choke flow),")
-    w("> and that flow-dependence is the sharpest surviving lead to the unidentified mechanism.")
+    w(
+        "> **ONE defect. TWO signatures.** The pressure error is not a constant offset — it **GROWS**"
+    )
+    w(
+        f"> along the speedline (**{hecc_err:+.2f} %** at the design point → **+11.9 %** at NASA's choke"
+    )
+    w(
+        "> flow), and that flow-dependence is the sharpest surviving lead to the unidentified mechanism."
+    )
+    w(">")
+    w(
+        "> ### ⚠️ THE THREE PRESSURE NUMBERS ABOVE (475.0 / 474.3 / 531.5 kPa, +11.9 %) ARE **PRE-ADOPTION**."
+    )
+    w("> They were measured by E-R6 (`32-r6-result.md`) against the **CONTROL** set, at commit")
+    w(
+        "> `af7088c` (ledger blob `47a5a94f…`), **BEFORE E-R11 adopted C1/C2/C3.** They are printed here"
+    )
+    w("> as **HARD-CODED PROSE**, which means **THIS GUARD CANNOT SEE THEM GO STALE** — the exact")
+    w("> defect class this file exists to prevent, found *inside* the file that prevents it.")
+    w(">")
+    w(
+        f"> **The choke-flow error above is LIVE and has moved to {100.0 * (choke_model / choke_nasa - 1.0):+.1f} %.**"
+    )
+    w(
+        "> **The +11.9 % pressure error has NOT been re-measured post-adoption, so the *'they are the"
+    )
+    w(
+        "> same number'* identity is NOT currently verified against the adopted set.** `f_c` lowers the"
+    )
+    w(
+        "> internal-loss-bearing exit pressure, so it should move — **and it is a NEW EXPERIMENT (E-R6b),"
+    )
+    w(
+        "> pre-registered, not a regeneration.** Until then: **cite these three as CONTROL-ERA, or not"
+    )
+    w(
+        "> at all. DO NOT present them beside the live number as though they were measured together.**"
+    )
     w(">")
     w("> The choke defect is nonetheless STRUCTURALLY REAL and separately reportable: **two throat")
-    w("> areas (inducer 0.020525 m², vaned diffuser 0.005983 m², both NASA App. C) sit populated and")
-    w("> unused beside a continuity solve that reads NEITHER**, and the model chokes instead on the")
-    w("> diffuser's geometric **exit annulus** (0.024602 m²). **Wiring the throat in moves the choke")
+    w(
+        "> areas (inducer 0.020525 m², vaned diffuser 0.005983 m², both NASA App. C) sit populated and"
+    )
+    w(
+        "> unused beside a continuity solve that reads NEITHER**, and the model chokes instead on the"
+    )
+    w(
+        "> diffuser's geometric **exit annulus** (0.024602 m²). **Wiring the throat in moves the choke"
+    )
     w("> only 5.80 → 5.78 kg/s** — the defect is real; the defect is not the mechanism.")
     w("")
 
@@ -341,21 +388,31 @@ def build_document() -> str:
     w("> and the 18 000 rpm point — the one the same-Mach argument (F3) leans on — is one of the")
     w("> stalled ones.")
     w("")
-    w("> ## 🛑 RETRACTED — *\"worth 0.01 pp, so nothing downstream changes\"* IS **FALSE**.")
-    w("> E-R7 measured it (`docs/centrifugal/34-r7-result.md`). On a **stalled** point, `Z` moves the")
+    w('> ## 🛑 RETRACTED — *"worth 0.01 pp, so nothing downstream changes"* IS **FALSE**.')
+    w(
+        "> E-R7 measured it (`docs/centrifugal/34-r7-result.md`). On a **stalled** point, `Z` moves the"
+    )
     w("> PR error by **up to 2.01 pp across DEFENSIBLE blade counts alone** (Z = 15–30) — **4× the")
     w("> 0.5 pp bar** — and 3.81 pp across the full sweep. **The blade-count mechanism is DORMANT,")
     w("> NOT DEAD**, and it is dormant only because all three decisive points happen to sit on the")
     w("> unstalled branch at their real blade counts. **That is a property of the POINTS CHOSEN,")
     w("> not of the loss.**")
     w(">")
-    w("> **And E-R2b's refutation only ever swept `Z` UPWARD (25 → 10⁶).** Raising `Z` lowers `dW`,")
-    w("> lowers `D_eq`, and drives the point **deeper into the unstalled branch — where `Z` drops out")
+    w(
+        "> **And E-R2b's refutation only ever swept `Z` UPWARD (25 → 10⁶).** Raising `Z` lowers `dW`,"
+    )
+    w(
+        "> lowers `D_eq`, and drives the point **deeper into the unstalled branch — where `Z` drops out"
+    )
     w("> BY CONSTRUCTION.** ***E-R2b's sweep ran in the only direction that could not fire.*** Its")
-    w("> literal claim (bit-identical, Z = 25 → 10⁶) is TRUE and reproduces exactly; its **inference**")
+    w(
+        "> literal claim (bit-identical, Z = 25 → 10⁶) is TRUE and reproduces exactly; its **inference**"
+    )
     w("> that `Z` is *structurally* inert is **FALSE**.")
     w(">")
-    w("> **The MACH GATE still STANDS** — Eckardt's `Z` is a **count** (20 blades, no splitters), not")
+    w(
+        "> **The MACH GATE still STANDS** — Eckardt's `Z` is a **count** (20 blades, no splitters), not"
+    )
     w("> a convention, so F3's −6.99 % is what the real machine gives. ⚠️ But on a **SPLITTERED**")
     w("> machine (HECC, CC3), where `Z_eff` **is** a convention, a stalled point would carry a")
     w("> **~2 pp uncertainty that `01-uncertainty.md` has no line for.**")
@@ -382,7 +439,7 @@ def build_document() -> str:
     )
     w("is **RETRACTED** (`03-phase-b-findings.md` §2).")
     w("")
-    w("> ⚠️ **But *\"it is worth 0.01 pp\"* — the sentence that used to end this section — is ALSO")
+    w('> ⚠️ **But *"it is worth 0.01 pp"* — the sentence that used to end this section — is ALSO')
     w("> RETRACTED (E-R7, `34-r7-result.md` §3).** The branch **is** C0-continuous in `D_eq`; but")
     w("> **`D_eq` moves fast in `Z`**, and the *derivative* is large: a 25 % cut in `Z` (20 → 15)")
     w("> moves Eckardt's decisive point by **0.92 pp**, not 0.01 pp.")

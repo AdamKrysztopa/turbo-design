@@ -20,7 +20,13 @@ from scipy.optimize import brentq
 
 from .components import Impeller
 from .geometry import MeridionalPath
-from .losses import NO_LOSSES, EvaluatedLosses, ImpellerLossState, LossSet
+from .losses import (
+    NO_LOSSES,
+    EvaluatedLosses,
+    ImpellerLossState,
+    LossSet,
+    head_loss_correction,
+)
 from .state import Air, ThermoState, entropy, rothalpy
 
 
@@ -461,11 +467,27 @@ class Stage:
                 T2=T2,
                 rho2=rho2_is,
             )
-            return {
+            internal = {
                 type(m).__name__: m.delta_h(state)
                 for m in self.losses.models
                 if m.kind == "internal"
             }
+            # Aungier (1995) Eq. (33): mu_2T = I_B - f_c*SUM(dq). f_c scales the INTERNAL
+            # sum ONLY -- the parasitic terms are separate work inputs in his Eq. (1), and
+            # scaling them would ADD WORK no source puts there (rule 6). ADOPTED E-R11
+            # (C3); see losses.head_loss_correction for the primary text and the
+            # hybrid-set assumption this rests on.
+            #
+            # *** APPLIED HERE, NOT IN LossSet.evaluate. *** This function -- NOT
+            # evaluate() -- is what feeds ds_internal and therefore the pressure solve;
+            # evaluate() is called once at the end, for REPORTING. f_c placed only in
+            # evaluate() is a TERM THAT CANNOT FIRE: it would change the reported loss
+            # breakdown and NOTHING ELSE, silently leaving PR untouched. That is exactly
+            # how this codebase's dead-loss defects have always looked.
+            if getattr(self.losses, "apply_head_loss_correction", False) and internal:
+                fc = head_loss_correction(state)
+                internal = {k: fc * v for k, v in internal.items()}
+            return internal
 
         def te_residual(Cm2: float) -> float:
             """Mass-flux residual at trial Cm2, COUPLED to internal loss.

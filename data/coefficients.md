@@ -9,6 +9,90 @@ read from the code, not from a summary, and every load-bearing claim was re-run.
 
 ---
 
+## 🛑 2026-07-12 — **E-R11: THE ADOPTION. THE FREEZE IS BROKEN DELIBERATELY, WITH PI SIGN-OFF.**
+
+**Pre-registered BEFORE any counterfactual existed:** `docs/centrifugal/41-prereg-adoption.md`
+(commit `a8c2afb`). **Result:** `docs/centrifugal/42-r11-result.md`. **Primaries:**
+`40-aungier-primary-result.md` (Aungier 1995, HELD), `43-oh-primary-result.md` (Oh 1997, HELD).
+
+**Three primary-sourced corrections adopted. NOTHING WAS TUNED. No coefficient was fitted; two of
+the three make the model WORSE against the measurement, and they are adopted anyway.**
+
+| | change | primary authority | free parameters added |
+|---|---|---|---|
+| **C1** | `ImpellerMixingAungier`: tangential moved from **inlet `U1`** → **exit `U2 − Vt2`** | **Aungier (1995) Eq. (26)** prints a **bare `W_u`, NO station subscript**, in an all-station-2 equation. Kovář's `W_u1ξ` is **an addition, not a transcription** | **0** |
+| **C2** | `ImpellerLeakageAungier`: **× U₂** (was dimensionally m/s) | **TWO primaries agree:** Aungier (1995) **Eq. (10)** and **Oh (1997) Table 6**. **Debt D6 CLOSED.** | **0** |
+| **C3** | **`f_c`**, the head-loss/compressibility correction — **NEW, was entirely ABSENT** | **Aungier (1995) Eqs. (31)–(33).** `LossSet.apply_head_loss_correction`, default **True** on `OhLossSet` | **0** — computed from state |
+
+### The numbers that moved
+
+| machine | frozen (pre-E-R11) | **ADOPTED (C1+C2+C3)** | C1+C2 only (f_c off) |
+|---|---|---|---|
+| **Eckardt Rotor O** | −4.51 % | **−2.02 %** | −1.68 % |
+| **NASA HECC** | +5.30 % | **+5.50 %** | +7.23 % |
+| **NASA CC3** | +19.24 % | **+19.09 %** | +20.86 % |
+
+**SIGNS INTACT. H_doctrine SURVIVES.** `f_c` = **1.2075 / 1.2883 / 1.3059** (>1 everywhere, lowest
+on the low-Mach machine, exactly as Aungier's text requires).
+
+### The blob is re-pinned. Deliberately, not quietly.
+
+**The new blob is recorded in `docs/BLOCKED.md` §5, NOT here** — a file cannot state its own
+`git hash-object` (writing the hash in would change the hash). *That is not a nitpick: it is the
+same class of self-reference that let a "verified" transcription be verified against itself.*
+
+The pre-adoption **CONTROL** is recoverable at commit **`af7088c`** (blob `47a5a94f…`), and every
+pre-E-R11 number in the paper is reported against it. ⚠️ **`OhLossSet(apply_head_loss_correction=False)`
+reproduces C1+C2 ONLY — it does NOT restore the old mixing station or the broken leakage term.**
+There is deliberately **no runtime switch** that resurrects a formula the primaries have refuted.
+
+### ⚠️ THE ASSUMPTION IN C3, STATED WHERE IT IS MADE
+
+Aungier's Eq. (33) applies `f_c` to *"the various loss coefficients **presented in this paper**."*
+**Our set is a HYBRID** — Oh + Aungier + Jansen + Coppage + Conrad — **that no published paper ever
+validated as a set** (Oh's own nine terms contain **no choke and no entrance-diffusion loss**, and
+his mixing loss is **Johnston & Dean's**, not Aungier's). Applying `f_c` to it rests on the argument
+that Aungier's critique is of the **FORMULATION** — adiabatic head losses imposed at the tip — and
+not of his particular correlations; Oh's terms share that formulation exactly. **THAT ARGUMENT IS
+OURS, NOT AUNGIER'S. It is an assumption and it is reported as one.**
+
+### ⭐ AND WHAT THE ADOPTION EXPOSED — **read this before trusting the internal budget**
+
+**C1 ANNIHILATES the mixing loss:** `dh_mix` falls **2769 → 2.15** (Eckardt), **1735 → 0.54** (HECC),
+**1198 → 0.00** (CC3) J/kg. At the station Aungier's own equation implies, the term is
+**structurally near-zero for any attached impeller** and can fire **only** through the `D_eq > 2`
+stall branch. **The ELEVENTH "term that cannot fire" — and this one is in the CANON, not in our code.**
+
+**With it gone, HECC's internal budget is:**
+
+| term | J/kg | share |
+|---|---|---|
+| **`ImpellerBladeLoadingCoppage`** | **3402** | **~67 %** |
+| `ImpellerSkinFrictionJansen` | 898 | 18 % |
+| `ImpellerClearanceJansen` | 875 | 17 % |
+| `ImpellerEntranceDiffusionAungier` | 248 | 5 % |
+| `ImpellerIncidenceConrad` | 61 | 1 % |
+| `ImpellerMixingAungier` | **0.5** | **0.01 %** |
+
+> # 🛑 THE MODEL'S LARGEST INTERNAL LOSS — TWO-THIRDS OF THE BUDGET — IS COPPAGE'S `0.05`.
+> ### AND COPPAGE (WADC TR 55-257, p.11) SAYS HIS COEFFICIENTS **"CAN ONLY BE REGARDED AS HYPOTHESES."**
+> **The single most load-bearing number in the internal budget is one its own author declined to
+> call a result.**
+
+### DEBT D6 — **CLOSED**
+
+`ImpellerLeakageAungier` was knowingly shipped **dimensionally broken (m/s, not J/kg)** under one
+instruction: *"DO NOT GUESS THE MISSING FACTOR."* **That instruction was right.** The old docstring
+named `× Ucl` *"the structurally obvious candidate"* — **it was the WRONG one.** Both restore J/kg;
+only `× U₂` is the physics, and they differ by ~an order of magnitude (U₂ = 492.4 m/s on HECC).
+
+> **DIMENSIONAL ANALYSIS DOES NOT DETERMINE A MISSING FACTOR.** Two different velocities restore the
+> units; only one is the physics. **And the source was on our shelf the whole time** — Oh (1997)
+> **Table 6**, the paper the loss set is *named after*, already cited in the same file for **eight
+> other terms**. *A shelf is not a search.*
+
+---
+
 ## ⚠️ 2026-07-12 — CITATION CORRECTION, AND THE FROZEN BLOB IS DELIBERATELY RE-PINNED
 
 **Every citation in this file that once read "Zhang et al. 2021" was a FABRICATED ATTRIBUTION.**

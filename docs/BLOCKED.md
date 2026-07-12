@@ -124,7 +124,7 @@ exactly how they get violated — someone cites an equation number to a paper no
 
 ## 5. What we are FORBIDDEN to do (self-imposed, and the whole point)
 
-1. **NEVER fit a coefficient to close a gap.** The frozen set is a **CONTROL**. *(`data/coefficients.md`, blob `47a5a94f…`)*
+1. **NEVER fit a coefficient to close a gap.** The frozen set is a **CONTROL**. *(`data/coefficients.md`, blob `e31ef67e…` — **re-pinned 2026-07-12 by E-R11's PI-approved adoption of three PRIMARY-SOURCED corrections, each adding ZERO free parameters, two of which make the model WORSE. Nothing was fitted. The **pre-adoption CONTROL** is reproducible at commit `af7088c` (blob `47a5a94f…`). `OhLossSet(apply_head_loss_correction=False)` reproduces **C1+C2 only** — it does NOT restore the pre-adoption mixing station or the broken leakage term.**)*
 2. **NEVER cite an equation number to a paper that has not been opened.** *(R8 — it happened.)*
 3. **NEVER cite a bare "Aungier"/"Oh"/"Coppage"/"Jansen"/"Wiesner".** Cite **"X via Y"**. All five are §1/§2.
 4. **NEVER let a SCALED uncertainty band buy a PASS.** *(rule 2 → CC3 can never pass.)*

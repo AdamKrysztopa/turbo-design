@@ -240,11 +240,24 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 #
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S5 = 0.8202614768286391  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 0.8192631815566565)
-STAGE_PR_AFTER_S5 = 4.932766316914807  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 4.955847012745787; +5.79% -> +5.30% vs NASA)
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = (
-    0.8647596926867122  # E-R3 (26-prereg-r3.md); was 0.8681262704965542
+#
+# E-R11 (docs/centrifugal/41-prereg-adoption.md, results in 42-r11-result.md) moves all
+# three AGAIN, via three primary-sourced corrections adopted together:
+#   C1  ImpellerMixingAungier's tangential moves from the INLET (U1) to the EXIT relative
+#       tangential (U2 - Vt2), per Aungier (1995) Eq. (26) -- which ANNIHILATES the term
+#       (HECC dh_mix 1735 -> 0.54 J/kg). Less internal loss => MORE pressure.
+#   C2  ImpellerLeakageAungier gains the missing *U2 factor (Aungier Eq. 10 / Oh 1997
+#       Table 6). PARASITIC, so it adds work, not pressure: stage PR moves 0.020 pp.
+#   C3  f_c, Aungier's head-loss correction (Eqs. 31-33), NEW and default-ON, SCALES THE
+#       INTERNAL LOSS SUM by 1.2883 at this point. More internal loss => LESS pressure.
+# Net: PR 4.932766 (+5.30% vs NASA) -> 4.942431 (+5.50%). C1 alone would have given
+# +7.23%; C3 claws most of that back. psi rises because the parasitic leakage term (C2)
+# now carries real work.
+PSI_AFTER_S5 = 0.82479529307983035  # E-R11 (C1+C2+C3); was 0.8202614768286391
+STAGE_PR_AFTER_S5 = (
+    4.9424308497058096  # E-R11 (C1+C2+C3); was 4.932766316914807 (+5.30% -> +5.50% vs NASA)
 )
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.86204978793140929  # E-R11; was 0.8647596926867122
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

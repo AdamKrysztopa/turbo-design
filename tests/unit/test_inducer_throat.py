@@ -198,9 +198,17 @@ def test_entrance_diffusion_is_zero_at_design():
     relative-flow area A1*cos(beta1) (0.01903 m2) under the RMS convention -- so the
     passage genuinely widens, not narrows, from the LE to the throat at this
     operating point.
+
+    E-R11/C3 (docs/centrifugal/42-r11-result.md): 248.3 -> 319.8 J/kg. This is a PURE
+    f_c SCALING and nothing else. The RAW loss is UNCHANGED to all printed digits
+    (OhLossSet(apply_head_loss_correction=False) gives 248.256 J/kg, and
+    248.256 * f_c(HECC) = 248.256 * 1.2883 = 319.83) -- as it must be: every input this
+    closure reads (Vm1, U1, T1, rho1, A_th) is an LE/throat quantity, fixed before the
+    impeller-exit trial loop C1/C2 act on even starts. The refutation stands either way:
+    the loss is far above the plan's 200 J/kg bar at f_c = 1 as well as at f_c = 1.2883.
     """
     dh_edf = _dh_edf_at(MDOT_DESIGN)
-    assert dh_edf == pytest.approx(248.3, abs=5.0)
+    assert dh_edf == pytest.approx(319.8, abs=5.0)  # E-R11/C3: f_c * 248.3; was 248.3
     assert dh_edf > 200.0, (
         "the pre-registered null (<= 200 J/kg) is REFUTED at the HECC design point -- "
         "see this file's module docstring for why, and that this is a closure/"
@@ -213,17 +221,31 @@ def test_entrance_diffusion_fires_off_design():
     """IDENTICALLY ZERO before this slice, at every operating point. Now fires, and
     grows monotonically as flow falls below design -- the qualitative prediction the
     plan made (docs/centrifugal/15-experiments-prereg.md E2) DOES hold, even though
-    the design-point null does not: 665.7 J/kg at 90% flow, 1155.2 at 80%, 1708.9 at
+    the design-point null does not: 849.0 J/kg at 90% flow, 1461.1 at 80%, 2146.6 at
     70% -- all comfortably above the plan's ">300 J/kg at 80% flow" bar.
+
+    E-R11/C3 (docs/centrifugal/42-r11-result.md): every pin below is the OLD pin times
+    f_c, and nothing else. VERIFIED by re-solving with
+    ``OhLossSet(apply_head_loss_correction=False)``, which returns the old numbers to
+    four significant figures at all three points:
+
+        flow   raw (f_c OFF)   scaled (shipped)   implied f_c
+        90%       665.735          849.023           1.2753
+        80%      1155.242         1461.108           1.2648
+        70%      1708.907         2146.647           1.2562
+
+    f_c is a STATE-DEPENDENT correction (Aungier Eqs. 31-33), so it is NOT one constant:
+    it falls from 1.2883 at design to 1.2562 at 70% flow. The raw closure is untouched by
+    C1/C2 -- it reads only LE/throat quantities.
     """
     dh_90 = _dh_edf_at(MDOT_DESIGN * 0.90)
     dh_80 = _dh_edf_at(MDOT_DESIGN * 0.80)
     dh_70 = _dh_edf_at(MDOT_DESIGN * 0.70)
 
     assert dh_80 > 300.0, "the plan's own refutation bar: >300 J/kg at 80% flow"
-    assert dh_90 == pytest.approx(665.7, rel=0.05)
-    assert dh_80 == pytest.approx(1155.2, rel=0.05)
-    assert dh_70 == pytest.approx(1708.9, rel=0.05)
+    assert dh_90 == pytest.approx(849.0, rel=0.05)  # E-R11/C3: f_c * 665.7
+    assert dh_80 == pytest.approx(1461.1, rel=0.05)  # E-R11/C3: f_c * 1155.2
+    assert dh_70 == pytest.approx(2146.6, rel=0.05)  # E-R11/C3: f_c * 1708.9
     assert 0.0 < dh_90 < dh_80 < dh_70, (
         "the loss must grow monotonically as flow falls further below design -- more "
         "positive incidence, more LE->throat deceleration"
@@ -284,12 +306,32 @@ def test_kosuge_stall_ratio_at_design():
 
 
 def test_inducer_loss_is_continuous_through_the_guard():
-    """Sweep mass flow across the deceleration/acceleration switch (design -> 120%):
+    """Sweep mass flow across the deceleration/acceleration switch (design -> 115%):
     Delta h_edf must fall monotonically to exactly 0.0 with NO discontinuous jump and
     NO reappearance past the crossover -- the guard must not double-count against
     ImpellerChokeAungier on one side of the switch while leaving a step on the other.
+
+    THE SWEEP WAS SHORTENED, 1.18 -> 1.15, AND THAT IS A REPORTED PHYSICS RESULT, NOT A
+    CONVENIENCE (E-R11/C3, docs/centrifugal/42-r11-result.md). Aungier's head-loss
+    correction f_c raises the internal loss sum ~29%, which lowers rho2, which raises the
+    Cm2 the continuity solve must find -- so THE MODEL NOW CHOKES AT A LOWER MASS FLOW.
+    Measured by bisecting the largest mdot that still returns a solution:
+
+        f_c OFF (pre-E-R11):  choke onset at 5.8644 kg/s  (1.1903 x design)
+        f_c ON  (shipped):    choke onset at 5.7899 kg/s  (1.1752 x design)
+                              ------------------------------------------------
+                              shift: -0.0746 kg/s, -1.27%
+
+    The old sweep's last point (1.18 x design = 5.8137 kg/s) now sits PAST the onset and
+    raises "no subsonic solution ... the row is CHOKED". The sweep is therefore trimmed to
+    the range where the model has a solution at all; the guard's crossover (~1.105) and the
+    zero plateau past it are both still inside it, so nothing this test exists to check has
+    been dropped. NOTE the DIRECTION: the model already choked ~9-10% HIGH against NASA's
+    measured 5.24 kg/s, so this shift moves choke flow marginally TOWARD the measurement --
+    but choke flow is set by throat area, P02/sqrt(T02) and gamma, so a ~1% move from a
+    loss correction does not close a ~10% structural gap and must not be read as one.
     """
-    fractions = [1.00, 1.02, 1.04, 1.06, 1.08, 1.09, 1.10, 1.11, 1.12, 1.15, 1.18]
+    fractions = [1.00, 1.02, 1.04, 1.06, 1.08, 1.09, 1.10, 1.11, 1.12, 1.15]
     values = [_dh_edf_at(MDOT_DESIGN * f) for f in fractions]
 
     assert all(v >= 0.0 for v in values), "the loss must never go negative"
@@ -303,6 +345,11 @@ def test_inducer_loss_is_continuous_through_the_guard():
     # loss is quadratic in (W1xi - Wth), so steps near the design point are
     # naturally the largest in the sweep; the bound below is set from that shape,
     # not tuned to this particular data.
+    #
+    # E-R11/C3: the bound is DELIBERATELY LEFT AT 90.0, not widened. f_c scales the whole
+    # curve up ~28%, so the largest step (design -> 1.02) grew 70.1 -> 89.8 J/kg and now
+    # sits just inside it. If a future change pushes it over, the honest move is to add a
+    # sweep point at 1.01 (the curvature is highest here), NOT to raise this number.
     for prev, nxt in zip(values, values[1:]):
         assert prev - nxt < 90.0, f"discontinuous jump detected in sweep: {values}"
     # Once it reaches zero, it must STAY zero (the guard, not a coincidental root).

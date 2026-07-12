@@ -250,10 +250,18 @@ def test_skin_friction_at_hecc_design_point():
     # LOWERS this loss: 1179.3 -> 913.6 J/kg. The band below was built around the buggy
     # value (~1160); it is re-centred on the sourced one. The 2580 in the message is the
     # pre-S1 shipped value, kept as the historical anchor.
-    assert dh_sf == pytest.approx(915.0, abs=150.0), (
-        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~915 +- 150 (pre-E-R3: 1179; pre-S1: "
-        "2580). If this misses, the loss is not scaling as "
-        "Delta_h_sf = 2*Cf*(L~/d_h)*W_bar**2 requires, and the bug is not where this "
+    #
+    # E-R11/C3 (docs/centrifugal/41-prereg-adoption.md, 42-r11-result.md): what
+    # ``op.losses.internal`` now REPORTS is the f_c-SCALED loss -- Aungier's head-loss
+    # correction (Eqs. 31-33) multiplies the INTERNAL sum, f_c = 1.2883 on HECC. So this
+    # pin moves 915 -> 1175 J/kg. NOTE it is NOT a clean 913.6*1.2883 = 1177: the raw
+    # (unscaled) loss ALSO moved, 913.6 -> 912.1 J/kg, because C3 feeds back through the
+    # solve (more internal loss -> lower rho2 -> higher Cm2 -> a different W_bar). The
+    # camberline arc L~ = 0.237875 m -- the quantity THIS file is about -- is untouched.
+    assert dh_sf == pytest.approx(1175.0, abs=150.0), (
+        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~1175 +- 150 (= f_c * ~912; pre-E-R11: "
+        "915; pre-E-R3: 1179; pre-S1: 2580). If this misses, the loss is not scaling as "
+        "Delta_h_sf = f_c * 2*Cf*(L~/d_h)*W_bar**2 requires, and the bug is not where this "
         "slice's diagnosis says it is."
     )
 

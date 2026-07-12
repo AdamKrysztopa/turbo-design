@@ -27,7 +27,7 @@
 |---|---|---|
 | **A1** | H_doctrine survives C1 | ✅ **CONFIRMED** — signs intact |
 | **A2** | the HECC gap **WIDENS** (+5.30 → ≈+7.21 %) | ✅ **CONFIRMED** — **+7.21 %.** The **9th** time honest sourcing moved the model **AWAY** from the measurement |
-| **A3** | the mixing term does **NOT** go to zero | ✅ **CONFIRMED** — it fires through exit blockage; η moves on all three. **The docstring's *"TENTH term that cannot fire"* was an overstatement** |
+| **A3** | the mixing term does **NOT** go to zero | ❌ **REFUTED — SEE §7. I SCORED THIS WRONG THE FIRST TIME.** Measured: **HECC 0.54, Eckardt 2.15, CC3 0.00 J/kg.** The gate was *"< 1 J/kg on any machine"*. **Two machines are under it. The term IS annihilated.** |
 | **B1** | C2 is parasitic ⇒ **\|ΔPR\| < 1 pp** | ✅ **CONFIRMED — worst = 0.020 pp.** **RULE 6 HOLDS: the parasitic term moved pressure by essentially nothing.** No leak in the solver |
 | **B2** | η falls, ψ rises | ✅ **CONFIRMED** — η: 0.9199→0.9141, 0.9040→0.8997, 0.8729→0.8701 |
 | **B3** | no sign flips | ✅ **CONFIRMED** |
@@ -132,3 +132,120 @@ set is NAMED AFTER — a PDF we already held, and had already cited for eight ot
 
 **If C1+C2 are adopted, the headline numbers become: Eckardt −1.68 %, HECC +7.23 %, CC3 +20.86 %.**
 **The falsification does not merely survive — IT GETS STRONGER.**
+
+---
+
+## 7. 🛑 CORRECTION — **I SCORED A3 WRONG, AND THE TRUTH IS A BIGGER RESULT**
+
+**This section was added AFTER §2 was first committed. §2's A3 row has been corrected in place and
+this is the record of why.** *(The prereg is untouched — it is a historical document. This is a
+result doc, and a result doc that quietly fixed itself would be worse than one that was wrong.)*
+
+**I first scored A3 CONFIRMED on a PROXY** — *"η moves on all three, so the term must be firing."*
+**That is not what A3 said.** A3 said: *"falsified if `Δh_mix ≈ 0` (< 1 J/kg) on any machine at its
+real blockage."* **I did not measure `Δh_mix`. I inferred it.** Measured, at each machine's real
+blockage, with C1 adopted:
+
+| | before (station = U₁) | **after (station = exit)** |
+|---|---|---|
+| **Eckardt Rotor O** | 2769 J/kg | **2.15 J/kg** |
+| **NASA HECC** | 1735 J/kg | **0.54 J/kg** |
+| **NASA CC3** | 1198 J/kg | **0.00 J/kg** |
+
+> # **A3 IS REFUTED. THE MIXING LOSS IS ANNIHILATED — BY A FACTOR OF ~1000.**
+> **The `losses.py` docstring was RIGHT** to call the corrected form *"a TENTH term that cannot
+> fire."* **`40-aungier-primary-result.md` §1c called that an overstatement. §1c WAS WRONG, and it
+> is corrected there too.**
+
+**Why blockage does not save it** (the algebra I should have done before writing §1c):
+`W_sep = W₂ = hypot(Cm₂, W_u2)` and `W_out = hypot(Cm₂·(1−B₂), W_u2)`. In a backswept impeller
+**W_u2 ≫ Cm₂**, so shrinking the *meridional* leg by a few per cent moves the *hypotenuse* by a
+**second-order** amount — and that difference is then **squared**. Exit blockage cannot make this
+term fire. **Only the `D_eq > 2` stall branch can.**
+
+**⇒ Aungier's mixing loss, at the station his own equation implies, is STRUCTURALLY NEAR-ZERO for
+any attached impeller. It is a stall term wearing a mixing term's name.** *(And note what this does
+to E-R7: on a splittered machine, a **stalled** point is now the ONLY place this loss lives at all —
+so the ~2 pp Z-convention uncertainty is not a footnote, it is the whole term.)*
+
+### ⭐⭐ AND HERE IS WHAT FILLS THE HOLE — **THE PAPER'S SHARPEST SINGLE FACT**
+
+With the mixing loss gone, HECC's internal budget is now:
+
+| term | J/kg | share |
+|---|---|---|
+| **ImpellerBladeLoadingCoppage** | **3402** | **~67 %** |
+| ImpellerSkinFrictionJansen | 898 | 18 % |
+| ImpellerClearanceJansen | 875 | 17 % |
+| ImpellerEntranceDiffusionAungier | 248 | 5 % |
+| ImpellerIncidenceConrad | 61 | 1 % |
+| **ImpellerMixingAungier** | **0.5** | **0.01 %** |
+| ImpellerChokeAungier | 0.0 | 0 % |
+
+*(shares are of the pre-f_c internal sum; `test_no_single_loss_dominates` fires at 69 % on its own
+state and is the tripwire that surfaced this.)*
+
+> # 🛑 **AFTER CORRECTING THE MIXING STATION AGAINST TWO PRIMARIES, THE MODEL'S LARGEST INTERNAL LOSS — TWO-THIRDS OF THE ENTIRE INTERNAL BUDGET — IS COPPAGE'S `0.05` BLADE-LOADING COEFFICIENT.**
+> ### **AND COPPAGE, IN HIS OWN WORDS (WADC TR 55-257, p.11), SAYS HIS COEFFICIENTS *"CAN ONLY BE REGARDED AS HYPOTHESES."***
+>
+> **The single most load-bearing number in the internal loss budget is one its own author declined
+> to call a result.** *This is no longer a remark in the correlations review. It IS the correlations
+> review.*
+
+**Nothing here is tuned. The finding is reported exactly as it fell out.**
+
+---
+
+## 8. TWO MORE CORRECTIONS — **`f_c` IS NOT WHAT §3 SAID IT WAS**
+
+Both surfaced while re-baselining the suite against the adopted set. Both are corrections to
+statements made **earlier in this very document**, and both are recorded rather than quietly fixed.
+
+### 8a. 🛑 **`f_c` IS NOT A POST-HOC MULTIPLIER. IT FEEDS BACK THROUGH CONTINUITY.**
+
+§3 and the `41-prereg` describe `f_c` as *"a multiplier on the internal sum"*. **That is how it is
+APPLIED. It is NOT how it BEHAVES.** Skin friction, measured three ways:
+
+| | raw `Δh_sf` (HECC) |
+|---|---|
+| pre-E-R11 (control) | 913.6 J/kg |
+| C1+C2 (f_c **off**) | **897.9 J/kg** |
+| C1+C2+C3 (f_c **on**), raw | **912.1 J/kg** |
+| C1+C2+C3, as reported (×f_c) | 1175.0 J/kg |
+
+**The RAW skin friction moved TWICE, IN OPPOSITE DIRECTIONS.** More internal loss ⇒ lower ρ₂ ⇒ the
+continuity solve must find a **higher Cm₂** ⇒ **W̄ changes** ⇒ the correlation returns a different
+number *before* `f_c` is applied to it.
+
+> ### **ANYONE REASONING ABOUT `f_c` AS "JUST A ×1.29 ON THE LOSS SUM" IS WRONG FOR EVERY QUANTITY DOWNSTREAM OF ρ₂.**
+> *(By contrast, the entrance-diffusion loss **IS** a pure f_c scaling to 4 s.f. — its closure reads
+> only LE/throat quantities fixed **before** the exit trial loop. That is a clean, independent
+> confirmation that **C1 and C2 are correctly localized to the impeller exit** and leak nowhere.)*
+
+### 8b. **`f_c` IS NOT ONE NUMBER PER MACHINE — IT VARIES WITH OPERATING POINT**
+
+On HECC it falls **monotonically with flow**:
+
+| % design flow | 100 % | 90 % | 80 % | 70 % |
+|---|---|---|---|---|
+| **f_c** | **1.2883** | 1.2753 | 1.2648 | 1.2562 |
+
+**The 1.2075 / 1.2883 / 1.3059 quoted in §2, §3 and the prereg are DESIGN-POINT VALUES ONLY.**
+They must be labelled as such everywhere they appear. *(This matters: the error GROWS WITH FLOW, and
+`f_c` moves in the same direction — so any claim that f_c explains the flow-dependence must be tested
+against the speedline, not asserted from one point. **It has not been. Do not assert it.**)*
+
+### 8c. Choke onset — measured, and **NOT** to be over-read
+
+| | choke onset | × design |
+|---|---|---|
+| f_c **off** | 5.8644 kg/s | 1.1903 |
+| f_c **on** (shipped) | **5.7899 kg/s** | 1.1752 |
+| shift | **−0.0746 kg/s** | **−1.27 %** |
+
+Same mechanism: more internal loss ⇒ lower ρ₂ ⇒ higher Cm₂ ⇒ the row goes sonic sooner.
+
+> ⚠️ **It moves choke TOWARD the measurement — and that is a trap.** The model already chokes **~10 %
+> high** against NASA's 5.24 kg/s. **A 1.3 % move from a loss correction does not close a 10 %
+> structural gap, and it MUST NOT be reported as though it does.** Choke flow is set by throat area,
+> `P₀₂/√T₀₂` and γ. **E-R6's finding stands: the model chokes on the wrong component.**

@@ -274,9 +274,13 @@ def test_vane_le_incidence_stays_near_nasas_measurement():
     incidence = _vane_le_incidence_deg(op)
 
     POST_R9_INCIDENCE_DEG = (
-        -3.913939152888119
-    )  # E-R3: the vaneless dissipation fix shifts the swirl reaching the vane LE.
-    # Was -3.8441599944219433. It moves TOWARD NASA's measured -4.4 deg, not away.
+        -3.9068913341758105
+    )  # E-R11 (docs/centrifugal/42-r11-result.md): C1/C2/C3 all act at or before the
+    # IMPELLER EXIT, which is upstream of the vaneless space -- so the impeller-exit
+    # velocity triangle the diffuser inherits shifts, and with it the swirl angle reaching
+    # the vane LE. Same mechanism as the R9/E-R3 re-pins below, same tiny magnitude:
+    # -3.913939152888119 -> -3.906891 deg (+0.007 deg). It moves marginally AWAY from
+    # NASA's measured -4.4 deg -- reported, not tuned. (Pre-E-R3: -3.8441599944219433.)
     assert incidence == pytest.approx(POST_R9_INCIDENCE_DEG, abs=1e-6), (
         f"vane-LE incidence moved to {incidence:.3f} deg -- this slice must not touch "
         "incidence (it only changes the diffusion-factor/loading-loss vane count), and "

@@ -219,40 +219,83 @@ def test_mixing_loss_tracks_the_state_blockage():
     assert dh_more_blocked != pytest.approx(dh_blocked, rel=1e-9)
 
 
-def test_zero_blockage_is_bit_identical():
-    """blockage2 = 0.0 (the field default) must reproduce the OLD hardcoded
-    A2 = 2*pi*r2*b2 bit-for-bit -- both via the explicit default and via a hand-
-    computed reference using the pre-slice formula directly."""
+def _mixing_reference(state, blockage2: float) -> tuple[float, float, float]:
+    """Hand-coded Aungier (1995) Eq. (26) -- the reference the model must reproduce.
+
+    Returns (W_sep, W_out, dh). ``Wu2 = U2 - Vt2`` is the EXIT relative tangential, per
+    E-R11/C1: this replaced the old ``Wu1xi = U1`` (Kovar et al. 2021 Eq. (45)'s addition,
+    which the primary does not print -- see ImpellerMixingAungier's class docstring).
+    """
+    from turbodesign.centrifugal.losses import _camberline_length
+
+    r2, b2 = state.r2, state.b2
+    Z = state.Z if state.Z_exit is None else state.Z_exit
+    D2 = 2.0 * r2
+    Cu2, W2_ = state.Vt2, state.W2
+    W1xi = math.hypot(state.Vm1, state.U1)
+    L_tilde = _camberline_length(state)
+
+    dW = 2.0 * math.pi * D2 * Cu2 / (Z * L_tilde)
+    Deq = (W1xi + W2_ + dW) / 2.0 / W2_
+    W_sep = W2_ if Deq <= 2.0 else W2_ * Deq / 2.0
+
+    A2 = 2.0 * math.pi * r2 * b2 * (1.0 - blockage2)
+    W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), state.U2 - Cu2)
+    return W_sep, W_out, max(0.5 * (W_sep - W_out) ** 2, 0.0)
+
+
+def test_zero_blockage_reduces_to_the_unblocked_aungier_formula():
+    """REWRITTEN, E-R11/C1 (docs/centrifugal/42-r11-result.md).
+
+    The OLD premise -- "blockage2 = 0.0 must reproduce the pre-slice hardcoded-A2 formula
+    bit-for-bit, with W_out = hypot(Cm2*A2/(pi*D2*b2), U1)" -- IS GONE. That formula used
+    the INLET blade speed U1 as the mixed-out relative tangential; Aungier (1995) Eq. (26),
+    now HELD, prints a bare ``W_u`` inside an all-station-2 equation, so it is the EXIT
+    relative tangential, Wu2 = U2 - Vt2. Asserting bit-identity against a formula the
+    primary never printed would be pinning the defect.
+
+    What slice S4 actually promised, and what is still true, is that ``blockage2`` is a
+    pure ADDITION: at the field default (0.0) the A2 factor is inert, and delta_h reduces
+    EXACTLY to Aungier's unblocked form. That is the invariant tested here.
+
+    And the invariant now has TEETH it did not have before. At zero blockage,
+    A2/(pi*D2*b2) = 1, so W_out = hypot(Cm2, U2-Vt2) = W2 IDENTICALLY -- the same W2 that
+    is W_sep whenever D_eq <= 2. The unblocked mixing loss is therefore EXACTLY ZERO for
+    any attached impeller: the term survives only through the D_eq > 2 stall branch. This
+    is the C1 annihilation, asserted at its root rather than merely observed downstream.
+    """
     model = ImpellerMixingAungier()
 
     state_default = _hecc_state()  # blockage2 not passed -- exercises the dataclass default
     state_explicit_zero = _hecc_state(blockage2=0.0)
 
+    assert state_default.blockage2 == 0.0, "the field default must be exactly 0.0"
     dh_default = model.delta_h(state_default)
-    dh_explicit = model.delta_h(state_explicit_zero)
-    assert dh_default == dh_explicit, "the default must be exactly 0.0, bit-for-bit"
-
-    # Hand-computed reference: the OLD formula, A2 = 2*pi*r2*b2, with no (1-blockage2)
-    # factor at all -- reproducing exactly what shipped before this slice.
-    r2, b2, Z = state_default.r2, state_default.b2, state_default.Z
-    D2 = 2.0 * r2
-    Cu2 = state_default.Vt2
-    W2_ = state_default.W2
-    W1xi = math.hypot(state_default.Vm1, state_default.U1)
-    from turbodesign.centrifugal.losses import _camberline_length
-
-    L_tilde = _camberline_length(state_default)
-    dW = 2.0 * math.pi * D2 * Cu2 / (Z * L_tilde)
-    W_max = (W1xi + W2_ + dW) / 2.0
-    Deq = W_max / W2_
-    W_sep = W2_ if Deq <= 2.0 else W2_ * Deq / 2.0
-    A2_old = 2.0 * math.pi * r2 * b2
-    W_out_old = math.hypot(state_default.Cm2 * A2_old / (math.pi * D2 * b2), state_default.U1)
-    dh_old_formula = max(0.5 * (W_sep - W_out_old) ** 2, 0.0)
-
-    assert dh_default == pytest.approx(dh_old_formula, rel=1e-12, abs=1e-9), (
-        "blockage2=0.0 must reproduce the pre-slice hardcoded-A2 formula bit-for-bit"
+    assert dh_default == model.delta_h(state_explicit_zero), (
+        "the default must be bit-for-bit the explicit zero"
     )
+
+    W_sep, W_out, dh_ref = _mixing_reference(state_default, 0.0)
+
+    # THE C1 IDENTITY: at zero blockage the mixed-out relative velocity IS W2.
+    assert W_out == pytest.approx(state_default.W2, rel=1e-12)
+    assert W_sep == pytest.approx(state_default.W2, rel=1e-12), (
+        "this fixture must sit on the ATTACHED (D_eq <= 2) branch, or the identity above "
+        "is not what is being tested"
+    )
+    assert dh_default == pytest.approx(dh_ref, rel=1e-12, abs=1e-9), (
+        "blockage2=0.0 must reproduce Aungier Eq. (26) with A2 = 2*pi*r2*b2, bit-for-bit"
+    )
+    assert dh_default == 0.0, (
+        "the unblocked mixing loss is EXACTLY zero on the attached branch -- E-R11/C1"
+    )
+
+    # ...and the reference is NOT vacuously comparing 0.0 to 0.0: the SAME hand-coded
+    # Eq. (26), at a nonzero blockage, must reproduce the model on a nonzero number.
+    state_blocked = _hecc_state(blockage2=0.05)
+    _, _, dh_ref_blocked = _mixing_reference(state_blocked, 0.05)
+    assert dh_ref_blocked > 0.0
+    assert model.delta_h(state_blocked) == pytest.approx(dh_ref_blocked, rel=1e-12)
 
 
 def test_both_loss_state_construction_sites_carry_blockage():
