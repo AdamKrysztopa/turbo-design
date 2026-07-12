@@ -245,10 +245,16 @@ def test_skin_friction_at_hecc_design_point():
         op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
     dh_sf = op.losses.internal["ImpellerSkinFrictionJansen"]
-    assert dh_sf == pytest.approx(1160.0, abs=150.0), (
-        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~1160 +- 150 (shipped: 2580). If "
-        "this misses, the loss is not scaling as Delta_h_sf = 2*Cf*(L~/d_h)*W_bar**2 "
-        "requires, and the bug is not where this slice's diagnosis says it is."
+    # E-R3/D1 (docs/centrifugal/26-prereg-r3.md): d_h previously carried a spurious factor
+    # 2.0 that Kovar et al. 2021 Eq. (29) does not have. Removing it RAISES d_h and so
+    # LOWERS this loss: 1179.3 -> 913.6 J/kg. The band below was built around the buggy
+    # value (~1160); it is re-centred on the sourced one. The 2580 in the message is the
+    # pre-S1 shipped value, kept as the historical anchor.
+    assert dh_sf == pytest.approx(915.0, abs=150.0), (
+        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~915 +- 150 (pre-E-R3: 1179; pre-S1: "
+        "2580). If this misses, the loss is not scaling as "
+        "Delta_h_sf = 2*Cf*(L~/d_h)*W_bar**2 requires, and the bug is not where this "
+        "slice's diagnosis says it is."
     )
 
 

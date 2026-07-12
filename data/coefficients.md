@@ -49,6 +49,44 @@ silently:**
 
 ---
 
+## ⚠️ 2026-07-12 — E-R3: TWO TRANSCRIPTION DEFECTS REPAIRED. THE FREEZE IS BROKEN DELIBERATELY.
+
+Pre-registered **before** the code was touched: `docs/centrifugal/26-prereg-r3.md` (committed
+`c5bfcb2`). Result: `docs/centrifugal/27-r3-result.md`.
+
+**The frozen HECC design point moves. This supersedes every number pinned above.**
+
+| quantity | frozen (pre-E-R3) | **E-R3** | vs NASA |
+|---|---|---|---|
+| stage `PR_tt` | 4.955847012745787 | **4.932766316914807** | +5.79 % → **+5.30 %** |
+| `ψ` | 0.8192631815566565 | **0.8202614768286391** | +1.14 % → +1.27 % |
+| `η_poly` (real-gas) | 0.8681262704965542 | **0.8647596926867122** | +1.5 % → +1.1 % |
+
+**The two defects, both CONFIRMED against the source, both REPORTED, neither tuned:**
+
+1. **`ImpellerSkinFrictionJansen`** (`losses.py`) carried a **factor 2.0 that Kovář et al. 2021
+   Eq. (29) does not have** — and that its own adjacent `term2` did not have either. **The row below
+   declared this transcription "VERBATIM". IT WAS NOT.** Corrected. `d_h` rises, skin friction falls
+   **1179.3 → 913.6 J/kg**, and HECC's error moves **+5.79 % → +6.06 %** *in isolation* — **FURTHER
+   FROM NASA. The SEVENTH time honest sourcing has done that.**
+   ⚠️ *Jansen (1967) is NOT HELD. If it is acquired and DOES carry the 2, this is reversed and the
+   reversal is reported.*
+2. **`VanelessSpace`** (`diffusion.py`) had **two friction ODEs that disagreed by exactly 2**. The
+   **ratio** of the two is `ρV²/(r·Vt)` and is **independent of the C_f convention**, so no C_f could
+   make both right: the dissipation line applied **half** the friction the torque line applied.
+   Raised to the torque line's convention. HECC **−0.73 %**, CC3 **−1.63 %**, Eckardt **−0.05 %**.
+
+**⭐ H_doctrine SURVIVES (pre-registered prediction P2).** Signs unchanged:
+**Eckardt −4.51 % | HECC +5.30 % | CC3 +19.24 %.** The falsification is **not** an artefact of either
+defect.
+
+**Blob re-pinned again**, deliberately: `90573fa…` → see `27-r3-result.md`. The freeze guard
+(`test_frozen_coefficients.py`, 120 assertions) **stayed green throughout** — neither factor of 2 was
+a *ledger coefficient*; both were structural literals, which is exactly why the guard could not catch
+them. **That is a finding about the guard, and it is recorded in `27-r3-result.md` §5.**
+
+---
+
 ## How to use this file
 
 1. **Any change to a value here requires a written justification and the cases it was
@@ -223,7 +261,7 @@ Internal losses destroy P₀ and add no work; parasitic losses add work and no p
 | Symbol | Value | Status | Primary source (author, year, eq.) | Deviates? | Validated against | Notes / risk |
 |---|---|---|---|---|---|---|
 | `Cf` (Jansen skin friction) `losses.py:320` | 0.004 | VERBATIM | Galvas, NASA TN D-7487 (1973), "Skin friction loss" | No | HECC DP; contributes **2415 J/kg** | Chosen over CIMdes's UNVERIFIED Blasius-type fit *because* it carries a citation. Constructor-overridable. |
-| Skin-friction form `Δh = 2·Cf·(L̃/d_h)·W̄²`, `W̄=(2W₂+W1s−W1h)/4` `losses.py:350-351` | — | VERBATIM | Jansen (1967) via Kovář et al. 2021 Eqs. (29),(32)-(33); confirmed by CIMdes `loss.py::SkinFricLoss` | No | " | Upstream `otac.py` drops the `L/d_h` term entirely — not reused here. |
+| Skin-friction form `Δh = 2·Cf·(L̃/d_h)·W̄²`, `W̄=(2W₂+W1s−W1h)/4` `losses.py:350-351` | — | **VERBATIM — ⚠️ THIS CLAIM WAS FALSE UNTIL E-R3** | Jansen (1967) via Kovář et al. 2021 Eqs. (29),(32)-(33); confirmed by CIMdes `loss.py::SkinFricLoss` | **YES — CORRECTED, E-R3.** `d_h`'s first denominator carried a **spurious `2.0 *`** on the `D₂` term. Eq. (29) prints `z/π + D₂·cos(β̃₂)/b₂` — **no 2** — and the adjacent `term2` (the inlet counterpart, same construction) never had one, so the code was inconsistent **with itself** as well as with its declared source. **This row said VERBATIM for weeks while the code was not.** | `d_h` 0.016844 → **0.021686 m**; `Δh_sf` **1179.3 → 913.6 J/kg**; HECC error **+5.79 % → +6.06 %** in isolation | ⚠️ **Jansen (1967) is NOT HELD** — conceivably Jansen carries the 2 and Kovář et al. dropped it. But **the declared source of record is Kovář et al.**, and the code contradicted it. If Jansen is acquired and *does* carry the 2, **this is reversed and the reversal is reported.** Upstream `otac.py` drops the `L/d_h` term entirely — not reused here. |
 | Blade-loading coefficient `0.05` `losses.py:420` | 0.05 | VERBATIM | Galvas TN D-7487 (1973), `Δh_BL = 0.05·D_f²·u₃²` | No | HECC DP; **3397.7 J/kg** (post-slice-S2; was 3618.4 J/kg pre-S2 — `D_f` fell, see below) (largest internal term) | — |
 | Diffusion factor `D_f` prefactor `K_BL` — **SOURCED, slice S2** `losses.py:_diffusion_factor` | **0.75 (unsplittered) / 0.6 (splittered)** — was an unconditional **0.75** | VERBATIM | Galvas, NASA TN D-7487 (1973), Eq. (B59) + p. 5–6, verbatim: *"a value of 0.75 is used for K_BL for conventional impellers and a value of 0.6 is used for impellers with splitters … A parametric study of calculated diffusion factors with a variation in the number of blades indicated that changing the constant to 0.6 would compensate for the changing solidity near the exit."* FORTRAN: `CONST1=0.75; IF(SPLT.EQ.1) CONST1=0.6` | **Yes, for a splittered machine** — HECC (15+15) now gets 0.6, not the unconditional 0.75 Kovář et al. 2021 hard-wires (Kovář et al.'s two validation machines, Eckardt O/A, have no splitters, so Kovář et al. never needed the branch) | drives blade loading AND recirculation | One number feeding both the largest internal AND the dominant parasitic term — a shared single point of failure (unchanged by this slice). `ImpellerLossState.has_splitters` selects the branch; defaults to `False` (0.75) so a caller that does not set it is UNCHANGED. |
 | `Z` inside `D_f` — **SOURCED, slice S2** `losses.py:_diffusion_factor` | **`Z_exit = 30`** (HECC, `n_blades + n_splitters`, INTEGER) — was **`Z_eff = 25.4048`** (fractional) | VERBATIM (definition) | Galvas's own input list: *"Z  number of impeller blades at exit, Z₃"* — a blade **count**. Nowhere in Galvas does a fractional blade count exist inside `D_f`; he *considered* varying Z for splitters and **rejected** it in favour of the `K_BL` constant above | **Yes** — `ImpellerLossState.Z_exit` (new field) is read by `_diffusion_factor` instead of `state.Z` (`Z_eff`) when supplied | HECC DP | **`Z_eff` is UNCHANGED and still correct** for `ImpellerSkinFrictionJansen`'s hydraulic diameter `d_h` and for the slip model's `Z` (§5 below, knob #6, retained at 25.4048) — those are genuinely wetted-area/hydraulic-diameter and slip-passage quantities, not blade *counts*. Only `_diffusion_factor` gets the integer count. `ImpellerLossState.Z_exit` defaults to `None` → falls back to `state.Z`, so an unsplittered impeller (`n_splitters = 0` ⇒ `Z_exit == n_blades == Z_eff`) is **bit-identical** either way (`tests/unit/test_diffusion_factor_provenance.py::test_unsplittered_impeller_is_bit_identical`). |

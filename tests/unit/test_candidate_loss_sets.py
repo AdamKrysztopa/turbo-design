@@ -43,8 +43,8 @@ from turbodesign.centrifugal.losses import ImpellerLossState  # noqa: E402
 # Bit-identical to tests/unit/test_ledger_truth.py::PSI_AFTER_S5 / STAGE_PR_AFTER_S5 -- a
 # SEPARATE pin, not a duplicate for its own sake: this file's whole purpose is to guard that
 # nothing this experiment adds has, even accidentally, disturbed OhLossSet.
-PSI_FROZEN = 0.8192631815566565
-STAGE_PR_FROZEN = 4.955847012745787
+PSI_FROZEN = 0.8202614768286391  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 0.8192631815566565)
+STAGE_PR_FROZEN = 4.932766316914807  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 4.955847012745787; +5.79% -> +5.30% vs NASA)
 
 
 def test_oh_loss_set_is_unchanged():

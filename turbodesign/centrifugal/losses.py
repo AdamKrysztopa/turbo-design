@@ -580,7 +580,16 @@ class ImpellerSkinFrictionJansen:
         cos_b2 = math.cos(beta2b)
         cos_b1_mean = 0.5 * (math.cos(beta1s) + math.cos(beta1h))
 
-        term1 = cos_b2 / (Z / math.pi + 2.0 * D2 * cos_b2 / b2)
+        # E-R3/D1 (docs/centrifugal/26-prereg-r3.md): this denominator previously carried a
+        # spurious `2.0 *` on the D2 term. Kovar et al. 2021 Eq. (29) does NOT have it, and
+        # `term2` below -- the inlet counterpart, same construction -- does not have it
+        # either: the code was inconsistent with itself as well as with its declared source,
+        # while the ledger row called the transcription "VERBATIM". Removing it raises d_h,
+        # lowers skin friction, and moves HECC's PR error +5.79% -> +6.06%: FURTHER FROM
+        # NASA. Reported, not tuned.
+        # CAVEAT, against our own interest: Jansen (1967) itself is NOT HELD. If it is ever
+        # acquired and DOES carry the 2, this change is reversed, and the reversal is reported.
+        term1 = cos_b2 / (Z / math.pi + D2 * cos_b2 / b2)
         term2 = (0.5 * (D1s / D2 + D1h / D2) * cos_b1_mean) / (
             Z / math.pi + (D1s + D1h) / (D1s - D1h) * cos_b1_mean
         )
@@ -824,7 +833,9 @@ class ImpellerMixingAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
-    mixing_k: float = FROZEN["impeller.mixing.k"]  # Aungier (2000) via Kovář et al. 2021 Eqs. (43)-(45)
+    mixing_k: float = FROZEN[
+        "impeller.mixing.k"
+    ]  # Aungier (2000) via Kovář et al. 2021 Eqs. (43)-(45)
     deq_threshold: float = FROZEN[
         "impeller.mixing.lieblein_deq_threshold"
     ]  # Lieblein stall threshold
@@ -929,7 +940,9 @@ class ImpellerChokeAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
-    k_low: float = FROZEN["impeller.choke.k_low"]  # Aungier (2000) via Kovář et al. 2021 Eqs. (19)-(21)
+    k_low: float = FROZEN[
+        "impeller.choke.k_low"
+    ]  # Aungier (2000) via Kovář et al. 2021 Eqs. (19)-(21)
     high_power: float = FROZEN["impeller.choke.high_power"]
     onset_scale: float = FROZEN["impeller.choke.onset_scale"]
     onset_threshold: float = FROZEN["impeller.choke.onset_threshold"]
@@ -1325,7 +1338,9 @@ class ImpellerRecirculationOh:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
-    k: float = FROZEN["impeller.recirculation.k"]  # Oh, Yoon & Chung (1997) via Kovář et al. 2021 Eq. (49)
+    k: float = FROZEN[
+        "impeller.recirculation.k"
+    ]  # Oh, Yoon & Chung (1997) via Kovář et al. 2021 Eq. (49)
     sinh_arg_coeff: float = FROZEN["impeller.recirculation.sinh_arg_coeff"]
     alpha2_power: float = FROZEN["impeller.recirculation.alpha2_power"]
 

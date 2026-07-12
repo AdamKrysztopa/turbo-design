@@ -240,9 +240,11 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 #
 # Re-pin these in the SAME COMMIT as any slice that legitimately moves them, and say in the
 # commit message why they moved. Never widen the tolerance.
-PSI_AFTER_S5 = 0.8192631815566565
-STAGE_PR_AFTER_S5 = 4.955847012745787
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.8681262704965542
+PSI_AFTER_S5 = 0.8202614768286391  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 0.8192631815566565)
+STAGE_PR_AFTER_S5 = 4.932766316914807  # E-R3 (docs/centrifugal/26-prereg-r3.md): moved by the two transcription fixes (was 4.955847012745787; +5.79% -> +5.30% vs NASA)
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = (
+    0.8647596926867122  # E-R3 (26-prereg-r3.md); was 0.8681262704965542
+)
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

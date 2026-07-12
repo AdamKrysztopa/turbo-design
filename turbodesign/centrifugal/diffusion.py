@@ -217,8 +217,21 @@ class VanelessSpace:
             P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
             rho = P / (fluid.R * T)
 
+            # E-R3/D2 (docs/centrifugal/26-prereg-r3.md). These two lines MUST descend from
+            # the same wall shear. With tau = Cf*rho*V^2/2 acting on BOTH endwalls, the
+            # control-volume balance over an annulus of radial extent dr gives
+            #
+            #     d(r*Vt)/dr = -Cf * V * Vt * r / (Vm * b)      <- the torque line
+            #     dP0/dr     = -Cf * rho * V**3   / (Vm * b)    <- the dissipation line
+            #
+            # The dissipation line previously carried an extra 1/2. That is not a Cf
+            # convention: the RATIO of the two equations is rho*V^2/(r*Vt) and is INDEPENDENT
+            # of how Cf is defined, so no definition of Cf can make both lines right. The
+            # shipped ratio was exactly half of it -- the dissipation line applied HALF the
+            # friction the swirl-decay line applied. Raised to the torque line's convention,
+            # because the torque line is the one that matches the derivation.
             d_rVt = -self.Cf * r * V * Vt / (b * Vm) if self.Cf else 0.0
-            dP0 = -self.Cf * rho * V**3 / (2.0 * b * Vm) if self.Cf else 0.0
+            dP0 = -self.Cf * rho * V**3 / (b * Vm) if self.Cf else 0.0
             rVt += d_rVt * dr
             P0 += dP0 * dr
             r += dr

@@ -273,7 +273,10 @@ def test_vane_le_incidence_stays_near_nasas_measurement():
     op = _solve_design_point()
     incidence = _vane_le_incidence_deg(op)
 
-    POST_R9_INCIDENCE_DEG = -3.8441599944219433
+    POST_R9_INCIDENCE_DEG = (
+        -3.913939152888119
+    )  # E-R3: the vaneless dissipation fix shifts the swirl reaching the vane LE.
+    # Was -3.8441599944219433. It moves TOWARD NASA's measured -4.4 deg, not away.
     assert incidence == pytest.approx(POST_R9_INCIDENCE_DEG, abs=1e-6), (
         f"vane-LE incidence moved to {incidence:.3f} deg -- this slice must not touch "
         "incidence (it only changes the diffusion-factor/loading-loss vane count), and "
