@@ -117,7 +117,10 @@ justification and the cases it was validated against.
 
 **Failures are reported, not tuned away.** HECC (work factor 0.81) sits outside the range the
 published correlations were fitted to, and its own design CFD missed measured efficiency by
-2.7 points. A CC3-pass / HECC-miss is a physics finding, not a bug to coefficient-fit.
+2.7 points. **CC3 can only FAIL or be INCONCLUSIVE, never PASS** — its uncertainty band is SCALED
+from HECC, and `docs/paper/01-uncertainty.md` rule 2 forbids a SCALED band from ever buying a pass,
+only from judging whether a miss is significant. A CC3 miss smaller than HECC's is still a physics
+finding, not a bug to coefficient-fit.
 
 ---
 

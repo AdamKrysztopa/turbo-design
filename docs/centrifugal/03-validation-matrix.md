@@ -64,8 +64,11 @@ Validation is therefore defined as:
 3. Run **every machine at every operating point** in the matrix.
 4. Report all of it — including the failures.
 
-A coefficient set that hits CC3 and misses HECC has told us something true about the physics.
-A coefficient set retuned per machine has told us nothing.
+A coefficient set whose CC3 miss is smaller than its HECC miss has told us something true about the
+physics — **CC3 can only FAIL or be INCONCLUSIVE, never PASS**: its uncertainty band is SCALED from
+HECC, and `docs/paper/01-uncertainty.md` rule 2 forbids a SCALED band from ever buying a pass, only
+from judging whether a miss is significant. A coefficient set retuned per machine has told us
+nothing.
 
 **Corollary — the "no silent tuning" rule:** any coefficient that is changed from its
 published value must be recorded in `data/coefficients.md` with a justification and the set
@@ -214,8 +217,10 @@ Failures are reported, not tuned away. Specifically:
 
 > **HECC is expected to be the hardest case and may not pass.** Its work factor (0.81) sits
 > outside the range where the published slip and loss correlations were fitted, and **its own
-> design CFD missed measured efficiency by 2.7 points.** If CC3 passes and HECC misses, that
-> is a physics-regime finding worth publishing — not a bug to be coefficient-fitted into
+> design CFD missed measured efficiency by 2.7 points.** **CC3 can only FAIL or be INCONCLUSIVE,
+> never PASS** (`docs/paper/01-uncertainty.md` rule 2: its band is SCALED from HECC and may only
+> judge whether a miss is significant, never buy a pass). If CC3's miss is smaller than HECC's,
+> that is a physics-regime finding worth publishing — not a bug to be coefficient-fitted into
 > submission.
 
 ---
