@@ -9,7 +9,7 @@
 > `uv run python my_scripts/correlation_audit.py`
 > Headline errors come from `docs/paper/CURRENT-NUMBERS.md` (**generated + guarded**).
 >
-> **State: post-E-R11 adoption.** Ledger blob `25b4a520…`. Eckardt **−2.02 %**, HECC **+5.50 %**,
+> **State: post-E-R11 adoption.** Ledger blob `e94770bf…`. Eckardt **−2.02 %**, HECC **+5.50 %**,
 > CC3 **+19.09 %**.
 
 ---

@@ -298,7 +298,10 @@ wasting a month.
    physically-impossible 8× clearance (2.4 mm in a 15.5 mm passage, beyond Jansen's own fitted range)
    falls short.
 9. **Inlet blockage alone cannot explain HECC's design-point positive incidence anomaly.** Zeroing it
-   requires 24.1% inlet blockage; real inducers run 2–8%, explaining at most ~half the gap.
+   requires **24.1 %** inlet blockage. ⚠️ **The comparator once printed here — *"real inducers run
+   2–8 %"* — was UNCITED FOLKLORE and is STRUCK.** It was found *while searching for a source for it*.
+   **The anomaly stands on its own: 24.1 % is required, and we have no sourced figure to compare it
+   against. That is the honest statement, and it is weaker than the one it replaces.**
 10. **CC3 can never be cited as a validation PASS**, structurally, regardless of any future model
     improvement — its uncertainty band is SCALED from HECC, and a SCALED band can only be used to judge
     whether a miss is significant, never to claim a pass (`docs/paper/01-uncertainty.md` rule 2).

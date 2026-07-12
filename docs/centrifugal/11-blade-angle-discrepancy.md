@@ -163,8 +163,9 @@ The LE angles are **confirmed by NASA's own plot to within ~1.5°** (and Fig 18'
 
 So the finding that **the design point sits at ~+8° positive incidence, and the incidence-loss
 minimum lands ~22 % above design mass flow, is NOT a geometry-extraction error.** It survives.
-Combined with the already-refuted inlet-blockage explanation (24 % blockage would be needed;
-real inducers run 2–8 %), roughly **6–7° of one-signed positive incidence remains unexplained**
+Combined with the already-refuted inlet-blockage explanation (**24 % blockage would be needed**;
+⚠️ the *"real inducers run 2–8 %"* comparator once cited here is **UNCITED FOLKLORE and is STRUCK** —
+no sourced replacement exists), roughly **6–7° of one-signed positive incidence remains unexplained**
 and must be sought in the LE velocity triangle or in the incidence model's β_opt (Conrad's
 correlation currently collapses to identity because LE blade thickness t₁ = 0), **not** in the
 blade coordinates. That is now the last open item, and it is a *loss-model* question, not a

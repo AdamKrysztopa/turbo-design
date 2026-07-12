@@ -21,34 +21,48 @@ exactly how they get violated — someone cites an equation number to a paper no
 
 ---
 
-## 1. 💳 PAYWALLED — buyable. This is the cheapest list in the project.
+## 0. ✅ RETIRED — **ACQUIRED, OPENED, AND SCORED (Phase E)**
 
-| source | cost / route | what it BLOCKS |
+> ## 🛑 THIS SECTION EXISTS BECAUSE THIS FILE WAS **LYING**.
+> It listed as *"PAYWALLED"* and *"NOT HELD"* **eleven papers that were sitting in
+> `research/papers/`.** A blocker register that is stale is **worse than none**: it tells the next
+> person not to look. **Check `research/papers/` BEFORE trusting any row below.**
+
+| source | status | what it UNBLOCKED |
 |---|---|---|
-| **Aungier, R.H. (1995)**, *ASME J. Turbomach.* **117**(3):360–366, doi:`10.1115/1.2835669` | **~$25, ASME** | ⭐ **THE BIGGEST ONE.** Discharges `28-prereg-aungier.md` **Q1–Q5 (still OPEN, NOT DISCHARGED)**. Settles the **algebraic-form split** (`29-prereg` §1b): three secondary sources give a **meridional** difference, two give a **relative** one — **they are not algebraically equal, and a head-count does not decide it.** Every Aungier equation in this codebase is currently **SECONDARY** — cite *"Aungier via Güllü/Harrison"*, **never a bare "Aungier"**. |
-| **Eckardt (1979/1980)**, ASME — Rotor **A** data | paywalled | **The backsweep axis of the entire validation matrix.** Rotor A (β₂b = 30°) has **no measured PR, η, or map in any held source**. Without it, backsweep is unmeasurable and **Eckardt A stays CANCELLED**. |
-| **Gambini & Vellini**, Springer (2021), Ch. 6 | paywalled | The `_camberline_length` closure's lineage (**debt D4**). Its equation number is **`# UNVERIFIED`** and must stay so until the chapter is opened. |
-| **Kosuge** (via Meroni) | paywalled | The 0.5 / 1.75 stall constants in `throat_relative_velocity` — **CITED-ONLY**, never verified against a primary. |
-
-> **⚠️ PROCEDURE, BINDING:** **READ `28-prereg-aungier.md` AND `29-prereg-aungier-secondary.md`
-> BEFORE OPENING THE AUNGIER PDF. If you open it first, BOTH EXPERIMENTS ARE VOID.**
+| ⭐ **Aungier (1995)**, *ASME J. Turbomach.* **117**(3):360–366 | ✅ **HELD & SCORED** | **E-R10** (`40-aungier-primary-result.md`). Discharged `28-prereg` **Q1/Q2/Q4**. **Eq. (26) prints a BARE `W_u` — no station subscript.** Kovář's `W_u1ξ` is **an ADDITION, not a transcription.** Settled `29-prereg` §1b: the form is **RELATIVE**, not meridional — **the 3–2 secondary head-count was BACKWARDS.** Gave us **`f_c`** (Eqs. 31–33) and the **leakage factor `×U₂`** (Eq. 10). **Its φ = 0.009–0.15 / PR ≤ 3.5 is the ONLY published numeric range in the entire frozen set.** |
+| ⭐ **Oh, Yoon & Chung (1997)**, *Proc. IMechE Part A* **211**(4):331–338 | ✅ **HELD & MINED** | **E2** (`43-oh-primary-result.md`). Validation base = **4 impellers (3 Eckardt + KIMM), PR ≤ ~2.5, vaneless, NO Mach number printed anywhere.** His set has **NO choke and NO entrance-diffusion loss** ⇒ **ours is a HYBRID no paper ever validated.** He states **NO BOUND ON α₂** ⇒ our 70° guard is **OURS**, confirmed. **Rule 6 is now PRIMARY-SOURCED** (his Eq. 1 = internal only). ⭐ **And his Table 6 carried the leakage `×U₂` all along.** |
+| **Coppage et al. (1956)**, WADC TR 55-257 | ✅ **HELD** | The blade-loading loss — ⭐ **now the LARGEST internal loss on ALL THREE machines (58.2 / 61.4 / 66.8 %)**. Image-only PDF; the *"hypotheses"* sentence is quoted verbatim and page-corrected (commit `917460a`). |
+| **Wiesner (1967)** | ✅ **HELD** | The default slip factor. Confirmed: **a fit to Busemann's 1928 INVISCID, 2-D, NO-SPLITTER theory** ⇒ **`Z` is UNDEFINED on a splittered impeller** (out-of-range register **C3**). |
+| **Daily & Nece (1960)** | ✅ **HELD** | Disc friction. **Enclosed rotating disks** — applied here to an open impeller back-face. |
+| **Lieblein**, NACA **RM E53D01** *and* **RM E57A28** | ✅ **BOTH HELD** | The `D_eq = 2` threshold. **His own word is "TAKEN".** ⇒ **`D_eq = 2` DOWNGRADED from "VERIFIED" to a CALCULATION CHOICE** (`data/coefficients.md`). *(This also un-retracts the `ln(1−D_f)` question — RM E53D01 is no longer unheld.)* |
+| **Carter (1950)**, ARC CP-29 | ✅ **HELD** | The `m = 0.26` deviation rule. Confirmed **a low-speed AXIAL cascade** — setting the exit angle of **both radial stationary rows**. |
+| **Kosuge, Ito & Nakanishi (1982)** | ✅ **HELD** | The `1.75` stall constant. **Aungier Eq. (18) cites the same paper for the same parameter.** |
+| **Pampreen (1981)** | ✅ **HELD** | Blockage. |
+| **Rodgers (1964)** | ✅ **HELD** | ⚠️ **VERIFY IT IS THE SAME PAPER** Galvas TN D-7487 cites as his Ref. 9 before using it. |
+| **Meroni et al. (2018)** | ✅ **HELD** | **R8's fabricated equation numbers can now be checked against the primary.** *(Until they are, the `# UNVERIFIED` marks STAY.)* |
+| **Harrison (2020)**, Purdue PhD | ✅ **HELD** | Blockage models; his Table 2.10 mixing loss. |
+| **Galvas**, TN D-6729 / D-7487 | ✅ **HELD** | ⭐ **The GALVAS/SHOCK argument is REJECTED on the record** (F8, commit `917460a`) — his caveat is conditioned on relative Mach *"appreciably in excess of unity"*; **ours are 0.65 / 0.84 / 0.83, ALL SUBSONIC.** |
 
 ---
 
-## 2. 📕 NOT HELD — no copy. Every one of these is currently cited *through* someone else.
+## 1. 💳 PAYWALLED — buyable. **Now a SHORT list.**
+
+| source | cost / route | what it BLOCKS |
+|---|---|---|
+| **Eckardt (1979/1980)**, ASME — Rotor **A** data | paywalled | **The backsweep axis of the validation matrix.** Rotor A (β₂b = 30°) has **no measured PR, η, or map in any held source.** **Eckardt A stays CANCELLED.** |
+| **Gambini & Vellini**, Springer (2021), Ch. 6 | paywalled | The `_camberline_length` closure's lineage (**debt D4**). Its equation number is **`# UNVERIFIED`** and **must stay so until the chapter is opened.** Feeds skin friction, mixing **and** leakage. |
+
+---
+
+## 2. 📕 NOT HELD — no copy.
 
 | source | status | what it BLOCKS / what it taints |
 |---|---|---|
-| **Aungier (2000)**, book, ISBN 0-7918-0093-8 | **every online mirror 403s; not on archive.org.** Interlibrary loan only | Same as Aungier 1995. The **only** secondary source that claims to cite *the book* is Güllü (2015). |
-| **Oh, Yoon & Chung (1997)** | NOT HELD | ⚠️ **`ImpellerRecirculationOh` — debt D7, THE MODEL'S LARGEST SINGLE RISK.** `sinh(3.5·α₂³)` at α₂ ≈ 76°, deep in the exponential region: **a 1° error in α₂ moves this loss ~32 %**, and α₂ is a *computed output*, not a measurement. Oh states **no validity range**; our 70° warning threshold is **UNVERIFIED engineering judgement**. |
-| **Coppage (1956)** | NOT HELD | The blade-loading loss and its `k = 0.02`. Transcribed identically in two held sources — but the primary is unseen. |
-| **Jansen (1967)** | NOT HELD | Skin-friction and clearance losses. |
-| **Wiesner (1967)** | NOT HELD | The **default slip factor**. |
-| **Rodgers**, *Typical Performance Characteristics of Gas Turbine Radial Compressors* | NOT HELD (Galvas TN D-7487's Ref. 9) | Galvas's **inducer choking-incidence** correlation — the one route to a sourced inducer choke that isn't ours. It is fitted to p/c = 0.5, t/c = 0.05, **which HECC's transonic splittered inducer does not match** anyway. |
-| **Meroni et al. (2018)**, *Applied Energy* **232**:139–156 | NOT HELD (**R8**) | `throat_relative_velocity` once cited **specific equation numbers** to this paper. **It was never opened.** Citation now marked `# UNVERIFIED`; the physics was independently re-verified. **Do not re-cite equation numbers to it.** |
-| **Osborne, NASA CR-134782** | the throat-blockage chart lives in *its* "Reference 1", **not reproduced** | The only published **throat blockage** correlation anyone has pointed at — and it is for the **vaned diffuser**, not the inducer. |
-| **Pampreen (1981)**; **Aungier & Cassin (2003)** | NOT HELD | Per **Harrison (2020)**, *"the only"* blockage models in the open literature. Both are **exit** blockage, not inducer-throat. |
-| **NACA RM E53D01** | NOT HELD | The `ln(1−Df)` claim — **RETRACTED as UNVERIFIED** because of this. |
+| ⭐ **Aungier (2000)**, book, ISBN 0-7918-0093-8 | **mirrors 403; not on archive.org.** ILL only | **ONE open question, and it is real:** **Güllü (2015) cites THE BOOK and prints the MERIDIONAL mixing form — which the 1995 PAPER CONTRADICTS.** Either Güllü mis-transcribed, **or Aungier CHANGED the mixing loss between 1995 and 2000.** ⚠️ **WE HOLD 1995. WE DO NOT KNOW WHICH, AND WE DO NOT GUESS.** |
+| **Jansen (1967)** | **NOT HELD** | Skin-friction **and** clearance losses — **two of the three surviving internal terms.** 🛑 **AND THE CITATION WAS WRONG: it is NOT in NASA SP-304.** It is **IMechE, *Internal Aerodynamics*, 1970, pp. 133–146 (LCCN 72180515, no DOI).** SP-304's only Jansen paper is a **blade-design** method. |
+| **Osborne, NASA CR-134782** | the throat-blockage chart lives in *its* "Reference 1", **not reproduced** | The only published **throat blockage** correlation anyone points at — and it is for the **vaned diffuser**, not the inducer. |
+| 🛑 **"Aungier and Cassin (2003)"** | **APPEARS TO BE A CORRUPT CITATION** | **Crossref has ZERO authors named Cassin on any compressor work.** Cited by us *via Harrison (2020)* — **and Harrison IS HELD.** **READ WHAT HE ACTUALLY PRINTED. DO NOT PROPAGATE THIS UNTIL IT IS VERIFIED.** *(Under investigation.)* |
 
 ---
 
@@ -60,11 +74,16 @@ exactly how they get violated — someone cites an equation number to a paper no
 |---|---|---|
 | ⭐ **HECC inducer THROAT BLOCKAGE** (or discharge coefficient, or effective throat area) | **Systematically searched, E-R6 (`31-prereg-choke.md` §1).** The NASA CR says **"inducer" ZERO times**; "throat" appears **only** in diffuser contexts; no "discharge coefficient", no "effective area". Its **only** numeric blockage (**0.95**) is an **impeller-EXIT data-reduction constant, given with no source**. Braunscheidel: no number. **Harrison (2020)** — an expert on these very machines — states the correlations *are not available in the open literature* and simply **assumes a constant**. | **E-R6 P5.** A `Cd = 0.9066` (9.3 % blockage) would close the choke gap **exactly**. **IT IS NOT ADOPTED. Cd = 1 throughout.** Fitting it would have **hidden an 11.9 % pressure error behind a plausible number.** The gap is **REPORTED** (`32-r6-result.md`). |
 
-> ### 🛑 AND ONE OF OUR OWN NUMBERS TURNED OUT TO BE FOLKLORE.
-> **"Real inducers run 2–8 % blockage"** appears in `02-experiment-register.md`, `STATUS.md` and
-> `11-blade-angle-discrepancy.md` — and **carries NO CITATION ANYWHERE.** It was found **while
-> searching for a source for it.** **It must never be used as one, and the paper must not repeat it.**
-> *(Open debt: strike it from all three files.)*
+> ### 🛑 AND ONE OF OUR OWN NUMBERS TURNED OUT TO BE FOLKLORE — **NOW STRUCK (E5).**
+> **"Real inducers run 2–8 % blockage"** carried **NO CITATION ANYWHERE.** It was found **while
+> searching for a source for it.**
+>
+> ✅ **STRUCK from `02-experiment-register.md`, `STATUS.md` and `11-blade-angle-discrepancy.md`.**
+> **NOTHING SOURCED REPLACES IT.** The incidence anomaly now stands on the bare fact that **24.1 %**
+> inlet blockage would be required — **with no comparator at all.**
+>
+> *That is a WEAKER statement than the one it replaces. It is also the only honest one. **The paper
+> must not repeat the 2–8 %, and must not reach for a substitute.***
 
 ### 3b. Eckardt Rotor O — what was never published
 
@@ -124,7 +143,7 @@ exactly how they get violated — someone cites an equation number to a paper no
 
 ## 5. What we are FORBIDDEN to do (self-imposed, and the whole point)
 
-1. **NEVER fit a coefficient to close a gap.** The frozen set is a **CONTROL**. *(`data/coefficients.md`, blob `25b4a520…` — **re-pinned 2026-07-12 by E-R11's PI-approved adoption of three PRIMARY-SOURCED corrections, each adding ZERO free parameters, two of which make the model WORSE. Nothing was fitted. The **pre-adoption CONTROL** is reproducible at commit `af7088c` (blob `47a5a94f…`). `OhLossSet(apply_head_loss_correction=False)` reproduces **C1+C2 only** — it does NOT restore the pre-adoption mixing station or the broken leakage term.**)*
+1. **NEVER fit a coefficient to close a gap.** The frozen set is a **CONTROL**. *(`data/coefficients.md`, blob `e94770bf…` — **re-pinned 2026-07-12 by E-R11's PI-approved adoption of three PRIMARY-SOURCED corrections, each adding ZERO free parameters, two of which make the model WORSE. Nothing was fitted. The **pre-adoption CONTROL** is reproducible at commit `af7088c` (blob `47a5a94f…`). `OhLossSet(apply_head_loss_correction=False)` reproduces **C1+C2 only** — it does NOT restore the pre-adoption mixing station or the broken leakage term.**)*
 2. **NEVER cite an equation number to a paper that has not been opened.** *(R8 — it happened.)*
 3. **NEVER cite a bare "Aungier"/"Oh"/"Coppage"/"Jansen"/"Wiesner".** Cite **"X via Y"**. All five are §1/§2.
 4. **NEVER let a SCALED uncertainty band buy a PASS.** *(rule 2 → CC3 can never pass.)*

@@ -128,7 +128,7 @@ Every "missing loss" suspect was eliminated **quantitatively**, not by assertion
 | 5a | Reynolds / real test condition | **REFUTED** — standard-day + corrected mdot is correct (`08-reynolds-and-test-condition.md`) |
 | 5b | Tip-clearance schedule | **REFUTED** — HECC's measured schedule is FLAT; the 4× schedule belongs to CC3 (`09-tip-clearance.md`) |
 | 5c | Japikse two-zone | **DO NOT IMPLEMENT** — unsourceable; wrong loss *kind* anyway (`10-two-zone.md`) |
-| — | Inlet blockage explains the incidence offset | **REFUTED** — needs 24 %; real inducers run 2–8 % |
+| — | Inlet blockage explains the incidence offset | **REFUTED** — needs **24.1 %**. *(The old comparator "real inducers run 2–8 %" was **UNCITED FOLKLORE** and is **STRUCK**; no sourced figure replaces it.)* |
 | — | Vane metal blockage explains the η gap | **REFUTED** — geometric blockage is 3.1 % |
 | — | NASA used a different angle convention | **REFUTED** by Fig 18 — our LE angles agree to ~1°; a convention change would have moved the LE too |
 
