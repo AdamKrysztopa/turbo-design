@@ -32,8 +32,9 @@ the three make the model WORSE against the measurement, and they are adopted any
 | **NASA HECC** | +5.30 % | **+5.50 %** | +7.23 % |
 | **NASA CC3** | +19.24 % | **+19.09 %** | +20.86 % |
 
-**SIGNS INTACT. H_doctrine SURVIVES.** `f_c` = **1.2075 / 1.2883 / 1.3059** (>1 everywhere, lowest
-on the low-Mach machine, exactly as Aungier's text requires).
+**SIGNS INTACT. H_doctrine SURVIVES.** `f_c` = **1.1198 (Eckardt) / 1.2883 (HECC) / 1.2859 (CC3)** at the decisive points — **>1 everywhere,
+and markedly LOWEST on the low-Mach, in-range machine**, exactly as Aungier's text requires.
+*(These are DESIGN-POINT values. `f_c` varies with flow — on HECC it falls to 1.2562 at 70 % flow.)*
 
 ### The blob is re-pinned. Deliberately, not quietly.
 

@@ -18,7 +18,7 @@ in the *algebra*, not in the ledger — and they moved HECC's PR by 1.0 pp.
 **A coefficient ledger guards the numbers you thought to name. This file guards the numbers
 they produce.**
 
-Frozen ledger blob: `e31ef67ebd0ebec71021af24072ab4afe9748cef`
+Frozen ledger blob: `25b4a520b08f87a0aa24010776c5393a05affd01`
 
 ---
 

@@ -349,7 +349,7 @@ def head_loss_correction(state: ImpellerLossState) -> float:
 
     *** IT ADDS NO FREE PARAMETER. *** f_c is computed from thermodynamic state alone --
     there is nothing here to tune, so adopting it cannot be a fit. Measured AT THE DESIGN
-    POINT: f_c = 1.2075 (Eckardt) / 1.2883 (HECC) / 1.3059 (CC3).
+    POINT: f_c = 1.1198 (Eckardt) / 1.2883 (HECC) / 1.2859 (CC3).
 
     ⚠️ THOSE ARE DESIGN-POINT VALUES ONLY. f_c VARIES WITH OPERATING POINT -- on HECC it
     falls monotonically with flow: 1.2883 (100 %) -> 1.2753 (90 %) -> 1.2648 (80 %) ->

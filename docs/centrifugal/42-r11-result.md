@@ -31,7 +31,7 @@
 | **B1** | C2 is parasitic ⇒ **\|ΔPR\| < 1 pp** | ✅ **CONFIRMED — worst = 0.020 pp.** **RULE 6 HOLDS: the parasitic term moved pressure by essentially nothing.** No leak in the solver |
 | **B2** | η falls, ψ rises | ✅ **CONFIRMED** — η: 0.9199→0.9141, 0.9040→0.8997, 0.8729→0.8701 |
 | **B3** | no sign flips | ✅ **CONFIRMED** |
-| **C3a** | `f_c > 1`, **and f_c(HECC) > f_c(CC3) > f_c(Eckardt)** | ⚠️ **PARTIALLY REFUTED.** `f_c > 1` on all three ✅ (1.2075 / 1.2883 / **1.3059**) and Eckardt is lowest ✅ — **but CC3 > HECC, not HECC > CC3.** `f_c` keys on **relative inlet Mach and W₁**, not on stage PR. **Our ordering rationale was wrong; the term is not.** Reported, not tidied away |
+| **C3a** | `f_c > 1`, **and f_c(HECC) > f_c(CC3) > f_c(Eckardt)** | ✅ **CONFIRMED — see §9. I FIRST SCORED THIS "PARTIALLY REFUTED" OFF THE WRONG OPERATING POINT.** At the **decisive** points: **1.1198 (Eckardt) < 1.2859 (CC3) < 1.2883 (HECC)** — `f_c > 1` everywhere and **the predicted ordering holds exactly** |
 | **C3b** | PR **falls** on all three | ✅ **CONFIRMED** — from both baselines |
 | **C3c** | ⭐ **ECKARDT GETS WORSE** | ✅ **CONFIRMED** — **−4.51 → −5.14 %** (f_c alone); **−1.68 → −2.02 %** (on C1+C2). **f_c CANNOT EXPLAIN ALL THREE MACHINES** |
 | **C3d** | H_doctrine survives f_c | ✅ **CONFIRMED** — signs intact |
@@ -44,8 +44,9 @@
 
 `f_c` is **not** a Galvas-style pattern match. It is **real, published by the author of the
 correlations we use, absent from our code, and it moves the model in the direction and with the
-scaling he says it should**: `f_c` = **1.2075 / 1.2883 / 1.3059**, above 1 everywhere, lowest on the
-low-Mach machine, and it takes **2.13 pp** off HECC's error and **3.00 pp** off CC3's.
+scaling he says it should**: `f_c` = **1.1198 (Eckardt) / 1.2883 (HECC) / 1.2859 (CC3)** at the
+decisive points — above 1 everywhere, **markedly lowest on the low-Mach, in-range machine** — and it
+takes **2.13 pp** off HECC's error and **3.00 pp** off CC3's.
 
 **AND IT STILL DOES NOT SAVE THE MODEL.**
 
@@ -230,7 +231,7 @@ On HECC it falls **monotonically with flow**:
 |---|---|---|---|---|
 | **f_c** | **1.2883** | 1.2753 | 1.2648 | 1.2562 |
 
-**The 1.2075 / 1.2883 / 1.3059 quoted in §2, §3 and the prereg are DESIGN-POINT VALUES ONLY.**
+**The 1.1198 / 1.2883 / 1.2859 quoted in §2 and §3 are DESIGN-POINT VALUES ONLY.**
 They must be labelled as such everywhere they appear. *(This matters: the error GROWS WITH FLOW, and
 `f_c` moves in the same direction — so any claim that f_c explains the flow-dependence must be tested
 against the speedline, not asserted from one point. **It has not been. Do not assert it.**)*
@@ -249,3 +250,45 @@ Same mechanism: more internal loss ⇒ lower ρ₂ ⇒ higher Cm₂ ⇒ the row 
 > high** against NASA's 5.24 kg/s. **A 1.3 % move from a loss correction does not close a 10 %
 > structural gap, and it MUST NOT be reported as though it does.** Choke flow is set by throat area,
 > `P₀₂/√T₀₂` and γ. **E-R6's finding stands: the model chokes on the wrong component.**
+
+---
+
+## 9. 🛑 CORRECTION #2 — **THE f_c VALUES WERE READ OFF THE WRONG OPERATING POINT**
+
+**Found while building E3's audit script (`my_scripts/correlation_audit.py`), which computes the same
+quantities independently and DISAGREED.**
+
+`fc_adoption_probe.py` printed `f_c` from `_CAPTURED[-1]` — **the last `delta_h` call of the solve.**
+For **HECC** that is correct: it is a single-point solve. **But Eckardt and CC3 solve their ENTIRE
+MAP**, so `_CAPTURED[-1]` is the **last point on the speedline** (Eckardt's 18 000 rpm / 7.40 kg/s
+point), **not the decisive point.**
+
+| | **as first reported** | **CORRECT (decisive point)** |
+|---|---|---|
+| Eckardt Rotor O | ~~1.2075~~ | **1.1198** |
+| NASA HECC | 1.2883 | **1.2883** ✅ (single solve — was always right) |
+| NASA CC3 | ~~1.3059~~ | **1.2859** |
+
+> ### ⭐ AND THE CORRECTION **REVERSES A VERDICT — IN THE PREREGISTRATION'S FAVOUR.**
+> **C3a predicted `f_c(HECC) > f_c(CC3) > f_c(Eckardt)`.** I scored it **"PARTIALLY REFUTED"** because
+> the (wrong) numbers gave CC3 > HECC. **The decisive-point values are 1.2883 > 1.2859 > 1.1198 —
+> THE PREDICTED ORDERING, EXACTLY. C3a IS CONFIRMED.**
+>
+> **I refuted a correct prediction using a number from the wrong operating point, and then wrote a
+> paragraph explaining why the prediction's *rationale* had been wrong. The rationale was fine. The
+> measurement was not.**
+
+**⚠️ NOTHING ELSE MOVES.** The PR errors, η, ψ and the adoption itself were **never** read from the
+spy — they come from `op.stage_PR` at the correctly-selected decisive point. **`CURRENT-NUMBERS.md`,
+the ledger's headline table, and the adopted set are all UNAFFECTED.** Only the *displayed* `f_c`
+values were wrong. Both scripts now select **the LAST capture AT THE DECISIVE `mdot`** and carry a
+hard `assert`.
+
+**And note the corrected numbers make the physical story STRONGER, not weaker:** `f_c` on Eckardt is
+**1.12**, well clear of HECC's and CC3's **~1.29**. **The one machine inside Aungier's published range
+is also the one needing the smallest compressibility correction** — which is precisely what a
+correction that scales with Mach and pressure ratio *should* do.
+
+> **THE PATTERN, FOR THE METHODOLOGY SECTION:** *a spy on a solver that solves more than one point
+> returns the LAST point, not YOUR point.* **HECC, the single-solve machine, agreed — which is exactly
+> why the error survived.** *The one machine that could not expose the bug was the one we checked.*

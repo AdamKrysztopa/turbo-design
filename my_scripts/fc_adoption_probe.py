@@ -248,7 +248,7 @@ def solve_hecc(loss_set):
         rpm=hecc_stage.RPM,
         inlet=InletState(P0=hecc_stage.P01, T0=hecc_stage.T01),
     )
-    return op, hecc_stage.NASA["PR_tt"]
+    return op, hecc_stage.NASA["PR_tt"], hecc_stage.MDOT_DESIGN
 
 
 def solve_eckardt(loss_set):
@@ -257,14 +257,14 @@ def solve_eckardt(loss_set):
     )
     res = eckardt_stage.solve_all(st)
     i = min(range(len(res)), key=lambda i: abs(res[i].mdot - 5.31))
-    return res[i].op, res[i].pr_measured
+    return res[i].op, res[i].pr_measured, res[i].mdot
 
 
 def solve_cc3(loss_set):
     st = replace(cc3_stage.build_stage(cc3_stage.HUB_CSV, cc3_stage.SHROUD_CSV), losses=loss_set)
     res = cc3_stage.solve_all(st, cc3_stage.load_measured_pr_tt())
     i = min(range(len(res)), key=lambda i: abs(res[i].mdot_corr - cc3_stage.DECISIVE_MDOT_CORR))
-    return res[i].op, res[i].pr_measured
+    return res[i].op, res[i].pr_measured, res[i].mdot_phys
 
 
 SOLVERS = {
@@ -284,7 +284,7 @@ def main() -> None:
     for tag, ls in VARIANTS.items():
         results[tag] = {}
         for m, solver in SOLVERS.items():
-            op, pr_meas = solver(ls)
+            op, pr_meas, _mdot = solver(ls)
             err = 100.0 * (op.stage_PR / pr_meas - 1.0)
             results[tag][m] = dict(
                 pr=op.stage_PR,
@@ -308,11 +308,19 @@ def main() -> None:
     # The converged state is captured FROM THE MODEL (a spy on the last delta_h call of a
     # solve), never re-derived here -- re-deriving it would be exactly the duplicated-
     # configuration defect this project keeps catching.
-    print("f_c (Aungier Eq. 32) at each converged design point  [C3a: >1, rising with PR]")
+    print("f_c (Aungier Eq. 32) at each DECISIVE point  [C3a: >1, rising with PR]")
     for m, solver in SOLVERS.items():
         _CAPTURED.clear()
-        solver(VARIANTS["FROZEN (control)"])
-        print(f"   {m:<18} f_c = {f_c(_CAPTURED[-1]):.4f}")
+        _op, _pr, mdot = solver(VARIANTS["FROZEN (control)"])
+        # *** THE LAST capture AT THE DECISIVE mdot -- NOT _CAPTURED[-1]. ***
+        # Eckardt and CC3 solve their WHOLE MAP, so _CAPTURED[-1] is the LAST point on the
+        # speedline. This print originally took it, and therefore reported f_c for the WRONG
+        # OPERATING POINT on two of the three machines (Eckardt 1.2075 and CC3 1.3059 were
+        # 18 000 rpm / high-flow values, not decisive-point ones). HECC is a single solve, so
+        # only IT was right -- which is exactly why the error survived review.
+        matches = [s for s in _CAPTURED if abs(s.mdot - mdot) < 1e-6]
+        assert matches, f"{m}: spy never saw the decisive mdot={mdot}"
+        print(f"   {m:<18} f_c = {f_c(matches[-1]):.4f}")
 
     print("\nimpeller eta_is  (C2 is PARASITIC -- rule 6: it must move eta, NOT PR):")
     print(f"{'variant':<18} " + " ".join(f"{m:>17}" for m in SOLVERS))
