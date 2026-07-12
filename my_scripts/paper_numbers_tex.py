@@ -20,6 +20,7 @@ Every macro below is RE-SOLVED from the model on every run. Nothing is transcrib
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -250,17 +251,38 @@ def build() -> str:
     w("")
 
     # ==================================================================================
-    # ⭐ THE REQUIRED INTERNAL LOSS -- THE SURVIVING RESULT OF THE PROJECT.
+    # THE REQUIRED INTERNAL LOSS -- *** A RESTATEMENT, NOT A SECOND RESULT. ***
     #
     # Invert each machine's MEASURED pressure for the internal loss it REQUIRES, holding
-    # every other aerodynamic quantity at the model's own converged value (the algebra is
-    # in loss_channel_experiment.py's docstring). Then subtract what the frozen set
-    # actually supplies. The residual is THE GAP.
+    # every other aerodynamic quantity at the model's own converged value, and subtract what
+    # the frozen set supplies. The residual is THE GAP.
     #
-    # *** THE GAPS DO NOT SHARE A SIGN. *** Eckardt needs LESS internal loss; HECC and CC3
-    # need MORE. No single coefficient set can move in two directions at once -- which is
-    # why there is no bias to calibrate out, and why this is a FALSIFICATION and not a
-    # tuning problem. Asserted below, so the paper cannot print it if it stops being true.
+    # 🛑🛑 AN ADVERSARIAL REVIEWER COLLAPSED THE ALGEBRA AND HE IS RIGHT. EVERY HELD-FIXED
+    #      QUANTITY CANCELS IDENTICALLY:
+    #
+    #          gap = -R*T2*ln(P0R2_req/P0R2_is) + R*T2*ln(P0R2_model/P0R2_is)
+    #              = R*T2*ln(PR_model / PR_measured)
+    #
+    #      Verified against the live model to 5e-15 relative. R*T2 IS STRICTLY POSITIVE, SO
+    #
+    #          *** sign(gap) === sign(PR error).  IDENTICALLY.  ALWAYS. ***
+    #
+    #      This block used to assert "the gaps do not share a sign" and a test used to guard
+    #      it. THAT ASSERTION WAS A TAUTOLOGY -- it was checking sign(err) == sign(err), and
+    #      IT COULD NOT FIRE. I wrote the exact defect this project exists to catch, and I
+    #      wrote it into the thing I was calling the surviving result.
+    #
+    #      THE GAP IS THE PRESSURE ERROR IN DIFFERENT UNITS. It is NOT independent
+    #      corroboration, it is NOT "immune" to anything the pressure error is not immune to,
+    #      and the paper MAY NOT COUNT IT TWICE -- by exactly the standard the paper itself
+    #      applies when it refuses to count choke as a second falsification.
+    #
+    #      IT IS STILL WORTH PRINTING: J/kg is the currency a loss modeller can act in, and
+    #      it prices how much loss each machine is short of. Print it as a RESTATEMENT.
+    #
+    # The guard is now the IDENTITY (tests/validation/test_paper_numbers_tex.py), which CAN
+    # fail: if the inversion ever stops equalling R*T2*ln(PR_model/PR_meas), the inversion has
+    # started doing something other than what we claim, and THAT is worth knowing.
     # ==================================================================================
     lce_points = {
         "Eckardt Rotor O": lce._eckardt_point(),
@@ -280,17 +302,30 @@ def build() -> str:
         )
         invs[name] = lce.invert_required_internal_loss(mp, lce._solve(mp, OhLossSet()))
 
-    assert invs["Eckardt Rotor O"].gap < 0.0, (
-        "Eckardt no longer needs LESS loss -- H_doctrine moved."
-    )
-    assert invs["NASA HECC"].gap > 0.0, "HECC no longer needs MORE loss -- H_doctrine moved."
-    assert invs["NASA CC3"].gap > 0.0, "CC3 no longer needs MORE loss -- H_doctrine moved."
+    # THE IDENTITY, ASSERTED. *** THIS CAN FAIL. THE OLD SIGN ASSERTION COULD NOT. ***
+    # gap === R*T2*ln(PR_model/PR_meas). If the inversion ever stops satisfying this, it has
+    # begun computing something other than what the paper says it computes.
+    for name, mp in lce_points.items():
+        op = lce._solve(mp, OhLossSet())
+        rt2 = mp.stage.fluid.R * op.stations.impeller_te.T
+        predicted = rt2 * math.log(op.stage_PR / mp.pr_measured)
+        assert abs(predicted - invs[name].gap) <= 1e-6 * max(abs(invs[name].gap), 1.0), (
+            f"{name}: the required-loss inversion is NO LONGER the identity "
+            f"R*T2*ln(PR_model/PR_meas) ({predicted:.3f} vs {invs[name].gap:.3f}).\n"
+            "Either the inversion changed, or a quantity it holds fixed no longer cancels.\n"
+            "*** THE PAPER DESCRIBES THIS QUANTITY AS A RESTATEMENT OF THE PRESSURE ERROR.\n"
+            "    IF THAT IS NO LONGER TRUE, THE PAPER IS WRONG. ***"
+        )
 
-    w("% ---------- ⭐ THE REQUIRED-INTERNAL-LOSS GAP. THE SURVIVING RESULT.")
-    w("%  What the MEASURED pressure demands of the internal loss, minus what the frozen")
-    w("%  set supplies. *** THE GAPS DO NOT SHARE A SIGN: Eckardt needs LESS, HECC and CC3")
-    w("%  need MORE. *** One coefficient set cannot move in two directions. Guarded by an")
-    w("%  assertion in this generator -- if the signs ever agree, this file will not build.")
+    w("% ---------- THE REQUIRED-INTERNAL-LOSS GAP -- A RESTATEMENT, NOT A SECOND RESULT.")
+    w("%  What the MEASURED pressure demands of the internal loss, minus what the frozen set")
+    w("%  supplies. Eckardt needs LESS; HECC and CC3 need MORE.")
+    w("%")
+    w("%  🛑 DO NOT PRESENT THIS AS INDEPENDENT CORROBORATION. The algebra collapses to")
+    w("%     gap = R*T2*ln(PR_model/PR_meas), so its SIGN IS IDENTICALLY THE SIGN OF THE")
+    w("%     PRESSURE ERROR -- verified to 5e-15. It is the SAME FINDING IN J/kg, which is")
+    w("%     the currency a loss modeller can act in. Counting it twice is the very")
+    w("%     double-count the paper refuses to commit for choke.")
     for name, s in SUFFIX.items():
         inv = invs[name]
         w(f"\\newcommand{{\\DhIntReq{s}}}{{{inv.dh_int_required:.0f}}}")

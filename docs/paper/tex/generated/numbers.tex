@@ -97,11 +97,15 @@
 \newcommand{\ChokeNasa}{5.24}
 \newcommand{\ChokeErr}{+10.32\%}
 
-% ---------- ⭐ THE REQUIRED-INTERNAL-LOSS GAP. THE SURVIVING RESULT.
-%  What the MEASURED pressure demands of the internal loss, minus what the frozen
-%  set supplies. *** THE GAPS DO NOT SHARE A SIGN: Eckardt needs LESS, HECC and CC3
-%  need MORE. *** One coefficient set cannot move in two directions. Guarded by an
-%  assertion in this generator -- if the signs ever agree, this file will not build.
+% ---------- THE REQUIRED-INTERNAL-LOSS GAP -- A RESTATEMENT, NOT A SECOND RESULT.
+%  What the MEASURED pressure demands of the internal loss, minus what the frozen set
+%  supplies. Eckardt needs LESS; HECC and CC3 need MORE.
+%
+%  🛑 DO NOT PRESENT THIS AS INDEPENDENT CORROBORATION. The algebra collapses to
+%     gap = R*T2*ln(PR_model/PR_meas), so its SIGN IS IDENTICALLY THE SIGN OF THE
+%     PRESSURE ERROR -- verified to 5e-15. It is the SAME FINDING IN J/kg, which is
+%     the currency a loss modeller can act in. Counting it twice is the very
+%     double-count the paper refuses to commit for choke.
 \newcommand{\DhIntReqEck}{1171}
 \newcommand{\GapIntEck}{-1900}
 \newcommand{\GapIntKjEck}{-1.9}
