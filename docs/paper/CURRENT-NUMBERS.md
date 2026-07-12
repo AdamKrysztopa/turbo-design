@@ -50,7 +50,7 @@ Frozen ledger blob: `47a5a94f9512825e05e2796f2d39e727ad8b8279`
 > *"BLANK. NOT STATED"*). The ±1.1 pt above is **η_tt's** band, a DIFFERENT quantity, quoted
 > for scale only. It must never be presented as η_poly's.
 
-## 3. The HECC speedline — a SECOND, independent disagreement
+## 3. The HECC speedline — the SAME disagreement, in a second channel
 
 | quantity | model | NASA measured | error |
 |---|---|---|---|
@@ -63,8 +63,29 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 > Every experiment in the register scores a **scalar** at **one** operating point, so not one
 > of them can see this. It was found by plotting the line (F7).
 > **A SPEEDLINE NOTHING PLOTS IS A SPEEDLINE NOTHING CHECKS.**
-> Reported, not diagnosed: whether this shares a cause with the design-point PR error is
-> **UNKNOWN and is not claimed.**
+
+> ## 🛑 RETRACTED — THIS SECTION USED TO CALL THIS *"a SECOND, INDEPENDENT disagreement"*
+> and to say that whether it shares a cause with the design-point PR error was
+> *"UNKNOWN and is not claimed."* **E-R6 answered it, and the answer is that IT IS NOT
+> INDEPENDENT** (`docs/centrifugal/32-r6-result.md`).
+>
+> Throat-sonic capacity is **LINEAR in P₀**, so one can simply ask the diffuser throat what
+> pressure it needs. At NASA's measured choke flow it needs **475.0 kPa**; NASA's own measured
+> choke-onset PR independently implies **474.3 kPa** (agreeing to 0.14 %, by a different
+> route); **the model delivers 531.5 kPa — +11.9 % too high.** Since `mdot_choke ∝ P₀`, that
+> **+11.9 % pressure error maps ~1:1 onto the +10.7 % choke-flow error.** They are not two
+> similar numbers — **they are the same number.**
+>
+> **THE PAPER MUST NOT DOUBLE-COUNT THIS AS A SECOND FALSIFICATION.**
+> **ONE defect. TWO signatures.** The pressure error is not a constant offset — it **GROWS**
+> along the speedline (**+5.30 %** at the design point → **+11.9 %** at NASA's choke flow),
+> and that flow-dependence is the sharpest surviving lead to the unidentified mechanism.
+>
+> The choke defect is nonetheless STRUCTURALLY REAL and separately reportable: **two throat
+> areas (inducer 0.020525 m², vaned diffuser 0.005983 m², both NASA App. C) sit populated and
+> unused beside a continuity solve that reads NEITHER**, and the model chokes instead on the
+> diffuser's geometric **exit annulus** (0.024602 m²). **Wiring the throat in moves the choke
+> only 5.80 → 5.78 kg/s** — the defect is real; the defect is not the mechanism.
 
 ## 4. Eckardt Rotor O — all five measured points
 
@@ -80,8 +101,26 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 > `24-the-map.md` §2a's *"ALL THREE MACHINES ARE ON THE SAME SIDE"* and *"Z is inert on all
 > three"* are true **only at the decisive points**. They are not true across Eckardt's map,
 > and the 18 000 rpm point — the one the same-Mach argument (F3) leans on — is one of the
-> stalled ones. The Phase-B retraction still holds (the branch is C0-continuous, worth
-> 0.01 pp), so nothing downstream changes; but the claim as written is too broad.
+> stalled ones.
+
+> ## 🛑 RETRACTED — *"worth 0.01 pp, so nothing downstream changes"* IS **FALSE**.
+> E-R7 measured it (`docs/centrifugal/34-r7-result.md`). On a **stalled** point, `Z` moves the
+> PR error by **up to 2.01 pp across DEFENSIBLE blade counts alone** (Z = 15–30) — **4× the
+> 0.5 pp bar** — and 3.81 pp across the full sweep. **The blade-count mechanism is DORMANT,
+> NOT DEAD**, and it is dormant only because all three decisive points happen to sit on the
+> unstalled branch at their real blade counts. **That is a property of the POINTS CHOSEN,
+> not of the loss.**
+>
+> **And E-R2b's refutation only ever swept `Z` UPWARD (25 → 10⁶).** Raising `Z` lowers `dW`,
+> lowers `D_eq`, and drives the point **deeper into the unstalled branch — where `Z` drops out
+> BY CONSTRUCTION.** ***E-R2b's sweep ran in the only direction that could not fire.*** Its
+> literal claim (bit-identical, Z = 25 → 10⁶) is TRUE and reproduces exactly; its **inference**
+> that `Z` is *structurally* inert is **FALSE**.
+>
+> **The MACH GATE still STANDS** — Eckardt's `Z` is a **count** (20 blades, no splitters), not
+> a convention, so F3's −6.99 % is what the real machine gives. ⚠️ But on a **SPLITTERED**
+> machine (HECC, CC3), where `Z_eff` **is** a convention, a stalled point would carry a
+> **~2 pp uncertainty that `01-uncertainty.md` has no line for.**
 
 ## 5. D_eq at the three decisive points
 
@@ -94,7 +133,13 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 All three decisive points are unstalled (threshold D_eq = 2.0); Eckardt sits **0.07 % below**
 the threshold. The D_eq = 2 branch is **C0-continuous** — `W_sep = W2·D_eq/2` equals `W2`
 *exactly* at D_eq = 2 — so this is not a discontinuity, and the earlier *"knife-edge"* claim
-is **RETRACTED** (`03-phase-b-findings.md` §2). It is worth 0.01 pp.
+is **RETRACTED** (`03-phase-b-findings.md` §2).
+
+> ⚠️ **But *"it is worth 0.01 pp"* — the sentence that used to end this section — is ALSO
+> RETRACTED (E-R7, `34-r7-result.md` §3).** The branch **is** C0-continuous in `D_eq`; but
+> **`D_eq` moves fast in `Z`**, and the *derivative* is large: a 25 % cut in `Z` (20 → 15)
+> moves Eckardt's decisive point by **0.92 pp**, not 0.01 pp.
+> **C0-CONTINUOUS IS NOT THE SAME AS INSENSITIVE.**
 
 ## 6. The geometry gate — no sign can be flipped
 
