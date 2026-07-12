@@ -118,7 +118,7 @@ not be inherited as established.
 The class returned exactly 0.0 forever because `W_th := W₁ξ` — an obsolete stand-in (the real throat
 exists and `ImpellerChokeAungier` already uses it). Slice S3 implements the standard closure —
 **Meroni, Zühlsdorf, Elmegaard & Haglind (2018), *Applied Energy* 232:139–156, Eqs. (3)–(5)** (open
-postprint), the same three equations Kovář et al. attribute to Kosuge (paywalled):
+postprint), the same three equations Kovář et al. attribute to Kosuge (✅ **NOW HELD** — `docs/SOURCES.md`; verify against it):
 
 ```
 W_th  = ṁ / (ρ_th·A_th)          # continuity at the throat

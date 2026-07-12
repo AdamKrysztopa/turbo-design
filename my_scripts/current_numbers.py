@@ -134,6 +134,10 @@ def build_document() -> str:
             )
         )
     eck_dec = next(r for r in eck_rows if r["decisive"])
+    # The MACH-GATE point (18 000 rpm), where Eckardt's M_w1s ~ 0.85 matches HECC's. F3/F8
+    # quote its error. It was HARD-CODED as "-6.99 %" -- a CONTROL-era value that E-R11 moved.
+    # Derived here so it cannot go stale again.
+    eck_18k_err = max((r for r in eck_rows if r["rpm"] == 18000.0), key=lambda r: r["mdot"])["err"]
 
     cc3_res = cc3_stage.solve_all(
         cc3_stage.build_stage(cc3_stage.HUB_CSV, cc3_stage.SHROUD_CSV),
@@ -245,6 +249,14 @@ def build_document() -> str:
     )
     psi_err = hecc_op.psi - hecc_stage.NASA["psi"]
     k_psi = abs(psi_err) / HECC_PSI_BAND
+    # DERIVED, never hard-coded. This cell once read "barely falsified -- 1.3σ" as a LITERAL
+    # while the k_psi beside it regenerated to 1.85 -- a stale number INSIDE the file built to
+    # prevent stale numbers. The verdict text must be a FUNCTION of k_psi or it will rot again.
+    psi_verdict = (
+        "**INSIDE its band**"
+        if k_psi <= 1.0
+        else f"past its band, but **{k_pr / k_psi:.0f}× less far than PR**"
+    )
     eta_err = hecc_op.stage_eta_poly_realgas - hecc_stage.NASA["eta_poly"]
     w(
         f"| **stage PR_tt** | **{hecc_op.stage_PR!r}** | 4.6847 ± 0.0074 *(STATED)* | "
@@ -253,14 +265,17 @@ def build_document() -> str:
     )
     w(
         f"| ψ (work factor) | {hecc_op.psi!r} | 0.8100 ± 0.0080 *(DERIVED)* | {psi_err:+.6f} | "
-        f"{k_psi:.2f}× | barely falsified — 1.3σ |"
+        f"{k_psi:.2f}× | {psi_verdict} |"
     )
     w(
         f"| η_poly (real-gas) | {hecc_op.stage_eta_poly_realgas!r} | 0.8553 *(η_tt band ±1.1 pt)* | "
         f"{eta_err:+.6f} | {abs(eta_err) / 0.011:.2f}× | **INSIDE its band — not evidence** |"
     )
     w("")
-    w("> **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.** η is inside its band; ψ is at 1.3σ.")
+    w(
+        f"> **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.** η is inside its band; ψ is at "
+        f"**{k_psi:.2f}× its DERIVED 2σ band** — past it, but **{k_pr / k_psi:.0f}× less far than PR**."
+    )
     w("> **The paper's central claim rests on PR alone, and it must say so.**")
     w("")
     w("> ⚠️ η_poly has **NO stated uncertainty** on HECC (`01-uncertainty.md` §1 — the cell reads")
@@ -413,7 +428,10 @@ def build_document() -> str:
     w(
         "> **The MACH GATE still STANDS** — Eckardt's `Z` is a **count** (20 blades, no splitters), not"
     )
-    w("> a convention, so F3's −6.99 % is what the real machine gives. ⚠️ But on a **SPLITTERED**")
+    w(
+        f"> a convention, so F3's **{eck_18k_err:+.2f} %** is what the real machine gives. "
+        "⚠️ But on a **SPLITTERED**"
+    )
     w("> machine (HECC, CC3), where `Z_eff` **is** a convention, a stalled point would carry a")
     w("> **~2 pp uncertainty that `01-uncertainty.md` has no line for.**")
     w("")
@@ -430,10 +448,37 @@ def build_document() -> str:
     ):
         w(f"| {name} | {d:.4f} | {'**STALLED**' if d > THR else 'unstalled'} |")
     w("")
-    w(
-        f"All three decisive points are unstalled (threshold D_eq = {THR}); Eckardt sits **0.07 % below**"
-    )
-    w("the threshold. The D_eq = 2 branch is **C0-continuous** — `W_sep = W2·D_eq/2` equals `W2`")
+    # DERIVED. This paragraph once asserted "All three decisive points are unstalled ... Eckardt
+    # sits 0.07 % below the threshold" as a LITERAL, while the TABLE DIRECTLY ABOVE IT printed
+    # Eckardt as STALLED. Generated prose that does not track the number it sits under is the
+    # same defect as a hand-typed constant. It is now a function of the D_eq values.
+    _deqs = {"Eckardt Rotor O": eck_dec["deq"], "NASA HECC": hecc_deq, "NASA CC3": cc3_deq}
+    _stalled = [n for n, d in _deqs.items() if d > THR]
+    if not _stalled:
+        w(f"All three decisive points are **unstalled** (threshold D_eq = {THR}).")
+    else:
+        w(
+            f"⚠️ **{', '.join(_stalled)}: STALLED** (threshold D_eq = {THR}). "
+            f"The others are unstalled."
+        )
+        w("")
+        w(
+            f"> ### 🛑 **{_stalled[0]}'s DECISIVE POINT HAS CROSSED THE THRESHOLD.** "
+            f"D_eq = **{_deqs[_stalled[0]]:.4f}**, against **1.9986 pre-E-R11** — i.e. the ADOPTION"
+        )
+        w(
+            "> pushed it across. Its mixing loss now fires **only** through the stall branch, and `Z`"
+        )
+        w("> is **live** there (E-R7).")
+        w(">")
+        w(
+            "> **BOUND THE DAMAGE:** Eckardt is **UNSPLITTERED**, so its `Z = 20` is a **COUNT, not a"
+        )
+        w("> convention** — there is **no Z-convention ambiguity** on it, and **the Mach gate is")
+        w("> unaffected.** *(On HECC/CC3 `Z_eff` IS a convention — but they are unstalled, so it")
+        w("> stays DORMANT.)*")
+    w("")
+    w("The D_eq = 2 branch is **C0-continuous** — `W_sep = W2·D_eq/2` equals `W2`")
     w(
         '*exactly* at D_eq = 2 — so this is not a discontinuity, and the earlier *"knife-edge"* claim'
     )

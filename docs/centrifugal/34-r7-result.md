@@ -1,5 +1,13 @@
 # E-R7 — result. Scored against `33-prereg-r7.md`, committed `b5d3a55` **before** the sweep was run.
 
+> ## ⚠️ CONTROL-ERA DOCUMENT — **THE NUMBERS BELOW ARE PRE-E-R11.**
+> This result was measured against the **pre-adoption frozen set** (commit `af7088c`, ledger blob
+> `47a5a94f…`). **E-R11 adopted three primary-sourced corrections and every number here moved.**
+> **The FINDINGS stand; the FIGURES do not.** Live values: `docs/paper/CURRENT-NUMBERS.md`
+> (**generated + guarded**). Eckardt's Mach-gate point is now **−4.14 %** (was −6.99 %); its
+> decisive point is **−2.02 %** (was −4.51 %) and is now on the **STALLED** branch (D_eq = 2.0364).
+> **DO NOT QUOTE A NUMBER FROM THIS FILE INTO THE PAPER.**
+
 **Reproduce:** `uv run python my_scripts/z_stalled_probe.py` (it prints the scorecard).
 **Nothing was adopted.** `turbodesign/` is unchanged; the frozen set is untouched; the ledger blob is
 unchanged; guards green (347 + 4 xfailed, 124 validation).

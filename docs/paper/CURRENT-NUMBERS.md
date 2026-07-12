@@ -40,10 +40,10 @@ Frozen ledger blob: `71c3521ac434d95c73935fb5b3924981ccf66932`
 | quantity | model | measured | error | error / (2σ) | verdict |
 |---|---|---|---|---|---|
 | **stage PR_tt** | **4.94243084970581** | 4.6847 ± 0.0074 *(STATED)* | +0.257731 | **34.8×** | **FALSIFIED beyond the instrument** |
-| ψ (work factor) | 0.8247952930798303 | 0.8100 ± 0.0080 *(DERIVED)* | +0.014795 | 1.85× | barely falsified — 1.3σ |
+| ψ (work factor) | 0.8247952930798303 | 0.8100 ± 0.0080 *(DERIVED)* | +0.014795 | 1.85× | past its band, but **19× less far than PR** |
 | η_poly (real-gas) | 0.8620497879314093 | 0.8553 *(η_tt band ±1.1 pt)* | +0.006750 | 0.61× | **INSIDE its band — not evidence** |
 
-> **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.** η is inside its band; ψ is at 1.3σ.
+> **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.** η is inside its band; ψ is at **1.85× its DERIVED 2σ band** — past it, but **19× less far than PR**.
 > **The paper's central claim rests on PR alone, and it must say so.**
 
 > ⚠️ η_poly has **NO stated uncertainty** on HECC (`01-uncertainty.md` §1 — the cell reads
@@ -131,7 +131,7 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 > that `Z` is *structurally* inert is **FALSE**.
 >
 > **The MACH GATE still STANDS** — Eckardt's `Z` is a **count** (20 blades, no splitters), not
-> a convention, so F3's −6.99 % is what the real machine gives. ⚠️ But on a **SPLITTERED**
+> a convention, so F3's **-4.14 %** is what the real machine gives. ⚠️ But on a **SPLITTERED**
 > machine (HECC, CC3), where `Z_eff` **is** a convention, a stalled point would carry a
 > **~2 pp uncertainty that `01-uncertainty.md` has no line for.**
 
@@ -143,8 +143,18 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 | NASA HECC | 1.7885 | unstalled |
 | NASA CC3 | 1.8723 | unstalled |
 
-All three decisive points are unstalled (threshold D_eq = 2.0); Eckardt sits **0.07 % below**
-the threshold. The D_eq = 2 branch is **C0-continuous** — `W_sep = W2·D_eq/2` equals `W2`
+⚠️ **Eckardt Rotor O: STALLED** (threshold D_eq = 2.0). The others are unstalled.
+
+> ### 🛑 **Eckardt Rotor O's DECISIVE POINT HAS CROSSED THE THRESHOLD.** D_eq = **2.0364**, against **1.9986 pre-E-R11** — i.e. the ADOPTION
+> pushed it across. Its mixing loss now fires **only** through the stall branch, and `Z`
+> is **live** there (E-R7).
+>
+> **BOUND THE DAMAGE:** Eckardt is **UNSPLITTERED**, so its `Z = 20` is a **COUNT, not a
+> convention** — there is **no Z-convention ambiguity** on it, and **the Mach gate is
+> unaffected.** *(On HECC/CC3 `Z_eff` IS a convention — but they are unstalled, so it
+> stays DORMANT.)*
+
+The D_eq = 2 branch is **C0-continuous** — `W_sep = W2·D_eq/2` equals `W2`
 *exactly* at D_eq = 2 — so this is not a discontinuity, and the earlier *"knife-edge"* claim
 is **RETRACTED** (`03-phase-b-findings.md` §2).
 

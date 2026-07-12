@@ -181,7 +181,7 @@ every achievable flow** — *a term that never fires still cannot be caught bein
 
 S3's `throat_relative_velocity` cites **"Meroni et al. (2018), *Applied Energy* 232:139–156, Eqs.
 (3)–(5)"** with specific equation numbers. **`research/papers/` contains no Meroni; `research/notes/`
-never mentions it.** The same docstring scrupulously marks Kosuge *"PAYWALLED and NOT HELD"* — and
+never mentions it.** The same docstring scrupulously marked Kosuge *"PAYWALLED and NOT HELD"* — ✅ **it is NOW HELD** (`docs/SOURCES.md`) — and
 then cites Kosuge **via** the equally-unheld Meroni.
 
 The physics is elementary and independently verified by the test's own solve. **This is a provenance

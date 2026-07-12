@@ -137,7 +137,7 @@ pre-registration."*
   set is untouched; the ledger blob is unchanged; `turbodesign/` is unchanged. **Adopting any reading
   requires the PI's sign-off, a new pre-registration, and a new ledger blob.**
 - **THE PRIMARY IS STILL NOT HELD.** Aungier (2000) is unobtainable (every full-text mirror 403s; not
-  on archive.org) and Aungier (1995) is paywalled. **Every equation here is SECONDARY.** Cite *"Aungier
+  on archive.org). ⚠️ **SUPERSEDED: Aungier (1995) is NOW HELD and was opened in E-R10** — the equations here are no longer secondary; see `40-aungier-primary-result.md`. *(Original text: "and Aungier (1995) is paywalled. Every equation here is SECONDARY.")* Cite *"Aungier
   via Güllü"*, *"Aungier via Harrison"* — **never a bare "Aungier"**.
 - **`28-prereg-aungier.md` IS NOT DISCHARGED.** It locked Q1–Q5 against *acquiring the primary*. The
   primary was not acquired. It stays **OPEN** and still needs the book.

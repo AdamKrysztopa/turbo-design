@@ -11,12 +11,23 @@ to have a **mechanism**, not just a shape.
 > single digit. **Every number below that disagrees with it is stale — and this document has
 > been stale before.** Cite the generated file, never this one.
 >
-> The tables below were **corrected to the post-E-R3 values** (`27-r3-result.md`). Sections
-> explicitly marked RETRACTED are kept **verbatim, with their original numbers**, because they
-> are the record of an error and rewriting them would destroy the evidence.
+> The live tables below were **corrected to the post-E-R11-ADOPTION values** (`42-r11-result.md`).
+> Sections explicitly marked RETRACTED are kept **verbatim, with their original numbers**, because
+> they are the record of an error and rewriting them would destroy the evidence.
 
-Frozen ledger blob `47a5a94f9512825e05e2796f2d39e727ad8b8279`, **unchanged across every run below.**
-No coefficient was touched. Reproduce:
+> ## ⚠️ THE SET IS NO LONGER THE CONTROL SET — E-R11 ADOPTION, 2026-07-12
+>
+> **Three primary-sourced corrections were adopted with PI sign-off** (`data/coefficients.md` §0,
+> `42-r11-result.md` §6): **C1** the mixing loss's station (Aungier 1995 Eq. 26), **C2** leakage
+> `× U₂` (Aungier 1995 Eq. 10 **and** Oh 1997 Table 6, two independent primaries), **C3** `f_c`,
+> Aungier's compressibility/head-loss correction (Eqs. 31–33). **ZERO free parameters were added:
+> `f_c` is computed from state, nothing was fitted.**
+>
+> **Ledger blob is now `e94770bfb034e1ead36f97eae10a7d80701ad46c`**
+> (the CONTROL blob `47a5a94f9512825e05e2796f2d39e727ad8b8279` appears throughout the RETRACTED
+> sections and in every number this document reported before 2026-07-12).
+
+Reproduce:
 
 ```bash
 uv run python my_scripts/current_numbers.py     # <- the canonical numbers
@@ -29,13 +40,13 @@ uv run python my_scripts/cc3_stage.py
 
 ## 1. The map
 
-*(post-E-R3; canonical source `docs/paper/CURRENT-NUMBERS.md` §1)*
+*(post-E-R11 ADOPTION; canonical source `docs/paper/CURRENT-NUMBERS.md` §1 — cite that, not this)*
 
 | machine | splitters | α₂ | measurand | **signed PR error** | verdict |
 |---|---|---|---|---|---|
-| **Eckardt O** (5 pts) | **none** | 67.9° | impeller-only, **measured, tabulated** | **−1.70 … −6.99 %** (decisive **−4.51 %**) | **falsified LOW** |
-| **HECC** | 15+15 | 76.3° | stage, **measured, tabulated** | **+5.30 %** (k = 33.5) | **falsified HIGH** |
-| **CC3** | 15+15 | 78.2° | impeller-only, **measured but FIGURE-ONLY (digitized ±2 %)** | **+19.24 %** | **falsified HIGH** ⚠ contaminated, §4 |
+| **Eckardt O** (5 pts) | **none** | 67.9° | impeller-only, **measured, tabulated** | **−0.41 … −4.14 %** (decisive **−2.02 %**, k = 1.34) | **falsified LOW** |
+| **HECC** | 15+15 | 76.3° | stage, **measured, tabulated** | **+5.50 %** (k = 34.8) | **falsified HIGH** |
+| **CC3** | 15+15 | 78.2° | impeller-only, **measured but FIGURE-ONLY (digitized ±2 %)** | **+19.09 %** (k = 9.55) | **falsified HIGH** ⚠ contaminated, §4 |
 | ~~LSCC~~ | — | — | **no measured quantity exists** | — | **NOT RUN** (`23-…`/`22-…`) |
 | ~~LUT~~ | 9+9 | — | total-to-static, **past a volute** | — | **NOT RUN** (`23-lut-not-run.md`) |
 | ~~Eckardt A~~ | none | — | **no measured target in any held source** | — | **NOT RUN** |
@@ -43,6 +54,16 @@ uv run python my_scripts/cc3_stage.py
 **H_doctrine confirmed** (`22-eckardt-result.md`): the errors do not share a sign, so there is no bias
 to calibrate out; and HECC (M_w1s 0.840) and Eckardt @18k (0.857) sit at **the same Mach with opposite
 signs**, so it is not compressibility either.
+
+> **THE SIGNS SURVIVED THE ADOPTION — ALL SIX VARIANTS OF IT** (`42-r11-result.md` §1: C1, C2, C3,
+> C1+C2, C1+C2+C3 and the control all give Eckardt NEGATIVE, HECC and CC3 POSITIVE). **H_doctrine
+> survives a model that has now been given every correction its own sources publish.**
+>
+> ⚠️ **The MACH-GATE number moved and every document still quotes the old one.** F3's *"−6.99 % at
+> 18 000 rpm"* is **CONTROL-ERA**. Post-adoption the 18 000 rpm / 7.40 kg/s point is **−4.14 %**
+> (`CURRENT-NUMBERS.md` §4) against HECC's **+5.50 %** at essentially the same M_w1s (0.857 vs 0.840).
+> **The gate's conclusion is unchanged — same Mach, opposite signs — but the magnitude is not −6.99 %
+> and must not be quoted as such.**
 
 ---
 
@@ -159,19 +180,112 @@ blade-count story is dead.**
 > uncertainty band flips it into the stalled branch, where `W_sep` jumps and `Z` abruptly becomes
 > load-bearing. **A validation case balanced on a discontinuity is not a validated case**, and no
 > previous document noticed.
+> *(This is finding **F6**. Read the next section: **it has now happened.**)*
 
-**So: TWO mechanisms proposed, TWO refuted by our own probes.** What survives is the *measurement*,
-not the *explanation*:
+---
+
+## 2a-post. ⭐ THE ADOPTION PUSHED ECKARDT ACROSS THE KNIFE-EDGE THIS DOCUMENT IDENTIFIED
+
+*(E-R11, `42-r11-result.md`; canonical numbers `CURRENT-NUMBERS.md` §4–§5.)*
+
+**§2a's headline — *"ALL THREE MACHINES ARE ON THE SAME SIDE"* and *"Z is inert on all three"* — IS NOW
+FALSE FOR ECKARDT AT ITS DECISIVE POINT.**
+
+| machine | `D_eq` (CONTROL) | **`D_eq` (ADOPTED)** | branch now |
+|---|---|---|---|
+| **Eckardt Rotor O** (14 000 rpm, 5.31 kg/s) | 1.9986 | ⭐ **2.0364** | **STALLED — `W_sep = W2·D_eq/2`; `Z` IS LOAD-BEARING** |
+| NASA HECC | 1.7869 | **1.7885** | unstalled |
+| NASA CC3 | 1.8737 | **1.8723** | unstalled |
+
+**F6 predicted exactly this — that a perturbation smaller than Eckardt's own geometric uncertainty band
+would flip it — and then the project's own primary-sourced correction supplied the perturbation.**
+The distance was **0.07 %**. It is now on the other side. **3 of Eckardt's 5 measured points are stalled**
+(14k/5.31, 14k/4.53, 18k/7.40 — `CURRENT-NUMBERS.md` §4), including **the decisive one** and the one the
+Mach gate leans on.
+
+**What this does and does NOT cost:**
+
+- **It does NOT open a `Z`-convention hole on Eckardt. Eckardt is UNSPLITTERED: `Z = 20` is a COUNT, not
+  a convention.** There is no `Z_eff` choice to make there, so the ~2 pp E-R7 uncertainty **does not
+  apply to Eckardt**, and **the Mach gate is unaffected** (its number moved to −4.14 % with the adoption,
+  §1 — but for the ordinary reason that every number moved, not because `Z` became ambiguous).
+- **It DOES mean Eckardt's decisive point now sits on the branch where the blade count is load-bearing**,
+  and E-R7 measured the derivative there: a 25 % cut in `Z` (20 → 15) moves this point by **0.92 pp**,
+  and the defensible range Z = 15–30 spans **2.01 pp** (`34-r7-result.md`). Eckardt's `Z` is *known*, so
+  nothing is currently mis-set — **but the point is no longer insensitive to it, and any future `Z`
+  question on Eckardt is now a first-order question.**
+- ⚠️ **On a SPLITTERED machine it would be a real hole**, because there `Z_eff` **is** a convention
+  (Wiesner is a fit to Busemann's 1928 inviscid, 2-D, **no-splitter** theory — `Z` is simply undefined).
+  **HECC and CC3 are unstalled today, so it is DORMANT, NOT DEAD.** A line for it has been added to
+  `docs/paper/01-uncertainty.md` §2b.
+
+> ### AND THE TERM THE BRANCH GATES HAS BEEN ANNIHILATED — WHICH MAKES THE BRANCH THE WHOLE TERM
+>
+> With the mixing loss at its **own primary's station** (C1, Aungier 1995 Eq. 26), `Δh_mix` is:
+>
+> | | CONTROL (station = U₁) | **ADOPTED (station = exit)** |
+> |---|---|---|
+> | **Eckardt Rotor O** | 2769 J/kg | **2.15 J/kg** |
+> | **NASA HECC** | 1735 J/kg | **0.54 J/kg** |
+> | **NASA CC3** | 1198 J/kg | **0.00 J/kg** |
+>
+> **A factor of ~1000.** `W_sep = W₂` and `W_out` differ only in a *meridional* leg that is small
+> against `W_u2` in a backswept impeller — and the difference is then squared. **Exit blockage cannot
+> make this term fire. Only the `D_eq > 2` stall branch can.** *Aungier's mixing loss, at the station
+> his own equation implies, is a **stall term wearing a mixing term's name** — the 11th "term that
+> cannot fire", and the first one that is **in the published canon.***
+>
+> **So §2a's "the blade-count story is dead" is now doubly wrong: on a stalled point, the stall branch
+> is not one contributor to the mixing loss — it is the ONLY thing that makes the mixing loss exist.**
+
+### ⭐ AND WITH MIXING GONE, THE LARGEST INTERNAL LOSS IS A COEFFICIENT ITS AUTHOR CALLED A HYPOTHESIS
+
+Share of the internal loss budget (`CURRENT-NUMBERS.md` §7, internal terms only):
+
+| term | Eckardt O | HECC | CC3 |
+|---|---|---|---|
+| ⭐ **`ImpellerBladeLoadingCoppage`** | **58.2 %** | **61.4 %** | **66.8 %** |
+| `ImpellerSkinFrictionJansen` | 12.6 % | 16.8 % | 16.9 % |
+| `ImpellerClearanceJansen` | 26.8 % | 16.1 % | 9.9 % |
+| `ImpellerIncidenceConrad` | 2.3 % | 1.1 % | 6.3 % |
+| `ImpellerEntranceDiffusionAungier` | ✗ 0 (no throat area) | 4.6 % | ✗ 0 (no throat area) |
+| `ImpellerMixingAungier` | 0.06 % | **0.0 %** (0.54 J/kg) | ✗ 0 |
+| `ImpellerChokeAungier` | ✗ 0 | ✗ 0 | ✗ 0 |
+
+*(Shares are `CURRENT-NUMBERS.md` §7's U₂²-normalised terms divided by its INTERNAL total — 3.57 /
+2.88 / 2.45 % of U₂². The generated file is canonical; these are its ratios, not new measurements.
+✗ = **structurally zero**, the term cannot fire on that machine at all.)*
+
+**`ImpellerBladeLoadingCoppage` is now the LARGEST internal loss on ALL THREE MACHINES — and Coppage,
+in his own words (WADC TR 55-257, p. 11), says his coefficients *"can only be regarded as hypotheses."***
+**The single most load-bearing number in the internal loss budget is one its own author declined to call
+a result.**
+
+---
+
+**So: SIX mechanisms proposed, SIX refuted by our own probes** (F1, F2, F4, F5, F8 GALVAS/shock, F9
+`f_c` — `02-experiment-register.md` §F). What survives is the *measurement*, not the *explanation*:
 
 | | status |
 |---|---|
-| **THE GAP (E-R2b b1) — the internal loss each measurement REQUIRES** | ✅ **SOLID.** HECC **+6 431 J/kg** (needs more), Eckardt **−4 359 J/kg** (needs less), CC3 **+21 690 J/kg** (needs more). **Opposite signs.** Independently reproduces the long-standing "6–7 kJ/kg missing on HECC" at **+6.43 kJ/kg**. |
-| recirculation is the pressure mechanism | ❌ **REFUTED** (a1: deleting it moves PR 0.20 %) |
-| mixing's `1/Z` collapse is the pressure mechanism | ❌ **REFUTED** (b2: Z is structurally inert on all three machines) |
-| **THE PRESSURE MECHANISM** | ❓ **UNIDENTIFIED. Say so.** |
+| **THE GAP (E-R2b b1) — the internal loss each measurement REQUIRES** | ✅ **SOLID.** HECC **+6 431 J/kg** (needs more), Eckardt **−4 359 J/kg** (needs less), CC3 **+21 690 J/kg** (needs more). **Opposite signs.** Independently reproduces the long-standing "6–7 kJ/kg missing on HECC" at **+6.43 kJ/kg**. *(CONTROL-era magnitudes; the SIGNS are what is claimed, and they are unchanged post-adoption — §1.)* |
+| F4 · recirculation is the pressure mechanism | ❌ **REFUTED** (a1: deleting it moves PR 0.20 %) |
+| F5 · mixing's `1/Z` collapse is the pressure mechanism | ❌ **REFUTED** (b2: `Z` is inert on the unstalled branch — **and see §2a-post: the term itself is now near-zero**) |
+| F1 · S4's mixing-A₂/continuity mechanism | ❌ **REFUTED** (+0.018 pt, **opposite sign**) |
+| F2 · S4's ~2.5× loss/continuity amplification | ❌ **REFUTED** (measured 1.05×) |
+| **F8 · GALVAS/SHOCK — "a missing inducer shock loss pulls the high machines down"** | ❌ **REFUTED.** Galvas conditions the caveat on relative Mach *"appreciably in excess of unity"*; ours are **M_w1s = 0.65 / 0.84 / 0.83 — ALL SUBSONIC**. And the Mach gate kills it independently: at matched M_w1s ≈ 0.85, Eckardt is **NEGATIVE** and HECC **POSITIVE** — a missing shock loss would have pushed **both** high. **A pattern-match, not an inference** (`917460a`). |
+| ⭐ **F9 · `f_c` — Aungier's compressibility/head-loss correction (Eqs. 31–33)** | ⭐ **REAL, PRIMARY-SOURCED, ADOPTED — AND REFUTED AS A UNIFYING MECHANISM.** `f_c` = **1.1198 / 1.2883 / 1.2859** (Eckardt / HECC / CC3, **DESIGN-POINT VALUES ONLY** — it varies with flow, `42-` §8b). It takes **2.13 pp** off HECC and **3.00 pp** off CC3 — **and makes Eckardt WORSE** (−4.51 → −5.14 %), exactly as pre-registered. **A correction that improves two machines and degrades the third is a MISSING TERM, not a mechanism.** |
+| **THE PRESSURE MECHANISM** | ❓ **UNIDENTIFIED. Say so — and say that it now stands against a model given EVERY correction its own sources publish.** |
+
+> ⚠️ **`f_c` IS NOT A POST-HOC MULTIPLIER.** §3 of `42-` first described it as *"a ×1.29 on the internal
+> sum"*; **that is how it is APPLIED, not how it BEHAVES.** More internal loss ⇒ lower ρ₂ ⇒ continuity
+> must find a higher Cm₂ ⇒ W̄ changes ⇒ **the correlations return different RAW numbers before `f_c`
+> touches them** (HECC raw skin friction moved 913.6 → 897.9 → 912.1 J/kg — twice, in opposite
+> directions). **Anyone reasoning about `f_c` as a multiplier is wrong for every quantity downstream
+> of ρ₂.**
 
 **The falsification stands and is quantified. The explanation does not exist yet.** Reporting the second
-without the first would be the fourth invented mechanism in this project's record — and this section is
+without the first would be the seventh invented mechanism in this project's record — and this section is
 what stops it.
 
 ### The (also-retracted) TWO-defect account — kept verbatim as the record of the error
@@ -203,13 +317,18 @@ flowpath arc, which the meanline model never reads — `22-eckardt-result.md` §
 the solver **actually reads** — `r1h, r1s, r2, b2, tip_clearance, backsweep_deg, inducer_blade_angle_deg,
 le_blade_thickness, blockage, Z_eff, l_blade_m` — each within **its own published band**, and re-solves.
 
-*(post-E-R3, and re-scored — see the correction below. Canonical: `CURRENT-NUMBERS.md` §6.)*
+*(post-E-R11 ADOPTION, and re-scored — see the correction below. Canonical: `CURRENT-NUMBERS.md` §6.)*
 
-| machine | **re-solved** PR error | RSS geometric band | linear worst case | ratio | **verdict** |
-|---|---|---|---|---|---|
-| **HECC** | +5.30 % | 1.5980 pp | 2.6351 pp | **3.31×** | **ROBUST — not geometry** |
-| **Eckardt O** | −4.51 % | 0.6320 pp | 1.2712 pp | **7.13×** | **ROBUST — not geometry** |
-| **CC3** | +19.24 % | 3.7953 pp | 9.0686 pp | **5.07×** | **ROBUST — not geometry** |
+| machine | **re-solved** PR error | RSS geometric band | linear worst case | ratio | interval | **verdict** |
+|---|---|---|---|---|---|---|
+| **HECC** | +5.50 % | 1.8278 pp | 3.0140 pp | **3.01×** | [+3.67, +7.33] % | **ROBUST — not geometry** |
+| **Eckardt O** | −2.02 % | 0.5914 pp | 1.0032 pp | **3.41×** | [−2.61, −1.42] % | **ROBUST — not geometry** |
+| **CC3** | +19.09 % | 4.6002 pp | 10.1946 pp | **4.15×** | [+14.49, +23.69] % | **ROBUST — not geometry** |
+
+> **The bands WIDENED and the ratios FELL on all three** (7.13× → 3.41× on Eckardt is the biggest
+> move) — `f_c` feeds back through continuity (§2a-post), so every geometric perturbation now moves
+> more than it did. **No interval crosses zero. SIGN-FLIP-CAPABLE: NO. The verdict is unchanged; the
+> margin is smaller.**
 
 > ### 🛑 CORRECTION — the gate was scoring itself against THIS DOCUMENT
 >
@@ -324,8 +443,13 @@ parasitic column, adding work instead of destroying pressure.**
 ## 4. ⚠️ CC3 is CONTAMINATED — its sign is robust, its magnitude is not
 
 CC3 amplifies the trend; **it does not establish it.** HECC and Eckardt both carry **measured** blade
-lengths and **alone** produce the 6.48 % → 3.49 % internal collapse. CC3 adds a third point, but with
-three untraceable inputs, and they must be stated:
+lengths. CC3 adds a third point, but with three untraceable inputs, and they must be stated:
+
+> ⚠️ **The "6.48 % → 3.49 % internal collapse" this paragraph used to cite is CONTROL-ERA and was
+> LED BY THE MIXING TERM — which the adoption annihilated (§2a-post).** Post-adoption the internal
+> totals are **3.57 / 2.88 / 2.45 % of U₂²** (Eckardt / HECC / CC3, `CURRENT-NUMBERS.md` §7): still
+> falling with exit swirl, but a **1.46×** spread, not 6.6×, and now led by **blade loading**, not
+> mixing. **The observation survives in weakened form. The mechanism does not — it never did.**
 
 1. **No measured blade lengths.** `l_blade_m = None` ⇒ skin friction, mixing and leakage fall back to
    the **`# UNVERIFIED` Gambini & Vellini closure** (debt D4). **Those are two of the three terms in the
@@ -356,7 +480,11 @@ three untraceable inputs, and they must be stated:
 > about our own code this time.** The fallback that was supposed to be the safe option would have
 > crashed the run.
 
-**Its +20.94 % is far outside any of these**, so the *direction* stands. **The number does not.**
+**Its error — now +19.09 % (`CURRENT-NUMBERS.md` §1; the +20.94 % this line used to quote is
+CONTROL-era) — is far outside any of these**, so the *direction* stands. **The number does not.**
+*(Net of the adoption CC3 moved only −0.15 pp, 19.24 → 19.09 %: `f_c` took **3.00 pp** off it and the
+mixing-station correction put **1.62 pp** back on. The two corrections nearly cancel on CC3 and do
+**not** cancel on the other two — see `42-r11-result.md` §1.)*
 
 **And note what the reconstruction gate found here:** CC3 has **no published axial length at all**, so
 `Lz` itself was swept alongside `shape` and `lz_refers_to` — **24 variants, 0.0000 pp spread.** The
@@ -391,6 +519,13 @@ the source, not against our own summary — and the summary was ours.*
 ---
 
 ## 6. The next experiment — pre-registered here, NOT performed
+
+> ### 🛑 SUPERSEDED — and its premise (F4) is REFUTED. Kept as the record of what was pre-registered.
+> The "recirculation split" this section proposes to test **is F4, and F4 is refuted** (§2a: deleting
+> the term outright moves PR by 0.20 %). **The experiment that was actually run instead is E-R11**
+> (`41-prereg-adoption.md` → `42-r11-result.md`): adopt what the **primaries** publish, change no
+> coefficient value, and see where the model lands. **It landed at −2.02 / +5.50 / +19.09 %.**
+> **Nothing below was performed, and nothing below should be.**
 
 **If the recirculation split is the cause, then removing that one term's α₂ dependence should move all
 three machines TOWARD their measurements, in three different directions, at once.** No other single

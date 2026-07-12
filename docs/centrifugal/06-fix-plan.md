@@ -137,7 +137,7 @@ pick a value inside the band because it validates better.
 | | Issue | Bites at |
 |---|---|---|
 | **D1** | `QiuSlip` is a **reduced implementation** — lacks `dβ/dm` and `d(ρb)/dm`; uses `tan(β₂b)` as an UNVERIFIED proxy. Qiu was chosen as default *because* it varies with operating point; a proxy weakens exactly that claim. | **Slice 9** (speedlines) |
-| **D2** | Wiesner's limiting radius-ratio constants (8.16, exp 3) — **UNVERIFIED**, source paywalled | Near the limiting radius ratio |
+| **D2** | Wiesner's limiting radius-ratio constants (8.16, exp 3) — **UNVERIFIED**. ✅ **ACQUIRED (Phase E) — see `docs/SOURCES.md`.** *Wiesner (1967) is HELD; these constants must now be checked against it.* | Near the limiting radius ratio |
 | **D3** | Qiu F-factor: factor-of-2 discrepancy between the paper's body and appendix | Same |
 | **D4** | `BusemannSlip` delegates to Wiesner (Busemann is chart-only in the literature) | Cosmetic — but say so |
 

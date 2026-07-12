@@ -1,5 +1,13 @@
 # Phase B — the deep review, reconciled
 
+> ## 🛑 CANONICAL NUMBERS LIVE IN `docs/paper/CURRENT-NUMBERS.md`
+> That file is **GENERATED** by `my_scripts/current_numbers.py` from a full re-solve, and
+> `tests/validation/test_current_numbers.py` **fails if it drifts by a single digit**.
+> **This document is a DATED LOG.** Every finding below records what was measured **when the audit
+> ran** — they are **the historical record, not a status report**, and they are deliberately NOT
+> rewritten when the model moves. **Never quote a number from here as current. Cite the generated
+> file.** (Enforced by `tests/validation/test_paper_numbers.py`.)
+
 Four audits, dispatched in parallel on models fixed by the PI: **B1 physics** (Fable), **B2 adversarial
 refutation** (Fable), **B3 overfitting/doctrine** (Opus), **B4 provenance** (Sonnet). Every finding below
 was **re-verified by the PI against the source or the running code** — a subagent's report is evidence,
@@ -168,7 +176,7 @@ CC3 → **+22.6 %**. **The sign split SURVIVES even this** — Eckardt stays neg
 > |---|---|---|---|
 > | **A** — `W_u1ξ = U₁`, as published, as shipped | **−4.51 %** | **+5.30 %** | **+19.24 %** |
 > | **B** — exit frame *(UNTESTED HYPOTHESIS, not a result)* | **−1.68 %** | **+7.21 %** | **+20.86 %** |
-> | **C** — Aungier's book form | **?** | **?** | **?** — **NOT COMPUTABLE, NOT HELD** |
+> | **C** — Aungier's *book* form | **?** | **?** | **?** — **the 2000 BOOK is still NOT HELD.** ⚠️ But the **1995 PAPER is HELD and OPENED (E-R10)**: it prints the **RELATIVE** form, refuting reading C. |
 >
 > **The conclusion is unchanged: the sign split survives reading B.** Only the digits moved.
 >

@@ -251,7 +251,7 @@ by an amount that **grows with PR**.
 |  | **GALVAS (REJECTED)** | **f_c (candidate)** |
 |---|---|---|
 | gated on a condition we fail? | **YES** — needs M′ *"appreciably in excess of unity"*; ours are 0.65/0.84/0.83, **all subsonic** | **NO gate.** Applies to all compressible flow; scales with PR |
-| killed by the Mach gate? | **YES** — at matched M_w1s, Eckardt −6.99 % vs HECC +5.30 %; a shock loss would push **both** high | **Not addressed by it** — f_c is PR-scaled, not Mach-gated, and PR is where our machines split |
+| killed by the Mach gate? | **YES** — at matched M_w1s, Eckardt −4.14 % vs HECC +5.50 % *(control-era: −6.99 / +5.30)*; a shock loss would push **both** high | **Not addressed by it** — f_c is PR-scaled, not Mach-gated, and PR is where our machines split |
 | is it a missing term we can point at? | inferred | **YES — Eq. (32)–(33), absent from our code, verifiable by grep** |
 | author's own words | a caveat | *"deterioration of prediction accuracy **with pressure ratio**"* — **our exact failure axis** |
 
