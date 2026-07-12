@@ -51,11 +51,20 @@ LEDGER = REPO / "data" / "coefficients.md"
 CENTRIFUGAL = REPO / "turbodesign" / "centrifugal"
 
 # The modules that carry physics. A coefficient may not live anywhere else.
+#
+# ``candidates.py`` carries physics too (the R2 loss-channel experiment's candidate loss sets,
+# docs/centrifugal/25-prereg-r2.md) and previously sat OUTSIDE this tuple -- neither this guard's
+# AST literal sweep nor its ledger-parity guards could see Coppage's k=0.02 or the mixing probe's
+# z_reference=25.0 (docs/paper/03-phase-b-findings.md §8b). Both constants now live in
+# ``turbodesign.centrifugal.coefficients.CANDIDATES`` (a mapping kept separate from ``FROZEN``,
+# so this file's ledger-parity guards below -- which only ever look at ``FROZEN`` -- are
+# untouched); adding this path only extends the AST sweep (guard 4) to cover them.
 PHYSICS_MODULES = (
     CENTRIFUGAL / "losses.py",
     CENTRIFUGAL / "slip.py",
     CENTRIFUGAL / "diffusion.py",
     CENTRIFUGAL / "state.py",
+    CENTRIFUGAL / "candidates.py",
 )
 
 # The machine-readable block in the ledger. Everything between these markers is the frozen set.

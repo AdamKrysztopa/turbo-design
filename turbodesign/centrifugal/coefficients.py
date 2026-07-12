@@ -202,6 +202,55 @@ FROZEN: Mapping[str, Coefficient] = MappingProxyType(
 )
 
 
+CANDIDATES: Mapping[str, Coefficient] = MappingProxyType(
+    {
+        # -------------------------------------------------------- CANDIDATE SETS (NOT FROZEN)
+        # These belong to `turbodesign/centrifugal/candidates.py` -- loss sets used ONLY in the
+        # R2 loss-channel experiment (`docs/centrifugal/25-prereg-r2.md`). They are declared in
+        # their OWN mapping, separate from FROZEN above, so that:
+        #   (a) candidates.py never carries a bare, chain-of-custody-less numeric literal --
+        #       `tests/validation/test_frozen_coefficients.py`'s AST literal sweep covers
+        #       candidates.py exactly like the frozen physics modules; and
+        #   (b) they are NEVER compared against data/coefficients.md's BEGIN/END FROZEN SET
+        #       block or the ledger-parity guards (1-3), because they are explicitly NOT
+        #       frozen: `25-prereg-r2.md` §4 requires "every candidate is a new, named set
+        #       with its own ledger rows" -- separate from the control, never mistaken for it.
+        # Ledger rows: `data/coefficients.md` §12, "CANDIDATE SETS" (NOT the frozen-set block).
+        #
+        # Coppage (1956) recirculation, `dh_rc = k*sqrt(tan(alpha2))*Df^2*U2^2`, as transcribed
+        # IDENTICALLY by two independent HELD sources: Kovář et al. 2021 Eq. (46); Galvas NASA
+        # TN D-7487 (1973) Eq. (B73). Coppage (1956) itself is NOT HELD.
+        # E-R2a, `ImpellerRecirculationCoppage` / `OhCoppageLossSet`.
+        "candidate.recirculation_coppage.k": 0.02,
+        # UNVERIFIED -- THIS PROJECT'S OWN. The arithmetic mean of the two distinct blade-count
+        # populations in the 3-machine validation set (Eckardt O Z_exit=20, no splitters; HECC
+        # and CC3 Z_exit=30, both 15+15 splittered) -- chosen BEFORE looking at what it does to
+        # the answer (`25-prereg-r2.md` §3: "Do NOT search for a coefficient that makes it fit").
+        # E-R2b Step 2, `ImpellerMixingBounded` / `MixingBoundedLossSet` -- A DIAGNOSTIC PROBE,
+        # NEVER A VALIDATED MODEL, A CORRELATION, OR A RECOMMENDATION.
+        "candidate.mixing_bounded.z_reference": 25.0,
+    }
+)
+
+
+def candidate(key: str) -> Coefficient:
+    """Read a candidate-set coefficient -- see :data:`CANDIDATES`. NOT part of the frozen set.
+
+    Candidate coefficients belong to `turbodesign/centrifugal/candidates.py`'s experimental loss
+    sets (`docs/centrifugal/25-prereg-r2.md`) and are deliberately excluded from the ledger-parity
+    guards that protect :data:`FROZEN` -- see the module docstring above :data:`CANDIDATES`.
+    """
+    try:
+        return CANDIDATES[key]
+    except KeyError:  # pragma: no cover - a typo here fails every test that touches candidates.py
+        raise KeyError(
+            f"{key!r} is not a declared candidate coefficient. Every empirical constant used by "
+            f"turbodesign/centrifugal/candidates.py must be declared in CANDIDATES here AND "
+            f"documented in data/coefficients.md §12 (the CANDIDATE SETS section, NOT the "
+            f"BEGIN/END FROZEN SET block)."
+        ) from None
+
+
 def frozen(key: str) -> Coefficient:
     """Read a frozen coefficient, failing loudly on a typo in the key.
 

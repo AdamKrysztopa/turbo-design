@@ -2,9 +2,14 @@
 
 **THIS MODULE IS NOT THE FROZEN CONTROL.** ``turbodesign.centrifugal.losses.OhLossSet`` stays
 byte-identical and is never edited or imported-and-modified here -- every class below is a NEW,
-separately-named object with its own ledger row (or, for the invented probe, an explicit
-"NOT A LEDGER ROW" disclaimer). See ``docs/centrifugal/25-prereg-r2.md`` S0 for why a candidate
-set is a new object, not an edit to the frozen one.
+separately-named object with its own ledger row. See ``docs/centrifugal/25-prereg-r2.md`` S0 for
+why a candidate set is a new object, not an edit to the frozen one.
+
+Every empirical constant this module needs (Coppage's ``k``, the mixing probe's ``z_reference``)
+is declared in ``turbodesign.centrifugal.coefficients.CANDIDATES`` -- a mapping kept deliberately
+SEPARATE from ``FROZEN``, so it is covered by the freeze guard's AST literal sweep
+(``tests/validation/test_frozen_coefficients.py``) without ever being compared against the frozen
+ledger block. Chain-of-custody rows for both constants: ``data/coefficients.md`` §12.
 
 Two candidates, two different epistemic statuses:
 
@@ -30,7 +35,7 @@ import math
 from dataclasses import dataclass, field
 from typing import ClassVar, Literal, Sequence
 
-from .coefficients import FROZEN
+from .coefficients import CANDIDATES, FROZEN
 from .losses import (
     ImpellerBladeLoadingCoppage,
     ImpellerChokeAungier,
@@ -105,11 +110,12 @@ class ImpellerRecirculationCoppage:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
-    k: float = 0.02  # Coppage (1956), as transcribed identically by Kovář et al. 2021 Eq. (46) and
-    # Galvas 1973 Eq. (B73) -- see class docstring. NOT in FROZEN: this is a candidate set's
-    # own coefficient, not a member of the frozen data/coefficients.md ledger (25-prereg-r2.md
-    # S0: a candidate set has its OWN ledger rows, and this experiment does not add one to the
-    # frozen file -- see docs/centrifugal/25-prereg-r2.md).
+    k: float = CANDIDATES["candidate.recirculation_coppage.k"]  # Coppage (1956), as transcribed
+    # identically by Kovář et al. 2021 Eq. (46) and Galvas 1973 Eq. (B73) -- see class docstring.
+    # NOT in FROZEN: this is a candidate set's own coefficient, chain-of-custody in
+    # turbodesign/centrifugal/coefficients.py's CANDIDATES mapping and data/coefficients.md §12
+    # (25-prereg-r2.md S0: a candidate set has its OWN ledger rows, and this experiment does not
+    # add one to the frozen file -- see docs/centrifugal/25-prereg-r2.md).
 
     def delta_h(self, state: ImpellerLossState) -> float:
         Df = _diffusion_factor(state)
@@ -217,7 +223,10 @@ class ImpellerMixingBounded:
     deq_threshold: float = FROZEN[
         "impeller.mixing.lieblein_deq_threshold"
     ]  # UNCHANGED from the frozen set
-    z_reference: float = 25.0  # UNVERIFIED -- OURS. Mean of {20, 30}. See class docstring.
+    z_reference: float = CANDIDATES[
+        "candidate.mixing_bounded.z_reference"
+    ]  # UNVERIFIED -- OURS. Mean of {20, 30}. See class docstring; chain-of-custody in
+    # coefficients.py's CANDIDATES mapping and data/coefficients.md §12.
 
     def delta_h(self, state: ImpellerLossState) -> float:
         r2, b2 = state.r2, state.b2

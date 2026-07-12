@@ -940,3 +940,30 @@ a recommendation.** If it ever fits a measurement, that is a fit, not a validati
 Its one own coefficient, `z_reference = 25.0`, has its chain-of-custody ledger row in §12 below,
 under the CANDIDATE SETS section — deliberately **separate** from the frozen set above, so it is
 never mistaken for part of the frozen control.
+
+---
+
+## 12. CANDIDATE SETS — chain of custody (`docs/centrifugal/25-prereg-r2.md` §4)
+
+**⚠️ NOT THE FROZEN CONTROL.** Both rows below live in
+`turbodesign/centrifugal/candidates.py` / `turbodesign/centrifugal/coefficients.py`'s **`CANDIDATES`**
+mapping — a dict kept deliberately **separate** from `FROZEN` (§10 above), so that these two
+constants are covered by the freeze guard's **AST literal sweep**
+(`tests/validation/test_frozen_coefficients.py`, guard 4 — `candidates.py` is now in
+`PHYSICS_MODULES`) **without** ever being compared against the machine-parsed
+`<!-- BEGIN/END FROZEN SET -->` block or its ledger-parity guards (1–3). `25-prereg-r2.md` §4:
+*"Every candidate is a new, named set with its own ledger rows"* — not an edit to the frozen one,
+and never mistaken for it.
+
+| Symbol | Value | Status | Primary source | Used by | Notes / risk |
+|---|---|---|---|---|---|
+| `candidate.recirculation_coppage.k` (`coefficients.py` `CANDIDATES`) | **0.02** | **VERBATIM — two independent HELD sources, transcribed identically** | Kovář, P.; Tater, A.; Mačák, P.; Vampola, T. (2021), *Energies* 14(24), 8545, Eq. (46); Galvas, M.R. (1973), NASA TN D-7487, Eq. (B73). **Coppage (1956) itself — the true primary — is NOT HELD.** Both transcriptions are cited as such (R8 rule): "Coppage 1956, via Kovář et al. 2021 / via Galvas 1973," never bare "Coppage." | `ImpellerRecirculationCoppage` / `OhCoppageLossSet` (E-R2a, the WORK-channel candidate) | PARASITIC (rule 6). Sub-exponential in α₂ (`sqrt(tan α₂)`) against Oh's `sinh` of a cubic. The domain guard (`0 < α₂ < 90°`) is **`# UNVERIFIED — THIS PROJECT'S OWN`**: neither held source states one. |
+| `candidate.mixing_bounded.z_reference` (`coefficients.py` `CANDIDATES`) | **25.0** | **`# UNVERIFIED — THIS PROJECT'S OWN`** | None — not a published value. Arithmetic mean of the two distinct blade-count populations in the 3-machine validation set (Eckardt O `Z_exit=20`, no splitters; HECC/CC3 `Z_exit=30`, both 15+15 splittered). Chosen **before** looking at what it does to the answer (`25-prereg-r2.md` §3). | `ImpellerMixingBounded` / **`MixingBoundedLossSet`** (E-R2b Step 2) | ⚠️ **`MixingBoundedLossSet` carries `# UNVERIFIED — THIS PROJECT'S OWN, NOT A PUBLISHED CORRELATION` — see §11 above. A DIAGNOSTIC PROBE, never a validated model, correlation, or recommendation.** |
+
+**What this section is NOT.** It does not extend the freeze (§10); it does not add either
+constant to `FROZEN`; and neither row is parsed by `test_frozen_coefficients.py`'s ledger-parity
+guards (1–3) — those guards only ever import `FROZEN` and parse the `<!-- BEGIN/END FROZEN SET -->`
+block, by design (`25-prereg-r2.md` §4: a candidate set must never be mistaken for the control).
+Guard 4 (the AST literal sweep) is the mechanism that gives these two constants a chain of custody:
+both are now looked up by name (`CANDIDATES["..."]`) in `candidates.py`, not written as bare
+literals, so a reader — and the guard — can trace every number in that file to this table.
