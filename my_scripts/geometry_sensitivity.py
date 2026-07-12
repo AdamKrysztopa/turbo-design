@@ -178,7 +178,11 @@ class Row:
 class MachineResult:
     name: str
     rows: List[Row]
-    reported_error_pct: float  # docs/centrifugal/24-the-map.md's published number
+    # ⚠️ HISTORICAL. The pre-E-R3 published number (24-the-map.md). It is NOT what the
+    # gate scores against -- `base[0]`, the RE-SOLVED error, is. This field survives ONLY
+    # as a drift tripwire (see machine_table). Scoring a control against a transcribed
+    # summary is the defect the control exists to catch.
+    reported_error_pct: float
     base: Tuple[float, float, float]  # (PR err%, internal % of U2^2, recirc % of U2^2)
 
 
@@ -272,7 +276,7 @@ def _capture_camberline_length(base_stage, mdot, rpm, inlet) -> float:
 
 def run_hecc() -> MachineResult:
     print("\n" + "=" * 100)
-    print("HECC -- design point (my_scripts/hecc_stage.py), reported PR error +5.79%")
+    print("HECC -- design point (my_scripts/hecc_stage.py)")
     print("=" * 100)
 
     base_stage = hecc_stage.build(hecc_stage.BACKSWEEP)
@@ -514,9 +518,7 @@ def run_hecc() -> MachineResult:
 
 def run_eckardt() -> MachineResult:
     print("\n" + "=" * 100)
-    print(
-        "Eckardt O -- 14 000 rpm, 5.31 kg/s (my_scripts/eckardt_stage.py), reported PR error -4.57%"
-    )
+    print("Eckardt O -- 14 000 rpm, 5.31 kg/s (my_scripts/eckardt_stage.py)")
     print("=" * 100)
 
     eckardt_stage.build_and_write_path(shape=2.0, lz_refers_to="hub")  # canonical, per main()
@@ -747,7 +749,7 @@ def run_eckardt() -> MachineResult:
 
 def run_cc3() -> MachineResult:
     print("\n" + "=" * 100)
-    print("CC3 -- mdot_corr=4.563 kg/s (my_scripts/cc3_stage.py), reported PR error +20.94%")
+    print("CC3 -- mdot_corr=4.563 kg/s (my_scripts/cc3_stage.py)")
     print("=" * 100)
 
     cc3_stage.build_and_write_path(shape=2.0, lz_refers_to="hub", lz=cc3_stage.LZ_DEVICE)
@@ -970,24 +972,42 @@ def machine_table(mr: MachineResult) -> str:
     )
     lines.append("")
 
-    reported_abs = abs(mr.reported_error_pct)
-    ratio_rss = math.inf if rss_pr == 0.0 else reported_abs / rss_pr
+    # *** SCORE THE GATE AGAINST THE RE-SOLVED ERROR, NEVER AGAINST A DOCUMENT. ***
+    # This used to read `mr.reported_error_pct` -- a HARDCODED transcription of
+    # 24-the-map.md's published number (5.79 / -4.57 / 20.94). Those are PRE-E-R3 and
+    # went stale the moment E-R3 landed, so the BLOCKING geometry gate was scoring the
+    # model against a number copied out of a summary while `mr.base[0]` -- the value it
+    # had just re-solved itself -- sat unused two lines above.
+    #
+    # "Reading a number out of our own document instead of re-running the model" is the
+    # defect this project has recorded FIVE times (24-the-map.md S2b). Here it was living
+    # inside a CONTROL. The verdict does not change (no sign can flip either way), but
+    # every ratio it printed was wrong.
+    solved_abs = abs(mr.base[0])
+    ratio_rss = math.inf if rss_pr == 0.0 else solved_abs / rss_pr
     if ratio_rss > 3.0:
         v = "ROBUST -- the error is NOT geometry"
     elif ratio_rss > 1.0:
         v = "WEAKENED -- geometry is a material fraction of it"
     else:
         v = (
-            "*** INVALIDATED -- THE REPORTED ERROR IS WITHIN THE GEOMETRIC UNCERTAINTY "
+            "*** INVALIDATED -- THE RE-SOLVED ERROR IS WITHIN THE GEOMETRIC UNCERTAINTY "
             "AND CANNOT BE CLAIMED ***"
         )
     lines.append("  *** THE GATE ***")
     lines.append(
-        f"    reported PR error = {mr.reported_error_pct:+.2f}%   "
+        f"    RE-SOLVED PR error = {mr.base[0]:+.2f}%   "
         f"RSS band = {rss_pr:.4f} pp   linear band = {lin_pr:.4f} pp   "
-        f"ratio (reported/RSS) = {ratio_rss:.2f}x"
+        f"ratio (re-solved/RSS) = {ratio_rss:.2f}x"
     )
     lines.append(f"    VERDICT: {v}")
+    drift = mr.base[0] - mr.reported_error_pct
+    if abs(drift) > 0.005:
+        lines.append(
+            f"    ⚠️  DRIFT vs the published number ({mr.reported_error_pct:+.2f}%): "
+            f"{drift:+.2f} pp. The gate scores the RE-SOLVED value; the published one is "
+            f"kept only as this tripwire."
+        )
     lines.append("")
     return "\n".join(lines)
 
@@ -1097,14 +1117,16 @@ def headline_check(results: List[MachineResult]) -> str:
     lines.append("")
 
     lines.append("Could the geometric band alone FLIP the sign of any machine's PR error?")
+    # Scored against the RE-SOLVED error (mr.base[0]), never the hardcoded published one.
+    # See machine_table() -- this check used mr.reported_error_pct, which is pre-E-R3.
     any_flip = False
     for mr in results:
         rss_pr = _rss([r.absmax_pr for r in mr.rows])
-        lo, hi = mr.reported_error_pct - rss_pr, mr.reported_error_pct + rss_pr
+        lo, hi = mr.base[0] - rss_pr, mr.base[0] + rss_pr
         flips = lo <= 0.0 <= hi
         any_flip = any_flip or flips
         lines.append(
-            f"    {mr.name:10}: reported {mr.reported_error_pct:+6.2f}%  +-{rss_pr:5.2f} pp "
+            f"    {mr.name:10}: re-solved {mr.base[0]:+6.2f}%  +-{rss_pr:5.2f} pp "
             f"-> range [{lo:+6.2f}, {hi:+6.2f}]%   crosses zero: {'YES' if flips else 'no'}"
         )
     lines.append("")
