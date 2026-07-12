@@ -139,21 +139,39 @@ ax.text(
 ax.axhline(0, color="#111", lw=1.6, zorder=3)
 ax.text(0.435, 0.5, "PERFECT AGREEMENT", fontsize=7.6, color="#111", style="italic", va="bottom")
 
-# Eckardt -- 5 measured points, impeller-only (circles)
-em = [p[0] for p in eck_pts]
-ee = [p[1] for p in eck_pts]
-ax.plot(em, ee, "-", color=LOW, lw=1.1, alpha=0.45, zorder=4)
-ax.plot(
-    em,
-    ee,
-    "o",
-    ms=9,
-    color=LOW,
-    mec="white",
-    mew=1.4,
-    zorder=5,
-    label="Eckardt O — IMPELLER-ONLY (5 measured pts)",
-)
+# Eckardt -- 5 measured points, impeller-only.
+#
+# *** NO CONNECTING LINE. ***
+# An earlier draft joined these five points with a line, in the order they appear in the
+# MEASURED list. It produced a visible zig-zag "loop" -- and that was not a cosmetic
+# artefact, it was the figure CONTRADICTING ITS OWN THESIS:
+#
+#   * the five points span THREE SHAFT SPEEDS (10k, 14k x3, 18k). A line drawn across
+#     speeds implies a single-valued trend in M_w1s that does not exist;
+#   * the three 14 000 rpm points are three MASS FLOWS on ONE speedline, so in M_w1s the
+#     line doubles back on itself (0.668 -> 0.652 -> 0.638) before jumping out to 0.857 --
+#     that doubling-back IS the loop;
+#   * and this figure's whole argument is that NO MONOTONE FUNCTION OF M_w1s PASSES THROUGH
+#     THESE POINTS. Drawing a curve through them asserts exactly the function the figure
+#     exists to refute.
+#
+# Discrete markers only, with the SHAFT SPEED encoded -- because M_w1s is set JOINTLY by
+# speed and mass flow, and the reader has to be able to see that.
+SPEED_MARK = {10000.0: "^", 14000.0: "o", 18000.0: "D"}
+for rpm in sorted({p[2] for p in eck_pts}):
+    pts = [p for p in eck_pts if p[2] == rpm]
+    ax.plot(
+        [p[0] for p in pts],
+        [p[1] for p in pts],
+        SPEED_MARK[rpm],
+        ms=9,
+        color=LOW,
+        mec="white",
+        mew=1.4,
+        ls="",
+        zorder=5,
+        label=f"Eckardt O @ {rpm / 1000:.0f}k rpm — IMPELLER-ONLY, measured",
+    )
 
 # CC3 -- impeller-only, digitized (open circle: it can never pass)
 ax.plot(
@@ -279,6 +297,8 @@ fig.text(
     -0.02,
     "Every Mach number and every error RE-SOLVED by this script from the drivers' own entry points; $M_{w1s}$ from the single shared "
     "`relative_tip_mach_at` (my_scripts/eckardt_stage.py), imported, not reimplemented.\n"
+    "Eckardt's five points are drawn as DISCRETE markers, with the shaft speed encoded (▲ 10k, ● 14k, ◆ 18k) and NO connecting line: $M_{w1s}$ is set jointly by speed and mass flow, "
+    "so a curve through points at three different speeds would assert the very function of $M_{w1s}$ that this figure refutes.\n"
     "Measured PR: HECC — Braunscheidel et al. (2014) Table 5 (stage, $\\pm$0.16 % 2σ);  Eckardt Rotor O — TM-75232 Table 6.1 (impeller, MEASURED);  "
     "CC3 — digitized from Kulkarni (2014) Fig. 8 ($\\pm$2 %, and a SCALED band can never buy a pass).",
     ha="center",
