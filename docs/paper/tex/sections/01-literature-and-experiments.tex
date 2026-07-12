@@ -163,32 +163,55 @@ diffuser.'' It is unsplittered, subsonic, and inside Aungier's published pressur
 
 \paragraph{NASA HECC \citep{braunscheidel2014}.} A complete stage --- splittered impeller, vaned
 diffuser --- measured on the NASA Glenn CE-18 rig, and the only machine in the matrix with a
-published measurement-uncertainty analysis on stage total-pressure ratio (\PRBandHecc{}, 95\,\%). At
+published measurement-uncertainty analysis on stage total-pressure ratio: \PRBandHecc{}, \emph{stated
+by the source, on the exact quantity we score}. At
 \PRmeasHecc{} it is outside Aungier's stated bound, and outside even his turbocharger bracket. Its
 work factor and tip-speed Mach number (\MuHecc{}) place it in a class no correlation in the set was
 shown.
 
-\paragraph{NASA CC3.} Impeller-only, splittered, high tip Mach (\MuCthree{}), with a measured
-speedline digitized from Kulkarni's Fig.~8. It is included as a \emph{direction and shape}
+\paragraph{NASA CC3 \citep{kulkarni2014,mckain1997}.} Impeller-only, splittered, high tip Mach
+(\MuCthree{}), with a measured speedline digitized from Kulkarni's Fig.~8. It is included as a \emph{direction and shape}
 discriminator, and its limits are stated up front: no measurement uncertainty is published for it in
 any source we hold, so its band is scaled, and \textbf{CC3 can therefore only fail or be
 inconclusive --- it can never constitute a validation pass.} It also shares the CE-18 rig and design
 speed with HECC, which makes its uncertainty scaling strong and simultaneously disqualifies it from
 testing rig bias. The same fact cuts both ways and we use it in neither direction alone.
 
-\paragraph{What was considered and rejected.} \emph{Eckardt Rotor~A} would have opened the backsweep
-axis at fixed rig and fixed Mach --- the cleanest single-variable pair available --- but the primaries
-are paywalled and Rotor~A has no measured pressure ratio, efficiency or map in any source we hold. It
-is cancelled, not deferred. \emph{SRV2} is tempting (an independent DLR rig, the best open geometry
-table of the batch) and is excluded on three independent grounds, any one sufficient: its inducer is
-transonic and our set has no validated shock path, so a miss would be uninterpretable; its inlet
-stagnation state appears in no held source, so running it means inventing a boundary condition; and
-it publishes neither an error bar nor an absolute efficiency. \emph{NASA LSCC} publishes an excellent
-uncertainty analysis but is a large low-speed rig --- it cannot excite the compressibility regime that
-is precisely where the falsification lives. \emph{The LUT stage} publishes stated bands on
-total-pressure ratio and polytropic efficiency, but is an industrial-class machine whose geometry we
-cannot source to the standard the other three meet. \emph{RadiVer} is licence-gated and cannot be
-done at all.
+\paragraph{What was considered and rejected.} Five further machines were examined and set aside. Every
+one of the rejections was found the same way --- by opening the source and reading the caption --- and
+none of these machines is cited anywhere in this paper as authority for a value. They are cited for
+their rejection.
+
+\emph{NASA LSCC} \citep{hathaway1991} was to have been the decisive machine, and it is cancelled
+because it \textbf{publishes no measured pressure ratio at all}. The headline pressure ratio and
+efficiency in the facility report's table are labelled \emph{``Estimated''} --- design-code
+predictions from the same report --- and the fine uncertainty band the report does publish attaches to
+a \emph{nominal} pressure ratio whose measured value is never printed anywhere. That distinction is
+easy to miss, and we did not miss it by being careful: an earlier version of our own matrix married
+that band to that estimate and scheduled LSCC as a measurement. It is \emph{also} a large low-speed
+rig, and so could not have excited the compressibility regime where the falsification lives --- but
+the absence of a measured value is what cancels it, and the low speed only means that nothing was lost.
+
+\emph{The LUT stage} \citep{lut2023} is rejected because the quantity it publishes is not one this code can produce.
+Its headline pressure ratio and polytropic efficiency are \textbf{total-to-static}, taken from the
+stage inlet to a plane \emph{downstream of the volute}, and this code has no volute model. The stated
+bands that make the machine tempting belong to the \emph{total-to-total} quantities --- whose values
+the paper never prints. Its impeller-exit total pressure is physically measured, and simply not
+tabulated. Building even an impeller-only case would require inventing six geometric inputs, including
+the axial length and the inducer leading-edge angles; a number produced that way is a statement about
+our assumptions, not about LUT.
+
+\emph{SRV2} \citep{srv2gt2011} is tempting (an independent DLR rig, the best open geometry table of
+the batch) and is excluded on three independent grounds, any one sufficient: its inducer is transonic
+and our set has no validated shock path, so a miss would be uninterpretable; its inlet stagnation
+state appears in no held source, so running it means inventing a boundary condition; and it publishes
+neither an error bar nor an absolute efficiency.
+
+\emph{Eckardt Rotor~A} would have opened the backsweep axis at fixed rig and fixed Mach --- the
+cleanest single-variable pair available --- but the primaries are paywalled and Rotor~A has no measured
+pressure ratio, efficiency or map in any source we hold. It is cancelled, not deferred, and the
+backsweep axis of the matrix is cancelled with it. \emph{RadiVer} is licence-gated and cannot be
+attempted at all.
 
 \subsection{The gap}
 \label{sec:01:gap}

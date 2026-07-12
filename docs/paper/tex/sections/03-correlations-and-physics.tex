@@ -2,20 +2,34 @@
 %
 % *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
 %
-% Numbers this section NEEDED and could not use, because NO MACRO EXISTS.
-% All are reported to the collector; NONE are typed below.
-%   - D_f (Coppage/Oh diffusion factor), per machine
-%   - eps/b2 (Jansen clearance ratio), per machine
-%   - Re_df (Daily & Nece disc-friction Reynolds number), per machine
-%   - Z_main (physical full-blade count), per machine
+% *** THIS BLOCK WAS STALE AND IT CAUSED TWO DEFECTS. ***
+% An earlier version of this comment listed a dozen quantities as "NO MACRO EXISTS".
+% They DO exist. Believing they did not, the author of the first draft TYPED Oh's
+% recirculation constants into tab:register and replaced the parasitic-gate numbers
+% with the adjective "essentially unmoved". Both are now fixed. Do not re-introduce
+% either. The macros are:
+%   - D_f                     -> \DfEck / \DfHecc / \DfCthree            (used, tab:evidence)
+%   - eps/b2 (clearance)      -> \EpsBtwoEck / \EpsBtwoHecc / \EpsBtwoCthree  (used)
+%   - Re_df (Daily & Nece)    -> \RedfEck / \RedfHecc / \RedfCthree      (used)
+%   - Z_main (physical count) -> \ZmainEck / \ZmainHecc / \ZmainCthree   (used)
+%   - the parasitic gate      -> \ParaGateShare* / \ParaGateDPR* / \ParaGateDPsi* / \ParaGateRatio*
+%   - Oh's recirculation      -> \OhRecircK / \OhRecircSinhCoeff / \OhRecircPower / \OhAlphaWarn
+%   - Carter's exponent m     -> \CarterM                                (used, tab:parasitic)
+%
+% 🛑 TWO TRAPS IN THOSE MACROS -- both are documented in generated/numbers.tex:
+%   1. \ParaGateShare* IS RE-SOLVED PER MACHINE AND IS NOT THE SAME ON ALL THREE:
+%      \ParaGateShareCthree on CC3, \ParaGateShareHecc on HECC, but only
+%      \ParaGateShareEck on Eckardt. NEVER write "nine tenths" or "the overwhelming
+%      majority" as a general fact. Quote the macro for the machine you are discussing.
+%   2. \ParaGateRatioEck IS FLOAT NOISE -- its denominator is essentially zero. Quote
+%      \ParaGateDPREck directly; "the pressure does not move at all" is honest AND stronger.
+%
+% Numbers this section still NEEDS and has NO macro for (reported, NOT typed):
 %   - Dh_entrance-diffusion (HECC), raw and x f_c
 %   - Dh_leakage (HECC)
-%   - the parasitic gate: dPR and dpsi when 90% of parasitic work is deleted
 %   - the recirculation growth factor between the guard angle and our alpha_2
-%   - our alpha_2 guard angle itself (a tripwire we chose)
 %   - the Z_eff slip convention's worth in PR on a stalled point
-%   - Oh's recirculation constants (8e-5, the cubic power 3.5)
-%   - Carter's deviation exponent m
+%   - Aungier's 10:1:1 incidence weighting (rendered in WORDS here and in section 8)
 %   - the count of Layer-A model assumptions
 
 \section{Correlations and physics available and analysed}
@@ -123,7 +137,7 @@ disturbances cannot react on the bladeless diffuser.'' HECC's and CC3's were not
 lead. It is not offered as a mechanism.
 
 \textbf{A7.} We evaluate one streamline. \citet{aungier1995} evaluates incidence and shock at
-hub, shroud \emph{and} mean, weighted $10\!:\!1\!:\!1$. A machine with strong hub--shroud
+hub, shroud \emph{and} mean, weighted ten to one to one. A machine with strong hub--shroud
 distortion would break our assumption, and we would not be able to see it happen.
 
 \textbf{A17.} The loss set we run is a hybrid. Oh's nine terms contain no choke loss and no
@@ -156,10 +170,15 @@ keyed-on quantity & Eckardt O & NASA HECC & NASA CC3 \\
 $\phi$, flow coefficient (Aungier's axis) & \PhiflowEck  & \PhiflowHecc   & \PhiflowCthree \\
 PR, measured (Aungier's axis)             & \PRmeasEck   & \PRmeasHecc    & \PRmeasCthree \\
 $\alpha_2$ (Oh's recirculation)           & \AlphaTwoEck & \AlphaTwoHecc  & \AlphaTwoCthree \\
+$D_f$ (Coppage's blade loading; Oh's recirculation)
+                                          & \DfEck       & \DfHecc        & \DfCthree \\
 $D_{eq}$ (Lieblein's stall threshold)     & \DeqEck      & \DeqHecc       & \DeqCthree \\
 \quad$\rightarrow$ on the stalled branch? & \textbf{yes} & no             & no \\
 $M_{w1s}$, shroud relative Mach           & \MwisEck     & \MwisHecc      & \MwisCthree \\
 $M_u = U_2/a_{0T}$                        & \MuEck       & \MuHecc        & \MuCthree \\
+$\epsilon/b_2$ (Jansen's clearance)       & \EpsBtwoEck  & \EpsBtwoHecc   & \EpsBtwoCthree \\
+$Re_{df}$ (Daily \& Nece's disc friction) & \RedfEck     & \RedfHecc      & \RedfCthree \\
+$Z_{\mathrm{main}}$, physical full blades & \ZmainEck    & \ZmainHecc     & \ZmainCthree \\
 $Z_{\mathrm{eff}}$ fed to Wiesner         & \ZeffEck     & \ZeffHecc      & \ZeffCthree \\
 splittered?                               & \textbf{no}  & \textbf{yes}   & \textbf{yes} \\
 $f_c$ (Aungier, design point)             & \FcEck       & \FcHecc        & \FcCthree \\
@@ -326,14 +345,25 @@ and Aungier's curves on three Eckardt efficiency plots. \textbf{He states no bou
 $\alpha_2$ anywhere in the paper}; all eight journal pages have been read for one. We run at
 \AlphaTwoHecc{} on HECC and \AlphaTwoCthree{} on CC3 --- far up an unbounded hyperbolic sine of
 the \emph{cube} of the angle, where the term grows by more than an order of magnitude across a
-few degrees. The guard our code applies is \emph{ours}: a tripwire, not physics, and not Oh's.
+few degrees. The guard our code applies at \OhAlphaWarn\degree{} is \emph{ours}: a tripwire, not
+physics, and not Oh's.
 
 \textbf{And yet it cannot be the pressure mechanism.} By the internal/parasitic partition (A4)
 --- which is Oh's own algebra, not our convention --- a parasitic term adds work and adds no
-pressure. That was not assumed but measured: deleting nine tenths of the parasitic work leaves
-the pressure ratio essentially unmoved, against a pressure error it comes nowhere near
-explaining. The term corrupts $\psi$ and $\eta$. \emph{It is not the pressure mechanism, and we
-do not offer it as one.}
+pressure. That was not assumed. It was \emph{measured}, by deleting the recirculation term
+outright and re-solving each machine.
+
+On HECC, that deletion removes \ParaGateShareHecc{} of all parasitic work. The work coefficient
+falls by \ParaGateDPsiHecc. The stage pressure ratio moves by \ParaGateDPRHecc{} --- against an
+error of \PRHecc{} it comes nowhere near explaining --- so $\psi$ responds \ParaGateRatioHecc{}
+as strongly as PR does. \textbf{The deleted share is \emph{not} the same on the other two
+machines, and we do not generalise it}: the same deletion removes \ParaGateShareCthree{} of CC3's
+parasitic work, moving PR by \ParaGateDPRCthree{} while $\psi$ falls \ParaGateDPsiCthree; and on
+Eckardt it removes only \ParaGateShareEck{} --- the smallest fraction of the three --- moving
+$\psi$ by \ParaGateDPsiEck{} and the pressure ratio by \ParaGateDPREck. \emph{On Eckardt the
+pressure does not move at all.} Three machines, three different parasitic shares, and in every
+case the pressure ratio is deaf to the term. The term corrupts $\psi$ and $\eta$. \emph{It is not
+the pressure mechanism, and we do not offer it as one.}
 
 \paragraph{The mixing loss, annihilated at its own station.}
 Aungier's mixing loss is genuine physics --- a Borda--Carnot sudden expansion. Evaluated at the
@@ -388,8 +418,9 @@ C1 & \textbf{PR beyond \AungierPRMax} --- Aungier's only published bound. HECC \
      \textbf{every} Aungier term extrapolates on HECC and CC3: mixing, choke, entrance
      diffusion, leakage --- and $f_c$ itself \\
 C2 & $\alpha_2$ at \AlphaTwoHecc{} / \AlphaTwoCthree{} inside an \textbf{unbounded}
-     $\sinh(3.5\,\alpha_2^{3})$ & corrupts $\psi$ and $\eta$. \textbf{By A4 it cannot move
-     pressure --- and that was measured. It is not the mechanism} \\
+     $\sinh(\OhRecircSinhCoeff\,\alpha_2^{\OhRecircPower})$ & corrupts $\psi$ and $\eta$.
+     \textbf{By A4 it cannot move pressure --- and that was measured. It is not the
+     mechanism} \\
 C3 & \textbf{Splittered impellers fed to a no-splitter slip fit.}
      $Z_{\mathrm{eff}}=\ZeffHecc$ / \ZeffCthree{} is \emph{our convention} & material on a
      stalled point; \textbf{the uncertainty budget carries no line for it} \\
@@ -409,8 +440,10 @@ Two entries deserve a sentence of their own.
 
 \textbf{C3.} Wiesner's blade count enters a curve-fit to Busemann's inviscid, two-dimensional,
 \emph{no-splitter} solution. A splittered impeller has no well-defined blade count for that
-fit. We feed an effective count --- \ZeffHecc{} on HECC, \ZeffCthree{} on CC3 --- and we name it
-for what it is: \emph{a convention we chose}. Aungier applies a splitter-aware correction to the
+fit. HECC carries \ZmainHecc{} full blades and CC3 \ZmainCthree, each with splitters between
+them; we feed effective counts of \ZeffHecc{} and \ZeffCthree{} respectively, and we name them
+for what they are: \emph{a convention we chose}. Neither is a count of anything --- HECC's is not
+even an integer. Aungier applies a splitter-aware correction to the
 limiting radius ratio; we do not (D6). \emph{What we do \textbf{not} claim is that Aungier's
 calibration set contained no splitters. He never says.} The honest --- and stronger ---
 statement is that \textbf{he never published the information that would tell you.}

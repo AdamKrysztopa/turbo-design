@@ -191,6 +191,12 @@ SOURCES: list[dict] = [
         used_for="a REJECTED candidate machine (SRV2, transonic) -- cited only to say why it is not in the matrix",
         note="**HELD.** Rejected as a validation case. Cited for its *rejection*, never as authority for a value.",
     ),
+    dict(
+        cite="LUT centrifugal stage, Euroturbo ETC2023-109",
+        filename="euroturbo-ETC2023-109.pdf",
+        used_for="a REJECTED candidate machine (LUT) -- cited only to say why it is not in the matrix",
+        note='**HELD and OPENED** (`docs/centrifugal/23-lut-not-run.md` quotes its Table 1 and Eq. 1). Rejected: its published measurand is **TOTAL-TO-STATIC, past a VOLUTE** -- and this code has no volute model. ⚠️ **Its stated bands attach to the TOTAL-TO-TOTAL quantities, whose VALUES THE PAPER NEVER PRINTS.** An earlier draft credited LUT with "stated bands on total-pressure ratio" -- **the bands are real and the numbers they would bound are absent.** Cited for its *rejection*, never as authority for a value.',
+    ),
 ]
 
 

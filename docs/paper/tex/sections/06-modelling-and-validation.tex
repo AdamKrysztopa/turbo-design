@@ -46,9 +46,12 @@ configuration rather than importing it, and went on passing at machine precision
 machine that no longer existed.
 
 \paragraph{And a coefficient ledger only guards the coefficients you thought to name.} That
-limitation is stated because it was measured. The ledger stayed entirely green through two real
-defects, because both were factors of two hiding in the \emph{algebra} rather than in a named
-constant --- and between them they moved HECC's pressure ratio by about a percentage point. This is
+limitation is stated because it was measured, not because it was foreseen. The ledger stayed entirely
+green through two real defects: both were factors of two hiding in the \emph{algebra} rather than in a
+named constant, both moved HECC's pressure ratio, and neither moved a coefficient. \emph{How far} they
+moved it is not a quantity this paper can regenerate --- the defective closures no longer exist to be
+re-solved --- so no magnitude is quoted for them here. What is quoted is the lesson: an inputs register
+cannot see a defect that lives between its entries. This is
 why the model's \emph{outputs} are guarded by a second, independent register (\S\ref{sec:06:guards}),
 and why this paper's headline numbers are not read out of the ledger.
 
@@ -124,15 +127,25 @@ bounds \textbf{our own confidence in reading a printed curve}, and measures noth
 same number in the same column means two different things depending on the row, and this paper says
 which is which every time it prints one.
 
-\paragraph{Why three, and not more.} Four further machines were considered and are recorded as
-rejected rather than quietly omitted (\S\ref{sec:01}): two whose headline figures turn out, on
-opening the source, to be labelled \emph{estimated} or to sit in a table captioned \emph{design
-requirements} \citep{hathaway1991}; one whose only published performance is total-to-static, taken
-past a volute this code does not model; one transonic case with no stated uncertainty and no shock
-path in this model \citep{srv2gt2011}; and Eckardt Rotor~A, which would have opened the backsweep
-axis of the matrix and has no measured map in any source we hold --- so the axis is cancelled with
-it. \textbf{Every one of those rejections was found by opening the source and reading the caption}
---- never by a test, never by a review.
+\paragraph{Why three, and not more.} The machines that were considered and set aside are recorded
+rather than quietly omitted; \S\ref{sec:01} gives each rejection in full, and they are named here so
+that the matrix cannot be read as the only one available. \emph{NASA LSCC} \citep{hathaway1991}
+publishes no measured pressure ratio at all --- its headline figures are labelled \emph{estimated},
+and the uncertainty band it does publish attaches to a nominal value that is never measured. \emph{The
+LUT stage} \citep{lut2023}'s only published performance is total-to-static, taken past a volute this code does not
+model. \emph{SRV2} \citep{srv2gt2011} is transonic, with no stated uncertainty and no shock path in
+this model. \emph{Eckardt Rotor~A} would have opened the backsweep axis of the matrix and has no
+measured map in any source we hold --- so the axis is cancelled with it. \emph{RadiVer} is
+licence-gated and cannot be attempted. Neither LSCC nor SRV2 is cited in this paper as authority for
+any value; each is cited for its rejection. \textbf{Every one of those rejections was found by opening
+the source and reading the caption} --- never by a test, never by a review.
+
+\paragraph{And the same reading caught a number \emph{inside} the matrix.} The pressure ratio, work
+factor and efficiency this project once treated as CC3's measured performance trace to a table
+captioned \emph{design requirements} in the HECC design report \citep{medic2014} --- a table whose
+efficiency cell is written as a lower bound, and a bound is not a measurement. CC3's measured point in
+this paper is instead digitized from Kulkarni's figure \citep{kulkarni2014}, with the consequences for
+its band set out above. \textbf{A caption is part of a number.}
 
 \subsection{The frozen set, and what it was never shown}
 \label{sec:06:frozen}
@@ -260,13 +273,18 @@ measurement at least \NHonestSourcingAway{} times. That is a physics result abou
 published correlations, and it is reported --- not tuned away.
 \end{quote}
 
-$f_c$ deserves one further sentence here, because it is the strongest single candidate the sources
-themselves offer. It is real, it is primary-sourced, it is physically motivated, it was written by
+$f_c$ deserves one further paragraph here, because it is the correction most likely to be mistaken for
+a rescue. It is real, it is primary-sourced, it is physically motivated, it was written by
 the author of several of the correlations we run, and it was written \emph{for exactly the failure
 axis we exhibit}. It is above unity on every machine and it is markedly lowest on the low-Mach machine
 that lies inside the published range --- \FcEck{} on Eckardt against \FcHecc{} and \FcCthree{} on the
 other two --- which is what a correction scaling with Mach number and pressure ratio ought to do.
-\textbf{And it does not save the model.} A correction that improves two machines and degrades the
+\textbf{And it does not save the model} --- and the reason is not that it is too weak, but that it
+points the wrong way where it matters most. On Eckardt --- the one machine inside the only validity
+range anybody published, and therefore the one machine where the correction's own author would expect
+it to be right --- $f_c$ recovers \FcRecoveryEck{} percentage points of $|\text{error}|$: it is
+\emph{negative}. Calling $f_c$ the strongest candidate the sources offer requires looking away from
+precisely the machine the sources cover. A correction that improves two machines and degrades the
 third is a missing term, not a unifying mechanism, and it is not presented as one. (Nor is it one
 number per machine: those are design-point values, and $f_c$ varies with operating point --- on HECC
 it ranges over \FcHeccMin{} to \FcHeccMax{} across \FcHeccNpts{} of NASA's own measured flows. It
@@ -354,7 +372,10 @@ resulting pressure-ratio excursions in RSS. An error survives the gate if it exc
 a factor of \GeomGateBar{}. \textbf{That bar is ours.} No source sets it; no published criterion
 requires it; it is the threshold \emph{this work} adopted before scoring, and it is stated as our
 choice rather than borrowed authority. A reader who thinks it too lenient has the RSS bands
-themselves (\S\ref{sec:07}) and may set their own. A \textbf{Mach
+themselves (\S\ref{sec:07}) and may set their own --- and should know before doing so that
+\textbf{HECC, the anchor of the central claim, is the machine that clears our bar by the narrowest
+margin} (\GeomGateRatioHecc{}, against a bar of \GeomGateBar{}). We say that rather than let it be
+found. A \textbf{Mach
 gate} re-solves Eckardt at \MachGateRpmEck{}~rpm, where its shroud relative inlet Mach number,
 \MachGateMwisEck{}, matches HECC's, so that the two \emph{measured} machines can be compared at
 matched inlet conditions; the error there is \MachGatePREck{}. A \textbf{parasitic gate} deletes the

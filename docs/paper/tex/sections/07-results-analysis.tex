@@ -202,35 +202,44 @@ right?''---asked of each machine separately.
 internal loss, minus what the frozen set supplies. Positive means the model needs
 \emph{more} internal loss (it is over-predicting pressure); negative means it needs
 \emph{less}. \textbf{The gaps do not share a sign.} The last column normalises by the
-model's own internal total on that machine.}
+model's own internal total on that machine. \textbf{Every quantity in this table is an
+\emph{internal} loss. No parasitic quantity appears in it, and none may be carried into
+it}: a parasitic term adds work and no pressure, so it cannot supply---or relieve---any
+part of a pressure deficit, at any value it takes.}
 \label{tab:07:gap}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccc}
 \hline
-machine & $\Delta h_\mathrm{int}^\mathrm{req}$ & supplied & \textbf{gap} & gap & gap & (parasitic) \\
- & [J/kg] & internal [J/kg] & [J/kg] & [\% $U_2^2$] & [\% of own internal] & [J/kg] \\
+machine & $\Delta h_\mathrm{int}^\mathrm{req}$ & supplied & \textbf{gap} & gap & gap \\
+ & [J/kg] & internal [J/kg] & [J/kg] & [\% $U_2^2$] & [\% of own internal] \\
 \hline
-Eckardt Rotor~O & \DhIntReqEck{} & \InternalTotalEck{} & \textbf{\GapIntEck{}} & \GapIntUsqEck{} & \GapIntRelEck{} & \ParasiticTotalEck{} \\
-NASA HECC & \DhIntReqHecc{} & \InternalTotalHecc{} & \textbf{\GapIntHecc{}} & \GapIntUsqHecc{} & \GapIntRelHecc{} & \ParasiticTotalHecc{} \\
-NASA CC3 & \DhIntReqCthree{} & \InternalTotalCthree{} & \textbf{\GapIntCthree{}} & \GapIntUsqCthree{} & \GapIntRelCthree{} & \ParasiticTotalCthree{} \\
+Eckardt Rotor~O & \DhIntReqEck{} & \InternalTotalEck{} & \textbf{\GapIntEck{}} & \GapIntUsqEck{} & \GapIntRelEck{} \\
+NASA HECC & \DhIntReqHecc{} & \InternalTotalHecc{} & \textbf{\GapIntHecc{}} & \GapIntUsqHecc{} & \GapIntRelHecc{} \\
+NASA CC3 & \DhIntReqCthree{} & \InternalTotalCthree{} & \textbf{\GapIntCthree{}} & \GapIntUsqCthree{} & \GapIntRelCthree{} \\
 \hline
-\multicolumn{7}{l}{\footnotesize The parasitic column is shown \emph{for scale only}. It does not enter the gap: a parasitic term} \\
-\multicolumn{7}{l}{\footnotesize adds work and no pressure, so it cannot supply---or relieve---any part of a pressure deficit.} \\
 \end{tabular}
 \end{table}
 
-\paragraph{The split matters, and it is not the same on the three machines.} The last column
-of Table~\ref{tab:07:gap} is the parasitic total the frozen set computes on each machine, and
-it is there to make one point of scale. On Eckardt the model's loss budget is
-internal-dominated: \InternalTotalEck{}~J/kg internal against \ParasiticTotalEck{}~J/kg
-parasitic. On HECC and CC3 the balance inverts, hard---\InternalTotalHecc{} against
-\ParasiticTotalHecc{}~J/kg on HECC, and \InternalTotalCthree{} against
-\ParasiticTotalCthree{}~J/kg on CC3, where the parasitic work is several times the internal
-loss. \textbf{That inversion is not a defence of the model; it is an aggravation of the
-problem.} The two machines on which the correlations pour the most parasitic work are the two
-machines whose \emph{pressure} the model most over-predicts---and by rule 6, none of that
-parasitic work is available to fix the pressure. The parasitic column is quoted for scale and
-takes no part in the gap arithmetic. The gate in Section~\ref{sec:07:para} is what turns that
-statement from a rule into a measurement.
+\paragraph{Why there is no parasitic column in that table.} An earlier draft of this section
+carried the frozen set's parasitic total beside the gap, ``for scale''. We have removed it, and
+the removal is a physics decision rather than a cosmetic one. \textbf{Adjacency in a table reads
+as relevance.} A parasitic total printed one column away from a pressure deficit invites exactly
+the inference that rule~6 forbids and that Section~\ref{sec:07:para} measures to be false: that
+the model's large parasitic work is somehow available to close, or to excuse, its pressure error.
+It is not, at any coefficient value, including zero. No caption footnote is a strong enough fence
+against a number a reader can see; the only fence that holds is not printing it in that table.
+
+The scale point the column was there to make survives in prose, and it is made \emph{against} the
+model. On Eckardt the loss budget is internal-dominated: \InternalTotalEck{}~J/kg internal against
+\ParasiticTotalEck{}~J/kg parasitic. On HECC and CC3 the balance inverts, hard---\InternalTotalHecc{}
+against \ParasiticTotalHecc{}~J/kg on HECC, and \InternalTotalCthree{} against
+\ParasiticTotalCthree{}~J/kg on CC3, where the parasitic work is several times the internal loss.
+\textbf{That inversion is not a defence of the model; it is an aggravation of the problem.} The two
+machines on which the correlations pour the most parasitic work are the two machines whose
+\emph{pressure} the model most over-predicts---and \emph{none} of that parasitic work is available
+to fix the pressure. It raises the exit total temperature and it moves no pressure. The gate in
+Section~\ref{sec:07:para} is what turns that statement from a rule into a measurement, and it is the
+only place in this paper where a parasitic number is allowed to stand next to a pressure number---
+because there, the whole point is that the pressure does not respond.
 
 \paragraph{The result.} Eckardt~Rotor~O requires \emph{less} internal loss than the frozen
 set supplies: the gap is \GapIntEck{}~J/kg, or \GapIntKjEck{}~kJ/kg---which is
@@ -244,9 +253,37 @@ scale for a centrifugal loss---the three demands are \GapIntUsqEck{}, \GapIntUsq
 internal-loss coefficients that supplies HECC's \GapIntKjHecc{}~kJ/kg deficit necessarily
 makes Eckardt worse, because Eckardt is already over-supplied by \GapIntKjEck{}~kJ/kg. The
 converse holds identically. There is no scaling, no re-fit, and no reweighting of the
-existing terms that closes both, and the statement does not depend on any correlation being
-correct---it depends only on the model's own converged thermodynamics and on the two
-measurements. \emph{This is a proof, not a hypothesis.}
+existing terms that closes both, and the statement does not depend on any \emph{correlation}
+being correct---it depends only on the model's own converged thermodynamics and on the two
+measurements.
+
+\paragraph{What kind of statement that is---stated precisely, because it is the one a referee
+should attack.} It is an \textbf{identity, not a hypothesis, and not a fit.} The internal loss
+each machine requires is \emph{derived} from that machine's measured pressure inside the model's
+own converged solution: nothing is tuned, nothing is free, no residual is minimised, and no
+coefficient is chosen to make the gaps come out with opposite signs. Given the converged state,
+the sign split is arithmetic. \textbf{But it is an identity \emph{conditional on that converged
+state}, and it inherits every assumption the state carries}---the velocity triangles, the
+equations of state, the meanline reduction to a single streamline, and every closure other than
+the internal loss, all of which are held at the model's own answer. Section~\ref{sec:05} is an
+entire section on ways the core this is built upon has been wrong, and caveat~(ii) below concedes
+that ``one coefficient set'' is not quite ``one model'' across the three machines. So we make the
+claim in the only form that survives a hostile reading of our own paper:
+
+\begin{quote}
+\textbf{Within each machine's own converged aerodynamic solution, the required internal loss is
+not a quantity we fitted, guessed, or proposed---it is one the measurement determines. Its sign
+therefore cannot be argued with while that solution stands. To overturn the sign split, a reader
+must overturn the converged state itself, and not the coefficient set: no re-weighting of the
+loss coefficients inside that state can reach it.} That is strictly stronger than a residual
+somebody could tune away, and strictly weaker than a proof about centrifugal compressors. It is
+a proof about \emph{this model given its own answer}, and we claim nothing beyond it.
+\end{quote}
+
+The honest cost of that conditional is worth naming rather than burying: it means the result is a
+falsification of \emph{a model}, established in that model's own currency---not an independent
+measurement of what a real impeller's internal loss must be. That is what we set out to establish,
+and it is all we assert.
 
 \paragraph{Why this is stronger than the pressure-error table.} A signed pressure error is a
 statement about a model's output. It invites the reply: ``your solver may be mis-integrated;
@@ -277,13 +314,24 @@ is a \emph{quantification} of the failure. It is not a \emph{mechanism}. It says
 internal loss is mis-split across the map. It does not say which term, and this paper does
 not claim to know.
 
-\subsection{The gates: five attempts to kill the result, and five failures}
+\subsection{The gates: four attempts to kill the result, and one debt paid}
 \label{sec:07:gates}
 
-A falsification is worth exactly as much as the confounds it survives. Five gates were built
-specifically to destroy it: the published geometric tolerances, the relative inlet Mach
-number, the dominant parasitic loss, the entire diffusion system, and the rating station at
-which each machine is scored. Each of them could have killed the result; none of them did.
+A falsification is worth exactly as much as the confounds it survives. \textbf{Four} gates were
+built specifically to destroy it: the published geometric tolerances, the relative inlet Mach
+number, the dominant parasitic loss, and the entire diffusion system. Each was a live threat
+with a stated way to fail---any one of them could have flipped a sign, and had one done so, the
+paper's central claim would have gone with it. None did.
+
+\textbf{The fifth is not that, and we will not count it as though it were.} The rating-station
+check (Section~\ref{sec:07:station}) was \emph{not} built to destroy the result in the sense the
+other four were. It is an \emph{obligation}: Section~\ref{sec:04} promised to quantify the effect
+of scoring three machines at three different radii, and an earlier draft of this work discharged
+that promise by writing ``several percentage points'' instead of a number. It has now been paid,
+with a number. \textbf{That it also happens to leave the sign intact is a welcome outcome, not a
+fifth trial survived}---and presenting a discharged debt as a victory would be the same kind of
+inflation this section spends the rest of its length refusing. We report it in this subsection
+because that is where a reader will look for it, and we label it for what it is.
 
 \subsubsection{The geometry gate---the signs cannot be flipped inside the published bands}
 \label{sec:07:geom}
@@ -472,17 +520,19 @@ between them is not a disagreement.} \ImpOnlyStageErrHecc{} exists to be differe
 \ImpOnlyErrHecc{}---same flow, same solve---and for nothing else. It must never be
 substituted for the headline, and the two must never be presented as inconsistent.
 
-\subsubsection{The rating-station gate---the sign is not a measurand artefact}
+\subsubsection{The rating station---a promise from Section~\ref{sec:04}, now paid}
 \label{sec:07:station}
 
-The remaining structural objection is that the three machines are not scored at the same
-place. They are not. Each is rated where \emph{its own source} rated it, and the radius ratios
-differ: $r_3/r_2 = \RthreeRtwoEck{}$ on Eckardt, \RthreeRtwoHecc{} on HECC, and
-\RthreeRtwoCthree{} on CC3---the widest station of the three. CC3 is therefore measured
-furthest downstream, where more vaneless diffusion has occurred, and a reader may reasonably
-ask whether the positive sign on CC3 is bought by the station rather than by the physics.
-An earlier draft of this work promised to quantify that and then wrote ``several percentage
-points'' instead of a number. Here is the number.
+\textbf{This is the debt, not a fifth gate}, and the distinction was drawn deliberately at the
+head of this subsection. The remaining structural objection is that the three machines are not
+scored at the same place. They are not. Each is rated where \emph{its own source} rated it, and
+the radius ratios differ: $r_3/r_2 = \RthreeRtwoEck{}$ on Eckardt, \RthreeRtwoHecc{} on HECC, and
+\RthreeRtwoCthree{} on CC3---the widest station of the three. CC3 is therefore measured furthest
+downstream, where more vaneless diffusion has occurred, and a reader may reasonably ask whether
+the positive sign on CC3 is bought by the station rather than by the physics.
+Section~\ref{sec:04} undertook to quantify exactly that, and an earlier draft of this work
+discharged the undertaking by writing ``several percentage points'' instead of a number. Here is
+the number.
 
 Re-score CC3 at \emph{Eckardt's} rating station---the tightest of the three---and its error
 moves by \StationShiftCthree{}~percentage points, to \StationErrCthreeAtEck{}. \textbf{It
@@ -546,13 +596,16 @@ sources publish and with zero free parameters added, misses three centrifugal co
 whose instrument can adjudicate the question, the miss is \KPR{} the stated band. Inverting
 each measurement for the internal loss it requires yields gaps of \GapIntKjEck{},
 \GapIntKjHecc{} and \GapIntKjCthree{}~kJ/kg---again in two directions, and of order
-\GapIntUsqEck{} to \GapIntUsqCthree{} of $U_2^2$. The result survives perturbation of every
-published geometric tolerance, survives matching the relative inlet Mach number between two
-machines, survives the complete deletion of the dominant parasitic loss, survives stripping
-the entire diffusion system at every measured flow, and survives re-scoring CC3 at Eckardt's
-own rating station (\StationErrCthreeAtEck{}, still strongly positive). It is also not an
-artefact of the corrections: before any of them, the errors were \AdoptControlEck{},
-\AdoptControlHecc{} and \AdoptControlCthree{}---already in two directions.
+\GapIntUsqEck{} to \GapIntUsqCthree{} of $U_2^2$---this last a quantity \emph{derived} from each
+measurement inside the model's own converged state, and therefore conditional on that state and
+on nothing else we chose. The result survives the four confounds built to destroy it:
+perturbation of every published geometric tolerance, matching the relative inlet Mach number
+between two machines, the complete deletion of the dominant parasitic loss, and stripping the
+entire diffusion system at every measured flow. Separately---and this was an \emph{obligation}
+discharged, not a fifth confound survived---re-scoring CC3 at Eckardt's own rating station leaves
+it at \StationErrCthreeAtEck{}, still strongly positive. The result is also not an artefact of the
+corrections: before any of them, the errors were \AdoptControlEck{}, \AdoptControlHecc{} and
+\AdoptControlCthree{}---already in two directions.
 
 \paragraph{Not claimed: the mechanism.} \NMechanismsProposed{} mechanisms were proposed for
 the pressure error in the course of this work and \NMechanismsRefuted{} were refuted---two of

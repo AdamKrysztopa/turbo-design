@@ -83,15 +83,20 @@ Coppage's diffusion-and-blade-loading factor~\citep{coppage1956}, using Galvas's
 prescription~\citep{galvas1973}, spans a fraction of a percentage point of stage pressure
 ratio---roughly a tenth of what the residual requires.
 
-\paragraph{Parasitic work.} Deleting the recirculation loss entirely---the overwhelming
-majority of all parasitic work---moves the pressure ratio by a fraction of a percent against
-an error of \PRHecc. It moves the work coefficient instead. The same experiment run as a
-loss-set swap, replacing Oh's recirculation~\citep{oh1997} with Coppage's, reproduces this
-on all three machines independently. The internal/parasitic rule---parasitic losses add
-work, not pressure---is therefore verified experimentally three times over, not asserted
-once. \textbf{No parasitic term can close a pressure-ratio gap at any coefficient value},
-and this paper does not claim that the out-of-range parasitic inputs explain the pressure
-error.
+\paragraph{Parasitic work.} Deleting the recirculation loss entirely---\ParaGateShareHecc{} of
+all parasitic work \emph{on HECC}---moves HECC's stage pressure ratio by \ParaGateDPRHecc{}
+against an error of \PRHecc. It moves the work coefficient instead, by \ParaGateDPsiHecc:
+\ParaGateRatioHecc{} the response of the pressure ratio. \emph{That share is a property of the
+machine, not of the term, and we do not generalise it}: the same deletion removes
+\ParaGateShareCthree{} of CC3's parasitic work but only \ParaGateShareEck{} of Eckardt's---and
+on Eckardt, where it is smallest, the pressure ratio moves by \ParaGateDPREck. \emph{It does not
+move at all.} Three machines, three different shares, and on every one the pressure ratio is
+deaf to the term while the work coefficient is not. The same experiment run as a loss-set swap,
+replacing Oh's recirculation~\citep{oh1997} with Coppage's, reproduces the pattern
+independently. The internal/parasitic rule---parasitic losses add work, not pressure---is
+therefore verified experimentally three times over, not asserted once. \textbf{No parasitic term
+can close a pressure-ratio gap at any coefficient value}, and this paper does not claim that the
+out-of-range parasitic inputs explain the pressure error.
 
 \subsection{The gates}
 \label{sec:02:gates}
@@ -112,9 +117,15 @@ cross-machine spread intact: the falsification does not live in the diffuser.
 \paragraph{The geometry gate.} Every input the solver actually reads---hub and shroud radii,
 exit radius and passage height, tip clearance, backsweep, inducer blade angle, leading-edge
 thickness, blockage, effective blade count, blade length---was perturbed within its own
-published uncertainty band and each machine re-solved. \emph{No machine's sign flips.} On
-every machine the observed error exceeds the root-sum-square geometric band by a multiple,
-not by a margin. The gate also caught itself: its first version re-solved each machine and
+published uncertainty band and each machine re-solved. \emph{No machine's sign flips.} On every
+machine the observed error exceeds the root-sum-square geometric band by a multiple, not by a
+margin: \GeomGateRatioEck{} on Eckardt~O, \GeomGateRatioHecc{} on HECC and \GeomGateRatioCthree{}
+on CC3, against bands of \GeomGateEck{}, \GeomGateHecc{} and \GeomGateCthree{} percentage points
+of pressure ratio. \textbf{The bar those multiples are scored against---\GeomGateBar{} the
+root-sum-square band---is \emph{ours}. No source sets it; it is the criterion this work adopted,
+and a reader must not attribute it to the literature.} It is also worth saying which way the
+margin runs: \textbf{HECC, the paper's anchor, clears our own bar by the narrowest margin of the
+three.} The gate also caught itself: its first version re-solved each machine and
 then scored the verdict against hard-coded constants transcribed from an earlier
 document---the very defect it exists to catch.
 

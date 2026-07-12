@@ -28,7 +28,7 @@ formula we had knowingly shipped BROKEN for months *'pending the primary'*.**
 
 ---
 
-## ✅ HELD — 18 sources, verified present on disk
+## ✅ HELD — 19 sources, verified present on disk
 
 | source | used for | what the primary actually says |
 |---|---|---|
@@ -50,6 +50,7 @@ formula we had knowingly shipped BROKEN for months *'pending the primary'*.**
 | **Medic et al. (2014), NASA/CR-2014-218114/REV1 -- HECC users guide**<br>`hecc_medic_2017_CR-2014-218114-REV1.pdf` | HECC geometry, the measured impeller-only table (A.5(b)), and **the rating plane** -- the diffuser loss is *'computed from diffuser LE to EGV LE'*, which is what makes E-R9's comparison like-for-like | **HELD and OPENED.** The rating plane it defines is ASSERTED in code (`my_scripts/hecc_impeller_only.py`), never assumed in prose. ⚠️ Was cited in the paper's §4/§6 with **no entry in refs.bib at all** until the collector caught it. |
 | **Hathaway et al. (1991), NASA TM-103710 -- LSCC facility**<br>`lscc_1991_hathaway_wood_wasserbauer_TM-103710_facility.pdf` | a REJECTED candidate machine (NASA LSCC) -- cited only to say why it is not in the matrix | **HELD.** Rejected as a validation case: a **large low-speed** rig, so it does not probe the pressure-ratio axis this work is falsifying on. It is cited for its *rejection*, never as authority for a value. |
 | **Krain et al., GT2011-46505 -- SRV2 optimisation**<br>`srv2_optimization_GT2011-46505.pdf` | a REJECTED candidate machine (SRV2, transonic) -- cited only to say why it is not in the matrix | **HELD.** Rejected as a validation case. Cited for its *rejection*, never as authority for a value. |
+| **LUT centrifugal stage, Euroturbo ETC2023-109**<br>`euroturbo-ETC2023-109.pdf` | a REJECTED candidate machine (LUT) -- cited only to say why it is not in the matrix | **HELD and OPENED** (`docs/centrifugal/23-lut-not-run.md` quotes its Table 1 and Eq. 1). Rejected: its published measurand is **TOTAL-TO-STATIC, past a VOLUTE** -- and this code has no volute model. ⚠️ **Its stated bands attach to the TOTAL-TO-TOTAL quantities, whose VALUES THE PAPER NEVER PRINTS.** An earlier draft credited LUT with "stated bands on total-pressure ratio" -- **the bands are real and the numbers they would bound are absent.** Cited for its *rejection*, never as authority for a value. |
 
 ---
 
