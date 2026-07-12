@@ -120,8 +120,32 @@ three untraceable inputs, and they must be stated:
 3. **The target is DIGITIZED from a figure (±1–2 %)** — wider than the entire SCALED-from-HECC
    instrument band (±0.16 %). And per `docs/paper/01-uncertainty.md` **rule 2, a SCALED band can never
    buy a PASS: CC3 can only FAIL or be INCONCLUSIVE. It is never cited as a pass.**
+   *(Provenance of `data/cc3/speedline_digitized.csv` **is** established — `data/DIGITIZED_README.md`,
+   vector-extracted from Kulkarni Fig. 8, CFD series excluded, calibrated against the independently
+   known 4.54 kg/s design flow. The 13 `PR_ts` vaned-config rows are **excluded**: Kulkarni never says
+   where that configuration's rating station is — **the LUT failure mode, caught a second time.**)*
+4. **The inducer LE blade angle is a LOWER-CONFIDENCE 2-point secant** (45.0° from meridional, hub +
+   shroud at 0 → 5 % chord, RMS-interpolated; cross-checked to 1.3° against a narrower window). It is a
+   **real geometric derivation** — *not* the circular 56.6° velocity-triangle estimate in
+   `geometry.yaml`, which was **rejected** for being backed into from an assumed flow condition. But it
+   is **not** HECC's multi-station fit: McKain's Table II is a dense scan, OCR produced garbage, and a
+   multi-row least-squares fit could not be trusted without risking misassigned digits. **Said, not
+   smoothed over.**
+
+> **⚠️ A correction to this document's own brief.** The CC3 task was written assuming that leaving the
+> blade angle `None` would make `ImpellerIncidenceConrad` a harmless phantom, as it once was. **It does
+> not: the frozen code now RAISES on a missing blade angle.** The assumption was stale — the term was
+> repaired in slice S5e and the brief still described the old behaviour. **The plan was wrong again, and
+> about our own code this time.** The fallback that was supposed to be the safe option would have
+> crashed the run.
 
 **Its +20.94 % is far outside any of these**, so the *direction* stands. **The number does not.**
+
+**And note what the reconstruction gate found here:** CC3 has **no published axial length at all**, so
+`Lz` itself was swept alongside `shape` and `lz_refers_to` — **24 variants, 0.0000 pp spread.** The
+model is blind to the entire reconstruction, exactly as on Eckardt (§4 of `22-eckardt-result.md`). That
+makes CC3's number **independent of the undetermined flowpath** — and it makes the gate, once again,
+**incapable of failing.**
 
 ---
 
