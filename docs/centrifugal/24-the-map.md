@@ -66,8 +66,10 @@ contradicts.** The refuting number was quoted in support of the thing it refutes
 The corrected account below blames the **pressure** error on the **mixing loss's `1/Z` collapse**
 (*"more blades ⇒ smaller ΔW ⇒ less mixing loss"*). **That is refuted by its own pre-registered probe.**
 
-`MixingBoundedLossSet` holds `Z` fixed at 25 for every machine, so the blade-count collapse **cannot
-occur by construction**. Result: **PR bit-identical to the frozen set on all three machines.** Sweeping
+`MixingBoundedLossSet` (**`# UNVERIFIED — THIS PROJECT'S OWN, NOT A PUBLISHED CORRELATION`** — a
+diagnostic probe, never a validated model) holds `Z` fixed at 25 for every machine, so the blade-count
+collapse **cannot occur by construction**. Result: **PR bit-identical to the frozen set on all three
+machines.** Sweeping
 `Z` directly through the frozen mixing term at HECC:
 
 | Z | 15 | 20 | **25** | **25.4** | **30** | **60** | **1 000 000** |

@@ -920,3 +920,23 @@ air.sutherland.exponent = 1.5
 air.cp_table = ((250.0, 1003.0), (300.0, 1005.0), (350.0, 1008.0), (400.0, 1013.0), (450.0, 1020.0), (500.0, 1029.0), (550.0, 1040.0), (600.0, 1051.0))
 ```
 <!-- END FROZEN SET -->
+
+---
+
+## 11. ⚠️ `MixingBoundedLossSet` — mandatory labelling (`docs/centrifugal/25-prereg-r2.md` §3)
+
+`MixingBoundedLossSet` / `ImpellerMixingBounded` (`turbodesign/centrifugal/candidates.py`) carries,
+in the code, the docstring warning:
+
+    # UNVERIFIED -- THIS PROJECT'S OWN, NOT A PUBLISHED CORRELATION
+
+**`25-prereg-r2.md` §3 makes this label mandatory in the code, in this ledger, and in *every table
+it ever appears in*.** It is a **diagnostic probe** built to test whether the mixing term's `1/Z`
+collapse explains the cross-machine pressure error — holding `Z` fixed at a single reference value
+so the collapse cannot occur by construction (`docs/paper/02-experiment-register.md` G8; the probe
+**REFUTED** that mechanism, F5). **It may never be presented as a validated model, a correlation, or
+a recommendation.** If it ever fits a measurement, that is a fit, not a validation.
+
+Its one own coefficient, `z_reference = 25.0`, has its chain-of-custody ledger row in §12 below,
+under the CANDIDATE SETS section — deliberately **separate** from the frozen set above, so it is
+never mistaken for part of the frozen control.
