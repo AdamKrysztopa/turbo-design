@@ -133,16 +133,21 @@ exist, in the wrong year. Across five secondaries transcribing that one equation
 the station right and the algebra wrong, in the same equation. A head-count of secondaries is not
 evidence; opening the primary is.
 
-\subsection{Exactly one of these sources published a validity range}
+\subsection{Exactly one author published a validity range}
 \label{sec:01:ranges}
 
-Of the \NCorrelations{} correlations in the frozen set, \NWithPublishedRange{} publishes a numeric
-validity range. It is Aungier \citep{aungier1995}, who states it twice --- in the abstract and
-again in the conclusions --- as stage flow coefficients from \AungierPhiMin{} to \AungierPhiMax{}
-and pressure ratios up to about \AungierPRMax{}. He adds that turbocharger application reaches
-\AungierPRTurbo{}, ``but with test uncertainty much greater than for the data used in the detailed
-validation studies,'' and he closes: ``application of this analysis significantly beyond this range
-of experience would require additional validation studies.''
+Of the \NCorrelations{} correlations in the frozen set, \NCorrelationsWithRange{} carry a numeric
+validity range --- and all \NCorrelationsWithRange{} inherit the same range from the same man. The
+count of \emph{authors} who published one is \NWithPublishedRange{}. It is Aungier
+\citep{aungier1995}, who states it twice --- in the abstract and again in the conclusions --- as
+stage flow coefficients from \AungierPhiMin{} to \AungierPhiMax{} and pressure ratios up to about
+\AungierPRMax{}. He adds that turbocharger application reaches \AungierPRTurbo{}, ``but with test
+uncertainty much greater than for the data used in the detailed validation studies,'' and he closes:
+``application of this analysis significantly beyond this range of experience would require
+additional validation studies.'' The \NCorrelationsWithRange{} correlations that carry it are his
+mixing, choke and entrance-diffusion losses, his leakage model, his compressibility correction
+$f_c$, and his diffuser choke constants. Two of our three machines are outside that range on every
+one of the six (\S\ref{sec:03:register}).
 
 Everything else states nothing. Oh, Yoon \& Chung \citep{oh1997} --- whose paper names the set we
 run --- publish no range of any kind: not pressure ratio, not flow coefficient, not specific speed,
@@ -172,17 +177,29 @@ configuration and rig, with no per-machine retuning. We selected three.
 
 \paragraph{Eckardt Rotor~O \citep{eckardt1978}.} Impeller-only, measured, and the one machine whose
 family the correlations were actually fitted against. Its impeller-exit total pressure is surveyed
-just behind the trailing edge, with a stated instrument band on the exact quantity under test ---
-the only such band in the set --- and its rig cannot confound the test: the throttle ring was choked
-by design so that ``downstream disturbances cannot react on the bladeless diffuser.'' It is
-unsplittered, subsonic, and inside Aungier's published pressure-ratio range at \PRmeasEck{}.
+just behind the trailing edge, with a stated band --- \EckBand{} --- on the exact quantity under
+test, and its rig cannot confound the test: the throttle ring was choked by design so that
+``downstream disturbances cannot react on the bladeless diffuser.'' It is unsplittered, subsonic,
+and inside Aungier's published pressure-ratio range at \PRmeasEck{}.
+
+We must state the defect in that band at the first mention of the machine, because the paper's
+central claim rests on it. The source gives the figure as an estimated mean relative measurement
+error and \emph{never says what it covers}: not whether it is one standard deviation, two, or an
+outright bound. Our result on Eckardt is \PREck{}. Read as a bound or as two standard deviations,
+that sits outside the instrument and the opposite-signed error across the two measured machines
+stands. Read as one standard deviation, the doubled interval swallows it: Eckardt would then lie
+inside its own instrument, and the central claim of this paper would not survive. We do not know
+which reading is right, we decline to guess, and we carry the consequence openly in
+\S\ref{sec:06} and \S\ref{sec:09}. It is the same finding this paper makes against Aungier --- that
+he never published the information that would tell you --- turned on our own anchor machine.
 
 \paragraph{NASA HECC \citep{braunscheidel2014}.} A complete stage --- splittered impeller, vaned
-diffuser --- measured on the NASA Glenn CE-18 rig, and the only machine in the matrix with a
-published measurement-uncertainty analysis on stage total-pressure ratio: \PRBandHecc{}, stated by
-the source, on the exact quantity we score. At \PRmeasHecc{} it is outside Aungier's stated bound,
-and outside even his turbocharger bracket. Its work factor and tip-speed Mach number (\MuHecc{})
-place it in a class no correlation in the set was shown.
+diffuser --- measured on the NASA Glenn CE-18 rig, and the only machine in the matrix whose
+uncertainty on stage total-pressure ratio comes with a \emph{declared coverage}: \PRBandHecc{} at
+\PRBandHeccCoverage{} confidence, stated by the source, on the exact quantity we score. That is what
+separates it from Eckardt's band, which is stated but uncovered. At \PRmeasHecc{} it is outside
+Aungier's stated bound, and outside even his turbocharger bracket. Its work factor and tip-speed
+Mach number (\MuHecc{}) place it in a class no correlation in the set was shown.
 
 \paragraph{NASA CC3 \citep{kulkarni2014,mckain1997}.} Impeller-only, splittered, high tip Mach
 (\MuCthree{}), with a measured speedline digitized from Kulkarni's Fig.~8. We include it as a
@@ -241,10 +258,12 @@ stationary-row closures and the stall switch are axial-cascade results moved int
 and two of the three surviving internal terms trace to a paper that is mis-cited in the literature
 and that we could not obtain.
 
-And of \NCorrelations{} correlations, \NWithPublishedRange{} published a validity range. A designer
-running this set on a modern high-pressure-ratio, splittered, high-Mach impeller is extrapolating
-on nearly every term, and cannot know it from the sources, because the sources did not print the
-information that would tell them. That is the position we were in when we started building. The
+And of \NCorrelations{} correlations, \NCorrelationsWithRange{} carry a published validity range,
+all six of them from the one author who published one. A designer running this set on a modern
+high-pressure-ratio, splittered, high-Mach impeller is extrapolating on nearly every term, and
+cannot know it from the sources, because the sources did not print the information that would tell
+them. The six that \emph{do} carry a range are no comfort either: two of our three machines are
+outside it on all six. That is the position we were in when we started building. The
 rest of this paper takes one frozen coefficient set, assembled from exactly this lineage and with
 no per-machine retuning, runs it against the three machines above, and reports that it does not
 reproduce them.

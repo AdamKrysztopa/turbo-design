@@ -31,7 +31,7 @@ from turbodesign.centrifugal.losses import (
     LossSet,
 )
 
-REPO = Path("/Users/adamkrysztopa/projects/aviation/turbo-design")
+REPO = Path(__file__).resolve().parent.parent  # was an ABSOLUTE PATH to one laptop.
 path = MeridionalPath.from_csv(
     REPO / "data/hecc/flowpath_hub.csv", REPO / "data/hecc/flowpath_shroud.csv"
 )

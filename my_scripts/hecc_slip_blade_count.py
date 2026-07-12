@@ -77,8 +77,16 @@ class FixedZWiesner(WiesnerSlip):
     def __init__(self, Z_forced: float) -> None:
         self._Z = Z_forced
 
-    def sigma(self, beta2b_deg, Z, Cm2_over_U2=None, omega=None):  # noqa: N803
-        return super().sigma(beta2b_deg=beta2b_deg, Z=self._Z, Cm2_over_U2=Cm2_over_U2, omega=omega)
+    # ⚠️ **kwargs, not a fixed signature. This override PINNED the argument list, and when
+    # the SlipModel protocol grew `dbeta_dm` (the Qiu-slip work) THIS PROBE STOPPED RUNNING:
+    #     TypeError: FixedZWiesner.sigma() got an unexpected keyword argument 'dbeta_dm'
+    # It is the probe behind assumption A13 (Wiesner's Z is undefined on a splittered
+    # impeller; Z_eff is a convention WE invented). A PROBE THAT NO LONGER RUNS CANNOT
+    # SUPPORT A CLAIM IN THE PAPER -- and nothing noticed, because no test runs the drivers.
+    def sigma(self, beta2b_deg, Z, Cm2_over_U2=None, omega=None, **kw):  # noqa: N803
+        return super().sigma(
+            beta2b_deg=beta2b_deg, Z=self._Z, Cm2_over_U2=Cm2_over_U2, omega=omega, **kw
+        )
 
 
 def _choke(stage: Stage) -> float | None:

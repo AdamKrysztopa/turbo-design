@@ -130,7 +130,10 @@ on an unverified camberline closure. There is no throat area, so both Aungier th
 structurally zero here as they are on Eckardt. And there is no measured pressure ratio at all. The
 pressure ratio, work factor and efficiency routinely quoted for CC3 come from a table captioned,
 verbatim, \emph{``DESIGN REQUIREMENTS,''} whose efficiency cell contains not a value but an
-inequality: a floor, written with a $\ge$ sign. A lower bound is not a measurement. The target we
+inequality: a floor, written with a $\ge$ sign. We key that caption to \citet{medic2014}, where it is
+verbatim and machine-readable, and not to \citet{mckain1997}, which we hold only as a scan with no
+text layer --- nothing quoted from it could be verified by us or by a reader. A lower bound is not a
+measurement. The target we
 actually score against is digitized from a published figure \citep{kulkarni2014}, and we score it
 against a digitization floor, because a band can never be tighter than the ruler used to read the
 number.
@@ -168,13 +171,24 @@ the open literature'' would have been our error, not his. We record the correcti
 delete it silently, and the absence above is asserted only over the sources we opened.
 
 A discharge coefficient slightly below unity closes the choke discrepancy exactly. We did not adopt
-it; $C_d = 1$ throughout. Adopting it would have been a fit wearing an experiment's clothes. The
-residual is not a blockage at all: it is a \emph{pressure} error. The model delivers materially more
-total pressure to the throat than the throat's own sonic condition requires, and because sonic
-capacity is linear in $P_0$, the choke error and the pressure error are one defect with two
-signatures, not two independent falsifications; this paper does not double-count them. Fitting a
-plausible blockage would have hidden the pressure error behind it, which is why we report the gap
-instead of closing it.
+it; $C_d = 1$ throughout. Adopting it would have been a fit wearing an experiment's clothes --- and,
+worse, a fit imposed at a station the continuity solve never reads.
+
+The reason we decline to count choke as a second, independent falsification has to be stated
+carefully, because it is not the reason an earlier draft of this section gave. Sonic capacity is
+$\dot m_\mathrm{choke} \propto P_0/\sqrt{T_0}$, evaluated at whatever section actually goes sonic ---
+not at a throat, and not linearly in $P_0$. In this model the section that goes sonic is the vaned
+diffuser's geometric exit annulus. It sits \emph{downstream} of the impeller, so it sees the
+impeller's over-predicted total pressure, and that is the only reason the choke error inherits the
+pressure error at all. The dependence is a consequence of a modelling defect, not of physics: the
+model chokes in the wrong place. Wire the published inducer throat into the continuity solve and the
+choking section moves upstream, where it sees only the inlet boundary condition we impose --- and
+choke could then become an \emph{independent} failure rather than a second signature of the same one.
+\S\ref{sec:07} carries that argument and its consequences. What we do here is the conservative thing:
+we do not count choke twice, and we say that the ground for not counting it is our own defect.
+
+Fitting a plausible blockage would have hidden a pressure error behind a coefficient, which is why we
+report the gap instead of closing it.
 
 \subsection{Measuring stations: the measurand is not the same}
 \label{sec:04:stations}
@@ -236,8 +250,11 @@ negative error sign, and unjustified on both machines that carry the positive si
 because the sentence above is the kind that gets quoted without its qualifier. An alignment between a
 structural modelling assumption and a sign map is what several already-refuted hypotheses in this
 work looked like before their own probes killed them: \NMechanismsProposed\ mechanisms have been
-proposed for the pressure error and \NMechanismsRefuted\ have been refuted, two of them by the
-documents written to catch the first. We have implemented no exit boundary condition; no result in
+proposed for the pressure error and \NMechanismsRefuted\ have been refuted. A further
+\NMechanismsDisclaimed\ were once counted as refutations and are no longer: their probes could not
+have refuted what they were said to refute, and we withdrew the claim rather than keep the count
+(\S\ref{sec:07}). We call those \emph{disclaimed}, not refuted. We have implemented no exit boundary
+condition; no result in
 this paper depends on one; and the hypothesis that its \emph{absence} causes the positive-signed
 errors is untested. We record it here, in the section that describes the boundary conditions, so that
 it can never afterwards be presented as a prediction this work made.
@@ -250,8 +267,11 @@ it can never afterwards be presented as a prediction this work made.
         a sign alignment and no probe (\S\ref{sec:04:bc}).
   \item Not that CC3 passes, or could. Its band is SCALED and its target is digitized from a figure
         whose caption reads \emph{design requirements}. It corroborates a sign, and nothing more.
-  \item Not that the choke discrepancy is a second, independent falsification. It is one defect with
-        two signatures.
+  \item Not that the choke discrepancy is a second, independent falsification \emph{as the model
+        stands}. The section the model chokes on sits downstream of the impeller and inherits its
+        over-predicted total pressure, so we do not count it twice. But that dependence rests on a
+        defect of ours --- the model chokes on the diffuser exit annulus, not on a throat --- and
+        correcting it could make choke an independent failure (\S\ref{sec:07}).
   \item Not that the geometries used here are free of reconstruction. Two of the three required an
         unpublished internal flow path to be reconstructed --- and the gates we built to test those
         reconstructions proved vacuous, because the solver never reads what they perturb. We report
