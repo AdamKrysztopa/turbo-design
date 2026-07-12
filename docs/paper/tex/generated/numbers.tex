@@ -362,7 +362,8 @@
 
 % ---------- counts (update HERE, never in prose)
 \newcommand{\NMechanismsProposed}{six}
-\newcommand{\NMechanismsRefuted}{six}
+\newcommand{\NMechanismsRefuted}{four}
+\newcommand{\NMechanismsDisclaimed}{two}  % matched-Mach; the parasitic gate
 \newcommand{\NTermsCannotFire}{twelve}
 
 % ====================================================================
@@ -391,4 +392,8 @@
 \newcommand{\NCorrelations}{22}
 \newcommand{\NCoefficients}{57}  % COUNTED from the ledger, not typed
 \newcommand{\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary
-\newcommand{\NWithPublishedRange}{one}
+% ⚠️ \NWithPublishedRange counts AUTHORS, not correlations. SIX correlations carry a
+%    range; ALL SIX INHERIT IT FROM AUNGIER. Say which you mean, every time.
+\newcommand{\NWithPublishedRange}{one}  % AUTHORS (Aungier alone)
+\newcommand{\NCorrelationsWithRange}{six}  % CORRELATIONS -- all six are Aungier's
+\newcommand{\NOutOfRangeOnAllSix}{HECC and CC3 are outside it on all six}

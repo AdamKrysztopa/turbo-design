@@ -90,7 +90,11 @@ eta_err = dp.stage_eta_poly_realgas - hecc_stage.NASA["eta_poly"]
 k_pr = abs(dp.stage_PR - hecc_stage.NASA["PR_tt"]) / (PR_BAND_REL * hecc_stage.NASA["PR_tt"])
 k_eta = abs(eta_err) / ETA_TT_BAND_PTS
 
-# THE CHOKE FLOW -- and it is a SECOND, INDEPENDENT failure, visible only in the plot.
+# THE CHOKE FLOW. 🛑 NOT a second, independent failure -- the paper WITHDREW that claim.
+# mdot_choke ~ P0/sqrt(T0), and the model chokes on the DIFFUSER EXIT ANNULUS (downstream
+# of the inflated P0), so the choke error INHERITS the pressure error. ONE DEFECT, TWO
+# SIGNATURES -- and it is NOT counted twice. This figure used to assert the opposite,
+# IN TYPE, while its own LaTeX caption said the correct thing on the same page.
 # The measured map's largest flow IS the rig's choke: the 100 % speedline goes vertical
 # there (PR collapses 4.8 -> 3.4 at essentially constant mdot). The model's line ends where
 # Stage.solve raises Choked. Both are taken from the data, not asserted.
@@ -319,7 +323,9 @@ fig.text(
     "the grey band is η_tt's ±1.1 pt, a DIFFERENT quantity, drawn for scale only and never to be quoted as η_poly's. "
     "Only ONE quantity in this project is falsified beyond its instrument, and it is PR.\n"
     f"*** THE SHAPE IS WRONG, NOT ONLY THE DESIGN POINT: the measured line goes vertical into choke at {m_choke_nasa:.2f} kg s⁻¹; the model stays flat and does not choke until {m_choke_model:.2f} — it passes {choke_err:+.0f} % MORE FLOW. "
-    "That is a SECOND, INDEPENDENT disagreement, it appears in no scalar in the register, and it is visible ONLY by plotting the line. ***",
+    "The shape is wrong, not only the design point -- and it is visible ONLY by plotting the line. "
+    "It is NOT a second, independent falsification: choke flow scales with the delivered total "
+    "pressure, so it INHERITS the pressure error. One defect, two signatures. We do not count it twice.",
     ha="center",
     va="top",
     fontsize=7.6,

@@ -124,3 +124,59 @@ def test_the_map_figure_prints_the_canonical_errors():
             f"It printed: {sorted(printed)}\n"
             "THE FIGURE AND THE PROSE ARE REPORTING DIFFERENT MODELS. Regenerate the figure."
         )
+
+
+# =========================================================================================
+# ⭐ THE FIGURES MUST NOT ASSERT WHAT THE PAPER WITHDREW.
+#
+# This guard checked the figures' NUMBERS and never their SENTENCES. So three figures went
+# on asserting, IN TYPE, claims the paper spent four sections retracting:
+#
+#   fig07: "That is a SECOND, INDEPENDENT disagreement"  -- while its own LaTeX caption, on
+#          the SAME PAGE, said the choke error is NOT a second falsification.
+#   fig03: "NO MONOTONE FUNCTION OF M_w1s PASSES THROUGH THESE THREE. A compressibility
+#          correction ... cannot be the cause."  -- the matched-Mach refutation was WITHDRAWN
+#          (it could not have failed), and we ADOPTED a compressibility correction (f_c).
+#   fig02: "measurement band (2σ)" on ALL THREE machines -- erasing the paper's own single
+#          point of failure, which is that ECKARDT'S COVERAGE FACTOR IS NOT STATED, and that
+#          CC3's band is a digitisation floor we invented.
+#
+#     A RETRACTION THAT DOES NOT REACH THE FIGURES IS NOT A RETRACTION.
+#     THE REFEREE READS THE FIGURES.
+#
+# A provenance audit found all three. The guard did not, because it was pointed at the
+# digits. It is now pointed at the claims.
+# =========================================================================================
+
+# Phrases no figure may contain, and why. Substring match on the extracted text.
+FORBIDDEN = {
+    "SECOND, INDEPENDENT": (
+        "the choke error is NOT a second, independent falsification. mdot_choke scales with "
+        "the delivered P0, so it INHERITS the pressure error. ONE DEFECT, TWO SIGNATURES."
+    ),
+    "cannot be the cause": (
+        "the matched-Mach test was WITHDRAWN as a refutation (all three machines are subsonic, "
+        "so it could not have failed) -- AND we ADOPTED a compressibility correction (f_c)."
+    ),
+    "NO MONOTONE FUNCTION": (
+        "same: this is the withdrawn matched-Mach refutation, asserted inside a picture."
+    ),
+    "band (2": (
+        "the three measurement bands are NOT the same kind of object. HECC's is a stated 95% "
+        "CI; ECKARDT'S COVERAGE FACTOR IS NOT STATED BY THE SOURCE (the paper's single point "
+        "of failure); CC3's is a digitisation floor WE invented. A figure that labels all "
+        "three '2-sigma' erases the paper's most important caveat."
+    ),
+}
+
+
+@pytest.mark.parametrize("pdf", FIGURES, ids=lambda p: p.stem)
+def test_no_figure_asserts_a_claim_the_paper_withdrew(pdf: Path):
+    text = _text(pdf)
+    hits = [(phrase, why) for phrase, why in FORBIDDEN.items() if phrase in text]
+    assert not hits, (
+        f"\n*** {pdf.name} ASSERTS A CLAIM THE PAPER HAS WITHDRAWN. ***\n\n"
+        + "\n\n".join(f"  FOUND: {p!r}\n  WHY IT IS WRONG: {w}" for p, w in hits)
+        + "\n\nThe referee reads the figures. A retraction that does not reach them is not a\n"
+        "retraction. Fix the FIGURE SCRIPT in my_scripts/figures/, regenerate, and re-run."
+    )

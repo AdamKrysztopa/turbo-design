@@ -249,7 +249,10 @@ ax.text(
 ax.legend(
     handles=[
         Patch(
-            fc="#444", alpha=0.30, ec="none", label="measurement band (2σ) — what the rig resolves"
+            fc="#444",
+            alpha=0.30,
+            ec="none",
+            label="measurement band — NOT the same kind of object on all three (see caption)",
         ),
         Patch(
             fc="#999",
@@ -303,7 +306,7 @@ fig.text(
     + " / ".join(f"{abs(m['err']) / m['geom']:.1f}×" for m in MACHINES)
     + " the RSS band).\n"
     "The confound is stated, not buried: HECC is a STAGE measurand routed through a vaned diffuser at "
-    "$D_f$ = 1.14 — outside every fitted range. The clean same-measurand pair is Eckardt(−) vs CC3(+).",
+    "$D_f$ = 1.14 — outside every fitted range. The pair that carries the claim is Eckardt(−) vs HECC(+); CC3 can never adjudicate.",
     ha="center",
     va="top",
     fontsize=7.8,

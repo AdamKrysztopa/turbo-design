@@ -129,7 +129,7 @@ SOURCES: list[dict] = [
         cite="McKain & Holbrook (1997), NASA CR-204134 -- CC3 coordinates",
         filename="cc3_mckain_holbrook_CR-204134_coordinates.pdf",
         used_for="CC3 blade/flowpath coordinates",
-        note="Geometry only. Its 4.0 / 0.60 / >=86 figures come from a table captioned **'DESIGN REQUIREMENTS'** -- **you cannot measure '>=86 %'.**",
+        note="Geometry only. 🛑 **AND NOTHING CAN BE VERIFIED IN IT: THE FILE IS A SCAN WITH NO TEXT LAYER.** The **'DESIGN REQUIREMENTS'** table -- whose CC3 column carries 4.0 / 0.60 / >=86, and **you cannot measure '>=86 %'** -- was attributed HERE. It is NOT here, or at least nobody can show that it is. It IS readable, verbatim, in **Medic (2014) Table 1**, which we hold and can open. **CITE medic2014 FOR THAT CAPTION.** A provenance audit caught this: we were sourcing a verbatim quotation to the one file in the shelf that cannot be read.",
     ),
     dict(
         cite="Braunscheidel et al. (2014) -- NASA HECC",

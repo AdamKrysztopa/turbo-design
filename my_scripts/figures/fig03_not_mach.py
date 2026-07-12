@@ -260,8 +260,9 @@ ax.text(
 ax.text(
     0.5,
     0.985,
-    "NO MONOTONE FUNCTION OF M$_{w1s}$ PASSES THROUGH THESE THREE.\n"
-    "A compressibility correction is a function of M$_{w1s}$ — so it cannot be the cause.",
+    "At MATCHED relative inlet Mach the two measured machines carry OPPOSITE signs.\n"
+    "Consistency check only: all three are subsonic, so a shock term is ~0 at both —\n"
+    "this test could not have failed, and we do not count it as a refutation.",
     transform=ax.transAxes,
     ha="center",
     va="top",

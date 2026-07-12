@@ -832,7 +832,14 @@ def build() -> str:
     w("")
     w("% ---------- counts (update HERE, never in prose)")
     w("\\newcommand{\\NMechanismsProposed}{six}")
-    w("\\newcommand{\\NMechanismsRefuted}{six}")
+    # 🛑 \NMechanismsRefuted WAS "six" -- AND S7 THEN WITHDREW TWO OF THE SIX REFUTATIONS:
+    #    the matched-Mach test (it COULD NOT HAVE FAILED) and the parasitic gate (it CANNOT
+    #    refute a mechanism the model was BUILT to exclude). A count that contradicts the
+    #    prose three paragraphs later is a count nobody is checking. FOUR survive as
+    #    refutations; the other two are now DISCLAIMED, not refuted -- which is the honest
+    #    and weaker word, and the paper must use it.
+    w("\\newcommand{\\NMechanismsRefuted}{four}")
+    w("\\newcommand{\\NMechanismsDisclaimed}{two}  % matched-Mach; the parasitic gate")
     w("\\newcommand{\\NTermsCannotFire}{twelve}")
     w("")
     w("% ====================================================================")
@@ -861,7 +868,25 @@ def build() -> str:
     w("\\newcommand{\\NCorrelations}{22}")
     w(f"\\newcommand{{\\NCoefficients}}{{{len(FROZEN)}}}  % COUNTED from the ledger, not typed")
     w("\\newcommand{\\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary")
-    w("\\newcommand{\\NWithPublishedRange}{one}")
+    # ==================================================================================
+    # 🛑 "ONE OF 22 CORRELATIONS PUBLISHES A RANGE" WAS FALSE -- AND IN THE ABSTRACT.
+    #
+    # It conflated ONE AUTHOR with ONE CORRELATION. docs/ASSUMPTIONS-AND-CORRELATIONS.md
+    # marks SIX correlations with a published range -- Aungier's mixing, choke, entrance
+    # diffusion, f_c, leakage, and the diffuser choke constants. All six INHERIT THE SAME
+    # RANGE FROM THE SAME MAN (phi 0.009-0.15, PR <= 3.5). One author. Six correlations.
+    #
+    # *** AND THE TRUE STATEMENT IS STRONGER THAN THE FALSE ONE. ***
+    # The paper was underselling itself: SIX correlations carry a published range, and
+    # HECC and CC3 are OUTSIDE IT ON ALL SIX. Found by a reproducibility referee, who also
+    # noted that NO GUARD EXISTS for any of these counts -- they are the last class of
+    # hand-maintained literal in the apparatus, and two of the six were wrong.
+    # ==================================================================================
+    w("% ⚠️ \\NWithPublishedRange counts AUTHORS, not correlations. SIX correlations carry a")
+    w("%    range; ALL SIX INHERIT IT FROM AUNGIER. Say which you mean, every time.")
+    w("\\newcommand{\\NWithPublishedRange}{one}  % AUTHORS (Aungier alone)")
+    w("\\newcommand{\\NCorrelationsWithRange}{six}  % CORRELATIONS -- all six are Aungier's")
+    w("\\newcommand{\\NOutOfRangeOnAllSix}{HECC and CC3 are outside it on all six}")
     return "\n".join(L) + "\n"
 
 
