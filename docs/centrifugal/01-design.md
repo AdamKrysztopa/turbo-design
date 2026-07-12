@@ -166,9 +166,9 @@ LossModel(Protocol):
 
 Default set = **Oh, Yoon & Chung (1997)** (`research/notes/02-loss-models-catalog.md`), **plus
 two additions**. Oh's canonical set has a documented hole: **no choke loss and no
-entrance-diffusion loss**, which "largely overestimates efficiency near choke" (Zhang 2021).
+entrance-diffusion loss**, which "largely overestimates efficiency near choke" (Kovář et al. 2021).
 Since we validate *speedlines* out to choke, not just design points, we add **Aungier's choke
-and entrance-diffusion losses.** Zhang et al. brute-forced all 4608 model combinations against
+and entrance-diffusion losses.** Kovář et al. brute-forced all 4608 model combinations against
 Eckardt O/A; their best set (No. 2137) is tabulated in the catalog as an alternative.
 
 The internal/parasitic split is not bookkeeping — it changes the thermodynamics. Oh's

@@ -25,7 +25,7 @@ model cannot presently clear that bar. Here is the complete record of what was t
 | **Oh, Yoon & Chung, 2002**, *Systematic two-zone modelling*, Proc. IMechE Part A **216**, 75–87 | ❌ | **The closure we actually need** — this is where the χ (mass-fraction) and wake-deviation correlations live. Paywalled (SAGE). ResearchGate copy is gated. |
 | Britton & Gauthier, GT2008-51530, *Performance prediction … two-zone model* | ❌ | Paywalled (ASME DC). |
 | Japikse, SAE **2009**-01-0307, *Turbomachinery Performance Modeling* | ❌ | Open copy exists on scispace; **HTTP 403** to both WebFetch and curl. |
-| **Zhang et al. 2021**, Energies 14:8545, Eq. (42) | ✅ local | The Johnston & Dean mixing formula — **but it explicitly defers ζ to "the two-zone modeling procedure published by Oh"**, which we do not have. See §1.1: the equation we hold is *itself* unusable. |
+| **Kovář et al. 2021**, Energies 14:8545, Eq. (42) | ✅ local | The Johnston & Dean mixing formula — **but it explicitly defers ζ to "the two-zone modeling procedure published by Oh"**, which we do not have. See §1.1: the equation we hold is *itself* unusable. |
 | **ETC2017-350** (euroturbo, open access) | ✅ fetched | The model's *architecture*, and — decisively — how its parameters are set in practice. See §1.2. |
 
 **The architecture is sourceable. The closure is not.** Every route to the numbers that
@@ -36,7 +36,7 @@ as sourced would be exactly the failure this project exists to prevent. **We are
 
 ### 1.1 The one equation we *do* hold is self-inconsistent
 
-`research/notes/02-loss-models-catalog.md` §7a and Zhang 2021 Eq. (42) give Johnston & Dean:
+`research/notes/02-loss-models-catalog.md` §7a and Kovář et al. 2021 Eq. (42) give Johnston & Dean:
 
     Dh_mix = 1/(1 + tan^2(a2)) * ((1 - z - lam)/(1 - z))^2 * C2^2/2
 
@@ -59,7 +59,7 @@ The physically correct sudden-expansion (Borda–Carnot) result — jet meridion
 
     Dh_mix = 0.5 * Cm2^2 * ((z - chi)/(1 - z))^2          # -> 0 when chi = z. Correct.
 
-which is Eq. (42) **only if Zhang's `lam` is the *jet* (primary) mass fraction, i.e. `lam = 1 - chi`.**
+which is Eq. (42) **only if Kovář et al.'s `lam` is the *jet* (primary) mass fraction, i.e. `lam = 1 - chi`.**
 The source's own symbol list defines ζ as "wake width" and never disambiguates λ.
 
 **So the symbol definitions in the only source we hold contradict the physics of the equation

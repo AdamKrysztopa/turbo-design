@@ -36,7 +36,7 @@ pre-registered separately below.**
 ## 2. Experiment E-R2a — the WORK channel. `OhCoppageLossSet` (**published, zero invented coefficients**)
 
 **Change:** `ImpellerRecirculationOh` → **Coppage (1956)**, as transcribed **identically in two
-independent held sources** (Zhang 2021 Eq. 46; Galvas NASA TN D-7487 Eq. B73):
+independent held sources** (Kovář et al. 2021 Eq. 46; Galvas NASA TN D-7487 Eq. B73):
 
     dh_rc = 0.02 * sqrt(tan(alpha2)) * Df^2 * U2^2
 
@@ -44,7 +44,7 @@ independent held sources** (Zhang 2021 Eq. 46; Galvas NASA TN D-7487 Eq. B73):
 computed. **No coefficient is invented.** *(Coppage 1956 itself is NOT HELD; both transcriptions are
 cited as such, per the R8 rule.)*
 
-> **Independent prior support, which is why this is a test and not a fishing trip:** **Zhang's own
+> **Independent prior support, which is why this is a test and not a fishing trip:** **Kovář et al.'s own
 > error-minimising search selected Coppage over Oh in ALL THREE of his best-fitting loss sets.** The
 > catalog's own author preferred it. We are not the first to distrust the `sinh`.
 

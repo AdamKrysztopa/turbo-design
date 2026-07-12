@@ -59,25 +59,25 @@ FROZEN: Mapping[str, Coefficient] = MappingProxyType(
         # ---------------------------------------------------------------- impeller: internal
         # Jansen (1967) skin friction. Galvas, NASA TN D-7487 (1973). VERBATIM.
         "impeller.skin_friction.cf": 0.004,
-        # Conrad (1979) incidence. Zhang 2021 Eq. (13), "commonly 0.6". VERBATIM.
+        # Conrad (1979) incidence. Kovář et al. 2021 Eq. (13), "commonly 0.6". VERBATIM.
         "impeller.incidence.f_inc": 0.6,
         # Coppage/Galvas blade loading, dh_BL = 0.05*Df^2*U2^2. Galvas TN D-7487. VERBATIM.
         "impeller.blade_loading.k": 0.05,
         # Galvas TN D-7487 Eq. (B59): K_BL = 0.75 conventional, 0.6 with splitters. VERBATIM.
         "impeller.diffusion_factor.k_bl_unsplittered": 0.75,
         "impeller.diffusion_factor.k_bl_splittered": 0.6,
-        # Jansen (1967) clearance; Zhang 2021 Eq. (37). VERBATIM (four confirmations).
+        # Jansen (1967) clearance; Kovář et al. 2021 Eq. (37). VERBATIM (four confirmations).
         "impeller.clearance.jansen_coeff": 0.6,
-        # Aungier (2000) mixing via Zhang 2021 Eqs. (43)-(45); Lieblein D_eq stall threshold.
+        # Aungier (2000) mixing via Kovář et al. 2021 Eqs. (43)-(45); Lieblein D_eq stall threshold.
         "impeller.mixing.k": 0.5,
         "impeller.mixing.lieblein_deq_threshold": 2.0,
-        # Aungier (2000) choke via Zhang 2021 Eqs. (19)-(21). Ratio inverted vs the catalog's
+        # Aungier (2000) choke via Kovář et al. 2021 Eqs. (19)-(21). Ratio inverted vs the catalog's
         # literal transcription -- see data/coefficients.md §3.1.
         "impeller.choke.k_low": 0.05,
         "impeller.choke.high_power": 7.0,
         "impeller.choke.onset_scale": 10.0,
         "impeller.choke.onset_threshold": 1.1,
-        # Aungier (2000) entrance diffusion via Zhang 2021 Eqs. (22)-(24). Equation numbers
+        # Aungier (2000) entrance diffusion via Kovář et al. 2021 Eqs. (22)-(24). Equation numbers
         # attributed to Meroni 2018 are `# UNVERIFIED -- paper NOT HELD` (R8).
         "impeller.entrance_diffusion.k": 0.4,
         # Gambini & Vellini (2021) Ch. 6 axial-length closure. Equation number UNVERIFIED
@@ -86,8 +86,8 @@ FROZEN: Mapping[str, Coefficient] = MappingProxyType(
         "impeller.axial_length.gambini_c1": 0.023,
         "impeller.axial_length.gambini_c2": 1.58,
         # ---------------------------------------------------------------- impeller: parasitic
-        # Daily & Nece (1960) disc friction via Zhang 2021 Eqs. (52)-(53).
-        # The leading 0.25*(.../4) double factor is a possible transcription artefact in Zhang.
+        # Daily & Nece (1960) disc friction via Kovář et al. 2021 Eqs. (52)-(53).
+        # The leading 0.25*(.../4) double factor is a possible transcription artefact in Kovář et al..
         # REPRODUCED EXACTLY, NOT "FIXED" -- per the no-tuning rule.
         "impeller.disc_friction.leading_factor": 0.25,
         "impeller.disc_friction.denominator": 4.0,
@@ -95,13 +95,13 @@ FROZEN: Mapping[str, Coefficient] = MappingProxyType(
         "impeller.disc_friction.turbulent_c": 0.102,
         "impeller.disc_friction.g_exponent": 0.1,
         "impeller.disc_friction.re_exponent": 0.2,
-        # UNVERIFIED / disputed: Zhang says 3e4, radcomp/CIMdes say 3e5. HECC Re2 ~ 3e7, so
+        # UNVERIFIED / disputed: Kovář et al. say 3e4, radcomp/CIMdes say 3e5. HECC Re2 ~ 3e7, so
         # turbulent either way. Immaterial here; NOT resolved. Matters for a small machine.
         "impeller.disc_friction.re_transition": 30000.0,
         # UNVERIFIED FOR THIS MACHINE: no measured back-face cavity exists. Daily & Nece tested
         # G = 0.0127-0.217; 0.05 is the order-of-magnitude midpoint. Weak knob (exponent 0.1).
         "impeller.disc_friction.back_face_clearance_ratio": 0.05,
-        # Oh, Yoon & Chung (1997) recirculation; Zhang 2021 Eq. (49). VERBATIM.
+        # Oh, Yoon & Chung (1997) recirculation; Kovář et al. 2021 Eq. (49). VERBATIM.
         # 90% of ALL parasitic work at the HECC design point -- debt D7, documented, NOT fixed.
         "impeller.recirculation.k": 8e-05,
         "impeller.recirculation.sinh_arg_coeff": 3.5,
@@ -116,7 +116,7 @@ FROZEN: Mapping[str, Coefficient] = MappingProxyType(
         # DO NOT GUESS THE MISSING FACTOR.
         "impeller.leakage.discharge_coeff": 0.816,
         # ---------------------------------------------------------------- slip
-        # Wiesner (1967) via Zhang 2021 Eq. (9). The industry-standard fit to Busemann.
+        # Wiesner (1967) via Kovář et al. 2021 Eq. (9). The industry-standard fit to Busemann.
         # ⚠ The Z fed to it is KNOB #6 (Z_eff = 25.4048, an UNVERIFIED CHOICE) -- but Z is
         # per-machine GEOMETRY, not a coefficient, so it lives on Impeller, not here.
         "slip.wiesner.exponent": 0.7,

@@ -41,9 +41,10 @@ Three things make this plan different from `14`:
 
 1. **Eckardt's geometry is now citable, not quarantined.** `data/eckardt/rotor_{O,A}.yaml`
    remain **UNUSABLE** — self-labelled "UNVERIFIED. SECONDARY LITERATURE ONLY. DO NOT USE FOR
-   MAP VALIDATION", every field `unverified: true`. They stay quarantined. But **Zhang, Kožulović
-   & collaborators, *Energies* 2021, 14(24):8545 (open access, CC-BY,
-   `research/papers/zhang-2021-energies-loss-model-set.pdf`), Table 1** carries a complete,
+   MAP VALIDATION", every field `unverified: true`. They stay quarantined. But **Kovář, Tater,
+   Mačák & Vampola, *Energies* 2021, 14(24):8545 (open access, CC-BY,
+   `research/papers/zhang-2021-energies-loss-model-set.pdf` — filename is a legacy misnomer,
+   the paper is Kovář et al. 2021), Table 1** carries a complete,
    citable meanline geometry table for both rotors. **Verified against the PDF by `pdftotext`
    this session** — reproduced in §2.1 below, including two corrections to this campaign's own
    brief.
@@ -61,12 +62,12 @@ Three things make this plan different from `14`:
 
 | claim | verified against | result |
 |---|---|---|
-| Zhang Table 1 is a complete meanline geometry for O and A | `pdftotext -layout`, p. 13 ("Table 1. Algorithm input parameters") | **CONFIRMED** — full table in §2.1. Two corrections: **204.8 mm is the blade camber-line length L̃; the meridional lengths L_m are 173.9 mm (O) / 169.3 mm (A)**. And Table 1 gives inducer *blade angles at three spans* (h/ξ/s), LE inclinations χ and curvatures κ — richer than the brief assumed. |
+| Kovář et al. Table 1 is a complete meanline geometry for O and A | `pdftotext -layout`, p. 13 ("Table 1. Algorithm input parameters") | **CONFIRMED** — full table in §2.1. Two corrections: **204.8 mm is the blade camber-line length L̃; the meridional lengths L_m are 173.9 mm (O) / 169.3 mm (A)**. And Table 1 gives inducer *blade angles at three spans* (h/ξ/s), LE inclinations χ and curvatures κ — richer than the brief assumed. |
 | TM-75232 states instrument uncertainties at the impeller-exit plane | OCR text, §5.6 (report p. 99–103) + Table 5.1 (report p. 72) | **CONFIRMED.** §5.6: speed **±0.03 %**; Venturi mass flow **"less than approximately ±1 %"**. Table 5.1 (at n = 14 000 rpm, ṁ = 5.31 kg/s, **R/R₂ = 1.017**): **p_t3 ±0.5…1.5 %** (example value 2.25 bar), p₃ ±0.5…1 %, T_t3 ±0.5…1.5 % (via Euler-moment Eq. 5.8), c₃ up to ±3.5 %, flow direction α₃ up to ±8 (the direction measurement is the weak channel — velocities inherit it; pressures do not). |
-| Zhang validated the loss-set lineage we implement on Eckardt O and A | Zhang §6–7 | **CONFIRMED** — 4608 loss-set combinations scored against Eckardt's measured maps at 14 000 rpm, N = 6 mass-flow points per rotor, ṁ ∈ [4.3, 6.09] (O) / [3.78, 6.75] (A) kg/s. Zhang quotes Eckardt's map-measurement errors as "guaranteed to be less than 1 %". Maps: **Figs. 9 (O) and 10 (A)** at 14 000 rpm (η left, PR right); Figs. 11–12 all speeds. |
+| Kovář et al. validated the loss-set lineage we implement on Eckardt O and A | Kovář et al. 2021 §6–7 | **CONFIRMED** — 4608 loss-set combinations scored against Eckardt's measured maps at 14 000 rpm, N = 6 mass-flow points per rotor, ṁ ∈ [4.3, 6.09] (O) / [3.78, 6.75] (A) kg/s. Kovář et al. quote Eckardt's map-measurement errors as "guaranteed to be less than 1 %". Maps: **Figs. 9 (O) and 10 (A)** at 14 000 rpm (η left, PR right); Figs. 11–12 all speeds. |
 | CC3 shares the HECC rig | `data/cc3/design_point.yaml` vs `data/hecc/design_point.csv` | **CONFIRMED** — same NASA GRC CE-18 cell, same design speed **21 789 rpm**, same exit corrected flow **1.36 kg/s** (shared downstream hardware). CC3 **cannot arbitrate H3.** |
 
-One caveat the verification sharpened: **Zhang's Table 1 has no throat area** and no inlet
+One caveat the verification sharpened: **Kovář et al.'s Table 1 has no throat area** and no inlet
 stagnation conditions (Eckardt's station 0 is ambient atmosphere; TM-75232 works in
 corrected-to-standard-atmosphere quantities — nomenclature subscript "N = standard atmosphere
 condition", "corrected mass flow from Venturi tube measurements"). Both are extraction/derivation
@@ -96,7 +97,7 @@ the DLR Cologne rig** (with each other, but not with GRC). Two rig families, not
 | machine | CAN test | CANNOT test — and why |
 |---|---|---|
 | **Eckardt O** | H1 at high loading / low Mach, on frozen coefficients, against a **stated** instrument band, **diffuser-free** (p_t3 at R/R₂ = 1.017 bypasses every weak HECC station and every diffuser model). H3: it is the independent rig. | The high-Mach regime — subsonic throughout, so a compressibility-dependent defect (including a Mach-scaled jet-wake loss) can hide from it. |
-| **Eckardt A** | The backsweep/loading axis at fixed rig, fixed Mach, fixed reconstruction method (O vs A differ *only* in blade shape — the cleanest single-variable pair we hold). The σ(φ₂) trend test (E5). | H3 independently of O (same DLR rig). Impeller-exit pressure — A's exit survey is unobtainable (§7); A is gated on the Zhang-digitized stage map only, a weaker band. |
+| **Eckardt A** | The backsweep/loading axis at fixed rig, fixed Mach, fixed reconstruction method (O vs A differ *only* in blade shape — the cleanest single-variable pair we hold). The σ(φ₂) trend test (E5). | H3 independently of O (same DLR rig). Impeller-exit pressure — A's exit survey is unobtainable (§7); A is gated on the Kovář et al.-digitized stage map only, a weaker band. |
 | **CC3** | The loading axis at high Mach: conventional ψ = 0.60 on the same rig family as HECC. H2-by-contrast: CC3's geometry sourcing is independent of HECC's Appendix C pipeline. | **H3. Same NASA GRC CE-18 test cell, shared rig hardware, as HECC — a rig-family bias affects both identically, so CC3 agreeing/disagreeing with HECC says nothing about the rig.** Also: **NO stated measurement uncertainty exists for CC3** — it can give direction and shape, never a quantitative verdict. |
 | **HECC** | Nothing new. It is the falsifying observation. Its baseline is frozen; it is never re-run with changed coefficients. | — |
 | **SRV2** | (reserved) the extreme-Mach column, *after* a shock/choke path exists and is validated elsewhere. | Everything, today: PR 6.2 with a transonic inducer and **no validated shock-loss path** means a miss is uninterpretable — missing shock model vs the residual under test. **It would confound, not discriminate.** Plus: no inlet P₀/T₀ and no absolute η in any held source (§7). |
@@ -109,7 +110,7 @@ a genuinely independent DLR rig, 32 digitized speedline points already in
 `data/srv2/speedline_digitized.csv`. It is still excluded from the decision campaign, for three
 independent reasons, any one of which is sufficient:
 
-1. **Confound.** M_rel > 1 at the inducer tip. Our loss set has no validated shock path; Zhang
+1. **Confound.** M_rel > 1 at the inducer tip. Our loss set has no validated shock path; Kovář et al.
    explicitly *excluded* shock loss by restricting to Eckardt's subsonic machines. An SRV2 miss
    could be the missing shock model rather than the HECC residual — zero discriminating power.
 2. **No boundary conditions.** Inlet P₀/T₀ appear nowhere in GT2011-46505; the DLR primaries
@@ -134,7 +135,7 @@ uncertainty.
 | rank | machine | primary quantity | stated uncertainty | cost | why this rank |
 |---|---|---|---|---|---|
 | **1** | **Eckardt O** | impeller-exit p_t3/p_t0 at R/R₂ = 1.017, 14 000 rpm line | **±0.5–1.5 %** (TM-75232 Table 5.1 — the ONLY stated error bar on the exact quantity in question, diffuser-free, independent rig) | **1.5–2.5 days** | can falsify alone |
-| 2 | Eckardt A | stage (vaneless) PR at 14 000 rpm, Zhang Fig. 10 + σ(φ₂) trend | none primary; composed digitization band ≈ ±4 % (§5) | +0.5–1 day | near-free marginal cost; completes the loading axis at low Mach |
+| 2 | Eckardt A | stage (vaneless) PR at 14 000 rpm, Kovář et al. Fig. 10 + σ(φ₂) trend | none primary; composed digitization band ≈ ±4 % (§5) | +0.5–1 day | near-free marginal cost; completes the loading axis at low Mach |
 | 3 | CC3 (vaneless config) | speedline PR/η *shape*, Kulkarni Fig. 8 (already digitized, 30 pts) | **NONE STATED** — direction/shape only | ~1 day (+1–3 days ONLY IF the sensitivity gate demands CR-204134 OCR) | conditional discriminator; cannot touch H3 |
 | — | SRV2 | (reserved) | NONE STATED | out of scope | would confound (§1.2) |
 | — | RadiVer | — | — | **cannot be done** | license-gated |
@@ -145,7 +146,7 @@ needed first. Everything after rank 1 refines *which* branch fired, not *whether
 
 ### 2.1 Eckardt O and A — geometry source of record
 
-**Zhang et al. 2021, Table 1 ("Algorithm input parameters"), verbatim as verified this session:**
+**Kovář et al. 2021, Table 1 ("Algorithm input parameters"), verbatim as verified this session:**
 
 | Parameter | rpm | ṁ kg/s | D₁h mm | D₁ξ mm | D₁s mm | χ₁h ° | χ₁ξ ° | χ₁s ° | κ₁h m⁻¹ | κ₁ξ m⁻¹ | κ₁s m⁻¹ | z |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -159,8 +160,8 @@ needed first. Everything after rank 1 refines *which* branch fired, not *whether
 
 Both rotors: z = 20, **no splitters** — which matters twice: (a) Wiesner is *inside* its fitted
 population here (unlike HECC), and (b) the Galvas splitter bracket (E4's K_BL question) never
-fires. Vaneless diffuser to r₃ = 338 mm (D₃ = 676 mm, Zhang body text and Table 1 agree).
-**Zhang hard-wires K_BL = 0.75 because neither validation machine has splitters** — on Eckardt
+fires. Vaneless diffuser to r₃ = 338 mm (D₃ = 676 mm, Kovář et al. body text and Table 1 agree).
+**Kovář et al. hard-wire K_BL = 0.75 because neither validation machine has splitters** — on Eckardt
 our coefficient set is exercised exactly where its transcription lineage was fitted.
 
 Measured performance:
@@ -169,21 +170,21 @@ Measured performance:
   example: p_t3 = 2.25 bar at design ⇒ impeller PR_t ≈ 2.2 on an ambient inlet). Instrument
   band **±0.5–1.5 % stated**. The measurement plane is 1.7 % of radius behind the TE —
   modelled as impeller + `VanelessSpace(r3 = 1.017·R2)`, no diffuser model in the loop.
-- **Secondary (O and A):** stage-to-r₃ maps, Zhang Figs. 9–10 (14 000 rpm, η and PR), Figs.
+- **Secondary (O and A):** stage-to-r₃ maps, Kovář et al. Figs. 9–10 (14 000 rpm, η and PR), Figs.
   11–12 (all speeds) — digitizable (MDPI PDFs are vector; method per
   `data/DIGITIZED_README.md`, `method` column mandatory). This is a **secondary digitization**
-  (Eckardt's plot → Zhang's re-plot → our extraction); its composed uncertainty is quantified
+  (Eckardt's plot → Kovář et al.'s re-plot → our extraction); its composed uncertainty is quantified
   in §5 and reported wherever the numbers appear.
 
 What must be **extracted or derived** (vs tabulated), each with its honest cost:
 
 | item | status | cost / risk |
 |---|---|---|
-| meridional interior contour (hub + shroud curves) | **RECONSTRUCTED** from Table 1 dimensions + the arc radii dimensioned in Zhang Fig. 4's sketch (inducer/hub arcs are legible; the OCR shows R85/R141/R160/R200-class arcs) | ~½ day. **Carries the mandatory sensitivity gate (§3.3).** If the gate fails, Eckardt O reports "reconstruction inadequate", not a number. |
+| meridional interior contour (hub + shroud curves) | **RECONSTRUCTED** from Table 1 dimensions + the arc radii dimensioned in Kovář et al. Fig. 4's sketch (inducer/hub arcs are legible; the OCR shows R85/R141/R160/R200-class arcs) | ~½ day. **Carries the mandatory sensitivity gate (§3.3).** If the gate fails, Eckardt O reports "reconstruction inadequate", not a number. |
 | inlet stagnation state | ambient atmosphere at station 0; TM-75232 reports corrected-to-standard-atmosphere quantities (subscript N; "corrected mass flow from Venturi") | ~2 h to verify the correction convention in TM-75232 §5 and pin P₀/T₀ = standard atmosphere **with the section cite**. Until pinned: UNVERIFIED. |
-| throat area A_th | **NOT in Zhang Table 1.** Derivable from the reconstructed blade (β̃₁ at 3 spans, t₁, z) | ~½ day, and it is a knob: the entrance-diffusion (E2) and choke terms key off it. Perturbed in the sensitivity gate. If A_th cannot be pinned to <±5 %, Δh_edf is reported with that band attached (at Eckardt's subsonic loading it is a small term; the band must prove that, not assume it). |
+| throat area A_th | **NOT in Kovář et al. Table 1.** Derivable from the reconstructed blade (β̃₁ at 3 spans, t₁, z) | ~½ day, and it is a knob: the entrance-diffusion (E2) and choke terms key off it. Perturbed in the sensitivity gate. If A_th cannot be pinned to <±5 %, Δh_edf is reported with that band attached (at Eckardt's subsonic loading it is a small term; the band must prove that, not assume it). |
 | blade camber length L̃ | **TABULATED** (204.8 mm) — no `_camberline_length` estimator, no E1-class bug possible | free. Feeds Jansen skin friction directly. |
-| speedline points | digitize Zhang Figs. 9–10 | ~½ day, method + per-point `method` column per `data/DIGITIZED_README.md` |
+| speedline points | digitize Kovář et al. Figs. 9–10 | ~½ day, method + per-point `method` column per `data/DIGITIZED_README.md` |
 
 ### 2.2 CC3 — dossier
 
@@ -252,7 +253,7 @@ Deliverables:
   (+ a machine-readable sensitivity report, §3.3)
 - `my_scripts/build_cc3_flowpath.py` → `data/cc3/flowpath_{hub,shroud}.csv`
 - new geometry-of-record files `data/eckardt/zhang_table1_{O,A}.yaml` (every value cited to
-  Zhang Table 1 / Fig. 4 / TM-75232 by table and page; the quarantined `rotor_{O,A}.yaml` are
+  Kovář et al. Table 1 / Fig. 4 / TM-75232 by table and page; the quarantined `rotor_{O,A}.yaml` are
   left in place with their warning — they are the record of what *not* to use)
 
 ### 3.2 The shared comparison harness
@@ -312,7 +313,7 @@ on stations 2.2/2.4 (`13-literature-review.md` §0.2) — is +4.3–5.1 %: resol
 | branch | outcome | conclusion | refuted by |
 |---|---|---|---|
 | **A** | ε ≥ +3 % (same sign/magnitude as HECC) | **Our impeller physics is wrong (H1).** HECC's rig (H3) and our HECC geometry (H2) are exonerated as *sole* causes. The unsteady jet-wake candidate survives — notably, Eckardt O is the machine on which jet-wake flow was characterized (TM-75232's entire subject), so a steady-correlation deficit *should* show here if it is loading-driven. | any \|ε\| < 3 % |
-| **B** | \|ε\| ≤ 1.5 % (inside Eckardt's own band) | Model correct where the correlations were fitted. **Caution, pre-registered: this is the *expected* outcome by construction** — Zhang *selected* this loss-set lineage because it fit Eckardt O/A. A hit here is weak confirmation; it does NOT prove the physics generalizes. Remaining: HECC out-of-range (which axis? → §4.3) vs H2 vs H3. → run ranks 2–3. | — |
+| **B** | \|ε\| ≤ 1.5 % (inside Eckardt's own band) | Model correct where the correlations were fitted. **Caution, pre-registered: this is the *expected* outcome by construction** — Kovář et al. *selected* this loss-set lineage because it fit Eckardt O/A. A hit here is weak confirmation; it does NOT prove the physics generalizes. Remaining: HECC out-of-range (which axis? → §4.3) vs H2 vs H3. → run ranks 2–3. | — |
 | **C** | ε ≤ −3 % (opposite direction) | **The loss set is machine-dependent ⇒ falsifies the one-coefficient-set doctrine itself.** Headline, never buried (§4.4). | — |
 | — | 1.5 % < \|ε\| < 3 % | **Underpowered.** Escalate to Eckardt A + the Fig. 9 speedline *slope* before concluding anything. | — |
 | — | sensitivity gate fails (§3.3) | "Reconstruction inadequate" is the reported result. No ε is quoted. | — |
@@ -385,7 +386,7 @@ only.
 | **Eckardt O p_t3/p_t0 @ R/R₂ = 1.017** | **±0.5–1.5 %** (TM-75232 Table 5.1, verified §0) | **±1.5 % consistent; ±3 % decision** | instrument 1.5 % worst case ⊕ our reading of Eckardt's plotted/tabulated values ⊕ contour allowance ≤ 1 % (enforced by §3.3 gate) |
 | Eckardt ṁ (matching) | ±1 % (Venturi, §5.6) | match corrected flow within ±1 % | stated |
 | Eckardt N | ±0.03 % | exact | stated; negligible |
-| Eckardt O/A stage map (Zhang Figs. 9–10) | composed: Eckardt map "< 1 %" (Zhang's statement) ⊕ Zhang re-plot fidelity **UNVERIFIED** ⊕ our vector digitization ±2–3 % | **±4 % decision; secondary to the p_t3 gate** | a secondary digitization cannot outrank a stated instrument band; the added uncertainty is quantified and printed wherever these numbers appear |
+| Eckardt O/A stage map (Kovář et al. Figs. 9–10) | composed: Eckardt map "< 1 %" (Kovář et al.'s statement) ⊕ Kovář et al. re-plot fidelity **UNVERIFIED** ⊕ our vector digitization ±2–3 % | **±4 % decision; secondary to the p_t3 gate** | a secondary digitization cannot outrank a stated instrument band; the added uncertainty is quantified and printed wherever these numbers appear |
 | Eckardt T_t3, c₃, α₃ | ±0.5–1.5 % / ±3.5 % / up to ±8 (Table 5.1) | consistency prints only | the direction channel is the weak one; velocities inherit it — never gate on c₃ or α₃ |
 | CC3 (all quantities) | **NOT STATED** | **direction/shape only — never a quantitative gate** | no error bar exists to gate against |
 | SRV2 (all quantities) | **NOT STATED** | reserved stress case (§1.2) | no error bar, no inlet state, no shock path |
@@ -435,7 +436,7 @@ Hard rules:
 
 | limitation | consequence |
 |---|---|
-| **Eckardt's 1976/1980 ASME primaries are paywalled.** | The stage map with primary provenance is unobtainable. The map comes via Zhang's CC-BY figures — a **secondary digitization** whose added uncertainty is quantified (§5: ±4 % composed, Zhang's re-plot fidelity UNVERIFIED) and printed wherever used. The *primary* gate therefore rests on TM-75232's impeller-exit p_t3, which we hold. |
+| **Eckardt's 1976/1980 ASME primaries are paywalled.** | The stage map with primary provenance is unobtainable. The map comes via Kovář et al.'s CC-BY figures — a **secondary digitization** whose added uncertainty is quantified (§5: ±4 % composed, Kovář et al.'s re-plot fidelity UNVERIFIED) and printed wherever used. The *primary* gate therefore rests on TM-75232's impeller-exit p_t3, which we hold. |
 | **Eckardt A's impeller-exit survey is unobtainable.** | TM-75232's Table 5.1 plane exists for O only. A is gated on the ±4 % digitized stage map — it can only ever be a coarse discriminator. |
 | **CR-204134 (CC3 coordinates) is an 82-page scan with no text layer.** | CC3's inducer tip blade angle stays DERIVED (56.6° ± ~2°, incidence-assumption knob) unless a 1–3 day OCR/manual transcription is paid — undertaken only if the §3.3 gate demands it. |
 | **RadiVer is license-gated.** | Cannot be done. Not planned. |
@@ -444,8 +445,8 @@ Hard rules:
 | **η_poly: uncertainty stated nowhere** (HECC included). | Same treatment as ψ. |
 | **CC3 and HECC share one rig; Eckardt O and A share another.** | H3 (rig bias) is only ever tested *between* rig families, never within one. If the campaign ends with the two families disagreeing and everything else consistent, "which rig is biased" is **undecidable with the data in hand** — a third rig family (RadiVer being license-gated) would be required, and that is reported as the open end, not resolved by preference. |
 | **HECC Data Archive URL returns 403.** | The Harrison/Lou work-input-based slip data (the one empirical lead pointing our way, `13-literature-review.md` §1.3) remains an outstanding acquisition. |
-| **`data/eckardt/rotor_{O,A}.yaml` are unusable and stay quarantined.** | The campaign builds new geometry-of-record files from Zhang Table 1 (§3.1); the quarantined files are kept as the documented warning, never read by any driver. |
-| **Eckardt test-day ambient conditions are not tabulated in Zhang.** | The corrected-to-standard-atmosphere convention must be pinned from TM-75232 (§2.1) before the driver runs; until then the inlet state is UNVERIFIED and the driver does not run. |
+| **`data/eckardt/rotor_{O,A}.yaml` are unusable and stay quarantined.** | The campaign builds new geometry-of-record files from Kovář et al. Table 1 (§3.1); the quarantined files are kept as the documented warning, never read by any driver. |
+| **Eckardt test-day ambient conditions are not tabulated in Kovář et al..** | The corrected-to-standard-atmosphere convention must be pinned from TM-75232 (§2.1) before the driver runs; until then the inlet state is UNVERIFIED and the driver does not run. |
 
 ---
 
@@ -455,7 +456,7 @@ Hard rules:
 |---|---|---|---|
 | 0 | **Commit 1: freeze** — frozen-coefficients test + `19-campaign-prereg.md` (branch maps, command lines, coefficients-ledger hash, HECC baseline verbatim) | ½ day | the campaign becomes falsifiable |
 | 1 | Eckardt geometry-of-record YAMLs + flowpath builder + **sensitivity gate** (Commit 2) | 1 day | either committed CSVs with a passing gate, or "reconstruction inadequate" — itself a reportable result |
-| 2 | `compare_harness.py` + Eckardt O driver (Commit 3); digitize Zhang Fig. 9 | ½–1 day | — |
+| 2 | `compare_harness.py` + Eckardt O driver (Commit 3); digitize Kovář et al. Fig. 9 | ½–1 day | — |
 | 3 | **Run Eckardt O, 3 points, 14 000 rpm; report whichever branch fires** (Commit 4) | ½ day | **the campaign's first real result — this alone can falsify** |
 | 4 | Eckardt A (Fig. 10 digitization + driver reuse) + σ(φ₂) trend test | +½–1 day | loading axis at low Mach |
 | 5 | CC3 flowpath build + driver (its speedline is already digitized) | ~1 day | loading axis at high Mach; shape only |

@@ -89,7 +89,7 @@ def _guard_rotating(omega: Optional[float]) -> None:
 class WiesnerSlip:
     """Wiesner (1967) -- the industry-standard fit to Busemann's exact solution.
 
-    Basic correlation (research notes S3.5, verified via Zhang et al. 2021 Eq. 9):
+    Basic correlation (research notes S3.5, verified via Kovář et al. 2021 Eq. 9):
 
         sigma_B = 1 - sqrt(cos(beta2b)) / Z**0.7
 

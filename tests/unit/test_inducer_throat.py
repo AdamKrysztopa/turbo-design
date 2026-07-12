@@ -13,7 +13,7 @@ THE CLOSURE. Meroni, Zuhlsdorf, Elmegaard & Haglind (2018), *Applied Energy*
 232:139-156, Eqs. (3)-(5) -- continuity + rothalpy + isentropic LE -> throat, needing
 only ``A_th`` -- the same system Kosuge, Ito & Nakanishi (1982) pose as "three
 nonlinear algebraic equations" (Kosuge's own primary is PAYWALLED and NOT HELD; cited
-here VIA Meroni 2018 / Zhang et al. 2021 Eqs. (23)-(24)).
+here VIA Meroni 2018 / Kovář et al. 2021 Eqs. (23)-(24)).
 :func:`turbodesign.centrifugal.losses.throat_relative_velocity` implements it as a 1-D
 subsonic-branch root solve, same bisection discipline as
 ``solve_vm_from_continuity``/``_solve_for_meridional_velocity``.
@@ -58,7 +58,7 @@ sourced internal loss makes agreement marginally BETTER, not worse -- the opposi
 slices S1/S2. That is not tuning (nothing here was chosen to produce this direction);
 it is what a previously-dead term does once it can finally fire.
 
-THE SIGN GUARD, `# UNVERIFIED`. Zhang Eq. (22) as printed is unguarded on sign and
+THE SIGN GUARD, `# UNVERIFIED`. Kovář et al. Eq. (22) as printed is unguarded on sign and
 fires on ACCELERATION too (Wth > W1xi, toward choke) -- a double count against
 :class:`ImpellerChokeAungier`'s already-owned near-choke physics. This class applies
 the loss ONLY when ``W1xi > Wth``. Whether Aungier's own primary (Aungier 1995, *J.
@@ -231,7 +231,7 @@ def test_entrance_diffusion_fires_off_design():
 
 
 def test_entrance_diffusion_does_not_fire_on_acceleration():
-    """THE GUARD. Zhang Eq. (22) as printed is unguarded on sign and fires on
+    """THE GUARD. Kovář et al. Eq. (22) as printed is unguarded on sign and fires on
     ACCELERATION too (Wth > W1xi, i.e. toward choke) -- a double count against
     ImpellerChokeAungier's already-owned near-choke physics. `# UNVERIFIED` against
     Aungier's own primary (paywalled) whether HIS equation restricts it so; this
@@ -254,14 +254,14 @@ def test_entrance_diffusion_does_not_fire_on_acceleration():
 
     unguarded = 0.4 * (W1xi - Wth) ** 2
     assert unguarded > 50.0, (
-        "sanity check: the UNGUARDED Zhang Eq. (22) form must be materially non-zero "
+        "sanity check: the UNGUARDED Kovář et al. Eq. (22) form must be materially non-zero "
         "here, or this test would not be exercising the guard at all"
     )
 
 
 def test_kosuge_stall_ratio_at_design():
     """Kosuge, Ito & Nakanishi (1982) inducer-stall criterion W1s/Wth -- cited VIA
-    Meroni 2018 / Zhang et al. 2021 Eqs. (23)-(24) (Kosuge's own primary is
+    Meroni 2018 / Kovář et al. 2021 Eqs. (23)-(24) (Kosuge's own primary is
     PAYWALLED and NOT HELD; the 0.5/1.75 constants are CITED-ONLY, not verified).
     Diagnostic only -- NOT wired into any loss.
 

@@ -97,7 +97,7 @@ internal/parasitic split is broken and rule 6 is not being enforced.
 test_throat_relative_velocity_at_hecc_design_point    # W_th = 217.4 +- 1 m/s   (Meroni Eqs. 3-5)
 test_entrance_diffusion_is_zero_at_design             # 0 +- 50 J/kg -- the throat is MATCHED (0.3%)
 test_entrance_diffusion_fires_off_design              # >300 J/kg at 80% flow. IDENTICALLY ZERO TODAY.
-test_entrance_diffusion_does_not_fire_on_acceleration # the UNGUARDED Zhang Eq. 22 gives ~1700 J/kg. Guard it.
+test_entrance_diffusion_does_not_fire_on_acceleration # the UNGUARDED Kovář et al. Eq. 22 gives ~1700 J/kg. Guard it.
 test_kosuge_stall_ratio_at_design                     # W1s/W_th = 1.33 +- 0.05  (criterion: > 1.75)
 test_inducer_loss_is_continuous_through_the_guard     # near-choke sweep: no step, no double-count
 ```

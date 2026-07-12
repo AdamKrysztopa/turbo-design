@@ -83,7 +83,7 @@ splitter-driven.**
 **H_ours:** the error is present everywhere, including LSCC and Eckardt -- the machines the
 correlations were fitted to.
 => the defect is OURS, a transcription or wiring error, and Mach/loading are irrelevant.
-=> **Eckardt is the sharpest test of this**, because Zhang 2021 **selected this loss set by
+=> **Eckardt is the sharpest test of this**, because Kovář et al. 2021 **selected this loss set by
 fitting it to Eckardt O and A.** A miss there is unambiguous.
 
 **H_doctrine:** the model misses different machines in different directions.
@@ -96,7 +96,7 @@ fitting it to Eckardt O and A.** A miss there is unambiguous.
 ⚠️ **The decisive machine is NO LONGER LSCC.** The hypotheses above are unchanged — the machine that
 arbitrates them is not. LSCC publishes no measured performance quantity of any kind, so it can
 refute nothing (**§9.1**). **Eckardt O at 14 000 rpm takes its place**, and it is a *sharper* test of
-H_ours: Zhang fitted this loss set to that exact point (**§9.2**). Read §9 before §4.
+H_ours: Kovář et al. fitted this loss set to that exact point (**§9.2**). Read §9 before §4.
 
 ---
 
@@ -157,7 +157,7 @@ coefficient: geometry is per-machine, coefficients are not.
 
 ## 6. Pre-conditions that can BLOCK a machine (and blocking is a valid outcome)
 
-- **Eckardt:** the rpm/PR conflict (Zhang 2021 Table 1: 14 000 rpm / PR 2.1; Eckardt's own
+- **Eckardt:** the rpm/PR conflict (Kovář et al. 2021 Table 1: 14 000 rpm / PR 2.1; Eckardt's own
   dissertation TM-75232: 18 000 rpm / PR 2.68) MUST be resolved from the DISSERTATION before
   either rotor runs. Validating the wrong operating point is the same error class that refuted
   experiment E2. `data/eckardt/*.yaml` are self-labelled UNVERIFIED / SECONDARY-LITERATURE-ONLY
@@ -243,7 +243,7 @@ in this experiment rests on LSCC.**
 
 ### 9.2 ✅ ECKARDT: THERE WAS NEVER A CONFLICT. BOTH SOURCES ARE RIGHT.
 
-The pre-registered blocker (§6) said Zhang's 14 000 rpm / PR 2.1 contradicts the dissertation's
+The pre-registered blocker (§6) said Kovář et al.'s 14 000 rpm / PR 2.1 contradicts the dissertation's
 18 000 rpm / PR 2.68, and demanded the dissertation settle it. It did — and the answer is that the
 two sources were never talking about the same thing:
 
@@ -252,9 +252,9 @@ two sources were never talking about the same thing:
 - **Its Table 4.1 design point: 18 000 rpm, PR_t = 2.683, ṁ = 7.16 kg/s, U₂ = 377.0 m/s.** Verbatim:
   *"The compressor is designed for a rotation speed of 18,000 rpm and a mass flow of 7.16 kg/s."*
 - **The 14 000 rpm / 5.31 kg/s point is a TEST point**, one of eleven speeds in the dissertation's own
-  10 000–18 000 rpm traverse programme, and the one its illustrations standardize on. **Zhang 2021
-  digitized exactly that speedline** and says so: *"rotational speed of 14 000 min⁻¹ is chosen."*
-- **Zhang never prints "PR ≈ 2.1" as text anywhere.** It exists only as a plotted curve (his Fig. 9).
+  10 000–18 000 rpm traverse programme, and the one its illustrations standardize on. **Kovář et al. 2021
+  digitized exactly that speedline** and say so: *"rotational speed of 14 000 min⁻¹ is chosen."*
+- **Kovář et al. never print "PR ≈ 2.1" as text anywhere.** It exists only as a plotted curve (their Fig. 9).
   This project has been quoting a number read off nobody's table.
 
 **⇒ The secondary literature mislabelled a test point as a design point, and we inherited it.** Both
@@ -263,11 +263,11 @@ geometry held exactly fixed*:
 
 | run | why it is here |
 |---|---|
-| **Eckardt O @ 14 000 rpm** | **THE DECISIVE RUN.** This is the *exact* point Zhang **fitted this loss set to**. Zero backsweep, no splitters, low Mach. **If the model misses HERE, H_ours is confirmed and Mach and loading are both irrelevant** — the defect is ours. A miss here is unambiguous. |
+| **Eckardt O @ 14 000 rpm** | **THE DECISIVE RUN.** This is the *exact* point Kovář et al. **fitted this loss set to**. Zero backsweep, no splitters, low Mach. **If the model misses HERE, H_ours is confirmed and Mach and loading are both irrelevant** — the defect is ours. A miss here is unambiguous. |
 | **Eckardt O @ 18 000 rpm** | The **same wheel** at its design speed. This is now the **cleanest H_Mach test available**: it moves Mach with *every geometric quantity identical* — no splitter confound, no backsweep confound, no rig change. LSCC could not have done this. |
 
 ⚠ **Rotor A has NO primary source in hand.** TM-75232 never mentions it; its geometry comes from
-**Zhang 2021 Table 1 only**. It is run for the backsweep axis (0° → 30°), and its provenance tier is
+**Kovář et al. 2021 Table 1 only**. It is run for the backsweep axis (0° → 30°), and its provenance tier is
 **SECONDARY**, tagged as such, and **no conclusion may rest on it alone**.
 ⚠ `data/eckardt/*.yaml` remain self-labelled UNVERIFIED / SECONDARY-ONLY and are **not used**; in
 particular `rotor_O.yaml` labels the 14 000 rpm point `design_point`, which TM-75232 Table 4.1 says
@@ -309,7 +309,7 @@ Good news for traceability: **CR-204134 Tables II/III do tabulate hub and shroud
 
 | # | run | what it arbitrates | provenance tier |
 |---|---|---|---|
-| **1** | **Eckardt O @ 14 000 rpm** | **H_ours, unambiguously** — the loss set was fitted to this exact point | PRIMARY (Zhang Table 1 geometry, open + citable) |
+| **1** | **Eckardt O @ 14 000 rpm** | **H_ours, unambiguously** — the loss set was fitted to this exact point | PRIMARY (Kovář et al. Table 1 geometry, open + citable) |
 | 2 | Eckardt O @ 18 000 rpm | **H_Mach**, with geometry held EXACTLY fixed | PRIMARY (TM-75232 Table 4.1) |
 | 3 | Eckardt A @ 14 000 rpm | backsweep 0° → 30° | **SECONDARY — no primary held** |
 | 4 | LUT | the impeller in isolation (vaneless). **Total-to-static** (§9.3) | PRIMARY |
@@ -371,12 +371,12 @@ Uncertainty: **pressures ±0.5–1.5 %** (TM-75232 Table 5.1). Gate on pressure.
 or angles (±3.5 %, up to ±8°).
 
 **⛔ STATION DISCIPLINE — the highest-risk error available here, and it is the LUT error in a new
-costume.** Eckardt's **station 3 is `R/R₂ = 1.017` — 3.4 mm past the blade trailing edge.** Zhang's
+costume.** Eckardt's **station 3 is `R/R₂ = 1.017` — 3.4 mm past the blade trailing edge.** Kovář et al.'s
 `D₃ = 676 mm` is **Eckardt's station 4**, not his station 3. So:
 
 - **Π_t,30 is an IMPELLER-ONLY ratio.** The model must be evaluated at `r = 1.017·r₂ = 0.2034 m`,
   through a 3.4 mm vaneless gap and **nothing else**.
-- Scoring our impeller PR against Zhang's *plotted stage* PR would be **wrong by the entire diffuser
+- Scoring our impeller PR against Kovář et al.'s *plotted stage* PR would be **wrong by the entire diffuser
   loss — which Eckardt states is ~2/3 of all stage losses.** Design Π_t,05 = 2.683 against measured
   Π_t,30 = 3.449 at 18 000 rpm is a **28 % stage-vs-impeller spread on one machine.**
 
@@ -388,10 +388,10 @@ internal losses — **which is exactly where this project claims the missing 6�
 
 ### Two more corrections, same source pass
 
-- **ZHANG PRINTS NO MEASURED PERFORMANCE NUMBER AT ALL** — not for O, not for A, at any speed
-  (checked exhaustively). His points were obtained by reading *"intersections of pressure ratio lines
-  at constant RPM with efficiency isocurves"* off Eckardt's plots. **Zhang is itself a digitization.**
-  Validating against Zhang would be **a digitization of a digitization.** Zhang is a source of
+- **KOVÁŘ ET AL. PRINT NO MEASURED PERFORMANCE NUMBER AT ALL** — not for O, not for A, at any speed
+  (checked exhaustively). Their points were obtained by reading *"intersections of pressure ratio lines
+  at constant RPM with efficiency isocurves"* off Eckardt's plots. **Kovář et al. 2021 is itself a digitization.**
+  Validating against Kovář et al. would be **a digitization of a digitization.** Kovář et al. 2021 is a source of
   **geometry and method only.** If a stage speedline is ever wanted, digitize **Eckardt's own Fig.
   4.9** — a held, primary source — and declare it as digitized.
 - **η is measured-pressure + Euler-DERIVED temperature.** Eckardt computes `Tt3` from the Euler
@@ -402,7 +402,7 @@ internal losses — **which is exactly where this project claims the missing 6�
 
 TM-75232 is **rotor O only**: the words "backsweep", "rotor A", and any second impeller do not appear
 in it. Rotor A's measured data live in Eckardt's ASME 1979/1980 paper — **paywalled, NOT HELD.** So
-rotor A has **geometry (Zhang Table 1) but no measurement.** It is therefore run, if at all, only as a
+rotor A has **geometry (Kovář et al. Table 1) but no measurement.** It is therefore run, if at all, only as a
 **relative O-vs-A backsweep comparison with NO measured target**, and **no conclusion may rest on it.**
 The backsweep axis of the matrix is, for now, **not measurable.** Said plainly, before it is missed.
 

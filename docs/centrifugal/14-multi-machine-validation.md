@@ -41,14 +41,14 @@ one with a modest map and a traceable one.
 
 | # | Machine | Geometry (citable) | Measured data + **stated uncertainty** | Held? | Cost |
 |---|---|---|---|---|---|
-| **1** | **Eckardt rotor O** | **Zhang 2021 Table 1** (complete meanline geometry) + TM-75232 Fig. 4.1 | **TM-75232 §5.6 / Table 5.1: p_t3 ±0.5–1.5 %** at R/R₂ = 1.017; ṁ ±1 % (Venturi); N ±0.03 %. **The only candidate with an instrument-traceable error bar on the exact quantity in question** — impeller-exit total pressure, *diffuser-free* | ✅ **both** | **1–2 days** |
-| 2 | Eckardt rotor A | same | map only (Zhang Fig. 10); no stated uncertainty | ✅ | +0.5 day |
+| **1** | **Eckardt rotor O** | **Kovář et al. 2021 Table 1** (complete meanline geometry) + TM-75232 Fig. 4.1 | **TM-75232 §5.6 / Table 5.1: p_t3 ±0.5–1.5 %** at R/R₂ = 1.017; ṁ ±1 % (Venturi); N ±0.03 %. **The only candidate with an instrument-traceable error bar on the exact quantity in question** — impeller-exit total pressure, *diffuser-free* | ✅ **both** | **1–2 days** |
+| 2 | Eckardt rotor A | same | map only (Kovář et al. Fig. 10); no stated uncertainty | ✅ | +0.5 day |
 | 3 | CC3 (vaneless) | Kulkarni Table 1; full coords in McKain & Holbrook CR-204134 (**scanned, no text layer**) | `data/cc3/speedline_digitized.csv`. **NO stated uncertainty.** ⚠️ **Same NASA GRC CE-18 test cell, sharing rig hardware, as HECC** ⇒ **cannot arbitrate hypothesis 3** | ✅ PDFs | ~1 day |
 | 4 | SRV2 | GT2011-46505 Table 1 | plots only; no uncertainty; **transonic inducer, PR 6.2 — needs a validated shock path we do not have.** Would confound, not discriminate | ✅ | out of scope |
 | 5 | RadiVer | license-gated | license-gated | ❌ | **cannot be done** |
 
 **Stated plainly, what cannot be done:** Eckardt's original 1976/1980 ASME papers are paywalled — the
-stage map with primary provenance is unobtainable; we go through Zhang's CC-BY figures (a *secondary*
+stage map with primary provenance is unobtainable; we go through Kovář et al.'s CC-BY figures (a *secondary*
 digitization, whose added uncertainty must be quantified and reported). Eckardt A's impeller-exit
 survey is unobtainable. The HECC Data Archive URL returns 403.
 
@@ -65,7 +65,7 @@ backsweep), so if the model hits Eckardt O and misses HECC, **the discriminating
 Mach/compressibility regime, not ψ per se.** That is sharper — and different — from the current
 "ψ = 0.81 is out of the correlations' fitted range" story.
 
-And the clincher: **Zhang et al. 2021 validated the very loss-set lineage we implement against
+And the clincher: **Kovář et al. 2021 validated the very loss-set lineage we implement against
 Eckardt O and A.** A miss there, with published coefficients, is **unambiguously our defect.**
 
 ---
@@ -153,7 +153,7 @@ agent reviews commits 2–4.
 
 ### The one honest caveat on Eckardt
 
-Its meridional **interior contour** must be reconstructed from drawing arcs — Zhang Table 1 gives the
+Its meridional **interior contour** must be reconstructed from drawing arcs — Kovář et al. Table 1 gives the
 meanline dimensions (D₁h 90 mm, D₁s 280 mm, D₂ 400 mm, b₂ 26 mm, L_z 130 mm, camber length 204.8 mm,
 Z = 20, **no splitters**, β₂b = 0° for O / 30° for A), not a coordinate table. The build script must
 therefore carry a **sensitivity check**: perturb the reconstructed arcs and assert the station

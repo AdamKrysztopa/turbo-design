@@ -118,7 +118,7 @@ not be inherited as established.
 The class returned exactly 0.0 forever because `W_th := W₁ξ` — an obsolete stand-in (the real throat
 exists and `ImpellerChokeAungier` already uses it). Slice S3 implements the standard closure —
 **Meroni, Zühlsdorf, Elmegaard & Haglind (2018), *Applied Energy* 232:139–156, Eqs. (3)–(5)** (open
-postprint), the same three equations Zhang attributes to Kosuge (paywalled):
+postprint), the same three equations Kovář et al. attribute to Kosuge (paywalled):
 
 ```
 W_th  = ṁ / (ρ_th·A_th)          # continuity at the throat
@@ -156,9 +156,9 @@ load-bearing for the surge-side speedline — where it was previously contributi
 that off-design growth, not the convention-sensitive design-point figure, is what makes the term
 robust.
 
-Provenance corrections stand: Zhang's ref [12] is **Aungier 1995**, *J. Turbomach.* 117(3) 360–366 —
+Provenance corrections stand: Kovář et al.'s ref [12] is **Aungier 1995**, *J. Turbomach.* 117(3) 360–366 —
 not the 2000 book; both paywalled ⇒ **UNVERIFIED against the primary.** The `− Δh_inc` term is a
-**double-count guard** (`Δh_inc + Δh_edf = max(Δh_inc, 0.4(W₁ξ−W_th)²)`), not an addition. Zhang Eq.
+**double-count guard** (`Δh_inc + Δh_edf = max(Δh_inc, 0.4(W₁ξ−W_th)²)`), not an addition. Kovář et al. Eq.
 (22) as printed is **unguarded on sign** and fires on *acceleration* too, double-counting against the
 choke loss; slice S3 guards it (`W₁ξ > W_th`), marked **UNVERIFIED** against Aungier's primary.
 
@@ -178,7 +178,7 @@ pair demands **2.9×**. *The knob is shaped wrong for the residual.*
 **Three double-counts, and a physical objection:**
 
 1. **Oh/Yoon/Chung (1997) — the set we implement — has NO blockage anywhere.** Verified: **zero**
-   occurrences of "blockage" in the Zhang 2021 transcription source. Exit non-uniformity is carried
+   occurrences of "blockage" in the Kovář et al. 2021 transcription source. Exit non-uniformity is carried
    *entirely* by the mixing loss (2085 J/kg) on a **geometric-area** triangle. Adding blockage while
    keeping mixing charges the same physics twice. Aungier *has* a blockage model — in a **different,
    internally-consistent framework** (his mixing/slip conventions differ), and its coefficients are
@@ -303,8 +303,8 @@ impeller blades at exit, Z₃."* **Nowhere in Galvas does a fractional blade cou
 *considered* varying Z to represent splitters **and rejected it** in favour of the constant.
 
 **Our expression appears in no source at all:** Coppage/Galvas's D_f + the **no-splitter constant
-0.75** + **Aungier's splitter-aware count from a different loss framework**. Zhang 2021 hard-wires
-0.75 because **Zhang never needed the splitter branch** (both validation machines — Eckardt O and A
+0.75** + **Aungier's splitter-aware count from a different loss framework**. Kovář et al. 2021 hard-wire
+0.75 because **Kovář et al. never needed the splitter branch** (both validation machines — Eckardt O and A
 — are unsplittered). *The code inherited an amputated transcription.*
 
 **But it cannot be the cause.** Across the entire defensible envelope:
@@ -346,13 +346,13 @@ effect is second-order.
    **now resolved in favour of the Appendix**, by following the derivation rather than the printing.
 3. **Aungier is the weak link in the free literature.** His blockage model, his vaned-diffuser
    decomposition, and his entrance-diffusion primary are all **paywalled or garbled** in every open
-   transcription. Two open secondaries (**Zhang 2021** vs **Gong & Chen 2014**) disagree on the
+   transcription. Two open secondaries (**Kovář et al. 2021** vs **Gong & Chen 2014**) disagree on the
    *inventory* of "Aungier's model" — Gong & Chen list nine losses with **no entrance-diffusion and
    no choke loss** at all.
 4. **The channel-diffuser maps are not held.** Runstadler & Dean (1969) / Creare TN-186 and Japikse
    (1996) are **CITED-ONLY**. Every Cp map value in §1.4 is **UNVERIFIED**.
-5. **Zhang Eq. (19) really does print `W₁ξ` to the first power** in the choke loss — dimensionally
-   m/s, not J/kg — and **Zhang Eq. (21) prints `Cr = √(A₁ sin β̃₁ξ)/A_th` with a square root** our
+5. **Kovář et al. Eq. (19) really does print `W₁ξ` to the first power** in the choke loss — dimensionally
+   m/s, not J/kg — and **Kovář et al. Eq. (21) prints `Cr = √(A₁ sin β̃₁ξ)/A_th` with a square root** our
    catalog dropped. Both remain **UNVERIFIED against Aungier's primary.**
 6. **ψ has no measured uncertainty on ANY candidate machine.** Not HECC, not CC3, not Eckardt. It is
    not a validatable primary target anywhere.

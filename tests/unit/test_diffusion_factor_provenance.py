@@ -191,10 +191,10 @@ def test_unsplittered_impeller_is_bit_identical():
     Z = n_blades (which already equals Z_eff when there are no splitters --
     ``Impeller.Z_eff`` returns ``float(n_blades)`` for ``n_splitters <= 0``).
 
-    This is the load-bearing test: Zhang et al. 2021 validated this loss set against
+    This is the load-bearing test: Kovář et al. 2021 validated this loss set against
     Eckardt with K_BL = 0.75. If an unsplittered machine's D_f moved, the whole
     multi-machine arbitration (docs/centrifugal/14-multi-machine-validation.md) would be
-    comparing against a silently different physics model than the one Zhang validated.
+    comparing against a silently different physics model than the one Kovář et al. validated.
     """
     n_blades = 20.0  # representative unsplittered count (Eckardt-scale), not HECC's 15+15
     state_old_api = _hecc_state(Z=n_blades)  # no Z_exit/has_splitters at all -- the OLD call site

@@ -10,7 +10,7 @@ or modify, anything under ``turbodesign/``. ``from_csv`` reads two-column ``x_m,
 
 Most published centrifugal-impeller meanline tables give a handful of scalars -- inducer
 hub/shroud radius, exit radius, exit passage width, axial length -- not the coordinate
-tables ``from_csv`` needs (Zhang et al. 2021, *Energies* 14(24) 8000, Table 1, is exactly
+tables ``from_csv`` needs (Kovář et al. 2021, *Energies* 14(24) 8545, Table 1, is exactly
 this: it tabulates ``D1h, D1s, D2, b2, Lz, Lm`` for the Eckardt rotors, no coordinates).
 This module bridges that gap: it RECONSTRUCTS a plausible hub and shroud curve from the
 scalar table, using a shape parameter that is explicitly a free knob, not a hidden
@@ -90,7 +90,7 @@ DEGREES OF FREEDOM IN THE RECONSTRUCTION -- made explicit, not buried
 2. ``lz_refers_to`` -- published meanline tables give ONE axial-length number ``Lz`` for
    the whole impeller, but hub and shroud have DIFFERENT axial extents (their TE planes
    are offset by ``b2``, per the sign convention above) and a table essentially never says
-   which wall ``Lz`` was measured along. Zhang et al. 2021 Table 1 is exactly this case:
+   which wall ``Lz`` was measured along. Kovář et al. 2021 Table 1 is exactly this case:
    one ``Lz = 130 mm`` for both Eckardt rotors, no statement of which contour it follows.
    This module makes the choice an explicit argument, ``lz_refers_to in {"hub", "shroud"}``,
    rather than silently picking one.
@@ -100,7 +100,7 @@ DEGREES OF FREEDOM IN THE RECONSTRUCTION -- made explicit, not buried
    convention against, only the coordinate tables (which give a sign convention -- see
    above -- but not a scalar-table semantic). The default is instead justified by the one
    place in this project's data where BOTH conventions can be checked against an
-   independently PUBLISHED meridional length: Zhang et al. 2021 Table 1 for Eckardt rotor O
+   independently PUBLISHED meridional length: Kovář et al. 2021 Table 1 for Eckardt rotor O
    publishes ``Lz = 0.130 m`` and, separately, ``Lm = 0.1739 m``. At the plain-ellipse
    default (``shape = 2``, chosen with no knowledge of this check), interpreting
    ``Lz`` as the HUB's axial extent reproduces the published ``Lm`` to **+0.56%**;
@@ -368,10 +368,10 @@ def meridional_length(hub_xr: npt.NDArray[np.float64], shroud_xr: npt.NDArray[np
     return float(np.sum(np.hypot(np.diff(x_mean), np.diff(r_mean))))
 
 
-# Zhang et al. 2021, *Energies* 14(24) 8000, Table 1 ("Algorithm input parameters"), p.13/22
+# Kovář et al. 2021, *Energies* 14(24) 8545, Table 1 ("Algorithm input parameters"), p.13/22
 # -- transcribed and cross-checked in research/notes/07-eckardt-operating-point.md Section 5.
 # Diameters in the source converted to radii (r = D/2). UNVERIFIED beyond that transcription
-# (the two Eckardt originals are paywalled; Zhang is the only text-extractable open source
+# (the two Eckardt originals are paywalled; Kovář et al. 2021 is the only text-extractable open source
 # located for a complete numeric table -- see data/eckardt/README.md).
 ECKARDT_ROTOR_O = {
     "r1h": 0.045,  # D1h = 90 mm
@@ -379,12 +379,12 @@ ECKARDT_ROTOR_O = {
     "r2": 0.200,  # D2 = 400 mm
     "b2": 0.026,
     "Lz": 0.130,
-    "Lm_published": 0.1739,  # Zhang Table 1's own published meridional channel length
+    "Lm_published": 0.1739,  # Kovář et al. Table 1's own published meridional channel length
 }
 
 
 def eckardt_rotor_o_lm_check(shape: float = 2.0, n_points: int = 2000) -> dict:
-    """Compare the RECONSTRUCTED impeller-only meridional length against Zhang's PUBLISHED
+    """Compare the RECONSTRUCTED impeller-only meridional length against Kovář et al.'s PUBLISHED
     ``Lm`` for Eckardt rotor O, and report which ``shape`` would reproduce it exactly.
 
     This is the independent check the module docstring promises: it is not fitting `shape`
@@ -392,7 +392,7 @@ def eckardt_rotor_o_lm_check(shape: float = 2.0, n_points: int = 2000) -> dict:
     "Failures are reported, not tuned away") -- it reports the DEFAULT reconstruction's
     disagreement, and SEPARATELY reports the shape that would remove it, so both numbers are
     visible. Only the impeller turn is built (``r_exit=r2``, ``inlet_duct_len=0``) because
-    Zhang's ``Lm`` is the meridional CHANNEL length -- LE to TE -- not the inlet duct or the
+    Kovář et al.'s ``Lm`` is the meridional CHANNEL length -- LE to TE -- not the inlet duct or the
     downstream diffuser.
     """
     p = ECKARDT_ROTOR_O
@@ -486,7 +486,7 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.report_eckardt_o:
         report = eckardt_rotor_o_lm_check(shape=args.shape, n_points=max(args.n_points, 2000))
-        print("Eckardt rotor O -- reconstructed vs. published Lm (Zhang 2021 Table 1)")
+        print("Eckardt rotor O -- reconstructed vs. published Lm (Kovář et al. 2021 Table 1)")
         print(f"  shape (default)              : {report['shape_default']}")
         print(f"  Lm reconstructed (default)   : {report['Lm_reconstructed_default_m']:.6f} m")
         print(f"  Lm published                 : {report['Lm_published_m']:.6f} m")

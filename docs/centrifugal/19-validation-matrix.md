@@ -14,7 +14,7 @@
 >    is never printed. This file married an estimated value to a measurement band. **The decisive
 >    machine is now Eckardt O.** → prereg §9.1, §10.
 > 2. **§1's Eckardt rpm "conflict" was never a conflict.** TM-75232 (rotor O only) gives the design
->    point as **18 000 rpm / PR 2.683**; the 14 000 rpm point is a **test speedline** — the one Zhang
+>    point as **18 000 rpm / PR 2.683**; the 14 000 rpm point is a **test speedline** — the one Kovář et al.
 >    digitized. Both sources are right; the secondary literature mislabelled a test point. → prereg §9.2.
 > 3. **§4's "ψ has NO STATED MEASUREMENT UNCERTAINTY ON ANY MACHINE" is FALSE.** It was superseded
 >    the same day by `docs/paper/01-uncertainty.md`, which **derives** ψ = 0.8100 ± 0.0080 (2σ) from
@@ -54,14 +54,14 @@ Axes chosen because they are the axes a designer actually moves: **loading (ψ)*
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **NASA LSCC** | NASA GRC (low-speed) | PR **1.17** | **0.31 — LOW** | **55°** | **NO** | vaned | ✅ **PR ±0.042 %, ṁ ±0.3 % (95 % CI)** | TM-103710 Table 1 + TM-4481 | **RUN FIRST** |
 | 2 | **LUT H₂ rig** | LUT Finland | PR **2.34**, η 0.794 | low | **40°** | 9+9 | ✅ **VANELESS** | ✅ **PR_tt ±0.70 %, η ±0.75 %** | ETC2023-109 Table 1 | **RUN 2nd** |
-| 3 | **Eckardt O** | DLR | PR ~2.1* | low | **0° (radial)** | **NO** | ✅ vaneless | ✅ p_t3 ±0.5–1.5 % | Zhang 2021 Table 1 | ⚠️ **rpm conflict** |
-| 4 | **Eckardt A** | DLR | PR ~2.1* | low | **30°** | **NO** | ✅ vaneless | (map only) | Zhang 2021 Table 1 | after #3 |
+| 3 | **Eckardt O** | DLR | PR ~2.1* | low | **0° (radial)** | **NO** | ✅ vaneless | ✅ p_t3 ±0.5–1.5 % | Kovář et al. 2021 Table 1 | ⚠️ **rpm conflict** |
+| 4 | **Eckardt A** | DLR | PR ~2.1* | low | **30°** | **NO** | ✅ vaneless | (map only) | Kovář et al. 2021 Table 1 | after #3 |
 | 5 | **HECC** | NASA GRC CE-18 | **ψ 0.81**, PR 4.68 | **HIGH** | 36° | 15+15 | vaned | ✅ PR ±0.16 % (2σ) | Appendix C | ✅ **running** |
 | 6 | **CC3** | **NASA GRC CE-18 — SAME CELL** | ψ ~0.60, PR 4.0 | HIGH | 50° | 15+15 | vaneless **+** vaned | ❌ **NONE STATED** | Kulkarni Table 1 ✅ | after #1 |
 | 7 | SRV2 | DLR | PR 6.2 | **TRANSONIC** | 52° | 13+13 | vaned | ❌ NONE | GT2011-46505 Table 1 ✅ | ⚠️ **would confound** |
 | 8 | Honeywell SSCC | Purdue | high | high | — | yes | — | ✅ **best budget found** | ❌ **PROPRIETARY** | ❌ **REJECT** |
 
-\* Eckardt's design point is **DISPUTED**: Zhang Table 1 and the secondary literature say **14 000 rpm,
+\* Eckardt's design point is **DISPUTED**: Kovář et al. Table 1 and the secondary literature say **14 000 rpm,
 PR ≈ 2.1**; **Eckardt's own dissertation** (TM-75232, which is NASA's translation of it) says **18 000 rpm,
 PR 2.68**. **MUST BE RESOLVED BEFORE #3 RUNS.** Validating against the wrong operating point is the
 same class of error as the unverified `Vm1 ≈ 152` that refuted experiment E2.
@@ -92,7 +92,7 @@ same class of error as the unverified `Vm1 ≈ 152` that refuted experiment E2.
 |---|---|---|
 | **LSCC** | **Mach** (0.31 vs HECC's transonic) with **no splitter confound** | loading (its PR is only 1.17) |
 | **LUT** | the **impeller in isolation** (vaneless — removes our known-bad vaned-diffuser model) | high Mach |
-| **Eckardt O/A** | backsweep **0° vs 30°**, at fixed everything-else. **And Zhang fitted this loss set TO them** | rig bias *between* O and A (same DLR rig) |
+| **Eckardt O/A** | backsweep **0° vs 30°**, at fixed everything-else. **And Kovář et al. fitted this loss set TO them** | rig bias *between* O and A (same DLR rig) |
 | **CC3** | the **out-of-range** hypothesis (ψ 0.60 vs HECC's 0.81) at the same high Mach | ❌ **RIG BIAS — shares HECC's test cell and hardware** |
 | **SRV2** | nothing cleanly — **no validated shock path**, so a miss could be the missing shock model | anything, until a shock model exists |
 
@@ -122,7 +122,7 @@ is the one where Wiesner *under*-predicts.** ⇒ **the effect is Mach-driven, no
 **H_ours:** the error is present **everywhere, including LSCC and Eckardt** — the machines the
 correlations were *fitted to*.
 ⇒ **the defect is OURS**, a transcription or wiring error, and Mach/loading are irrelevant.
-⇒ **Eckardt is the sharpest test of this**, because Zhang *selected* this loss set by fitting it to
+⇒ **Eckardt is the sharpest test of this**, because Kovář et al. *selected* this loss set by fitting it to
 Eckardt O and A. A miss there is **unambiguous**.
 
 **H_doctrine:** the model misses different machines **in different directions**.

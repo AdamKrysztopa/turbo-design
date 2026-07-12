@@ -12,7 +12,7 @@ reuse its arithmetic -- it re-derives each correlation from the primary/verified
 source in ``research/notes/02-loss-models-catalog.md``, cited inline below.
 
 THE CENTRAL PHYSICS (docs/PHYSICS-RULES.md rule 6, research notes S0.1 -- Oh, Yoon & Chung 1997,
-Zhang et al. 2021 Eq. 6)
+Kovář et al. 2021 Eq. 6)
 ------------------------------------------------------------------------------------
     INTERNAL  (incidence, skin friction, clearance, mixing, shock, choke):
         entropy generated INSIDE the blade passage. Destroys P0. Does NOT change the
@@ -209,7 +209,7 @@ class ImpellerLossState:
     # For an UNSPLITTERED impeller (n_splitters == 0) this stays False and Z_exit
     # equals n_blades, which already equals Z_eff -- so D_f is BIT-IDENTICAL to the
     # pre-slice-S2 code on Eckardt rotors O/A (test_unsplittered_impeller_is_bit_identical,
-    # tests/unit/test_diffusion_factor_provenance.py). That bit-identity matters: Zhang
+    # tests/unit/test_diffusion_factor_provenance.py). That bit-identity matters: Kovář et al.
     # et al. 2021 validated this loss set against Eckardt with K_BL = 0.75, and this
     # slice must not silently change the physics being arbitrated against it.
     has_splitters: bool = False
@@ -463,7 +463,7 @@ def _camberline_length(state: ImpellerLossState) -> float:
 
 def _diffusion_factor(state: ImpellerLossState) -> float:
     """Coppage/Galvas impeller diffusion factor D_f (research notes 02 S4a; Galvas
-    NASA TN D-7487 (1973) "Blade loading loss", Eq. (B59); Zhang et al. 2021 Eq. (26),
+    NASA TN D-7487 (1973) "Blade loading loss", Eq. (B59); Kovář et al. 2021 Eq. (26),
     verified). Drives BOTH the Coppage blade-loading loss (S4a) and Oh's own
     recirculation loss (S9b) -- research notes 01 S4.2's table caption: "Diffusion
     factor D_f (drives #4 and #9)". Computed once here, shared, rather than re-derived
@@ -517,14 +517,14 @@ def _diffusion_factor(state: ImpellerLossState) -> float:
 @dataclass(frozen=True)
 class ImpellerSkinFrictionJansen:
     """Jansen (1967) impeller skin-friction loss -- Oh, Yoon & Chung (1997)'s own choice
-    (research notes S5c; Zhang et al. 2021, *Energies* 14(24) 8000, Eqs. (29), (32)-(33),
+    (research notes S5c; Kovář et al. 2021, *Energies* 14(24) 8545, Eqs. (29), (32)-(33),
     verified transcription; confirmed independently by CIMdes ``loss.py::SkinFricLoss``,
     ``dH_sf = 2*cf*Lb*W_avg**2/d_hyd``). INTERNAL: turbulent wall friction over the wetted
     passage area destroys total pressure without adding work.
 
         Δh_sf = 2 * Cf * (L̃/d_h) * W̄²,      W̄ = (2*W2 + W1s - W1h) / 4
 
-    ``d_h`` (Jansen's hydraulic diameter, notes S5.0 / Zhang Eq. 29) is the average of the
+    ``d_h`` (Jansen's hydraulic diameter, notes S5.0 / Kovář et al. Eq. 29) is the average of the
     exit and inlet hydraulic diameters of one blade passage:
 
         d_h = D2 * [ cos(b2)/(Z/pi + 2*D2*cos(b2)/b2)
@@ -596,7 +596,7 @@ class ImpellerSkinFrictionJansen:
 @dataclass(frozen=True)
 class ImpellerIncidenceConrad:
     """Conrad (1979) inducer incidence loss -- Oh, Yoon & Chung (1997)'s selection
-    (research notes 02 S1b; Zhang et al. 2021 Eq. (13), verified). INTERNAL: the
+    (research notes 02 S1b; Kovář et al. 2021 Eq. (13), verified). INTERNAL: the
     relative-velocity component normal to the optimum-incidence direction is assumed
     destroyed.
 
@@ -604,8 +604,8 @@ class ImpellerIncidenceConrad:
         beta_opt = arctan[ (pi*D_1xi / (pi*D_1xi - Z*t_1xi)) * tan(beta_tilde_1xi) ]
 
     (``beta_opt`` is the Galvas/Stanitz blockage-corrected optimum angle, research
-    notes 02 S1a.) ``f_inc = 0.6`` is Zhang 2021 Eq. (13)'s "commonly 0.6" mid-point
-    of the published 0.5-0.7 range -- selected by Oh 1997 and by Zhang's best sets
+    notes 02 S1a.) ``f_inc = 0.6`` is Kovář et al. 2021 Eq. (13)'s "commonly 0.6" mid-point
+    of the published 0.5-0.7 range -- selected by Oh 1997 and by Kovář et al.'s best sets
     1759/2042/2137.
 
     **RESURRECTED (item 5e).** This model used to be structurally dead. With no inducer
@@ -635,7 +635,7 @@ class ImpellerIncidenceConrad:
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
     f_inc: float = FROZEN[
         "impeller.incidence.f_inc"
-    ]  # Zhang 2021 Eq. (13); Oh 1997's / Zhang's best-sets choice
+    ]  # Kovář et al. 2021 Eq. (13); Oh 1997's / Kovář et al.'s best-sets choice
 
     def delta_h(self, state: ImpellerLossState) -> float:
         if state.beta1b_deg is None:
@@ -680,7 +680,7 @@ class ImpellerBladeLoadingCoppage:
     """Coppage (1956) blade-loading loss, via the diffusion factor -- Oh, Yoon &
     Chung (1997)'s selection (research notes 02 S4a; Galvas NASA TN D-7487 (1973)
     "Blade loading loss", verified verbatim: ``Δh_BL = 0.05 D_f^2 u_3^2``; ``D_f``
-    from Zhang 2021 Eq. (26), verified). INTERNAL: blade-to-blade pressure-gradient
+    from Kovář et al. 2021 Eq. (26), verified). INTERNAL: blade-to-blade pressure-gradient
     driven boundary-layer growth / secondary flow / separation.
 
         Δh_bl = 0.05 * D_f^2 * U2^2
@@ -701,7 +701,7 @@ class ImpellerBladeLoadingCoppage:
 class ImpellerClearanceJansen:
     """Jansen (1967) impeller tip-clearance loss -- Oh, Yoon & Chung (1997)'s
     selection, and the default recommendation independent of Oh (research notes 02
-    S6a; Zhang et al. 2021 Eq. (37), verified; confirmed independently by CIMdes
+    S6a; Kovář et al. 2021 Eq. (37), verified; confirmed independently by CIMdes
     ``loss.py::ClearanceLoss``, ``radcomp/impeller.py:98`` (credited "Jansen, Brasz"),
     and Yang, Liu & Zhao 2023 *Machines* 11(1):118 Eq. (8) (citation corrected, slice S0
     -- previously misattributed as "Li 2023"; same paper as the Z_eff formula below) --
@@ -765,7 +765,7 @@ class ImpellerClearanceJansen:
 class ImpellerMixingAungier:
     """Aungier jet/wake mixing loss -- the single-zone-friendly alternative to
     Johnston & Dean (1966), used HERE INSTEAD OF Oh 1997's own literal choice
-    (research notes 02 S7b vs S7a; Zhang et al. 2021 Eqs. (43)-(45), verified).
+    (research notes 02 S7b vs S7a; Kovář et al. 2021 Eqs. (43)-(45), verified).
 
     **Deviation from the literal Oh 1997 set, documented.** Johnston & Dean's
     ``Δh_mix`` needs a wake-width zeta and wake-mass-fraction lambda from Oh's own
@@ -777,7 +777,7 @@ class ImpellerMixingAungier:
     free knob this project has already had to kill twice (module docstring of
     ``tests/unit/test_slice5_full_loss_set.py``). The catalog's OWN guidance for this
     situation is explicit: "If you are single-zone, prefer 7b" (research notes 02
-    S7a), and separately "the practical single-zone choice; all three of Zhang's best
+    S7a), and separately "the practical single-zone choice; all three of Kovář et al.'s best
     sets use it" (S7b). This class follows that guidance. INTERNAL: mixing out the
     jet/wake non-uniformity at the impeller exit.
 
@@ -824,7 +824,7 @@ class ImpellerMixingAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
-    mixing_k: float = FROZEN["impeller.mixing.k"]  # Aungier (2000) via Zhang 2021 Eqs. (43)-(45)
+    mixing_k: float = FROZEN["impeller.mixing.k"]  # Aungier (2000) via Kovář et al. 2021 Eqs. (43)-(45)
     deq_threshold: float = FROZEN[
         "impeller.mixing.lieblein_deq_threshold"
     ]  # Lieblein stall threshold
@@ -856,10 +856,10 @@ class ImpellerMixingAungier:
 
 @dataclass(frozen=True)
 class ImpellerChokeAungier:
-    """Aungier inducer choke loss -- Zhang et al. 2021 Eqs. (19)-(21) (verified
+    """Aungier inducer choke loss -- Kovář et al. 2021 Eqs. (19)-(21) (verified
     transcription of Aungier 2000). NOT in Oh 1997's canonical set; required here
     because Oh's omission "largely overestimat[es] efficiency near choke point"
-    (Zhang 2021 S7.1, verified) and this project sweeps to choke in slice 10.
+    (Kovář et al. 2021 S7.1, verified) and this project sweeps to choke in slice 10.
     INTERNAL: onset loss as the inducer throat approaches sonic.
 
         Δh_ch = W1xi * (0.05*x + x^7) / 2     if x > 0,  else 0
@@ -893,7 +893,7 @@ class ImpellerChokeAungier:
 
     ⚠ **R7, docs/centrifugal/20-review-fixes.md: the square root in ``Cr`` had been
     DROPPED, under the claim above that "every published NUMBER is unchanged."**
-    Zhang 2021 Eq. (21), verified against the held PDF
+    Kovář et al. 2021 Eq. (21), verified against the held PDF
     (``research/papers/zhang-2021-energies-loss-model-set.pdf``): ``Cr = sqrt(A1 *
     sin(beta_1xi) / A_th)``. The code had ``Cr = A1*sin(beta_1xi)/A_th`` -- no
     ``sqrt`` -- which is not a coefficient error but a dropped operator. Restored.
@@ -929,7 +929,7 @@ class ImpellerChokeAungier:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
-    k_low: float = FROZEN["impeller.choke.k_low"]  # Aungier (2000) via Zhang 2021 Eqs. (19)-(21)
+    k_low: float = FROZEN["impeller.choke.k_low"]  # Aungier (2000) via Kovář et al. 2021 Eqs. (19)-(21)
     high_power: float = FROZEN["impeller.choke.high_power"]
     onset_scale: float = FROZEN["impeller.choke.onset_scale"]
     onset_threshold: float = FROZEN["impeller.choke.onset_threshold"]
@@ -957,7 +957,7 @@ class ImpellerChokeAungier:
         # loss structurally inert -- the model could not choke (debt D5).
         A_th = A1 if state.A_th is None else state.A_th
         beta_1xi = math.atan2(U1, Vm1)
-        # Zhang 2021 Eq. (21) (R7, docs/centrifugal/20-review-fixes.md): the sqrt was
+        # Kovář et al. 2021 Eq. (21) (R7, docs/centrifugal/20-review-fixes.md): the sqrt was
         # dropped here previously -- restored. Reduces to sqrt(sin(beta_1xi)) iff A_th==A1.
         Cr = math.sqrt(A1 * math.sin(beta_1xi) / A_th)
 
@@ -994,7 +994,7 @@ def throat_relative_velocity(state: ImpellerLossState) -> float:
     ⚠ **R8, docs/centrifugal/20-review-fixes.md -- PROVENANCE, not physics.** This
     closure had cited "Meroni, Zuhlsdorf, Elmegaard & Haglind (2018), *Applied
     Energy* 232:139-156, Eqs. (3)-(5)" for the three equations below, and Kosuge
-    (1982) "via Meroni 2018 / Zhang et al. 2021 Eqs. (23)-(24)". **This project does
+    (1982) "via Meroni 2018 / Kovář et al. 2021 Eqs. (23)-(24)". **This project does
     not hold the Meroni 2018 paper** (``research/papers/`` has no Meroni PDF or
     text extraction, and no ``research/notes/`` file mentions it), and Kosuge's own
     primary is separately PAYWALLED and NOT HELD -- so a claim was being cited
@@ -1087,7 +1087,7 @@ def throat_relative_velocity(state: ImpellerLossState) -> float:
 
 def kosuge_stall_ratio(state: ImpellerLossState) -> float:
     """Kosuge, Ito & Nakanishi (1982) inducer-stall criterion, ``W1s/Wth`` -- cited
-    VIA Meroni 2018 / Zhang et al. 2021 Eqs. (23)-(24) (Kosuge's own primary is
+    VIA Meroni 2018 / Kovář et al. 2021 Eqs. (23)-(24) (Kosuge's own primary is
     PAYWALLED and NOT HELD; the 0.5/1.75 constants below are therefore CITED-ONLY,
     not verified against the primary).
 
@@ -1125,12 +1125,12 @@ def inducer_choke_mdot(state: ImpellerLossState) -> float:
 
 @dataclass(frozen=True)
 class ImpellerEntranceDiffusionAungier:
-    """Aungier entrance-diffusion loss -- Zhang et al. 2021 Eqs. (22)-(24) (verified
+    """Aungier entrance-diffusion loss -- Kovář et al. 2021 Eqs. (22)-(24) (verified
     transcription of Aungier 2000). NOT in Oh 1997's canonical set; required here for
-    the SAME reason as :class:`ImpellerChokeAungier` (Zhang 2021 S7.1's documented
+    the SAME reason as :class:`ImpellerChokeAungier` (Kovář et al. 2021 S7.1's documented
     near-choke over-prediction). INTERNAL: corrects incidence models under-predicting
     loss at positive incidence, where the dominant effect is diffusion from the LE to
-    the inducer throat (Zhang 2021 section 3.1.3 prose: "the incidence equations
+    the inducer throat (Kovář et al. 2021 section 3.1.3 prose: "the incidence equations
     often underestimate the entrance loss at positive incidence angles ... the
     entrance diffusion loss ... corrects this").
 
@@ -1173,7 +1173,7 @@ class ImpellerEntranceDiffusionAungier:
     exactly under the mean-radius convention) -- the shipped docstring used to
     contradict that same test suite.
 
-    **THE SIGN GUARD, added this slice, `# UNVERIFIED`.** Zhang Eq. (22) as printed is
+    **THE SIGN GUARD, added this slice, `# UNVERIFIED`.** Kovář et al. Eq. (22) as printed is
     unguarded on sign and therefore fires on ACCELERATION too (``Wth > W1xi``, i.e.
     toward choke) -- checked numerically, ~1700 J/kg of spurious "diffusion" loss
     above the design mdot, in a region :class:`ImpellerChokeAungier` already owns: a
@@ -1184,7 +1184,7 @@ class ImpellerEntranceDiffusionAungier:
 
     **``- Δh_inc`` stays -- a DOUBLE-COUNT GUARD, not an addition.** Both losses model
     the SAME LE->throat control volume: ``Δh_inc + Δh_edf = max(Δh_inc,
-    0.4*(W1xi-Wth)^2)`` (Zhang 2021 section 3.1.3 prose, quoted above). This class
+    0.4*(W1xi-Wth)^2)`` (Kovář et al. 2021 section 3.1.3 prose, quoted above). This class
     instantiates its OWN ``ImpellerIncidenceConrad()`` (default ``f_inc=0.6``) to
     compute that guard term -- FLAGGED, not fixed: if a caller ever configures a
     ``LossSet`` with an ``ImpellerIncidenceConrad`` whose ``f_inc`` has been
@@ -1201,7 +1201,7 @@ class ImpellerEntranceDiffusionAungier:
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"
     k: float = FROZEN[
         "impeller.entrance_diffusion.k"
-    ]  # Aungier (2000) via Zhang 2021 Eqs. (22)-(24)
+    ]  # Aungier (2000) via Kovář et al. 2021 Eqs. (22)-(24)
 
     def delta_h(self, state: ImpellerLossState) -> float:
         W1xi = math.hypot(state.Vm1, state.U1)
@@ -1225,7 +1225,7 @@ class ImpellerEntranceDiffusionAungier:
 @dataclass(frozen=True)
 class ImpellerDiscFrictionDaily:
     """Daily & Nece (1960) disc-friction (windage) loss -- Oh, Yoon & Chung (1997)'s own
-    choice (research notes S8a; Zhang et al. 2021 Eqs. (52)-(53), a verified transcription
+    choice (research notes S8a; Kovář et al. 2021 Eqs. (52)-(53), a verified transcription
     of Daily, J.W. & Nece, R.E., "Chamber Dimension Effects on Induced Flow and Frictional
     Resistance of Enclosed Rotating Disks", ASME J. Basic Eng. 82(1), 1960). PARASITIC:
     torque on the impeller BACK FACE (the unshrouded side facing the casing, outside the
@@ -1240,10 +1240,10 @@ class ImpellerDiscFrictionDaily:
         Re2 = U2 * D2 / nu2,   nu2 = mu / rho2,   G = 2*eps/D2 (back-face axial-gap ratio)
 
     Notes S8a flags the leading ``0.25 * (.../4)`` double factor as a possible
-    transcription artefact in Zhang, but it is the number the notes box and this class
+    transcription artefact in Kovář et al., but it is the number the notes box and this class
     reproduces it EXACTLY -- not tuned, not "fixed" against a second source, per
     docs/PHYSICS-RULES.md's "do not tune a coefficient to close a gap" rule. The laminar/turbulent
-    transition Reynolds number is ALSO inconsistent across the literature (Zhang: 3e4;
+    transition Reynolds number is ALSO inconsistent across the literature (Kovář et al.: 3e4;
     radcomp/CIMdes: 3e5) -- flagged, not resolved; HECC's Re2 is ~3e7 either way (see
     below), so the choice is immaterial here.
 
@@ -1266,10 +1266,10 @@ class ImpellerDiscFrictionDaily:
     ]  # laminar/turbulent Re2 boundary
     laminar_c: float = FROZEN[
         "impeller.disc_friction.laminar_c"
-    ]  # Daily & Nece (1960) via Zhang 2021 Eq. (52)
+    ]  # Daily & Nece (1960) via Kovář et al. 2021 Eq. (52)
     turbulent_c: float = FROZEN[
         "impeller.disc_friction.turbulent_c"
-    ]  # Daily & Nece (1960) via Zhang 2021 Eq. (53)
+    ]  # Daily & Nece (1960) via Kovář et al. 2021 Eq. (53)
     g_exponent: float = FROZEN["impeller.disc_friction.g_exponent"]
     re_exponent: float = FROZEN["impeller.disc_friction.re_exponent"]
     leading_factor: float = FROZEN["impeller.disc_friction.leading_factor"]
@@ -1302,7 +1302,7 @@ class ImpellerDiscFrictionDaily:
 @dataclass(frozen=True)
 class ImpellerRecirculationOh:
     """Oh, Yoon & Chung (1997) recirculation loss -- "the only genuinely Oh-original
-    equation in the Oh set" (research notes 02 S9b; Zhang et al. 2021 Eq. (49),
+    equation in the Oh set" (research notes 02 S9b; Kovář et al. 2021 Eq. (49),
     verified; confirmed independently by CIMdes ``loss.py::RecirculationLoss``).
     PARASITIC: backflow from the diffuser into the impeller tip, growing sharply with
     exit swirl -- this is what shapes the surge-side efficiency rollover.
@@ -1325,7 +1325,7 @@ class ImpellerRecirculationOh:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
-    k: float = FROZEN["impeller.recirculation.k"]  # Oh, Yoon & Chung (1997) via Zhang 2021 Eq. (49)
+    k: float = FROZEN["impeller.recirculation.k"]  # Oh, Yoon & Chung (1997) via Kovář et al. 2021 Eq. (49)
     sinh_arg_coeff: float = FROZEN["impeller.recirculation.sinh_arg_coeff"]
     alpha2_power: float = FROZEN["impeller.recirculation.alpha2_power"]
 
@@ -1422,8 +1422,8 @@ class ImpellerLeakageAungier:
     KNOWN-BROKEN parasitic term, reported as such (data/coefficients.md debt D6,
     RE-OPENED as BROKEN, not merely "effectively inert").
 
-    CITATION CORRECTION: this was previously sourced to "Aungier via Zhang 2021
-    S3.1.6". **That citation is FABRICATED / NOT FOUND.** Zhang 2021 S3.1.6 contains no
+    CITATION CORRECTION: this was previously sourced to "Aungier via Kovář et al. 2021
+    S3.1.6". **That citation is FABRICATED / NOT FOUND.** Kovář et al. 2021 S3.1.6 contains no
     leakage equation at all -- its Eqs. (38)-(41) are the *clearance* loss
     (``Δh_cl = mdot_cl*dP_cl/(mdot*rho)``), and the word "leak" does not appear in that
     section. Source status: **UNVERIFIED / NOT FOUND**. Aungier (2000)'s own leakage
@@ -1498,10 +1498,10 @@ class ImpellerLeakageAungier:
 @dataclass(frozen=True)
 class OhLossSet(LossSet):
     """The Oh, Yoon & Chung (1997) canonical loss set, plus Aungier's choke and
-    entrance-diffusion additions (research notes 02 S16-S17; Zhang et al. 2021 Table
+    entrance-diffusion additions (research notes 02 S16-S17; Kovář et al. 2021 Table
     3, "Set Oh"). See ``tests/unit/test_slice5_full_loss_set.py``'s module docstring
     for why the two Aungier additions are not optional here (Oh's set alone "largely
-    overestimat[es] efficiency near choke point", Zhang 2021 S7.1).
+    overestimat[es] efficiency near choke point", Kovář et al. 2021 S7.1).
 
     INTERNAL (destroy P02, add no work): incidence (Conrad), blade loading (Coppage),
     skin friction (Jansen), clearance (Jansen), mixing (Aungier -- see

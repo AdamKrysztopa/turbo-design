@@ -27,7 +27,7 @@ choke loss's missing square — which survived for the same reason: **the term w
 to dimension-check it** (1.9 J/kg against disc friction's 1260 and recirculation's 10 470).
 
 **And the citation is fabricated.** `research/notes/02-loss-models-catalog.md` §10a sources this to
-"Aungier via Zhang 2021 §3.1.6". **Zhang §3.1.6 contains no leakage equation at all** — its Eqs.
+"Aungier via Kovář et al. 2021 §3.1.6". **Kovář et al. §3.1.6 contains no leakage equation at all** — its Eqs.
 (38)–(41) are the *clearance* loss (`Δh_cl = ṁ_cl·ΔP_cl/(ṁ·ρ)`); the word "leak" does not appear.
 The same catalog note flags the *other* Aungier variant (§10b) as dimensionally broken — **and then
 presents this one, equally broken, unchecked.**
@@ -40,7 +40,7 @@ inventing a factor to restore dimensions is exactly the magic-number failure thi
 avoid.
 
 1. Mark the current form **`# BROKEN — dimensionally m/s, not J/kg. DO NOT TRUST.`**
-2. **Correct the citation**: Zhang §3.1.6 does **not** contain it. Mark the source **UNVERIFIED /
+2. **Correct the citation**: Kovář et al. §3.1.6 does **not** contain it. Mark the source **UNVERIFIED /
    NOT FOUND**.
 3. Add a **strict xfail** test asserting the dimensional identity, so the defect is visible and
    un-ignorable rather than silently returning 1.9.
@@ -163,7 +163,7 @@ explicit slip-Z. **Decide and document; do not leave the two disagreeing.**
 
 ## R7 — The choke loss drops a square root, and cannot fire anywhere on HECC
 
-Zhang 2021 Eq. (21), **verified in the held PDF**: `Cr = √(A₁·sin β₁ξ / A_th)`.
+Kovář et al. 2021 Eq. (21), **verified in the held PDF**: `Cr = √(A₁·sin β₁ξ / A_th)`.
 Code: `Cr = A1*sin(beta_1xi)/A_th` — **no √** — under a docstring claiming *"every published NUMBER
 is unchanged."*
 

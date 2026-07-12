@@ -12,10 +12,12 @@ open-access source" for Eckardt's geometry or measured performance could be loca
 later research pass the same day (`research/notes/07-eckardt-operating-point.md`,
 committed after `README.md`) resolved that:
 
-- **Geometry**: Zhang, Y., Bo, T., Xie, N., Guo, Y. & Zhang, Z. (2021), "A Model of the
-  Centrifugal Compressor Performance Prediction Based on Different Loss Correlations,"
-  *Energies* 14(24), 8000, Table 1 ("Algorithm input parameters"), p. 13/22 — an open
-  MDPI journal article, held in `research/papers/zhang-2021-energies-loss-model-set.pdf`.
+- **Geometry**: Kovář, P.; Tater, A.; Mačák, P.; Vampola, T. (2021), "Searching for the Most
+  Suitable Loss Model Set for Subsonic Centrifugal Compressors Using an Improved Method for
+  Off-Design Performance Prediction," *Energies* 14(24), 8545, Table 1 ("Algorithm input
+  parameters"), p. 13/22 — an open MDPI journal article, held in
+  `research/papers/zhang-2021-energies-loss-model-set.pdf` (filename is a legacy misnomer —
+  the paper is Kovář et al. 2021; there is no Kovář et al. among its authors).
   This is a **primary, citable, open-access, numeric table** (D1h, D1s, D2, b2, Lz, Lm,
   Le, blade angles, blade count, thicknesses, clearance) — not a figure, not a
   digitization, and not paywalled, unlike Eckardt's own two ASME papers.
@@ -30,15 +32,15 @@ Both are held primary sources with a citable, checkable table. `README.md`'s "no
 numeric table found" conclusion predates this pass; it was correct when written and is
 retained here for its own historical accuracy, not deleted.
 
-## Geometry actually used (Zhang 2021 Table 1, Rotor O column; cross-checked vs TM-75232)
+## Geometry actually used (Kovář et al. 2021 Table 1, Rotor O column; cross-checked vs TM-75232)
 
 | quantity | value | cross-check |
 |---|---|---|
 | r1h (inducer hub radius) | 0.045 m (D1h=90mm) | — |
 | r1s (inducer shroud radius) | 0.140 m (D1s=280mm) | — |
-| r1_xi (Zhang's "mean" streamline) | 0.104 m (D1xi=208mm) | **reproduced by r1_rms = sqrt(0.5*(r1h²+r1s²)) = 0.10398 m to 4 s.f.** — Eckardt's mean streamline IS this codebase's RMS streamline for this machine (see `eckardt_stage.py` module docstring) |
+| r1_xi (Kovář et al.'s "mean" streamline) | 0.104 m (D1xi=208mm) | **reproduced by r1_rms = sqrt(0.5*(r1h²+r1s²)) = 0.10398 m to 4 s.f.** — Eckardt's mean streamline IS this codebase's RMS streamline for this machine (see `eckardt_stage.py` module docstring) |
 | r2 (impeller exit radius) | 0.200 m (D2=400mm) | TM-75232 Table 4.1: U2=377.0 m/s @ 18,000 rpm ⇒ r2 = U2/ω = 0.20000 m, exact |
-| b2 (exit passage width) | 0.026 m | TM-75232 Fig. 4.2 caption gives 26.7 mm (2.6% higher, unresolved definition gap, `research/notes/07-eckardt-operating-point.md` §5) — Zhang's value used, unmodified |
+| b2 (exit passage width) | 0.026 m | TM-75232 Fig. 4.2 caption gives 26.7 mm (2.6% higher, unresolved definition gap, `research/notes/07-eckardt-operating-point.md` §5) — Kovář et al.'s value used, unmodified |
 | Lz (axial length) | 0.130 m | — |
 | Lm (meridional channel length, published) | 0.1739 m | reconstruction check: `flowpath_builder.eckardt_rotor_o_lm_check()` reproduces this to +0.56% at shape=2.0, lz_refers_to="hub" |
 | Le (blade camberline length) | 0.2048 m | — |
@@ -53,7 +55,7 @@ retained here for its own historical accuracy, not deleted.
 
 **The scored quantity is Π_t,30 — an IMPELLER-ONLY, total-to-total pressure ratio,
 station 0 → 3, where station 3 is at R/R2 = 1.017 (3.4 mm past the blade trailing
-edge)** — NOT Zhang's D3 = 676 mm (Eckardt's station 4, downstream of the whole vaneless
+edge)** — NOT Kovář et al.'s D3 = 676 mm (Eckardt's station 4, downstream of the whole vaneless
 diffuser). See `eckardt_stage.py` module docstring for why this station discipline is
 the single highest-risk error available in this validation case.
 

@@ -106,7 +106,7 @@ demands it. The archive has HECC's measured clearance data.
 | **C1 — jet/wake exit flow** | Real impeller exits are strongly non-uniform (low-momentum wake + clean jet). We assume mixed-out uniform. | ✅ **YES.** The **Japikse two-zone model** is a published meanline method for exactly this. Not implemented. **This is the biggest fixable item in category C.** |
 | **C2 — spanwise backsweep 32–42°** | We collapse it to a single −37.5°. | ❌ **SUPERSEDED — see below. "Defensible" was wrong; −37.5° was never sourced.** |
 | **C3 — −29° TE blade lean** | Entirely unmodelled. | ❌ **No.** No meanline correlation exists. State it as a limit. |
-| **C4 — correlations fitted at ψ ≈ 0.6** | HECC runs at ψ = **0.81** — we are extrapolating. | ⚠️ **Partly.** Try Zhang 2021's set No. 2137 (brute-forced over 4608 combinations). It is a *cited alternative*, not tuning. |
+| **C4 — correlations fitted at ψ ≈ 0.6** | HECC runs at ψ = **0.81** — we are extrapolating. | ⚠️ **Partly.** Try Kovář et al. 2021's set No. 2137 (brute-forced over 4608 combinations). It is a *cited alternative*, not tuning. |
 | **C5 — 1D vs 3D** | Secondary flows, shock structure. | ❌ **No.** This is what meanline *is*. |
 
 > **Calibration point:** HECC's own **3D CFD missed measured efficiency by 2.7 points.** If a full

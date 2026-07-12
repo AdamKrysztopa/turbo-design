@@ -292,7 +292,7 @@ every HECC result — we are validating a measured map against design-intent geo
 **GREEN:** assemble the **Oh–Yoon–Chung (1997)** set — incidence, blade loading, skin friction,
 clearance, mixing, disc friction, recirculation, leakage — **plus Aungier's choke and
 entrance-diffusion losses.** Oh's canonical set omits both, which "largely overestimates
-efficiency near choke" (Zhang 2021), and we sweep to choke in slice 10.
+efficiency near choke" (Kovář et al. 2021), and we sweep to choke in slice 10.
 
 Fix the two OTAC bugs found in audit:
 - `ImpellerRecirculationOh` double-applies `np.radians` (`otac.py:669`) → the loss is ~0.
@@ -368,7 +368,7 @@ Because the rig resolves PR twenty times tighter than our band, **a PR miss is a
 not measurement noise.** There is nowhere to hide.
 
 - **Pass** → diagnosis confirmed end-to-end. Slices 8–12 become extension, not discovery.
-- **Fail** → try the *cited* alternatives first (Zhang 2021 set No. 2137; Qiu vs Wiesner), all
+- **Fail** → try the *cited* alternatives first (Kovář et al. 2021 set No. 2137; Qiu vs Wiesner), all
   coefficients frozen at their published values. Then report. **Do not tune.**
 
 ⚠️ **Known weakness of this gate:** HECC has no vaneless config, so the impeller cannot be

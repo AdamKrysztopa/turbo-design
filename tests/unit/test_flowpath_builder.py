@@ -207,7 +207,7 @@ def test_meridional_length_mean_line_of_two_different_curves_is_between_them():
 
 
 def test_eckardt_rotor_o_default_reconstruction_is_within_a_few_percent_of_published_lm():
-    """Zhang et al. 2021 Table 1 publishes Lm = 0.1739 m for Eckardt rotor O. The DEFAULT
+    """Kovář et al. 2021 Table 1 publishes Lm = 0.1739 m for Eckardt rotor O. The DEFAULT
     reconstruction (shape=2, lz_refers_to='hub') must land within a few percent of that --
     this is the independent check the module exists to provide, not a tuned match."""
     report = eckardt_rotor_o_lm_check()

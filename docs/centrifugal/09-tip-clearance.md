@@ -93,7 +93,7 @@ positive hub incidence and the lowest backsweep being at the root (`:7442-7444`)
 > Coefficient: 0.6 (verified, four independent sources). `eps` is `Impeller.tip_clearance`."
 
 `research/notes/02-loss-models-catalog.md:305-327` (§6a), four independent confirmations
-(Zhang 2021 Eq. 37; CIMdes `loss.py::ClearanceLoss`; `radcomp/impeller.py:98`; Li 2023 Eq. 8):
+(Kovář et al. 2021 Eq. 37; CIMdes `loss.py::ClearanceLoss`; `radcomp/impeller.py:98`; Li 2023 Eq. 8):
 
 > "**Validity:** unshrouded impellers. `ε/b₂` typically **0.02–0.08**."
 
@@ -193,7 +193,7 @@ move that is noise at this level of disagreement.
    ```
 2. `ImpellerClearanceJansen` docstring (`turbodesign/centrifugal/losses.py:462`) — add one
    paragraph: *"ε is a single representative gap. None of the four sources (Jansen 1967 via
-   Zhang 2021 Eq. 37, CIMdes, radcomp, Li 2023) specifies the station at which ε is measured or an
+   Kovář et al. 2021 Eq. 37, CIMdes, radcomp, Li 2023) specifies the station at which ε is measured or an
    averaging rule over a varying passage clearance. Feeding a schedule into this correlation
    requires a weighting that no source provides. For HECC the measured LE/knee/TE running clearances
    are 0.0100/0.0125/0.0120 in — flat to ±11% — so the question is moot; for CC3

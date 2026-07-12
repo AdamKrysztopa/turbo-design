@@ -6,7 +6,7 @@ This slice supplies the MAGNITUDE.
 WHY OH 1997 IS NOT ENOUGH ON ITS OWN
 ------------------------------------
 Oh's canonical set omits a CHOKE loss and an ENTRANCE-DIFFUSION loss, which
-"largely overestimates efficiency near choke" (Zhang et al. 2021, Energies 14(24)).
+"largely overestimates efficiency near choke" (Kovář et al. 2021, Energies 14(24)).
 We validate speedlines OUT TO CHOKE in slices 9-11, so Aungier's two are not
 optional here.
 
@@ -196,7 +196,7 @@ def test_the_canonical_internal_losses_are_all_present(op):
 
 def test_aungier_choke_and_entrance_diffusion_are_included(op):
     """Oh 1997 omits both, which 'largely overestimates efficiency near choke'
-    (Zhang 2021). We sweep to choke in slice 10, so these are not optional.
+    (Kovář et al. 2021). We sweep to choke in slice 10, so these are not optional.
     """
     names = set(op.losses.internal)
     assert any("Choke" in n for n in names)

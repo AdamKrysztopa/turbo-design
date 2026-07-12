@@ -113,7 +113,7 @@ the **endpoints** (r1h, r1s, r₂, b₂ — all *published scalars*) and the **b
 Two consequences, and they point in opposite directions:
 
 1. **✅ The Eckardt result is ROBUST.** Not one geometric input the model consumes is reconstructed;
-   every one is a published number from Zhang Table 1. **The −4.57 % miss cannot be blamed on the
+   every one is a published number from Kovář et al. Table 1. **The −4.57 % miss cannot be blamed on the
    flowpath.** That is precisely what the gate was mandated to establish.
 2. **❌ THE GATE, AS AN INSTRUMENT, IS VACUOUS FOR THIS MODEL. It cannot fail.** It would report PASS
    for an absurd reconstruction. **A gate that cannot fire cannot catch anything being wrong** — the
@@ -150,7 +150,7 @@ with an invented throat.
 | **H_bias** (constant offset) | ❌ **DEAD.** The errors do not share a sign. There is no offset to calibrate out. |
 | **H_Mach** (error grows with Mach) | ❌ **DEAD as a cross-machine explanation.** HECC (M_w1s 0.840) and Eckardt @18k (0.857) sit at the same Mach and miss by +5.79 % and −7.07 %. |
 | **H_loading** (error grows with ψ) | ⚠️ **Not supported.** Eckardt's ψ ≈ 0.88–0.89 is *higher* than HECC's 0.819, yet its error is the opposite sign. |
-| **H_ours** (a defect in OUR code) | ⚠️ **LIVE, and sharpened.** We miss the very case Zhang *fitted this loss set to*, by −4.57 %. But a single defect cannot make us over-lossy on Eckardt and under-lossy on HECC — **unless it is a defect in something that DIFFERS between them.** |
+| **H_ours** (a defect in OUR code) | ⚠️ **LIVE, and sharpened.** We miss the very case Kovář et al. *fitted this loss set to*, by −4.57 %. But a single defect cannot make us over-lossy on Eckardt and under-lossy on HECC — **unless it is a defect in something that DIFFERS between them.** |
 | **H_doctrine** (different directions) | ✅ **CONFIRMED. THE HEADLINE.** |
 
 ### The one thing that differs, and it is the obvious next experiment

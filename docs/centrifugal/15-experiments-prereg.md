@@ -193,7 +193,7 @@ that can distinguish **our physics is wrong** from **the rig is wrong**.
 **Configuration.** Eckardt O, 14 000 rpm, ṁ = 5.31 kg/s, impeller + vaneless space **only**,
 evaluated at **R/R₂ = 1.017** (Eckardt's own plane). Frozen coefficients, committed first.
 
-**Why it discriminates.** Zhang et al. 2021 **validated the very loss-set lineage we implement**
+**Why it discriminates.** Kovář et al. 2021 **validated the very loss-set lineage we implement**
 against Eckardt O and A. Independent rig, independent team, independent decade. And Eckardt O has
 **high ψ but LOW Mach** — so if the model hits O and misses HECC, **the discriminating variable is
 the compressibility regime, not ψ**, which corrects this project's standing narrative.

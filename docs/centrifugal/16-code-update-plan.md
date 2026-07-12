@@ -96,7 +96,7 @@ shaped. Churning three Z's in one step would make the effects inseparable.
 **Meroni et al. 2018 Eqs. (3)–(5)** (continuity + rothalpy + isentropic; needs only `A_th`).
 **Verified target: W_th = 217.4 m/s.**
 
-**Guard (plan it, mark it UNVERIFIED):** Zhang Eq. (22) as printed fires on **acceleration** too
+**Guard (plan it, mark it UNVERIFIED):** Kovář et al. Eq. (22) as printed fires on **acceleration** too
 (~1 700 J/kg of spurious loss near choke, where the choke loss already owns the physics). Apply only
 when `W₁ξ > W_th`.
 
@@ -176,7 +176,7 @@ deleting it makes the compensating-error configuration **unreproducible**.
 3. **S5 tuned into the gap:** the loading-loss increase points *toward* the measurement. ⇒ chords
    from Appendix C only (no radial-extent proxy in the shipped path), **and the 7.17 % cap asserted.**
 4. **S3's guard vs the choke loss:** guarding entrance diffusion off during acceleration leaves
-   near-choke physics solely to `ImpellerChokeAungier`, whose own transcription is flagged (Zhang
+   near-choke physics solely to `ImpellerChokeAungier`, whose own transcription is flagged (Kovář et al.
    Eq. 19 prints W to the **first power**; Eq. 21 prints a **square root** our catalog dropped — both
    UNVERIFIED). ⇒ a near-choke sweep asserting the **total** inducer loss is continuous and monotone
    through the switch point, with per-model attribution printed.

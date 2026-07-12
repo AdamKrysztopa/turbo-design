@@ -5,30 +5,30 @@
 
 Pre-registered in docs/centrifugal/21-prereg.md sections 9.2 and 11-12 (READ THOSE
 FIRST -- they are this driver's spec, obeyed literally here) as the machine that
-arbitrates H_ours: Zhang et al. (2021) *FITTED the OhLossSet to exactly this point*
+arbitrates H_ours: Kovář et al. (2021) *FITTED the OhLossSet to exactly this point*
 (14 000 rpm, 5.31 kg/s), so a miss here cannot be blamed on Mach or loading -- it is
 either this project's own wiring, or the doctrine itself.
 
-Geometry: Zhang, Y. et al. (2021), *Energies* 14(24), 8000, Table 1 ("Algorithm input
-parameters"), p.13/22 -- cross-checked against TM-75232 (Eckardt, D. (1978),
+Geometry: Kovář, P.; Tater, A.; Mačák, P.; Vampola, T. (2021), *Energies* 14(24), 8545, Table 1
+("Algorithm input parameters"), p.13/22 -- cross-checked against TM-75232 (Eckardt, D. (1978),
 "Investigation of the Jet-Wake Flow of a Highly-Loaded Centrifugal Compressor
 Impeller," NASA TM-75232, the English translation of his 1977 RWTH Aachen
 dissertation) in research/notes/07-eckardt-operating-point.md Section 5.
 
-r1_rms == Zhang's r1_xi (the "mean" streamline) -- SAY THIS, DO NOT JUST USE IT.
+r1_rms == Kovář et al.'s r1_xi (the "mean" streamline) -- SAY THIS, DO NOT JUST USE IT.
 ------------------------------------------------------------------------------------
     r1_rms = sqrt(0.5*(r1h**2 + r1s**2)) = sqrt(0.5*(0.045**2 + 0.140**2)) = 0.10398 m
 
-Zhang's Table 1 publishes a THIRD inducer radius, ``D1xi = 208 mm`` (r1_xi = 0.104 m),
-his own "mean" streamline, at which he ALSO tabulates a blade angle (beta_e1,xi =
+Kovář et al.'s Table 1 publishes a THIRD inducer radius, ``D1xi = 208 mm`` (r1_xi = 0.104 m),
+their own "mean" streamline, at which they ALSO tabulate a blade angle (beta_e1,xi =
 55.0 deg). 0.10398 m reproduces 0.104 m to four significant figures -- this is not a
 coincidence to be used silently: ``turbodesign.centrifugal.solver.Stage.solve``
 ALWAYS evaluates the whole inlet relative-frame closure (U1, W1, the incidence loss,
 the choke loss) on ONE streamline, the RMS radius ("Streamline-consistent: the whole
 relative-frame closure is evaluated on ONE streamline, the RMS radius (area-
-representative for an annulus)" -- solver.py). Because Eckardt/Zhang's published
+representative for an annulus)" -- solver.py). Because Eckardt/Kovář et al.'s published
 "mean" streamline coincides with this codebase's RMS streamline for this machine,
-Zhang's TABULATED mean-streamline blade angle (55.0 deg) is directly the correct
+Kovář et al.'s TABULATED mean-streamline blade angle (55.0 deg) is directly the correct
 ``Impeller.inducer_blade_angle_deg`` -- not an interpolation, not a proxy, the
 source's own number, landing on the station this code needs by construction.
 
@@ -38,7 +38,7 @@ TM-75232's measured Pi_t,30 (Table 6.1) is an IMPELLER-ONLY, total-to-total pres
 ratio, station 0 -> 3, where station 3 sits at R/R2 = 1.017 -- 3.4 mm past the blade
 trailing edge (TM-75232 Sec 5.5, "the most important mean flow values at the impeller
 inlet and outlet (R/R2 = 1.017) were listed in Table 6.1"; research notes 07 S8.3).
-Zhang's own D3 = 676 mm (r3 = 0.338 m) is Eckardt's STATION FOUR -- a fully different,
+Kovář et al.'s own D3 = 676 mm (r3 = 0.338 m) is Eckardt's STATION FOUR -- a fully different,
 much larger radius, reached only after the whole vaneless diffuser. Scoring an
 impeller-only PR against a station-4 number would be wrong by the entire diffuser
 loss (Eckardt states this is roughly 2/3 of the stage's total loss). This driver
@@ -94,7 +94,7 @@ from turbodesign.centrifugal.diffusion import VanelessSpace  # noqa: E402
 
 # ============================================================ THE MACHINE (sourced)
 #
-# Zhang et al. (2021), Energies 14(24) 8000, Table 1 ("Algorithm input parameters"),
+# Kovář et al. (2021), Energies 14(24) 8545, Table 1 ("Algorithm input parameters"),
 # p.13/22, Rotor O column -- diameters converted to radii (r = D/2).
 R1H = 0.045  # D1h = 90 mm
 R1S = 0.140  # D1s = 280 mm
@@ -102,31 +102,31 @@ R2 = 0.200  # D2 = 400 mm. Cross-check: TM-75232 Table 4.1, U2 = 377.0 m/s @ 18 
 #           => r2 = U2/omega = 377.0/(18000*pi/30) = 0.20000 m, exact agreement.
 B2 = 0.026  # exit passage width, along x (docs/PHYSICS-RULES.md rule 4). TM-75232 Fig 4.2's
 #           caption gives 26.7 mm (2.6% higher) -- an unresolved, unexplored definition
-#           gap (research notes 07 S5); Zhang's value is used, unmodified.
-LZ = 0.130  # impeller axial length, Zhang Table 1
-LM_PUBLISHED = 0.1739  # meridional CHANNEL length, LE->TE, Zhang Table 1
-LE_BLADE_LENGTH = 0.2048  # blade CAMBERLINE length, LE->TE, Zhang Table 1
+#           gap (research notes 07 S5); Kovář et al.'s value is used, unmodified.
+LZ = 0.130  # impeller axial length, Kovář et al. Table 1
+LM_PUBLISHED = 0.1739  # meridional CHANNEL length, LE->TE, Kovář et al. Table 1
+LE_BLADE_LENGTH = 0.2048  # blade CAMBERLINE length, LE->TE, Kovář et al. Table 1
 Z_BLADES = 20  # full blades, NO splitters -- TM-75232: "20 radially ending blades"
 BACKSWEEP_DEG = 0.0  # RADIAL blades: TM-75232 beta_s2 = 90 deg from TANGENTIAL ==
-#           0 deg from MERIDIONAL, this module's convention (Zhang: beta_e2 = 0 deg)
-T1_LE_THICKNESS = 0.0027  # inlet blade thickness, Zhang Table 1 (t1 = 2.7 mm)
-TIP_CLEARANCE = 0.0005  # Zhang Table 1 (e = 0.5 mm)
-INDUCER_BLADE_ANGLE_HUB_DEG = 31.7  # Zhang Table 1, beta_e1,h (reported, not used)
-INDUCER_BLADE_ANGLE_SHROUD_DEG = 62.6  # Zhang Table 1, beta_e1,s (reported, not used)
-INDUCER_BLADE_ANGLE_RMS_DEG = 55.0  # Zhang Table 1, beta_e1,xi -- SEE MODULE DOCSTRING:
-#           this is the RMS-streamline value because r1_rms == Zhang's r1_xi for this
+#           0 deg from MERIDIONAL, this module's convention (Kovář et al.: beta_e2 = 0 deg)
+T1_LE_THICKNESS = 0.0027  # inlet blade thickness, Kovář et al. Table 1 (t1 = 2.7 mm)
+TIP_CLEARANCE = 0.0005  # Kovář et al. Table 1 (e = 0.5 mm)
+INDUCER_BLADE_ANGLE_HUB_DEG = 31.7  # Kovář et al. Table 1, beta_e1,h (reported, not used)
+INDUCER_BLADE_ANGLE_SHROUD_DEG = 62.6  # Kovář et al. Table 1, beta_e1,s (reported, not used)
+INDUCER_BLADE_ANGLE_RMS_DEG = 55.0  # Kovář et al. Table 1, beta_e1,xi -- SEE MODULE DOCSTRING:
+#           this is the RMS-streamline value because r1_rms == Kovář et al.'s r1_xi for this
 #           machine, and Stage.solve's inlet closure is evaluated on r1_rms exactly.
 
 R1_RMS = math.sqrt(0.5 * (R1H**2 + R1S**2))  # this codebase's own inlet streamline
 assert abs(R1_RMS - 0.104) < 0.001, (
-    f"r1_rms={R1_RMS:.5f} m should reproduce Zhang's published r1_xi=0.104 m to within "
+    f"r1_rms={R1_RMS:.5f} m should reproduce Kovář et al.'s published r1_xi=0.104 m to within "
     "1 mm -- see module docstring for why this identity is the reason "
-    "INDUCER_BLADE_ANGLE_RMS_DEG=55.0 (Zhang's OWN mean-streamline number) is correct "
+    "INDUCER_BLADE_ANGLE_RMS_DEG=55.0 (Kovář et al.'s OWN mean-streamline number) is correct "
     "here without interpolation."
 )
 
 # TM-75232 Sec 5.5/6.1, Table 5.1 & 6.1 captions: "R/R2 = 1.017" -- 3.4 mm past the
-# impeller TE. THIS, not Zhang's D3 = 676 mm (Eckardt's station 4), is Table 6.1's
+# impeller TE. THIS, not Kovář et al.'s D3 = 676 mm (Eckardt's station 4), is Table 6.1's
 # measured-Pi_t,30 station. See module docstring.
 R3 = 1.017 * R2  # = 0.2034 m
 
@@ -160,7 +160,7 @@ INLET_DUCT_LEN = 0.05  # m, arbitrary and physically inert -- see comment above
 MEASURED: List[Tuple[float, float, float, float]] = [
     (10000.0, 3.81, 1.529, 0.944),
     (14000.0, 6.07, 2.218, 0.962),
-    (14000.0, 5.31, 2.219, 0.954),  # <-- THE DECISIVE POINT (Zhang fitted OhLossSet here)
+    (14000.0, 5.31, 2.219, 0.954),  # <-- THE DECISIVE POINT (Kovář et al. fitted OhLossSet here)
     (14000.0, 4.53, 2.209, 0.936),
     (18000.0, 7.40, 3.449, 0.949),
 ]
@@ -201,7 +201,7 @@ def build_and_write_path(
     hub_csv: Path = HUB_CSV,
     shroud_csv: Path = SHROUD_CSV,
 ) -> Tuple[Path, Path]:
-    """Reconstruct the hub/shroud flow path (flowpath_builder.build_flowpath -- Zhang's
+    """Reconstruct the hub/shroud flow path (flowpath_builder.build_flowpath -- Kovář et al.'s
     scalar table only tabulates D1h/D1s/D2/b2/Lz/Lm, no coordinate tables) and write it
     to the two CSVs, carried out to r3 = 0.2034 m with PARALLEL walls (b constant from
     the impeller TE to the vaneless-space measuring plane -- no pinch is published for
@@ -608,7 +608,7 @@ def sensitivity_gate() -> str:
 
     lines = ["SENSITIVITY GATE (decisive point: 14 000 rpm, 5.31 kg/s)", "-" * 100]
     lines.append(
-        f"  shape matching Zhang's published Lm=0.1739m (flowpath_builder."
+        f"  shape matching Kovář et al.'s published Lm=0.1739m (flowpath_builder."
         f"eckardt_rotor_o_lm_check): {shape_matching_lm:.4f}"
     )
     lines.append(f"  shapes swept: {shapes}")

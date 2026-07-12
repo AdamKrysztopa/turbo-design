@@ -602,7 +602,7 @@ class VanedDiffuser:
             Δh_ch = V_in**2 * (0.05*x + x**7) / 2,   x = 10*(1.1 - A_th/A*_th),  x > 0
 
         Same correlation and same published coefficients (0.05, the 7th power, the onset
-        scale 10, the threshold 1.1) as :class:`ImpellerChokeAungier` (Zhang et al. 2021
+        scale 10, the threshold 1.1) as :class:`ImpellerChokeAungier` (Kovář et al. 2021
         Eqs. (19)-(21), verified transcription of Aungier 2000) -- applied here, where the
         machine ACTUALLY chokes, instead of only at the inducer.
 

@@ -286,7 +286,7 @@ def run_hecc() -> MachineResult:
 
     rows: List[Row] = []
     d = 0.0001  # +-0.1 mm -- NASA Appendix C is a COORDINATE TABLE, finer than the
-    # mm-resolution PRINTED scalars Zhang/Kulkarni give for Eckardt/CC3 (task brief).
+    # mm-resolution PRINTED scalars Kovář et al./Kulkarni give for Eckardt/CC3 (task brief).
 
     rows.append(
         add_row(
@@ -529,13 +529,13 @@ def run_eckardt() -> MachineResult:
     te0 = base_stage.path.station_at_radius(imp.r_te)
 
     rows: List[Row] = []
-    d = 0.0005  # +-0.5 mm -- Zhang Table 1 prints mm
+    d = 0.0005  # +-0.5 mm -- Kovář et al. Table 1 prints mm
 
     rows.append(
         add_row(
             "r1h",
             f"{le0.r_hub * 1000:.4f} mm",
-            "+-0.5 mm (Zhang Table 1, mm print)",
+            "+-0.5 mm (Kovář et al. Table 1, mm print)",
             base,
             _metrics_for(base_stage, mdot, n_rpm, inlet, pr_meas, dr1h=-d),
             _metrics_for(base_stage, mdot, n_rpm, inlet, pr_meas, dr1h=+d),
@@ -545,7 +545,7 @@ def run_eckardt() -> MachineResult:
         add_row(
             "r1s",
             f"{le0.r_shroud * 1000:.4f} mm",
-            "+-0.5 mm (Zhang Table 1)",
+            "+-0.5 mm (Kovář et al. Table 1)",
             base,
             _metrics_for(base_stage, mdot, n_rpm, inlet, pr_meas, dr1s=-d),
             _metrics_for(base_stage, mdot, n_rpm, inlet, pr_meas, dr1s=+d),
@@ -555,7 +555,7 @@ def run_eckardt() -> MachineResult:
         add_row(
             "r2",
             f"{imp.r_te * 1000:.4f} mm",
-            "+-0.5 mm (Zhang Table 1)",
+            "+-0.5 mm (Kovář et al. Table 1)",
             base,
             _metrics_for(
                 base_stage, mdot, n_rpm, inlet, pr_meas, impeller_overrides={"r_te": imp.r_te - d}
@@ -569,7 +569,7 @@ def run_eckardt() -> MachineResult:
         add_row(
             "b2",
             f"{te0.b * 1000:.4f} mm",
-            "+-0.5 mm (Zhang Table 1)",
+            "+-0.5 mm (Kovář et al. Table 1)",
             base,
             _metrics_for(base_stage, mdot, n_rpm, inlet, pr_meas, db2=-d),
             _metrics_for(base_stage, mdot, n_rpm, inlet, pr_meas, db2=+d),
@@ -633,7 +633,7 @@ def run_eckardt() -> MachineResult:
         add_row(
             "inducer_blade_angle_deg",
             f"{ang:.2f} deg",
-            "+-1 deg (Zhang prints whole degrees)",
+            "+-1 deg (Kovář et al. print whole degrees)",
             base,
             _metrics_for(
                 base_stage,
@@ -712,7 +712,7 @@ def run_eckardt() -> MachineResult:
         add_row(
             "l_blade_m/l_main_m",
             f"{imp.l_blade_m:.6f} m / {imp.l_main_m:.6f} m",
-            "+-2% (measured, Zhang Table 1, scaled together)",
+            "+-2% (measured, Kovář et al. Table 1, scaled together)",
             base,
             _metrics_for(
                 base_stage,

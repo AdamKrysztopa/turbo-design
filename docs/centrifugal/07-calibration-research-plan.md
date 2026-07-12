@@ -16,7 +16,7 @@ This is legitimate, and it is what the field actually does:
 
 - **Oh, Yoon & Chung (1997)** is not a derivation. It is a **selection** over a database — they
   chose the best-performing combination of published correlations by testing against measurements.
-- **Zhang et al. (2021)** brute-forced **all 4,608 combinations** of candidate loss models against
+- **Kovář et al. (2021)** brute-forced **all 4,608 combinations** of candidate loss models against
   Eckardt's rotors and published the winner (set No. 2137).
 - Every industrial meanline code carries per-loss calibration factors fitted to a proprietary
   database. This is normal engineering.
@@ -142,7 +142,7 @@ Ordered from most defensible to least. **Prefer the top.**
 
 ### 5.1 Model SELECTION, not parameter fitting ⭐ most defensible
 
-Zhang's approach. Don't fit multipliers — **choose which published correlation to use**, per loss
+Kovář et al.'s approach. Don't fit multipliers — **choose which published correlation to use**, per loss
 category, per regime. Far fewer degrees of freedom, so far harder to overfit. Every candidate is
 already a published, physically-derived model.
 

@@ -98,7 +98,7 @@ def _hecc_te_state(**overrides) -> ImpellerLossState:
 
 
 def test_recirculation_coppage_matches_the_transcribed_formula():
-    """dh_rc = 0.02 * sqrt(tan(alpha2)) * Df^2 * U2^2 (Zhang 2021 Eq. 46 / Galvas Eq. B73),
+    """dh_rc = 0.02 * sqrt(tan(alpha2)) * Df^2 * U2^2 (Kovář et al. 2021 Eq. 46 / Galvas Eq. B73),
     checked directly against the closed form -- not merely "runs without error".
     """
     from turbodesign.centrifugal.losses import _diffusion_factor
@@ -122,7 +122,7 @@ def test_recirculation_coppage_matches_the_transcribed_formula():
     ],
 )
 def test_recirculation_coppage_domain_guard_fires_loudly(cm2, vt2):
-    """sqrt(tan(alpha2)) is undefined outside (0, 90) deg -- OUR OWN guard (neither Zhang
+    """sqrt(tan(alpha2)) is undefined outside (0, 90) deg -- OUR OWN guard (neither Kovář et al.
     nor Galvas states one). Must RAISE, never silently clamp or return a complex-derived
     NaN/garbage value. (Cm2, Vt2) pairs are used directly, rather than round-tripping
     through degrees->atan2, so the boundary cases aren't at the mercy of floating-point

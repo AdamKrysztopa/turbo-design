@@ -76,7 +76,7 @@ class OperatingPoint:
     work). ``eta_poly`` is the standard polytropic efficiency,
     ``(gamma-1)/gamma * ln(PR) / ln(T02/T01)``, using the ACTUAL (post-loss) PR and
     T-ratio. ``eta_is`` is Oh, Yoon & Chung (1997)'s isentropic-efficiency split
-    (research notes S0.1, Zhang et al. 2021 Eq. 6):
+    (research notes S0.1, Kovář et al. 2021 Eq. 6):
     ``(work_euler - losses.internal_total) / work_actual`` (``dh_static = 0`` here --
     no stationary-component losses exist yet; ``diffuser`` is still ``None``-only).
     """
@@ -677,7 +677,7 @@ class Stage:
         gamma = fluid.gamma
         eta_poly = ((gamma - 1.0) / gamma) * math.log(PR) / math.log(T02 / T01)
         # Oh, Yoon & Chung (1997) isentropic-efficiency split (research notes S0.1;
-        # Zhang et al. 2021 Eq. 6): parasitic in the denominator, internal in the
+        # Kovář et al. 2021 Eq. 6): parasitic in the denominator, internal in the
         # numerator. dh_static = 0 -- no stationary-component (diffuser) losses exist
         # yet in this module.
         eta_is = (work_euler - internal_total) / work_actual

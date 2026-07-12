@@ -158,7 +158,7 @@ All four models take β₂b **from meridional** (negative = backswept) and are g
 
 | Model | σ | Status |
 |---|---|---|
-| **Wiesner (1967)** — **THE DEFAULT, and the only one used** | `σ_B = 1 − √cos β₂b / Z^0.7` | exponent 0.7 VERBATIM (Zhang 2021 Eq. 9) |
+| **Wiesner (1967)** — **THE DEFAULT, and the only one used** | `σ_B = 1 − √cos β₂b / Z^0.7` | exponent 0.7 VERBATIM (Kovář et al. 2021 Eq. 9) |
 | Wiesner limiting-radius branch | `ε_lim = exp(−8.16·cos β₂b/Z)`; cubic roll-off if `r₁/r₂ > ε_lim` | **8.16 and the exponent 3 are UNVERIFIED** — and **NEVER INVOKED**: `r1_over_r2` defaults to `None` (debt D2) |
 | Stanitz (1952) | `σ = 1 − 0.63π/Z` | cited-only; **unused** |
 | Busemann (1928) | delegates to Wiesner's basic form | **is not Busemann**; unused |
@@ -196,7 +196,7 @@ value, because guessing it wrong inverts the physics.
 L_z = 2·r₂·(0.014 + 0.023·r₂/r₁h + 1.58·φ),        φ = Vm₁/U₁
 L̃   = (π/4)·(2r₂ − (r₁h + r₁s) − b₂ + 2·L_z) / (cos β₁h + cos β₁s + cos β₂b)
 
-# _diffusion_factor(state)  — Coppage/Galvas; Zhang 2021 Eq. 26
+# _diffusion_factor(state)  — Coppage/Galvas; Kovář et al. 2021 Eq. 26
 D_f = 1 − W₂/W₁s + (0.75·w/U₂²) / [ (W₁s/W₂)·( (Z/π)·(1 − D₁s/D₂) + 2·D₁s/D₂ ) ]
 ```
 

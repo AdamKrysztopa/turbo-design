@@ -84,7 +84,7 @@ BOX = {
     # Published Cf for impeller passages spans 0.003-0.006.
     "Cf_imp": (0.003, 0.006),
     "Cf_dif": (0.003, 0.008),
-    # Zhang 2021 Eq. (13): f_inc "commonly 0.6", published range 0.5-0.7.
+    # Kovář et al. 2021 Eq. (13): f_inc "commonly 0.6", published range 0.5-0.7.
     "f_inc": (0.5, 0.7),
     # Galvas blade loading: 0.05 verbatim. Allow the rounding it was quoted to.
     "k_load": (0.045, 0.055),

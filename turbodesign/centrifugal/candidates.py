@@ -10,7 +10,7 @@ Two candidates, two different epistemic statuses:
 
 1. :class:`ImpellerRecirculationCoppage` / :class:`OhCoppageLossSet` -- PUBLISHED, ZERO invented
    coefficients. Coppage (1956)'s recirculation loss, as transcribed identically by two
-   independent HELD sources (Zhang et al. 2021 Eq. (46); Galvas NASA TN D-7487 (1973) Eq. (B73)).
+   independent HELD sources (Kovář et al. 2021 Eq. (46); Galvas NASA TN D-7487 (1973) Eq. (B73)).
    Swaps in for ``ImpellerRecirculationOh`` -- the PARASITIC (work) channel -- and nothing else.
 
 2. :class:`ImpellerMixingBounded` / :class:`MixingBoundedLossSet` -- **NOT LITERATURE. THIS
@@ -63,14 +63,14 @@ class ImpellerRecirculationCoppage:
     transcribed from **two independent HELD sources that agree exactly on the coefficient and the
     functional form**:
 
-        Zhang, Y. et al. (2021), *Energies* 14(24), 8545, Eq. (46), p. 9 of 22:
+        Kovář, P.; Tater, A.; Mačák, P.; Vampola, T. (2021), *Energies* 14(24), 8545, Eq. (46), p. 9 of 22:
             "Coppage in [8] estimated recirculation loss by a functional dependence on the exit
             absolute flow angle alpha2 and the diffusion factor D_f."
 
         Galvas, M.R. (1973), NASA TN D-7487, Eq. (B73), p. 51 (Galvas's station "3" = impeller
-        exit = Zhang's station "2", confirmed against Galvas's own station table, p. 39):
+        exit = Kovář et al.'s station "2", confirmed against Galvas's own station table, p. 39):
             explicitly called "a *modified form* of the equation of reference 5" -- reference 5
-            being the same Coppage & Dallenbach report Zhang cites -- so the two are independent
+            being the same Coppage & Dallenbach report Kovář et al. cite -- so the two are independent
             transcriptions of the same underlying (unheld) source, not one copying the other.
 
     Both give the identical leading coefficient (0.02) and functional form:
@@ -89,14 +89,14 @@ class ImpellerRecirculationCoppage:
 
     **Sub-exponential, against Oh's `sinh` of a cubic**
     (``research/notes/10-recirculation-models.md`` "Ranking" table): Coppage's `sqrt(tan alpha2)`
-    diverges as `alpha2 -> 90 deg`, but as a power law, not an exponential -- and Zhang's own
-    error-minimising search selected Coppage over Oh in ALL THREE of his best-fitting loss sets
+    diverges as `alpha2 -> 90 deg`, but as a power law, not an exponential -- and Kovář et al.'s own
+    error-minimising search selected Coppage over Oh in ALL THREE of their best-fitting loss sets
     (``research/notes/10-recirculation-models.md`` S2).
 
     ⚠ **THE DOMAIN GUARD IS OURS, NOT SOURCED -- and it is LOUD, not silent.**
     ``sqrt(tan(alpha2))`` is undefined (complex) for ``alpha2 <= 0`` or ``alpha2 >= 90 deg``.
-    **Neither Zhang nor Galvas states a guard anywhere** (``research/notes/10-recirculation-
-    models.md`` S2, "Neither Zhang nor Galvas states a guard; this is an inference from the
+    **Neither Kovář et al. nor Galvas states a guard anywhere** (``research/notes/10-recirculation-
+    models.md`` S2, "Neither Kovář et al. nor Galvas states a guard; this is an inference from the
     formula's own algebra, not a printed validity range"). This class RAISES ``ValueError`` --
     loudly, at the call site, with the offending angle printed -- rather than silently clamping.
     A silent clamp is exactly the "term that cannot be caught being wrong" defect this project has
@@ -105,7 +105,7 @@ class ImpellerRecirculationCoppage:
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "parasitic"
-    k: float = 0.02  # Coppage (1956), as transcribed identically by Zhang 2021 Eq. (46) and
+    k: float = 0.02  # Coppage (1956), as transcribed identically by Kovář et al. 2021 Eq. (46) and
     # Galvas 1973 Eq. (B73) -- see class docstring. NOT in FROZEN: this is a candidate set's
     # own coefficient, not a member of the frozen data/coefficients.md ledger (25-prereg-r2.md
     # S0: a candidate set has its OWN ledger rows, and this experiment does not add one to the
@@ -121,7 +121,7 @@ class ImpellerRecirculationCoppage:
             raise ValueError(
                 f"ImpellerRecirculationCoppage: alpha2 = {alpha2_deg:.2f} deg is outside "
                 "(0, 90) deg, where sqrt(tan(alpha2)) is undefined (complex). This guard is "
-                "THIS PROJECT'S OWN addition -- # UNVERIFIED, neither Zhang 2021 Eq. (46) nor "
+                "THIS PROJECT'S OWN addition -- # UNVERIFIED, neither Kovář et al. 2021 Eq. (46) nor "
                 "Galvas 1973 Eq. (B73) states any validity range or domain guard for this "
                 "formula (research/notes/10-recirculation-models.md S2). Raising loudly rather "
                 "than silently clamping, per docs/PHYSICS-RULES.md's 'guard and warn, never "

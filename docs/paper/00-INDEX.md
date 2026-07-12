@@ -164,7 +164,7 @@ SRV2 scales from Eckardt (same lab, decades apart, different rig) and is **thin;
 - [ ] **Freeze coefficients; commit predictions** (`18-multi-machine-campaign.md` §6)
 - [ ] **Run LSCC** (low Mach, **no splitters**, stated uncertainty) — the decisive experiment
 - [ ] LUT (vaneless ⇒ impeller in isolation), Eckardt O/A, CC3
-- [ ] **Resolve Eckardt's rpm conflict** — Zhang: 14 000 rpm / PR 2.1; **Eckardt's own dissertation:
+- [ ] **Resolve Eckardt's rpm conflict** — Kovář et al.: 14 000 rpm / PR 2.1; **Eckardt's own dissertation:
       18 000 rpm / PR 2.68.** Validating the wrong operating point is the S3 error again.
 - [ ] Propagate ψ's uncertainty from ΔT₀ (§7)
 - [ ] Regenerate the speedline figure (post-S6)
@@ -175,6 +175,6 @@ SRV2 scales from Eckardt (same lab, decades apart, different rig) and is **thin;
 Braunscheidel et al. 2014 (HECC test + **the only uncertainty analysis**) · Medic et al.
 NASA/CR-2014-218114/REV1 (HECC geometry, Appendix C, Fig 18) · **Harrison 2020 Purdue dissertation**
 (*five modern impellers; **Wiesner captures only 52 % of data within ±0.05***) · Galvas NASA TN D-7487
-(1973) · Zhang et al. 2021 *Energies* 14(24):8545 · Qiu et al. 2011 *J. Turbomach.* 133:041018 ·
+(1973) · Kovář et al. 2021 *Energies* 14(24):8545 · Qiu et al. 2011 *J. Turbomach.* 133:041018 ·
 Eckardt NASA TM-75232 · **NASA LSCC TM-103710 / TM-4481 / TM-106421** · LUT ETC2023-109 · Meroni et al.
 2018 *Applied Energy* 232:139–156 · Yang, Liu & Zhao 2023 *Machines* 11(1):118
