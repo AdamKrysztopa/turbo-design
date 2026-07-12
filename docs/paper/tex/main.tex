@@ -37,7 +37,27 @@
 \maketitle
 
 \begin{abstract}
-% Written LAST, by the collector.
+% Written LAST, by the collector, after reading all eight sections in full.
+% *** NEVER TYPE A NUMBER HERE EITHER. ***
+A meanline centrifugal loss set assembled from the standard canon --- Coppage, Jansen, Aungier,
+Oh, Wiesner, Daily \& Nece, Lieblein, Carter --- was frozen at its published coefficient values
+and run, with no per-machine retuning, on three centrifugal compressors: Eckardt Rotor~O, NASA
+HECC and NASA CC3. The signed stage-pressure-ratio errors are \PREck{}, \PRHecc{} and
+\PRCthree{}. \textbf{They do not share a sign}, so no rescaling of any coefficient can absorb
+them. Inverting each measured pressure for the internal loss it requires --- inside each machine's
+own converged solution --- gives gaps of \GapIntKjEck{}, \GapIntKjHecc{} and
+\GapIntKjCthree{}~kJ\,kg$^{-1}$: Eckardt needs \emph{less} internal loss, HECC and CC3 need
+\emph{more}. We are explicit about the scope: \textbf{only the pressure ratio is falsified beyond
+its instrument.} On HECC, the one machine with a stated uncertainty on the quantity scored, the
+miss is \KPR{} the published band, while the polytropic efficiency is \emph{inside} its band and
+the work coefficient is at \KPsi{} of its own. The result survives every published geometric
+tolerance (HECC clears our own --- not the literature's --- \GeomGateBar{} bar by the narrowest
+margin, \GeomGateRatioHecc{}), matched relative inlet Mach number, deletion of the dominant
+parasitic loss, removal of the entire diffusion system, re-scoring at a common rating station, and
+\AdoptNCorrections{} corrections the primary sources themselves publish (\AdoptNFreeParams{} free
+parameters; \AdoptNWorse{} of them make the model \emph{worse}, and were adopted anyway).
+\NWithPublishedRange{} of the \NCorrelations{} correlations publishes a validity range at all: a
+user cannot learn from the sources that they are extrapolating. The mechanism is not identified.
 \end{abstract}
 
 \input{sections/01-literature-and-experiments}
