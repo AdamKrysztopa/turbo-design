@@ -294,7 +294,20 @@ def resolves(token: str, canon: list[float]) -> bool:
 
 def guarded_sources() -> list[Path]:
     files = sorted(PAPER_DIR.glob("*.md")) + sorted(PAPER_DIR.rglob("*.tex"))
-    return [f for f in files if f != CANONICAL and ROLES.get(f.name, GUARDED) == GUARDED]
+    return [
+        f
+        for f in files
+        if f != CANONICAL
+        # `tex/generated/` is the OTHER canonical source: numbers.tex is emitted by
+        # my_scripts/paper_numbers_tex.py from a live re-solve, and is what the paper's
+        # macros resolve TO. Guarding it against itself is circular -- and it is separately
+        # guarded, against the MODEL, by tests/validation/test_paper_numbers_tex.py.
+        and "generated" not in f.parts
+        # BRIEFING.md is an agent contract, not paper text. It is never quoted in the paper;
+        # the numbers in it are macro NAMES being demonstrated.
+        and f.name != "BRIEFING.md"
+        and ROLES.get(f.name, GUARDED) == GUARDED
+    ]
 
 
 # ----------------------------------------------------------------------------------------
