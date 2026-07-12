@@ -17,7 +17,7 @@ All DOIs below were **seen in an actual Crossref record** — none is reconstruc
 | **Eckardt (1976)** `10.1115/1.3448334` | `eckardt_1976_JFE_detailed_flow.pdf` | Rotor O detail. *(TM-75232 already held in full text — this is corroboration.)* |
 | **Lieblein, Schwenk & Broderick (1953)**, NACA RM E53D01 | `lieblein_1953_NACA-RM-E53D01_diffusion_factor.pdf` | Defines **Df** and the **0.6** loss-rise point. Our vaned diffuser runs at **Df ≈ 1.14 — ~2× it.** |
 | **Lieblein (1957)**, NACA RM E57A28 *(free, NTRS)* | `lieblein_1957_NACA-RM-E57A28_Deq.pdf` | ⭐ **THE REAL `D_eq` SOURCE — nobody in this project had ever read it.** See §"What Lieblein actually said". |
-| **Coppage et al. (1956)**, WADC TR 55-257 *(free, DTIC)* | `coppage_1956_WADC-TR-55-257.pdf` | ⭐ **The "hypotheses" quote.** Image-only — **NEEDS OCR.** |
+| **Coppage et al. (1956)**, WADC TR 55-257 *(free, DTIC)* | `coppage_1956_WADC-TR-55-257.pdf` | ⭐ **The "hypotheses" quote — see §"What Coppage actually said" below.** Image-only; OCR'd and page-verified. |
 | **Carter (1950)**, ARC CP 29 *(free, Cranfield)* | `carter_1950_ARC-CP-29.pdf` | Sets the diffuser/EGV **exit flow angle** (`m = 0.26`). Scan — **needs OCR.** |
 | **NASA SP-36 (1965)** *(free, NTRS)* | *(superseded by RM E57A28 — not retained)* | — |
 
@@ -54,6 +54,56 @@ about 3.5**."*
 | **Eckardt O** | 2.22 | ✅ **yes** | **−4.51 %** |
 | **CC3** | ~4.0 | ❌ **no** | **+19.24 %** |
 | **HECC** | **4.68** | ❌ **no** (above even the caveated 4.2) | **+5.30 %** |
+
+---
+
+## ⭐ WHAT COPPAGE ACTUALLY SAID — quotes VERBATIM, pages VERIFIED
+
+**These sentences are destined for the abstract. They are page-checked against the OCR's own footers.**
+⚠️ **An earlier draft of this file said p.15 for the second quote. IT IS p.16.** *(Caught before
+publication — the fourth near-miss of this class in this project.)*
+
+**§2.4, p. 11 — on the blade-loading, diffusion and recirculation losses:**
+> *"In the cases of the diffusion and blade loading loss, and the recirculation loss, experimental
+> results were **too meager to be of much assistance**. **The expressions for these losses can only be
+> regarded as HYPOTHESES.**"*
+
+**§2.4, p. 16, Eq. (2.34) — the coefficient itself:**
+> *"The expression for Δq_DBL which is proposed, **based on AiResearch experience**, is
+> Δq_DBL = **0.050** Δ²"*
+
+> # THE LARGEST INTERNAL LOSS TERM IN THE HECC MODEL (3397.7 J/kg) IS A NUMBER ITS OWN AUTHOR
+> # CALLED A HYPOTHESIS, JUSTIFIED BY "EXPERIENCE".
+> **It cannot be "outside its fitted range." IT HAS NO FITTED RANGE.**
+
+### And the two terms Coppage called "well-established" are BORROWED, not fitted either
+
+- **Disc friction (p. 16):** a **Baljé** correlation, re-anchored to a **Moody friction factor** at
+  Re = 10⁶ and relative roughness 0.0002.
+- **Skin friction (p. 13):** a **pipe-friction analogy**, with *"K = an **empirical constant**"* whose
+  value the text never gives.
+
+**NOTHING in Coppage is fitted to Coppage's own machine, and NOTHING in it carries a validity range.**
+
+### ⭐ AND THE RECIRCULATION SHAPE WAS *REASONED*, NOT FITTED — this is the sharpest finding
+
+**Coppage, §2.4.5, p. 16**, deriving the `tan α₂` dependence:
+> *"since this work will exist even for **zero through-flow**, then the loss per pound of flowing fluid
+> is **infinite**, and it appears that **a reasonable expression** for the functional dependence on λ₂
+> is tan λ₂."*
+
+**An asymptotic hand-argument. Not a fit.**
+
+> ## OH (1997) THEN REPLACED `tan α₂` WITH `sinh(3.5·α₂³)` —
+> ## SWAPPING ONE UNFITTED α₂ SHAPE FOR A FAR MORE AGGRESSIVE UNFITTED α₂ SHAPE.
+>
+> **And we evaluate it at α₂ = 76.4° (HECC) / 78.2° (CC3)** — deep in the exponential, where **±1°
+> moves the term ~32 %**, on an α₂ that is a **computed output, not a measurement**.
+> **`ImpellerRecirculationOh` is 90.3 % of ALL parasitic work on HECC (debt D7).**
+>
+> *(⚠️ **BUT SEE RULE 6:** recirculation is **PARASITIC** — it **adds work, not pressure**. D2/G7
+> measured it: deleting the entire term moves PR **−0.20 %** against a **+5.30 %** error. **It corrupts
+> ψ and η, and it CANNOT be the pressure mechanism.** Do not re-propose it as one.)*
 
 ---
 

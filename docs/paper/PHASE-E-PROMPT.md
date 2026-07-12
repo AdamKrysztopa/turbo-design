@@ -145,10 +145,26 @@ guard).**
 > **THE TRAP, AND IT IS THE WHOLE DIFFICULTY:** the out-of-range correlations we can *see*
 > (Oh's α₂ = 76–78°) are **PARASITIC**, and **by rule 6 they CANNOT move pressure** — D2/G7 measured it:
 > deleting the entire term (90 % of parasitic work) moves PR **−0.20 %** against a +5.30 % error.
-> **AND H_Mach IS ALREADY DEAD:** at matched M_w1s ≈ 0.85, Eckardt is **−6.99 %** and HECC **+5.30 %**.
-> **A MISSING SHOCK LOSS WOULD HAVE PUSHED BOTH HIGH. DO NOT RESURRECT IT.** *(Galvas's transonic
-> caveat requires M_w1s **"appreciably in excess of unity"**; ours are **0.65 / 0.84 / 0.83 — ALL
-> SUBSONIC.** This was pattern-matched once already and rejected.)*
+> **It corrupts ψ and η. IT IS NOT THE PRESSURE MECHANISM. Do not re-propose it as one.**
+
+> ### 🛑 THE GALVAS/SHOCK ARGUMENT IS **REJECTED**. IT WILL LOOK COMPELLING. IT IS WRONG.
+> **A Phase-D research agent proposed it and it was thrown out. It will be proposed again — kill it
+> again.** Galvas (TN D-7487/D-6729, **held**) writes that neglecting inducer shock losses makes
+> predicted PR *"**greater than that attainable experimentally**"* — **which is our exact sign.** It is
+> a **pattern-match, not an inference:**
+> - **Galvas's caveat is conditioned on relative Mach numbers *"appreciably in excess of unity."*
+>   OURS ARE M_w1s = 0.65 / 0.84 / 0.83 — ALL SUBSONIC. THE CONDITION IS NOT MET.**
+> - **The Mach gate ALREADY KILLED IT:** at **matched** M_w1s ≈ 0.85, Eckardt is **−6.99 %** and HECC
+>   **+5.30 %**. **A missing shock loss would have pushed BOTH HIGH. It did not. H_Mach IS DEAD.**
+> - Re-verified against the primary this session: **"no contradiction"** — the rejection stands.
+>
+> *(Galvas's OTHER two caveats do NOT depend on inducer Mach and remain live — the channel-diffuser
+> data being "valid only in the subsonic flow regime" (that is the **DIFFUSER THROAT**, not the
+> inducer), and the impeller-limited-flow warning. **They are separate arguments and NEITHER rescues
+> the shock hypothesis.**)*
+>
+> **THE HARD, PUBLISHED, NUMERICAL RANGE VIOLATION IS AUNGIER'S PR ≤ 3.5 — WHICH IS MACH-INDEPENDENT,
+> AND WHICH HECC (4.68) AND CC3 (~4.0) BOTH BREACH WHILE ECKARDT (2.22) DOES NOT.**
 
 ### E4. THE CODE UPDATE. **PRE-REGISTER IT. IT MOVES EVERY NUMBER.**
 
