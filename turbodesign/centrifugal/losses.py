@@ -776,6 +776,43 @@ class ImpellerMixingAungier:
     Johnston & Dean (1966), used HERE INSTEAD OF Oh 1997's own literal choice
     (research notes 02 S7b vs S7a; Kovář et al. 2021 Eqs. (43)-(45), verified).
 
+    ============================================================================
+    ⚠️  W_u1xi BELOW IS, ON THE BALANCE OF EVIDENCE, A TYPO IN KOVÁŘ Eq. (45),
+        AND THIS CODE REPRODUCES IT FAITHFULLY.  DO NOT "FIX" IT HERE.
+    ============================================================================
+    FOUR independent SECONDARY restatements of Aungier's mixing loss (Güllü 2015
+    MSc METU -- which cites the BOOK; Sanz Solaesa 2016 MSc KTH; Gong & Chen 2014;
+    Harrison 2020 PhD Purdue Table 2.10 p.57) ALL place the tangential velocity at
+    STATION 2 (the EXIT relative tangential, U2 - Vt2). Kovář Eq. (45) prints
+    W_u1xi -- station 1 -- and is the SOLE OUTLIER. Harrison prints Kovář's
+    equation TERM FOR TERM with that ONE subscript different.
+
+        BEING BYTE-FAITHFUL TO A PUBLISHED SOURCE IS NOT THE SAME AS BEING RIGHT.
+        The transcription below was "verified" -- AGAINST THE TYPO.
+
+    It is left AS SHIPPED, deliberately, because:
+      * the frozen coefficient set is a CONTROL, and changing it requires a NEW
+        pre-registration and a NEW ledger blob (21-prereg.md S0, S7);
+      * the primary (Aungier 2000 / 1995) is STILL NOT HELD -- all five sources
+        above are SECONDARY;
+      * and correcting it makes the model WORSE, not better: HECC's stage PR error
+        goes +5.30 % -> +7.21 % (E-R5). Adopting it to "be correct" would be a
+        change made without the primary, that moves the model away from the
+        measurement. That decision belongs to the PI, not to this docstring.
+
+    MEASURED (E-R5, docs/centrifugal/30-r5-result.md; probes live in
+    my_scripts/figures/fig05_mixing_lead.py, NEVER here): correcting the station
+    ANNIHILATES this term. At zero blockage on an attached impeller (D_eq <= 2),
+    W_sep = W2 = hypot(Cm2, W_u2), so the corrected loss is ANALYTICALLY ZERO --
+    dh_mix falls 2769/1735/1198 -> ~0 J/kg on Eckardt/HECC/CC3. It can fire ONLY
+    through exit blockage or the D_eq > 2 stall branch. A TENTH "term that cannot
+    fire" -- and this one is IN THE CANON, not in our code.
+
+    Pre-registered: docs/centrifugal/29-prereg-aungier-secondary.md (locked BEFORE
+    the counterfactual was run). Result: docs/centrifugal/30-r5-result.md.
+    H_doctrine SURVIVES the correction: signs unchanged (-1.68 / +7.21 / +20.86 %).
+    ============================================================================
+
     **Deviation from the literal Oh 1997 set, documented.** Johnston & Dean's
     ``Δh_mix`` needs a wake-width zeta and wake-mass-fraction lambda from Oh's own
     two-zone (jet/wake) split procedure (research notes 02 S7a: "requires a two-zone

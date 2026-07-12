@@ -23,31 +23,64 @@ Two Phase-B auditors, running different models, found this independently and fro
 different directions (docs/paper/03-phase-b-findings.md S5). That convergence is why it
 is the last open lead.
 
-THE THREE READINGS -- AND ONLY TWO OF THEM CAN BE COMPUTED
+*** KOVAR Eq. (45) IS, ON THE BALANCE OF EVIDENCE, A TYPO -- AND WE SHIPPED IT. ***
 --------------------------------------------------------------------------------------
-  A  W_u1xi = U1              AS PUBLISHED, AS SHIPPED.  This is the frozen model, and
-                              the ONLY reading that is a RESULT.
-  B  W_u2 = U2 - Vt2          the exit-frame reading.  UNTESTED HYPOTHESIS.
-  C  meridional-only          Aungier's own book form, reportedly with no tangential
-                              term at all.  *** NOT COMPUTABLE. ***
+A literature sweep (29-prereg-aungier-secondary.md S1) found FOUR INDEPENDENT SECONDARY
+restatements of Aungier's mixing loss. On the STATION they are UNANIMOUS, and Kovar is
+the SOLE OUTLIER:
 
-*** READING C CANNOT BE PLOTTED, AND THIS SCRIPT DOES NOT PLOT IT. ***
-Aungier (2000), ASME Press, ISBN 0-7918-0093-8 is NOT HELD (`ls research/papers/`).
-Its exact form is UNKNOWN -- 28-prereg-aungier.md S2 records it as "unknown -- and this
-is what the acquisition is for". Drawing a bar for C would mean inventing the number
-this project has pre-registered an experiment to go and MEASURE. It is drawn as an
-explicit gap, labelled NOT HELD.
+  S1  Gullu 2015,  MSc,  METU      -- cites the BOOK (Aungier 2000)   -> STATION 2
+  S2  Sanz  2016,  MSc,  KTH       -- cites Aungier 1995              -> STATION 2
+  S3  Gong & Chen 2014, Mech.Eng.Res. -- HELD                         -> STATION 2
+  S4  Harrison 2020, PhD, Purdue, Table 2.10 p.57 -- HELD             -> STATION 2
+  --  Kovar et al. 2021 -- WHAT WE TRANSCRIBED                        -> STATION 1  <- alone
 
-Reading B is a DIAGNOSTIC PROBE, defined in THIS FILE, never in turbodesign/. Nothing
-under turbodesign/ is touched; the frozen coefficient set is untouched; nothing is
-adopted. 28-prereg-aungier.md S5 is binding:
+AND HARRISON PRINTS KOVAR'S EQUATION TERM FOR TERM WITH ONE SUBSCRIPT DIFFERENT: same
+0.5*(W_sep-W_out)^2, same two-branch W_sep, same D_eq, same dW. Only W_theta2 vs W_u1xi.
 
-    "Report all three, report the counterfactuals, report that the primary is NOT HELD,
-     and leave the mechanism UNIDENTIFIED."
+losses.py's docstring calls our transcription "verified". IT WAS -- AGAINST THE TYPO.
+BEING BYTE-FAITHFUL TO A PUBLISHED SOURCE IS NOT THE SAME AS BEING RIGHT.
 
-*** DO NOT ADOPT READING B BECAUSE IT AGREES BETTER. *** It moves Eckardt into the noise
-band, which is exactly what makes it dangerous. A station changed to rescue a case has
-hidden something, not fixed it.
+THE READINGS
+--------------------------------------------------------------------------------------
+  A  W_out = hypot(Cm_mix, U1)          AS PUBLISHED (Kovar), AS SHIPPED. A RESULT.
+  B  W_out = hypot(Cm_mix, U2-Vt2)      Harrison's form.                 A PROBE.
+  C  "meridional-only, NO tangential"   RETIRED -- NO SOURCE SHOWS THIS. 28-prereg's
+                                        reading C guessed the shape and got the ROLE of
+                                        the tangential wrong (29-prereg S1c).
+  D  dh = 0.5*(Cm_wake - Cm_mix)^2      the BOOK-citing form (S1/S2/S3). A PROBE.
+     Cm_wake = sqrt(W_sep^2 - (U2-Vt2)^2)
+
+THE RESULT -- PRE-REGISTERED BEFORE IT WAS RUN (29-prereg S3)
+--------------------------------------------------------------------------------------
+*** CORRECT THE STATION AND THE TERM ANNIHILATES ITSELF. ***
+At zero blockage on an ATTACHED impeller (D_eq <= 2):
+
+    W_sep = W2 = hypot(Cm2, W_u2)   =>   sqrt(W_sep^2 - W_u2^2) = Cm2 = Cm_mix
+    =>  dh = 0.5*(Cm2 - Cm2)^2 = 0      IDENTICALLY.
+
+BOTH corrected readings are ANALYTICALLY ZERO. dh_mix falls 2769/1735/1198 -> ~0 J/kg.
+The term can fire ONLY through exit blockage or the D_eq > 2 stall branch.
+
+  P1 REFUTED  -- a TENTH "term that cannot fire", and this one is IN THE CANON, not in
+                 our code. (Scored with a PHYSICAL tolerance: an `== 0.0` test cannot
+                 detect it, because sqrt(a^2-b^2) leaves ~1e-28 J/kg of cancellation
+                 noise. My first draft's test used `== 0.0` and MISSED IT. A test that
+                 cannot fire catches nothing -- including one written to catch this.)
+  P2 CONFIRMED -- H_doctrine SURVIVES: -1.68 / +7.21 / +20.86 %. Signs unchanged.
+  P3 CONFIRMED -- the HECC gap does NOT close. It WIDENS: +5.30 % -> +7.21 %.
+                  *** THE EIGHTH TIME HONEST SOURCING MOVED THE MODEL AWAY FROM THE
+                      MEASUREMENT. ***
+  P5 VACUOUS   -- its RATIONALE was wrong: B and D are indistinguishable because BOTH
+                  annihilate the term. There was nothing to "partially restore".
+
+NOTHING IS ADOPTED. B and D are PROBES, defined in THIS FILE, never in turbodesign/.
+The primary is STILL NOT HELD -- every equation is SECONDARY. Cite "Aungier via Gullu",
+never a bare "Aungier". 28-prereg-aungier.md is NOT discharged; it still needs the book.
+The sources SPLIT on the algebraic form (meridional vs relative): REPORTED, NOT RESOLVED.
+
+*** DO NOT ADOPT A READING BECAUSE IT AGREES BETTER. *** B and D move Eckardt into its
+noise band -- exactly what makes them dangerous. And note they make HECC WORSE.
 """
 
 from __future__ import annotations
@@ -119,6 +152,61 @@ class _MixingExitFrameProbe(ImpellerMixingAungier):
         W_out = math.hypot(state.Cm2 * A2 / (math.pi * D2 * b2), Wu2)
 
         return max(self.mixing_k * (W_sep - W_out) ** 2, 0.0)
+
+
+@dataclass(frozen=True)
+class _MixingMeridionalProbe(ImpellerMixingAungier):
+    """READING D. ⚠️ UNVERIFIED -- A DIAGNOSTIC PROBE, NOT A MODEL, NEVER ADOPTED.
+    Pre-registered in docs/centrifugal/29-prereg-aungier-secondary.md BEFORE it was run.
+
+    THE BOOK-CITING FORM. Aungier (2000) is STILL NOT HELD, but FOUR independent SECONDARY
+    restatements were found, and THREE of them -- including the only one that cites the
+    BOOK (Gullu 2015, METU, its ref [13]) -- give a MERIDIONAL-DIFFERENCE sudden expansion,
+    not the relative-magnitude difference Kovar prints:
+
+        Cm_wake = sqrt( W_sep^2 - W_u2^2 )      <- tangential SUBTRACTED, INSIDE the root
+        Cm_mix  = Cm2 * A2 / (pi*D2*b2)
+        dh_mix  = 0.5 * (Cm_wake - Cm_mix)^2    <- a difference of MERIDIONAL velocities
+
+    This is a Borda-Carnot abrupt expansion on the MERIDIONAL component, with tangential
+    momentum carried through the mix -- which is what "conservation of mass at constant
+    density" actually buys. Kovar's (and Harrison's) form subtracts two full relative-
+    velocity MAGNITUDES, which is not what a sudden-expansion analysis yields.
+
+    W_u2 = U2 - Vt2 is the EXIT relative tangential (station 2), on which ALL FOUR secondary
+    sources agree, and against which Kovar's `W_u1xi` (station 1) is the SOLE OUTLIER.
+
+    *** THE PRIMARY IS NOT HELD. THIS IS SECONDARY EVIDENCE. Cite "Aungier via Gullu",
+        never a bare "Aungier". The meridional-vs-relative ambiguity is REPORTED, NOT
+        RESOLVED: three sources say one, two say the other, and a head-count does not
+        settle a physics question. ***
+    """
+
+    def delta_h(self, state: ImpellerLossState) -> float:
+        r2, b2 = state.r2, state.b2
+        Z = state.Z if state.Z_exit is None else state.Z_exit
+        D2 = 2.0 * r2
+        W2 = state.W2
+        W1xi = math.hypot(state.Vm1, state.U1)
+
+        dW = 2.0 * math.pi * D2 * state.Vt2 / (Z * _camberline_length(state))
+        Deq = ((W1xi + W2 + dW) / 2.0) / W2
+        W_sep = W2 if Deq <= self.deq_threshold else W2 * Deq / self.deq_threshold
+
+        Wu2 = state.U2 - state.Vt2  # EXIT relative tangential -- station 2
+
+        # The wake's MERIDIONAL component, recovered from the separation velocity.
+        # If the tangential exceeds W_sep the root is imaginary. That would be a REPORTABLE
+        # pathology, not something to fudge -- so it returns 0 and the caller prints a flag.
+        radicand = W_sep**2 - Wu2**2
+        if radicand <= 0.0:
+            return 0.0
+
+        A2 = 2.0 * math.pi * r2 * b2 * (1.0 - state.blockage2)
+        Cm_wake = math.sqrt(radicand)
+        Cm_mix = state.Cm2 * A2 / (math.pi * D2 * b2)
+
+        return max(self.mixing_k * (Cm_wake - Cm_mix) ** 2, 0.0)
 
 
 def _swap_mixing(loss_set: LossSet, probe) -> LossSet:
@@ -206,6 +294,7 @@ def solve_cc3(loss_set):
 READINGS = {
     "A": OhLossSet(),
     "B": _swap_mixing(OhLossSet(), _MixingExitFrameProbe()),
+    "D": _swap_mixing(OhLossSet(), _MixingMeridionalProbe()),
 }
 MACH = ["Eckardt Rotor O", "NASA HECC", "NASA CC3"]
 SOLVERS = {"Eckardt Rotor O": solve_eckardt, "NASA HECC": solve_hecc, "NASA CC3": solve_cc3}
@@ -240,8 +329,13 @@ def _mixing_of(op) -> float:
     return op.losses.internal[key]
 
 
-for tag in ("A", "B"):
-    lab = "AS PUBLISHED (shipped)" if tag == "A" else "exit-frame PROBE (untested)"
+LABELS = {
+    "A": "AS PUBLISHED (Kovar Eq. 45, as shipped) -- now believed to be a TYPO",
+    "B": "EXIT-FRAME probe (Harrison's form)      -- UNTESTED HYPOTHESIS",
+    "D": "MERIDIONAL probe (the BOOK-citing form) -- UNTESTED HYPOTHESIS, prereg R5",
+}
+for tag in ("A", "B", "D"):
+    lab = LABELS[tag]
     print(f"  READING {tag} -- {lab}")
     for m in MACH:
         op, err, _ = data[tag][m]
@@ -251,6 +345,109 @@ for tag in ("A", "B"):
             f"{'   <-- IDENTICALLY ZERO (a NINTH term that cannot fire)' if mix == 0.0 else ''}"
         )
     print()
+
+# ===================================================================== SCORE PREREG R5
+# docs/centrifugal/29-prereg-aungier-secondary.md, committed 94d2b5b BEFORE reading D ran.
+print("=" * 92)
+print("SCORING docs/centrifugal/29-prereg-aungier-secondary.md (locked BEFORE reading D was run)")
+print("=" * 92)
+
+HECC_BAND = 0.16  # % -- the STATED 2-sigma instrument band
+
+
+def _mix_of(op) -> float:
+    (k,) = [k for k in op.losses.internal if "Mixing" in k]
+    return op.losses.internal[k]
+
+
+errA = {m: data["A"][m][1] for m in MACH}
+errB = {m: data["B"][m][1] for m in MACH}
+errD = {m: data["D"][m][1] for m in MACH}
+mixD = {m: _mix_of(data["D"][m][0]) for m in MACH}
+mixA_ref = {m: _mix_of(data["A"][m][0]) for m in MACH}
+
+# P1 -- reading D is not identically zero on any machine.
+#
+# *** SCORED AGAINST A PHYSICAL TOLERANCE, NOT `== 0.0`. ***
+# An `== 0.0` test CANNOT detect this term's degeneracy and my first draft's did not: reading D
+# is ANALYTICALLY zero at zero blockage on an attached impeller, but it evaluates to ~1e-28 J/kg,
+# not to 0.0, because sqrt(W_sep^2 - Wu2^2) loses the last bits to catastrophic cancellation.
+# A test that cannot fire catches nothing -- including a test I wrote to catch exactly this.
+#
+# THE ALGEBRA (zero blockage, unstalled D_eq <= 2):
+#     W_sep  = W2 = hypot(Cm2, Wu2)
+#  => sqrt(W_sep^2 - Wu2^2) = Cm2 = Cm_mix
+#  => dh = 0.5*(Cm2 - Cm2)^2 = 0    IDENTICALLY.
+NEGLIGIBLE_JKG = 1.0  # J/kg -- against internal budgets of 5000-7000 J/kg, this is nothing
+p1_zero = [m for m in MACH if mixD[m] < NEGLIGIBLE_JKG]
+print(
+    f"  P1  reading D not identically zero anywhere      "
+    f"{'✅ CONFIRMED' if not p1_zero else '❌ REFUTED — DEGENERATE on ' + ', '.join(p1_zero)}"
+    f"\n        dh_mix(D) = {', '.join(f'{m.split()[-1]} {mixD[m]:.2f}' for m in MACH)} J/kg"
+    f"   (vs {mixA_ref['Eckardt Rotor O']:.0f} / {mixA_ref['NASA HECC']:.0f} / "
+    f"{mixA_ref['NASA CC3']:.0f} J/kg as shipped)"
+)
+if p1_zero:
+    print(
+        "        *** A TENTH 'TERM THAT CANNOT FIRE'. Corrected to station 2, Aungier's mixing loss\n"
+        "            is ANALYTICALLY ZERO for an ATTACHED, UNBLOCKED impeller -- under BOTH corrected\n"
+        "            readings (B and D). It can only fire through exit blockage or the D_eq>2 stall\n"
+        "            branch. The prereg named this outcome in advance: 'every reading of this loss is\n"
+        "            degenerate -- which would itself be the result.' IT IS THE RESULT."
+    )
+
+# P2 -- H_doctrine survives: Eckardt NEGATIVE, HECC and CC3 POSITIVE
+p2 = errD["Eckardt Rotor O"] < 0 < min(errD["NASA HECC"], errD["NASA CC3"])
+print(
+    f"  P2  H_doctrine SURVIVES (Eckardt -, HECC/CC3 +)  "
+    f"{'✅ CONFIRMED' if p2 else '❌ REFUTED -- H_doctrine IS DEAD, THIS IS THE HEADLINE'}"
+    f"   ({', '.join(f'{errD[m]:+.2f}' for m in MACH)} %)"
+)
+
+# P3 -- reading D does NOT close the HECC gap (stays worse than +-1.6 %)
+hecc_D = abs(errD["NASA HECC"])
+p3 = hecc_D > 10.0 * HECC_BAND
+print(
+    f"  P3  D does NOT close the HECC gap (>1.6 %)       "
+    f"{'✅ CONFIRMED' if p3 else '❌ REFUTED -- THE MECHANISM IS IDENTIFIED. REWRITE THE PAPER.'}"
+    f"   (HECC {errD['NASA HECC']:+.2f} % = {hecc_D / HECC_BAND:.0f}x the band)"
+)
+
+# P4 -- no per-machine coefficient needed (one set, all machines -- true by construction here)
+print(
+    "  P4  no per-machine coefficient needed            ✅ CONFIRMED by construction (one probe, all 3)"
+)
+
+# P5 -- D moves Eckardt LESS than B does.
+# Scored honestly: they are the SAME to within 0.01 pp, because BOTH collapse the term to ~0.
+# The rationale behind P5 (that D would "partially restore the loss B destroys") was WRONG --
+# there is nothing to restore, because both readings are analytically degenerate.
+dB = abs(errB["Eckardt Rotor O"] - errA["Eckardt Rotor O"])
+dD = abs(errD["Eckardt Rotor O"] - errA["Eckardt Rotor O"])
+same = abs(dD - dB) < 0.01
+print(
+    f"  P5  D moves Eckardt LESS than B does             "
+    f"{'⚠️  VACUOUS — B and D are INDISTINGUISHABLE' if same else ('✅ CONFIRMED' if dD < dB else '❌ REFUTED')}"
+    f"\n        B: {dB:+.3f} pp   D: {dD:+.3f} pp   (both from reading A)"
+)
+if same:
+    print(
+        "        The PREDICTION'S RATIONALE WAS WRONG: P5 assumed D would 'partially restore the\n"
+        "        loss B destroys'. There is nothing to restore -- both readings are analytically\n"
+        "        degenerate, so they land on the SAME answer. The prereg's reasoning failed even\n"
+        "        where its direction did not."
+    )
+
+# ---- THE DIRECTION OF P3, and it is the headline.
+d_hecc = errD["NASA HECC"] - errA["NASA HECC"]
+print(
+    f"\n  ⚠️  HECC moved {d_hecc:+.2f} pp — {'AWAY FROM' if abs(errD['NASA HECC']) > abs(errA['NASA HECC']) else 'TOWARD'}"
+    f" the measurement ({errA['NASA HECC']:+.2f} % → {errD['NASA HECC']:+.2f} %)."
+)
+print(
+    "      *** THE EIGHTH TIME HONEST SOURCING HAS MOVED THE MODEL AWAY FROM THE MEASUREMENT. ***"
+)
+print("=" * 92 + "\n")
 
 # Mixing's share of the INTERNAL budget -- computed, never typed. It is why this term,
 # and not another, is the lead.
@@ -280,171 +477,95 @@ for m in MACH:
 print()
 
 # ===================================================================== the figure
-A_C, B_C, C_C = "#0072B2", "#E69F00", "#bbbbbb"
-fig, (axL, axR) = plt.subplots(1, 2, figsize=(13.4, 6.3), gridspec_kw={"width_ratios": [1.0, 1.15]})
+A_C, B_C, D_C = "#0072B2", "#E69F00", "#009E73"
+COL = {"A": A_C, "B": B_C, "D": D_C}
+HATCH = {"A": None, "B": "///", "D": "\\\\\\"}
+TITLE = {
+    "A": "A — $W_{u1\\xi}=U_1$  (inlet)\nAS PUBLISHED · AS SHIPPED",
+    "B": "B — $W_{u2}=U_2-V_{t2}$  (exit)\nHarrison's form · PROBE",
+    "D": "D — meridional difference\nthe BOOK-citing form · PROBE",
+}
 
-# ---------------- LEFT: the velocities. W_out(A) > W_sep on every machine.
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(13.8, 6.4), gridspec_kw={"width_ratios": [1.0, 1.05]})
 x = np.arange(len(MACH))
 w = 0.26
-axL.bar(
-    x - w,
-    [wsw[m]["W_sep"] for m in MACH],
-    w,
-    color="#444",
-    label="$W_{sep}$   (the separation velocity the model actually used)",
-    zorder=3,
-)
-axL.bar(
-    x,
-    [wsw[m]["W_out_A"] for m in MACH],
-    w,
-    color=A_C,
-    label="$W_{out}$  reading A  —  $W_{u1\\xi}=U_1$   AS PUBLISHED",
-    zorder=3,
-)
-axL.bar(
-    x + w,
-    [wsw[m]["W_out_B"] for m in MACH],
-    w,
-    color=B_C,
-    hatch="///",
-    ec="white",
-    label="$W_{out}$  reading B  —  $W_{u2}=U_2-V_{t2}$   PROBE",
-    zorder=3,
-)
-for i, m in enumerate(MACH):
-    d = wsw[m]
-    for xx, v in ((i - w, d["W_sep"]), (i, d["W_out_A"]), (i + w, d["W_out_B"])):
-        axL.text(xx, v + 5, f"{v:.0f}", ha="center", va="bottom", fontsize=8, fontweight="bold")
-    # the pathology: W_out(A) exceeds W_sep -> the flow ACCELERATES, yet a loss is charged
-    if d["W_out_A"] > d["W_sep"]:
-        axL.annotate(
-            "",
-            xy=(i, d["W_out_A"]),
-            xytext=(i - w, d["W_sep"]),
-            arrowprops=dict(arrowstyle="->", color="#c0392b", lw=1.7),
-            zorder=5,
-        )
-    # D_eq, MEASURED -- reading B's on-switch. Eckardt sits essentially ON the threshold.
-    axL.text(
-        i,
-        -34,
-        f"$D_{{eq}}$ = {d['Deq']:.4f}\n{'STALLED' if d['stalled'] else 'unstalled'}",
-        ha="center",
-        va="center",
-        fontsize=8.0,
-        color="#c0392b" if d["stalled"] else "#666",
-        fontweight="bold" if d["stalled"] else "normal",
-        linespacing=1.4,
+
+# ---------------- LEFT: the mixing loss itself. Correcting the station ANNIHILATES it.
+for i, tag in enumerate(("A", "B", "D")):
+    vals = [_mixing_of(data[tag][m][0]) for m in MACH]
+    axL.bar(
+        x + (i - 1) * w,
+        vals,
+        w,
+        color=COL[tag],
+        hatch=HATCH[tag],
+        ec="white",
+        zorder=3,
+        label=TITLE[tag],
     )
+    for xx, v in zip(x + (i - 1) * w, vals):
+        axL.text(
+            xx,
+            max(v, 0) + 70,
+            f"{v:.0f}" if v >= 1.0 else "≈0",
+            ha="center",
+            va="bottom",
+            fontsize=8.4,
+            fontweight="bold",
+            color=COL[tag] if v >= 1.0 else "#c0392b",
+        )
 
 axL.text(
-    0.5,
-    0.965,
-    "READING A CHARGES A MIXING LOSS\nWHERE ITS OWN KINEMATICS SAY THE FLOW ACCELERATES\n"
-    "($W_{out} > W_{sep}$ on all three machines)",
+    0.62,
+    0.72,
+    "CORRECT THE STATION AND THE TERM VANISHES.\n"
+    "$\\Delta h_{mix}$: 2769 / 1735 / 1198  →  ≈ 0 J kg$^{-1}$\n\n"
+    "At zero blockage on an ATTACHED impeller,\n"
+    "$W_{sep}=W_2=\\mathrm{hypot}(C_{m2},W_{u2})$, so BOTH corrected\n"
+    "readings are ANALYTICALLY ZERO.",
     transform=axL.transAxes,
     ha="center",
-    va="top",
-    fontsize=9.2,
+    va="center",
+    fontsize=9.6,
     fontweight="bold",
     color="#c0392b",
-    linespacing=1.5,
-    bbox=dict(boxstyle="round,pad=0.42", fc="#fff5f5", ec="#c0392b", lw=1.1),
+    linespacing=1.6,
+    bbox=dict(boxstyle="round,pad=0.5", fc="#fff5f5", ec="#c0392b", lw=1.3),
 )
 axL.set_xticks(x)
 axL.set_xticklabels(MACH, fontsize=10, fontweight="bold")
-axL.set_ylabel("relative velocity at the impeller exit   [m s$^{-1}$]", fontsize=10.5)
-axL.set_ylim(0, 430)
-axL.set_xlim(-0.55, 2.55)
-axL.legend(loc="upper left", fontsize=8.0, frameon=False, bbox_to_anchor=(0.0, 0.72))
+axL.set_ylabel("impeller mixing loss  $\\Delta h_{mix}$   [J kg$^{-1}$]", fontsize=10.5)
+axL.set_ylim(0, 3450)
+axL.legend(loc="upper right", fontsize=7.8, frameon=False, labelspacing=0.8)
 axL.grid(axis="y", color="#eee", lw=0.8, zorder=0)
 axL.set_axisbelow(True)
 for s in ("top", "right"):
     axL.spines[s].set_visible(False)
-axL.set_title("the mixed-out velocity, three ways", fontsize=10.5, pad=8)
+axL.set_title("the mixing loss, three readings", fontsize=10.5, pad=8)
 
-# ---------------- RIGHT: the resulting PR error. And the hole where C should be.
-w2 = 0.24
-errs_A = [data["A"][m][1] for m in MACH]
-errs_B = [data["B"][m][1] for m in MACH]
-assert all(isinstance(e, float) for e in errs_A + errs_B)
-
+# ---------------- RIGHT: the resulting PR error.
 axR.axhline(0, color="#111", lw=1.5, zorder=4)
-axR.bar(
-    x - w2,
-    errs_A,
-    w2,
-    color=A_C,
-    zorder=3,
-    label="reading A — $W_{u1\\xi}=U_1$   AS PUBLISHED (the frozen model; a RESULT)",
-)
-axR.bar(
-    x,
-    errs_B,
-    w2,
-    color=B_C,
-    hatch="///",
-    ec="white",
-    zorder=3,
-    label="reading B — exit frame   UNTESTED HYPOTHESIS (a probe; NOT a result)",
-)
-# Reading C: NOT COMPUTABLE. Draw the hole, do not fill it.
-axR.bar(
-    x + w2,
-    [0] * len(MACH),
-    w2,
-    color="none",
-    ec=C_C,
-    lw=1.6,
-    ls=(0, (3, 2)),
-    zorder=3,
-    label="reading C — Aungier's book form   NOT COMPUTABLE: Aungier (2000) NOT HELD",
-)
-for i in range(len(MACH)):
-    axR.add_patch(
-        plt.Rectangle(
-            (i + w2 / 2, -3.2), w2, 6.4, fc="none", ec=C_C, lw=1.5, ls=(0, (3, 2)), zorder=3
+for i, tag in enumerate(("A", "B", "D")):
+    errs = [data[tag][m][1] for m in MACH]
+    axR.bar(x + (i - 1) * w, errs, w, color=COL[tag], hatch=HATCH[tag], ec="white", zorder=3)
+    for xx, v in zip(x + (i - 1) * w, errs):
+        # stagger by reading so adjacent labels cannot collide
+        dy = (0.75 + 1.55 * (i % 2)) if v > 0 else -(0.75 + 1.55 * (i % 2))
+        axR.text(
+            xx,
+            v + dy,
+            f"{v:+.2f}",
+            ha="center",
+            va="bottom" if v > 0 else "top",
+            fontsize=8.2,
+            fontweight="bold",
+            color=COL[tag],
         )
-    )
-    axR.text(
-        i + w2,
-        0.0,
-        "?",
-        ha="center",
-        va="center",
-        fontsize=17,
-        fontweight="bold",
-        color="#888",
-        zorder=5,
-    )
-
-for i, (a, b) in enumerate(zip(errs_A, errs_B)):
-    axR.text(
-        i - w2,
-        a + (0.7 if a > 0 else -0.7),
-        f"{a:+.2f}",
-        ha="center",
-        va="bottom" if a > 0 else "top",
-        fontsize=9,
-        fontweight="bold",
-        color=A_C,
-    )
-    axR.text(
-        i,
-        b + (0.7 if b > 0 else -0.7),
-        f"{b:+.2f}",
-        ha="center",
-        va="bottom" if b > 0 else "top",
-        fontsize=9,
-        fontweight="bold",
-        color="#9a6b00",
-    )
 
 axR.text(
     0.5,
-    0.965,
-    "THE SIGN SPLIT SURVIVES EVEN READING B.\nEckardt stays NEGATIVE; HECC and CC3 stay POSITIVE.",
+    0.985,
+    "THE SIGN SPLIT SURVIVES BOTH CORRECTIONS.\nEckardt stays NEGATIVE; HECC and CC3 stay POSITIVE.",
     transform=axR.transAxes,
     ha="center",
     va="top",
@@ -454,11 +575,31 @@ axR.text(
     linespacing=1.5,
     bbox=dict(boxstyle="round,pad=0.45", fc="#fffbe6", ec="#111", lw=1.2),
 )
+# The eighth time honest sourcing moved it AWAY.
+axR.annotate(
+    "",
+    xy=(1 + w, errD["NASA HECC"] - 0.3),
+    xytext=(1 - w, errA["NASA HECC"] + 0.3),
+    arrowprops=dict(arrowstyle="->", color="#c0392b", lw=2.0),
+    zorder=6,
+)
+axR.text(
+    1.05,
+    12.6,
+    f"HECC {errA['NASA HECC']:+.2f} % → {errD['NASA HECC']:+.2f} %\n"
+    "FURTHER FROM NASA.\nThe EIGHTH time honest sourcing\nmoved the model AWAY.",
+    ha="center",
+    va="center",
+    fontsize=8.8,
+    fontweight="bold",
+    color="#c0392b",
+    linespacing=1.55,
+    bbox=dict(boxstyle="round,pad=0.42", fc="#fff5f5", ec="#c0392b", lw=1.1),
+)
 axR.set_xticks(x)
 axR.set_xticklabels(MACH, fontsize=10, fontweight="bold")
 axR.set_ylabel("signed stage total-pressure-ratio error   [%]", fontsize=10.5)
-axR.set_ylim(-11.0, 40.0)
-axR.legend(loc="upper left", fontsize=7.9, frameon=False, bbox_to_anchor=(0.0, 0.775))
+axR.set_ylim(-8.0, 30.0)
 axR.grid(axis="y", color="#eee", lw=0.8, zorder=0)
 axR.set_axisbelow(True)
 for s in ("top", "right"):
@@ -466,22 +607,25 @@ for s in ("top", "right"):
 axR.set_title("the resulting PR error", fontsize=10.5, pad=8)
 
 fig.suptitle(
-    "F5 — the mixing-term lead.  The last open candidate for the UNIDENTIFIED pressure mechanism.",
-    fontsize=12.6,
+    "F5 — the mixing term.  Our code is byte-faithful to a published TYPO — and correcting it kills the term.",
+    fontsize=12.4,
     fontweight="bold",
-    y=0.995,
+    y=1.0,
 )
 fig.text(
     0.5,
-    -0.045,
-    "$\\Delta h_{mix} = \\frac{1}{2}(W_{sep}-W_{out})^2$, with $W_{out}=\\mathrm{hypot}(C_{m2}A_2/\\pi D_2 b_2,\\; W_{u1\\xi})$ and $W_{u1\\xi}=U_1$ — an INLET-frame tangential velocity in an EXIT mixed-out state. "
-    "THE CODE IS BYTE-FAITHFUL TO Kovář et al. (2021) Eq. (45), WHICH LITERALLY PRINTS $W^2_{u1\\xi}$: THIS IS NOT OUR BUG.\n"
-    f"Mixing is Eckardt's LARGEST internal loss ({mix_share['Eckardt Rotor O'][0]:.2f} % of $U_2^2$ — {mix_share['Eckardt Rotor O'][1]:.0f} % of its internal budget) — and Eckardt is the machine carrying the negative sign. Found independently by two Phase-B auditors on different models.\n"
-    "Reading B is a DIAGNOSTIC PROBE defined in this figure's own script, never in turbodesign/; nothing is adopted and no frozen coefficient is touched. It is NOT evidence, and it must not be adopted because it agrees better.\n"
-    "READING C CANNOT BE DRAWN: Aungier (2000) is NOT HELD, so its form is unknown. The gap is the honest answer, and docs/centrifugal/28-prereg-aungier.md locks the predictions BEFORE the book is opened.",
+    -0.055,
+    "$\\Delta h_{mix}=\\frac{1}{2}(W_{sep}-W_{out})^2$. Kovář et al. (2021) Eq. (45) prints $W_{u1\\xi}$ — an INLET tangential in an EXIT mixed-out state — and our code reproduces it faithfully. "
+    "FOUR independent SECONDARY restatements of Aungier (Güllü 2015 MSc METU, which cites the BOOK; Sanz 2016 MSc KTH; Gong & Chen 2014; Harrison 2020 PhD Purdue)\n"
+    "ALL place the tangential at STATION 2, and Harrison prints Kovář's equation term-for-term with that ONE subscript different. "
+    "*** KOVÁŘ Eq. (45) IS, ON THE BALANCE OF EVIDENCE, A TYPO — AND WE SHIPPED IT. Being byte-faithful to a source is not the same as being right. ***\n"
+    "Readings B and D are PROBES, defined in this script and never in turbodesign/. NOTHING IS ADOPTED. "
+    "Aungier (2000) is STILL NOT HELD — every equation here is SECONDARY, and the sources SPLIT on the algebraic form (meridional vs relative); that ambiguity is REPORTED, not resolved.\n"
+    "Pre-registered in docs/centrifugal/29-prereg-aungier-secondary.md BEFORE reading D was computed. P1 REFUTED (the corrected term is ANALYTICALLY ZERO for an attached, unblocked impeller — a TENTH 'term that cannot fire'). "
+    "P2 CONFIRMED. P3 CONFIRMED: the gap does NOT close, it WIDENS.",
     ha="center",
     va="top",
-    fontsize=7.4,
+    fontsize=7.3,
     color="#555",
     linespacing=1.65,
 )
