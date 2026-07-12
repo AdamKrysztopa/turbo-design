@@ -92,7 +92,15 @@ exactly how they get violated — someone cites an equation number to a paper no
 |---|---|
 | **η_poly's uncertainty** | `01-uncertainty.md` §1's cell reads verbatim **"BLANK. NOT STATED."** The ±1.1 pt quoted anywhere is **η_tt's band — a DIFFERENT QUANTITY**, given for scale only. **It must never be presented as η_poly's.** |
 
-### 3e. Machines we CANNOT run — cancelled, with cause
+### 3e. Found by E-R8 (`36-r8-result.md`) — rig facts that are NOT in any held source
+
+| missing | consequence |
+|---|---|
+| ⭐ **HECC VANELESS map data** | **NOT a category-3 gap — the test EXISTS.** `data/hecc/MAP_README.md` says the vaneless config was *"NEVER PHYSICALLY TESTED"*; **that is FALSE.** **GT2023-103128** (Harrison, McNichols & Blaha, Turbo Expo 2023) is **HELD IN THIS REPO** and reports it. **The DATA is not digitized here and its availability is unverified.** ⭐ **HIGHEST-VALUE OPEN ITEM: a HECC vaneless map REMOVES THE STAGE CONFOUND ENTIRELY and gives all three machines in ONE impeller-only measurand — the clean comparison this project has never had.** |
+| **How CC3's mass flow was set** (throttle? valve? collector?) | **NOT IN ANY HELD SOURCE.** Kulkarni describes only how the *CFD* was throttled. **This blocks E-R9** (the exit-BC lead): we cannot say whether CC3's impeller was isolated from downstream, as Eckardt's demonstrably was. |
+| **CC3's facility identity ("NASA GRC CE-18")** | ⚠️ **`cc3_stage.py` scales CC3's uncertainty band from HECC on the warrant *"same rig, CE-18; shared hardware/instrumentation."* "CE-18" appears in ZERO held CC3 sources.** The scaling may still be defensible — **its stated warrant is not sourced.** This matters: **that band is the reason CC3 can never pass.** |
+
+### 3f. Machines we CANNOT run — cancelled, with cause
 
 | machine | why it is impossible |
 |---|---|
