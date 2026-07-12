@@ -1,0 +1,56 @@
+% =====================================================================
+%  One frozen coefficient set cannot span three centrifugal compressors
+%  arXiv: physics.flu-dyn
+%
+%  BUILD:  cd docs/paper/tex && latexmk -pdf main.tex
+%
+%  *** NEVER TYPE A NUMBER IN THIS PAPER. ***
+%  Every derived number is a macro from generated/numbers.tex, which is
+%  RE-SOLVED FROM THE MODEL and guarded by
+%  tests/validation/test_paper_numbers_tex.py.
+%  A literal you type can go stale. A macro cannot.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{gensymb}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+
+% ---- THE NUMBERS. GENERATED. DO NOT EDIT.
+\input{generated/numbers}
+
+\title{One frozen coefficient set cannot span three centrifugal
+       compressors: a falsification, and why the correlations could not
+       have told us}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% Written LAST, by the collector.
+\end{abstract}
+
+\input{sections/01-literature-and-experiments}
+\input{sections/02-experiments-summary}
+\input{sections/03-correlations-and-physics}
+\input{sections/04-geometries-and-boundary-conditions}
+\input{sections/05-aero-model-update}
+\input{sections/06-modelling-and-validation}
+\input{sections/07-results-analysis}
+\input{sections/08-what-we-missed}
+\input{sections/09-summary-and-recommendations}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

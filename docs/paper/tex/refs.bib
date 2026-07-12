@@ -1,0 +1,127 @@
+% Bibliography. HELD/NOT-HELD status is tracked in docs/SOURCES.md (GENERATED + GUARDED).
+% *** NEVER CITE AN EQUATION NUMBER TO A PAPER THAT HAS NOT BEEN OPENED. *** (It happened -- R8.)
+
+@article{aungier1995,
+  author  = {Aungier, R. H.},
+  title   = {Mean Streamline Aerodynamic Performance Analysis of Centrifugal Compressors},
+  journal = {Journal of Turbomachinery},
+  volume  = {117}, number = {3}, pages = {360--366}, year = {1995},
+  doi     = {10.1115/1.2835669},
+  note    = {HELD. The ONLY source in the frozen set that publishes a numeric validity range:
+             stage flow coefficients 0.009--0.15 and pressure ratios up to about 3.5.}
+}
+
+@book{aungier2000,
+  author    = {Aungier, R. H.},
+  title     = {Centrifugal Compressors: A Strategy for Aerodynamic Design and Analysis},
+  publisher = {ASME Press}, year = {2000}, isbn = {0-7918-0093-8},
+  note      = {NOT HELD. Sole author -- Harrison (2020) mis-cites this as
+               ``Aungier and Cassin (2003)''; there is no such co-author and the year is wrong.}
+}
+
+@article{oh1997,
+  author  = {Oh, H. W. and Yoon, E. S. and Chung, M. K.},
+  title   = {An optimum set of loss models for performance prediction of centrifugal compressors},
+  journal = {Proceedings of the Institution of Mechanical Engineers, Part A},
+  volume  = {211}, number = {4}, pages = {331--338}, year = {1997},
+  doi     = {10.1243/0957650971537231},
+  note    = {HELD. Validation base: four impellers (three Eckardt + KIMM), PR <= ~2.5, vaneless.
+             States NO validity range of any kind, and NO bound on alpha_2.}
+}
+
+@techreport{coppage1956,
+  author      = {Coppage, J. E. and others},
+  title       = {Study of Supersonic Radial Compressors for Refrigeration and Pressurization Systems},
+  institution = {Wright Air Development Center}, number = {WADC TR 55-257}, year = {1956},
+  note        = {HELD (file on disk is TRUNCATED -- re-download from DTIC). p.11: the expressions
+                 for the diffusion-and-blade-loading and recirculation losses ``can only be
+                 regarded as hypotheses''; the data was ``too meager to be of much assistance''.}
+}
+
+@article{wiesner1967,
+  author  = {Wiesner, F. J.},
+  title   = {A Review of Slip Factors for Centrifugal Impellers},
+  journal = {Journal of Engineering for Power},
+  volume  = {89}, pages = {558--572}, year = {1967},
+  note    = {HELD. A curve fit to Busemann's 1928 INVISCID, 2-D, NO-SPLITTER solution.}
+}
+
+@article{lieblein1959,
+  author  = {Lieblein, S.},
+  title   = {Loss and Stall Analysis of Compressor Cascades},
+  journal = {Journal of Basic Engineering},
+  volume  = {81}, pages = {387--400}, year = {1959},
+  note    = {HELD (via NACA RM E53D01 / RM E57A28). Stall was ``TAKEN'' to occur at D_eq = 2.0;
+             ``considerably larger values'' occur. Low-speed 2-D AXIAL cascade.}
+}
+
+@article{dailynece1960,
+  author  = {Daily, J. W. and Nece, R. E.},
+  title   = {Chamber Dimension Effects on Induced Flow and Frictional Resistance of Enclosed Rotating Disks},
+  journal = {Journal of Basic Engineering}, volume = {82}, pages = {217--232}, year = {1960},
+  note    = {HELD. ENCLOSED rotating disks.}
+}
+
+@inproceedings{jansen1970,
+  author    = {Jansen, W.},
+  title     = {A Method for Calculating the Flow in a Centrifugal Impeller when Entropy Gradients are Present},
+  booktitle = {Internal Aerodynamics (Turbomachinery)},
+  publisher = {Institution of Mechanical Engineers}, pages = {133--146}, year = {1970},
+  note      = {NOT HELD. LCCN 72180515, no DOI. It is NOT in NASA SP-304 -- SP-304's only Jansen
+               paper is a blade-design method. The universally-cited year ``1967'' may be wrong.}
+}
+
+@techreport{carter1950,
+  author      = {Carter, A. D. S.},
+  title       = {The Low Speed Performance of Related Aerofoils in Cascade},
+  institution = {Aeronautical Research Council}, number = {CP-29}, year = {1950},
+  note        = {HELD. A low-speed AXIAL cascade.}
+}
+
+@article{kosuge1982,
+  author  = {Kosuge, H. and Ito, T. and Nakanishi, K.},
+  title   = {A Consideration Concerning Stall and Surge Limitations Within Centrifugal Compressors},
+  journal = {Journal of Engineering for Power}, volume = {104}, pages = {782--787}, year = {1982},
+  note    = {HELD.}
+}
+
+@techreport{galvas1973,
+  author      = {Galvas, M. R.},
+  title       = {Fortran Program for Predicting Off-Design Performance of Centrifugal Compressors},
+  institution = {NASA}, number = {TN D-7487}, year = {1973},
+  note        = {HELD. His shock caveat is conditioned on relative Mach numbers ``appreciably in
+                 excess of unity''. Ours are all subsonic -- the condition is NOT met.}
+}
+
+@phdthesis{harrison2020,
+  author = {Harrison, H. M.},
+  title  = {Slip and Work Input in Centrifugal Compressors},
+  school = {Purdue University}, year = {2020},
+  note   = {HELD. His bibliography prints ``Aungier, R. H., \& Cassin, I. (2003)'' -- a co-author
+            who does not exist and a wrong year. DO NOT PROPAGATE.}
+}
+
+@article{kovar2021,
+  author  = {Kov\'{a}\v{r}, P. and Tater, A. and Ma\v{c}\'{a}k, P. and Vampola, T.},
+  title   = {Loss Model Set for Centrifugal Compressors},
+  journal = {Energies}, volume = {14}, number = {24}, pages = {8545}, year = {2021},
+  note    = {HELD. His Eq. (45) prints ``W_{u1xi}'' -- a station subscript that is NOT IN AUNGIER.
+             It is an ADDITION, not a transcription. Cite him as a datapoint about transcription,
+             NOT as an authority for Aungier's equation.}
+}
+
+@techreport{braunscheidel2014,
+  author      = {Braunscheidel, E. P. and others},
+  title       = {NASA High Efficiency Centrifugal Compressor (HECC)},
+  institution = {NASA}, year = {2014},
+  note        = {HELD. The measured stage PR_tt and its STATED band.}
+}
+
+@techreport{eckardt1978,
+  author      = {Eckardt, D.},
+  title       = {Investigation of the Jet-Wake Flow of a Highly-Loaded Centrifugal Compressor Impeller},
+  institution = {NASA}, number = {TM-75232}, year = {1978},
+  note        = {HELD. Rotor O measured impeller-only PR (Table 6.1). Its throttle ring was
+                 CHOKED BY DESIGN so that ``downstream disturbances cannot react on the
+                 bladeless diffuser''.}
+}
