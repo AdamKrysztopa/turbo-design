@@ -119,10 +119,40 @@ blade-count story is dead.**
 > | 18 000 rpm, 7.40 kg/s | **2.1293** | **STALLED** |
 >
 > **Two of Eckardt's five measured points are on the stalled branch**, and the 18 000 rpm point is
-> the one the same-Mach argument (F3) leans on. The Phase-B retraction still holds — the branch is
-> **C0-continuous** (`W_sep = W2` *exactly* at D_eq = 2), worth **0.01 pp** — so nothing downstream
-> moves. But *"Z is inert on all three machines"* is a **per-machine** claim, and as written it is
-> false off the decisive point. Canonical: `CURRENT-NUMBERS.md` §4.
+> the one the same-Mach argument (F3) leans on. But *"Z is inert on all three machines"* is a
+> **per-machine** claim, and as written it is false off the decisive point.
+> Canonical: `CURRENT-NUMBERS.md` §4.
+
+> ## 🛑 AND THE NARROWING ABOVE WAS **STILL NOT ENOUGH**. E-R7 MEASURED IT.
+> *(`34-r7-result.md`. The paragraph above used to end: "the branch is C0-continuous … worth
+> **0.01 pp** — so nothing downstream moves." **That sentence is RETRACTED.**)*
+>
+> On a **stalled** point, `Z` moves the PR error by **up to 2.01 pp across DEFENSIBLE blade counts
+> alone** (Z = 15–30) — **4× the 0.5 pp bar** — and **3.81 pp** across the full sweep. The branch
+> **is** C0-continuous in `D_eq`; but **`D_eq` moves fast in `Z`**, and the *derivative* is large:
+> a 25 % cut in `Z` (20 → 15) moves Eckardt's decisive point by **0.92 pp**.
+> **C0-CONTINUOUS IS NOT THE SAME AS INSENSITIVE.**
+>
+> ### ⚠️ AND *"the blade-count story is dead"* IS TOO STRONG. IT IS **DORMANT**, NOT DEAD.
+> It is dormant **only because all three decisive points happen to sit on the unstalled branch at
+> their real blade counts.** That is a property of **the operating points chosen**, not of the loss.
+>
+> ### 🛑 WHY NOBODY SAW IT: E-R2b's SWEEP RAN IN THE ONLY DIRECTION THAT COULD NOT FIRE.
+> `D_eq` **depends on `Z`** (`D_eq = (W1ξ + W2 + dW)/(2·W2)`, `dW = 2π·D₂·Cu₂/(Z·L̃)`). **Raising
+> `Z` lowers `dW`, lowers `D_eq`, and drives the point DEEPER into the unstalled branch — where `Z`
+> drops out BY CONSTRUCTION.** E-R2b swept `Z` **from 25 UPWARD to 1 000 000**. Its **literal** claim
+> (bit-identical over that range) is **TRUE** and reproduces exactly (2769.342 J/kg, flat); its
+> **inference** — that `Z` is *structurally* inert — is **FALSE**.
+>
+> And note what hid it: the sweep's upper end (Z = 10⁶) is absurd, which **looks** like extreme
+> thoroughness. **The extremity was in the safe direction.**
+>
+> **THE MACH GATE STILL STANDS.** Eckardt's `Z` is a **count** (20 blades, **no splitters**), not a
+> convention, so F3's −6.99 % is the number the real machine gives. ⚠️ **But on a SPLITTERED machine
+> (HECC, CC3), where `Z_eff` IS a convention** (25.4048 vs 30 — a live dispute in R6/R9 and slice
+> S2), **a stalled point would carry a ~2 pp `Z`-convention uncertainty that `01-uncertainty.md` has
+> no line for.** No decisive point is stalled today, so **no current result moves** — but the budget
+> is missing an entry. *(New debt.)*
 
 > ⚠️ **AND ECKARDT SITS 0.15 % FROM A DISCONTINUITY.** `D_eq = 1.997` against a threshold of **2.000**.
 > Its **largest internal loss term** is on a knife-edge: a perturbation smaller than its own geometric
