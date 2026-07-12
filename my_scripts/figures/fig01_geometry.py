@@ -287,7 +287,7 @@ fig.text(
     linespacing=1.5,
 )
 
-fig.savefig(OUT / "fig01_geometry.pdf", bbox_inches="tight")
+fig.savefig(OUT / "fig01_geometry.pdf", bbox_inches="tight", metadata={"CreationDate": None})
 fig.savefig(OUT / "fig01_geometry.png", dpi=190, bbox_inches="tight")
 print(f"wrote {OUT / 'fig01_geometry.png'}")
 for m in MACHINES:

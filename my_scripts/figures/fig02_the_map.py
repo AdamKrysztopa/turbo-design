@@ -294,6 +294,6 @@ fig.text(
     linespacing=1.6,
 )
 
-fig.savefig(OUT / "fig02_the_map.pdf", bbox_inches="tight")
+fig.savefig(OUT / "fig02_the_map.pdf", bbox_inches="tight", metadata={"CreationDate": None})
 fig.savefig(OUT / "fig02_the_map.png", dpi=190, bbox_inches="tight")
 print(f"wrote {OUT / 'fig02_the_map.png'}")
