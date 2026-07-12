@@ -37,17 +37,21 @@ value --- moves all three machines the same way. The measurements demand that it
 This is not a scatter about a bias that a multiplicative factor could absorb; it is a change of sign,
 and no monotone rescaling of the set can satisfy Eckardt and HECC at once.
 
-\paragraph{2. The falsification, restated in the model's own currency: the required-internal-loss
-gap.} Invert each machine's \emph{measured} pressure for the internal, pressure-destroying loss that
-would have had to be present --- inside that machine's own converged solution, with every other
-quantity held at the model's own answer --- and subtract what the frozen set supplies
-(\S\ref{sec:07:gap}). The gaps are \GapIntKjEck{}, \GapIntKjHecc{} and
+\paragraph{2. The same finding, restated in the currency a loss modeller can act in: the
+required-internal-loss gap.} Invert each machine's \emph{measured} pressure for the internal,
+pressure-destroying loss that would have had to be present --- inside that machine's own converged
+solution, with every other quantity held at the model's own answer --- and subtract what the frozen set
+supplies (\S\ref{sec:07:gap}). The gaps are \GapIntKjEck{}, \GapIntKjHecc{} and
 \GapIntKjCthree{}~kJ\,kg$^{-1}$: \GapIntRelEck{}, \GapIntRelHecc{} and \GapIntRelCthree{} of each
 machine's own internal budget, and \GapIntUsqEck{}, \GapIntUsqHecc{} and \GapIntUsqCthree{} of
-$U_2^2$. \textbf{Eckardt requires \emph{less} internal loss. HECC and CC3 require \emph{more}.} One
-coefficient set cannot move in two directions at once. This is the surviving result of the project,
-and it is stronger than the signed-error table because it depends on no correlation being correct ---
-only on the model's own converged thermodynamics and on the two measurements.
+$U_2^2$. \textbf{Eckardt requires \emph{less} internal loss. HECC and CC3 require \emph{more}.}
+
+\textbf{This is not a second result, and we do not present it as corroboration of the first.} The
+inversion collapses algebraically to $R T_2 \ln(PR_\mathrm{model}/PR_\mathrm{meas})$: every quantity it
+holds fixed cancels, and its sign is \emph{identically} the sign of the pressure error. It is finding~1
+in J\,kg$^{-1}$ --- which is the only reason to state it, because that is the unit in which a loss
+modeller can act on it, and it says how much loss the disagreement is worth. Counting it as evidence
+would be the same double-count this paper refuses to commit for choke.
 
 \paragraph{3. Only the pressure ratio is falsified beyond its instrument, and this paper says so.}
 This is the boundary of the claim, and it is not a formality. On HECC --- the only machine whose test
@@ -58,6 +62,14 @@ coefficient is outside its derived band by \KPsi{}, which is reportable, corrobo
 same order (\S\ref{sec:07:onlypr}). \textbf{If the pressure result fell, nothing in the other two
 channels would hold the conclusion up.}
 
+And the boundary has a second edge, which we state before anyone states it for us. \textbf{Eckardt's
+band --- the one the \emph{sign split} leans on --- does not declare its coverage factor.} His source
+lists a relative error of $\pm$\EckBand{} on the measured total pressure and calls it an estimated,
+integral measurement error; \textbf{it never says whether that is one standard deviation, two, or a
+bound} (\S\ref{sec:08:eckband}). Our exceedance there is \KPREck{}. Read as a bound or as two standard
+deviations, Eckardt is outside its instrument. Read as \emph{one}, it is not, and the sign split is
+unsupported. \textbf{The source does not say, and we decline to choose the reading that suits us.}
+
 \paragraph{4. It survives every gate built to kill it.} The published geometric tolerances,
 propagated by re-solve and combined in root-sum-square, flip no machine's sign (\S\ref{sec:07:geom})
 --- but the robustness bar that gate is scored against, \GeomGateBar{}, is \textbf{ours}. No source
@@ -66,8 +78,11 @@ three, \GeomGateRatioHecc{}}: that must be said wherever the gate is quoted, and
 to move the bar should be told whose bar they are moving. At matched relative inlet Mach number the
 two \emph{measured} machines carry opposite signs (\S\ref{sec:07:mach}). Deleting the dominant
 parasitic loss outright moves HECC's pressure by \ParaGateDPRHecc{} against a work-factor move of
-\ParaGateDPsiHecc{}, and on Eckardt the pressure does not move at all (\ParaGateDPREck{}): rule~6 is
-measured, not asserted (\S\ref{sec:07:para}). Stripping the entire diffusion system from HECC and
+\ParaGateDPsiHecc{}, and on Eckardt the pressure does not move at all (\ParaGateDPREck{})
+(\S\ref{sec:07:para}) --- though we are careful about what that gate is: \textbf{rule~6 is implemented
+in the solver, so no parasitic model \emph{could} move impeller pressure, and the gate confirms the
+implementation rather than measuring the physics.} It is a sourced assumption \citep{oh1997}, and it is
+labelled as one. Stripping the entire diffusion system from HECC and
 scoring the impeller against NASA's own measured impeller-exit plane leaves the sign and the order of
 magnitude intact (\ImpOnlyErrHecc{}, at all \ImpOnlyNFlows{} measured flows;
 \S\ref{sec:07:impeller}). Re-scoring CC3 at Eckardt's rating station moves its error by
@@ -82,11 +97,20 @@ And the one that helps --- Aungier's compressibility correction $f_c$, written b
 several of the correlations we run, for exactly the failure axis we exhibit --- recovers
 \FcRecoveryHecc{} and \FcRecoveryCthree{} percentage points of $|\text{error}|$ on HECC and CC3, while
 on Eckardt its recovery is \FcRecoveryEck{}: \textbf{a negative number.} It makes the one machine
-inside the only published range \emph{worse}. \textbf{Not one of the \AdoptNCorrections{} moves all
-three machines the same way} --- and a correction, being a term applied to every machine,
-\textbf{cannot repair a disagreement in sign.} The split is there in the live pre-adoption control
+inside the only published range \emph{worse}. The split is there in the live pre-adoption control
 (\AdoptControlEck{}, \AdoptControlHecc{}, \AdoptControlCthree{}) and there after (\AdoptAllEck{},
 \AdoptAllHecc{}, \AdoptAllCthree{}).
+
+\textbf{And the reason no further correction of this kind can close it is a matter of sign, not of
+strength} (\S\ref{sec:08:mechanism}). It is \emph{not} that a correction is blunt --- $f_c$ scales with
+Mach number and pressure ratio and acts on each machine in proportion to its own conditions. It is that
+every candidate repair is a \emph{missing internal loss}, a loss is non-negative, and adding one can
+only take predicted pressure \emph{down} --- on every machine, at any coefficient, under any scaling.
+\textbf{Eckardt's prediction is already below its measurement.} No added internal loss can bring it
+back. And the mirror repair fails in the mirror image: removing loss rescues Eckardt and carries HECC
+and CC3 further away. What the data demand is not a term the set lacks, but a term the set \emph{has}
+whose error \emph{reverses} across the machine class --- a flow- and Mach-dependence that none of the
+present terms has (\S\ref{sec:09:next}).
 
 \paragraph{6. And we now know why nobody using this canon could have seen it coming.} Of the
 \NCorrelations{} correlations in the frozen set, \NWithPublishedRange{} publishes a numeric validity
@@ -122,8 +146,10 @@ where they are made rather than re-argued here.
       which a missing shock loss cannot produce (\S\ref{sec:07:mach}). It is the argument the next
       reader will reach for first, and it is rejected on the record.
 \item \textbf{Not} that the out-of-range parasitic terms --- Oh's unbounded exit swirl angle above all
-      --- explain the pressure error. Rule~6 forbids it and the parasitic gate \emph{measured} it:
-      they corrupt $\psi$ and $\eta$ and cannot move $PR$, at any coefficient value including zero.
+      --- explain the pressure error. \emph{Within this model} they cannot: they corrupt $\psi$ and
+      $\eta$ and cannot move $PR$ at any coefficient value including zero. \textbf{That is rule~6, a
+      sourced modelling assumption built into the solver \citep{oh1997} --- not a measurement}, and a
+      reader who rejects the rule rejects the conclusion with it.
 \item \textbf{Not} that Aungier's calibration set contained no splitters. \emph{He never says}, and
       the honest claim is the stronger one (\S\ref{sec:09:recs}).
 \item \textbf{Not} that CC3 passes, or could. Its band is a digitisation floor of our own
@@ -142,9 +168,19 @@ where they are made rather than re-argued here.
 \label{sec:09:falsifyus}
 
 A paper that spends eight sections attacking its own result owes the reader the conditions under
-which it would lose. Four would do it.
+which it would lose. Five would do it, and \textbf{the first is the one we would attack first.}
 
 \begin{enumerate}
+\item \textbf{A coverage factor on Eckardt's band.} \textbf{This is the paper's single point of
+      failure.} Everything rests on Eckardt's \PREck{} lying outside Eckardt's instrument, and our
+      exceedance there is only \KPREck{} --- against HECC's \KPR{}. His source lists $\pm$\EckBand{} on
+      the measured total pressure as an estimated, integral measurement error and \textbf{never states
+      whether it is one standard deviation, two, or a bound} (\S\ref{sec:08:eckband}). Establish from
+      the primary record that it is \emph{one} standard deviation, and at the coverage HECC's own band
+      declares, the band is twice as wide, \KPREck{} does not clear it, Eckardt falls \emph{inside} its
+      instrument --- and the sign split, with the whole argument that stands on it, is unsupported.
+      \textbf{We do not know which it is, and we have not assumed the reading that suits us.}
+
 \item \textbf{A sign flip inside a published band.} The result rests on \PREck{} being negative while
       \PRHecc{} and \PRCthree{} are positive. Show that Eckardt's measured impeller-only pressure
       ratio \citep{eckardt1978}, or its geometry, admits a reading that carries \PREck{} positive
@@ -155,10 +191,12 @@ which it would lose. Four would do it.
       parasitic work into the internal channel, or is not evaluated at the station the measurement was
       taken at, and the strongest result in the paper goes with it.
 \item \textbf{One primary-sourced term, with zero free parameters, that closes all three.} We have not
-      found one, and the sign structure argues that no purely \emph{additive} term can be one --- a
-      correction slides all three errors along the same axis. A published term whose sign reverses
-      between the two machine classes would refute the central claim outright, and we would rather it
-      were found than not.
+      found one, and the sign structure argues that no \emph{added internal loss} can be one: a loss is
+      non-negative, so it takes pressure down on every machine, and Eckardt's prediction is already
+      low. But that argument does \emph{not} forbid a repair to a term already in the set whose error
+      reverses across the machine class --- and such a term, found in the primaries and carrying no
+      free parameters, would refute the central claim outright. \textbf{We would rather it were found
+      than not.}
 \item \textbf{A machine of this class, with a stated uncertainty, that the frozen set predicts inside
       its band.} One counter-example would demote this from a falsification of the set to a finding
       about three particular machines.
@@ -224,12 +262,14 @@ and reports the resulting agreement as validation should expect exactly that.
 
 \paragraph{And do not fit the coefficient that would close the gap.} An inducer throat discharge
 coefficient slightly below unity closes the \ChokeErr{} choke error \emph{exactly}
-(\S\ref{sec:06:cd}). The quantity does not exist in the open literature: nobody publishes one, and an
-expert on these machines simply assumes a constant \citep{harrison2020}. Fitting it would have
-produced one plausible number and \textbf{hidden a pressure error behind it}, because sonic capacity
-is linear in total pressure. \textbf{It is not adopted; the gap is reported.} A meanline code that
-fits its own discharge coefficients has not validated anything --- it has drawn a curve through a
-measurement, and then reported the curve.
+(\S\ref{sec:06:cd}), and we did not fit one. \textbf{The reason is stated as our own finding, and we
+cite nobody for it}: none of the primary sources in this frozen set publishes such a coefficient or
+discusses the quantity at all. That is an absence we observed in the sources we hold and have read
+(\S\ref{sec:01}) --- \textbf{not a claim, made on any author's behalf, about the whole literature.}
+Fitting it would have produced one plausible number and \textbf{hidden a pressure error behind it},
+because sonic capacity is linear in total pressure. \textbf{It is not adopted; the gap is reported.} A
+meanline code that fits its own discharge coefficients has not validated anything --- it has drawn a
+curve through a measurement, and then reported the curve.
 
 \subsection{What this project would do next}
 \label{sec:09:next}

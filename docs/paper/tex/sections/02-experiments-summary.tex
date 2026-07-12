@@ -90,13 +90,22 @@ against an error of \PRHecc. It moves the work coefficient instead, by \ParaGate
 machine, not of the term, and we do not generalise it}: the same deletion removes
 \ParaGateShareCthree{} of CC3's parasitic work but only \ParaGateShareEck{} of Eckardt's---and
 on Eckardt, where it is smallest, the pressure ratio moves by \ParaGateDPREck. \emph{It does not
-move at all.} Three machines, three different shares, and on every one the pressure ratio is
-deaf to the term while the work coefficient is not. The same experiment run as a loss-set swap,
-replacing Oh's recirculation~\citep{oh1997} with Coppage's, reproduces the pattern
-independently. The internal/parasitic rule---parasitic losses add work, not pressure---is
-therefore verified experimentally three times over, not asserted once. \textbf{No parasitic term
-can close a pressure-ratio gap at any coefficient value}, and this paper does not claim that the
-out-of-range parasitic inputs explain the pressure error.
+move at all.} Three machines, three different shares, and on every one the term is worth several
+percent of the work coefficient and nothing that approaches the pressure error. The same
+experiment run as a loss-set swap, replacing Oh's recirculation~\citep{oh1997} with Coppage's,
+reproduces the pattern independently.
+
+\textbf{What this gate is, exactly.} The internal/parasitic split is a \emph{sourced modelling
+choice}, not a discovery of ours: Oh's Eq.~(1) carries internal losses only, and his parasitic
+terms enter Eq.~(2) alone~\citep{oh1997}. Our solver \emph{implements} that choice---impeller exit
+total pressure is raised from the aerodynamic total temperature, and is therefore bit-for-bit
+independent of which parasitic models are configured. So the exact \ParaGateDPREck{} on Eckardt is
+not a surprising physical result; it is the construction, showing through. \textbf{The gate
+verifies that the implementation honours the choice, and bounds what the term does move. It cannot
+refute a mechanism the model was built to exclude}, and we do not present it as doing so. What the
+paper claims is the weaker and defensible thing: \emph{within this model, and under Oh's own
+algebra, no parasitic term can close a pressure-ratio gap at any coefficient value}---so the
+out-of-range parasitic inputs are not offered as an explanation of the pressure error.
 
 \subsection{The gates}
 \label{sec:02:gates}
@@ -139,8 +148,12 @@ subsonic}. A missing shock loss would have pushed \emph{both} machines high. It 
 argument is rejected, on the record, and it is rejected against the primary rather than
 against a paraphrase of it.
 
-\paragraph{The parasitic gate.} Described above. It is a gate as much as a falsification,
-because it is the confound a reader reaches for first.
+\paragraph{The parasitic gate.} Described above---and it is the one gate in this list whose
+standing must be stated with care. It is the confound a reader reaches for first, and it is
+\emph{not} an independent measurement of the internal/parasitic rule: the rule is a sourced
+modelling choice, the solver enforces it by construction, and the gate confirms that enforcement
+and quantifies what the term \emph{does} move. It belongs here because it closes the confound.
+It does not belong in the argument as evidence about the physics of a real impeller.
 
 Two further gates failed as \emph{instruments}, and that is itself a reportable result. A
 reconstruction-sensitivity gate on Eckardt passed with a spread of exactly zero across ten
@@ -155,8 +168,9 @@ reconstruction was adequate.}
 The register's central section is a numbered list of dead ends, each with the quantitative
 reason it is dead. It exists so that the next person does not spend a month re-deriving
 them. In summary: no single coefficient set can preserve the sign of the error across a
-second machine; no parasitic loss can repair a pressure-ratio error on any of the three
-machines run; no slip model, free or correlated, can reconcile work coefficient and pressure
+second machine; no parasitic loss can repair a pressure-ratio error in a model that adopts
+Oh's internal/parasitic algebra---which this one does, by construction, and the gate above
+confirms rather than discovers; no slip model, free or correlated, can reconcile work coefficient and pressure
 ratio; the vaned-diffuser loading loss cannot supply more than about a fifth of the deficit,
 because NASA \emph{measured} the diffusion system's own total-pressure loss and any fix
 pushing past that number manufactures a compensating error rather than physics---the ceiling

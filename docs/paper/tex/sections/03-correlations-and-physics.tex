@@ -31,6 +31,17 @@
 %   - the Z_eff slip convention's worth in PR on a stalled point
 %   - Aungier's 10:1:1 incidence weighting (rendered in WORDS here and in section 8)
 %   - the count of Layer-A model assumptions
+%   - the number of loss terms in OH'S OWN SET (A17). This was TYPED as "nine" and is now
+%     REMOVED, not re-typed: the paper already carries TWO distinct nines (\NHonestSourcingAway,
+%     \NStaleLiterals) and a third hand-typed one is a collision waiting to happen.
+%     NEEDED MACRO: \OhNTerms.
+%
+% 🛑 THE PARASITIC GATE IS NOT A MEASUREMENT OF RULE 6.
+%   solver.py:591-594 computes P02 from T02_aero, so impeller P02 is bit-for-bit independent
+%   of every parasitic model BY CONSTRUCTION. That is why \ParaGateDPREck is exactly -0.000%.
+%   The internal/parasitic split is a SOURCED MODELLING CHOICE (Oh Eq. 1 vs Eq. 2); the gate
+%   VERIFIES THE IMPLEMENTATION HONOURS IT. It CANNOT refute a mechanism the model was built
+%   to exclude. Do not re-promote it to "measured physics".
 
 \section{Correlations and physics available and analysed}
 \label{sec:03}
@@ -94,7 +105,9 @@ A2 & No impeller--diffuser matching iteration & after audit & partly & as A1 \\
 A3 & No transonic / shock path & after audit & \textbf{yes} & a machine with $M_{w1s}\gg1$;
      ours are subsonic \\
 A4 & Parasitic heat is generated \emph{outside} the passage: it raises $T_{02}$ and adds no
-     pressure & yes & \textbf{yes} & primary-sourced to \citet{oh1997} \\
+     pressure & yes & \textbf{by construction} & \emph{nothing inside this model.} A sourced
+     choice (\citet{oh1997} Eq.~1 vs.\ Eq.~2), enforced in the solver; only an experiment
+     \emph{outside} the model could refute it \\
 A5 & No volute & yes & no & a volute-matched rig \\
 A6 & No prewhirl, $C_{u1}=0$ & yes & n/a & true of all three rigs \\
 A7 & \textbf{Single streamline.} Hub--shroud distortion is never resolved & yes & \textbf{no} &
@@ -140,7 +153,7 @@ lead. It is not offered as a mechanism.
 hub, shroud \emph{and} mean, weighted ten to one to one. A machine with strong hub--shroud
 distortion would break our assumption, and we would not be able to see it happen.
 
-\textbf{A17.} The loss set we run is a hybrid. Oh's nine terms contain no choke loss and no
+\textbf{A17.} The loss set we run is a hybrid. Oh's own set contains no choke loss and no
 entrance-diffusion loss, and his mixing loss is Johnston and Dean's, not Aungier's. We swapped
 one term and added two --- and then applied Aungier's compressibility correction to the
 result, a correction whose own equation is scoped to ``the loss coefficients presented in this
@@ -252,7 +265,8 @@ Slip (Wiesner --- the default) & \textbf{a fit to a \emph{theory}, not to data} 
 Deviation (Carter, $m=\CarterM$) & \textbf{FIT} & \citet{carter1950} --- a \textbf{low-speed axial
   cascade} & none stated for radial use & \textbf{UNKNOWN} \\
 $D_{eq}=\LiebleinDeqLimit$ stall threshold & \textbf{a calculation choice} & \citet{lieblein1959}
-  --- a low-speed 2-D \textbf{axial} cascade; his own word is ``\emph{taken}'' & axial cascade
+  --- a low-speed 2-D \textbf{axial} cascade; his own word is ``\emph{taken}'' (read by us in
+  NACA RM~E57A28, the copy we hold; \emph{the journal paper is not on our shelf}) & axial cascade
   only & \textbf{asserted into radial use} \\
 \addlinespace
 Vaneless-diffuser $C_f$ & fit & Stanitz / Aungier & none stated & \textbf{UNKNOWN} \\
@@ -315,6 +329,18 @@ experimental results were \emph{too meager to be of much assistance}. The expres
 losses \emph{can only be regarded as hypotheses}.''
 \end{quote}
 
+\emph{And here we must disclose a defect in our own provenance rather than let a reader find it.}
+The copy of WADC~TR~55-257 on our shelf is \textbf{truncated}: the file is present, it is not
+openable, and a text extraction from it returns nothing at all. The quotation above, the page
+number attached to it, and the equation number attached to the coefficient below were transcribed
+before that was discovered. \textbf{They are pending re-verification against a clean copy}, and no
+further quotation is taken from this source until one is in hand. What is \emph{not} in doubt is
+the number: the coefficient \CoppageK{} is independently readable in a source we hold \emph{and
+have opened} --- \citet{galvas1973} restates it verbatim --- and again in \citet{oh1997}, Table~6.
+\textbf{The value is safe; the wording is on notice.} We report this because the alternative is
+that someone else reports it: possession is not readability, and the guard that once told us this
+document was in hand checked only that a file existed.
+
 The scope of that disavowal must be quoted precisely, because a loose reading of it would be
 both wrong and, ironically, weaker. Coppage disowns \textbf{the expressions for two named
 losses} --- diffusion-and-blade-loading, and recirculation. He does \emph{not} disown his
@@ -348,12 +374,24 @@ the \emph{cube} of the angle, where the term grows by more than an order of magn
 few degrees. The guard our code applies at \OhAlphaWarn\degree{} is \emph{ours}: a tripwire, not
 physics, and not Oh's.
 
-\textbf{And yet it cannot be the pressure mechanism.} By the internal/parasitic partition (A4)
---- which is Oh's own algebra, not our convention --- a parasitic term adds work and adds no
-pressure. That was not assumed. It was \emph{measured}, by deleting the recirculation term
-outright and re-solving each machine.
+\textbf{And within this model it cannot be the pressure mechanism --- but that sentence needs its
+provenance attached, and we attach it.} The internal/parasitic partition (A4) is a
+\emph{sourced modelling choice}: it is Oh's algebra, whose Eq.~(1) carries the internal losses
+alone and whose parasitic terms enter Eq.~(2) only. We adopted it, and \textbf{our solver
+implements it by construction}: the impeller exit total pressure is raised from the aerodynamic
+total temperature, so it is bit-for-bit independent of which parasitic models are configured. That
+is a property of the code, and it is deliberate.
 
-On HECC, that deletion removes \ParaGateShareHecc{} of all parasitic work. The work coefficient
+\textbf{The deletion experiment below therefore does not \emph{discover} that recirculation cannot
+move impeller pressure. It \emph{verifies that the implementation honours the partition it was
+built on}, and it measures what the term \emph{does} move.} We are explicit about the limit of
+that: a gate cannot refute a mechanism the model was constructed to exclude. If Oh's unbounded
+$\alpha_2$ term corresponds to some real physics that \emph{does} destroy total pressure, no
+experiment run inside this model could see it --- what we can say is that \emph{as this stack is
+built, and as Oh's own algebra defines it}, the term is a work term, and we do not offer it as an
+account of the pressure error.
+
+On HECC, deleting the term removes \ParaGateShareHecc{} of all parasitic work. The work coefficient
 falls by \ParaGateDPsiHecc. The stage pressure ratio moves by \ParaGateDPRHecc{} --- against an
 error of \PRHecc{} it comes nowhere near explaining --- so $\psi$ responds \ParaGateRatioHecc{}
 as strongly as PR does. \textbf{The deleted share is \emph{not} the same on the other two
@@ -361,9 +399,13 @@ machines, and we do not generalise it}: the same deletion removes \ParaGateShare
 parasitic work, moving PR by \ParaGateDPRCthree{} while $\psi$ falls \ParaGateDPsiCthree; and on
 Eckardt it removes only \ParaGateShareEck{} --- the smallest fraction of the three --- moving
 $\psi$ by \ParaGateDPsiEck{} and the pressure ratio by \ParaGateDPREck. \emph{On Eckardt the
-pressure does not move at all.} Three machines, three different parasitic shares, and in every
-case the pressure ratio is deaf to the term. The term corrupts $\psi$ and $\eta$. \emph{It is not
-the pressure mechanism, and we do not offer it as one.}
+pressure does not move at all}, which is exactly what the construction requires of an
+impeller-only, vaneless machine; the small residual motions on HECC and CC3 are downstream
+consequences of the parasitic temperature rise, not impeller pressure loss. Three machines, three
+different parasitic shares, and in no case does the term come within an order of magnitude of the
+pressure error while it is worth several percent of the work coefficient. The term corrupts $\psi$
+and $\eta$. \emph{Within this model it is not the pressure mechanism, and we do not offer it as
+one --- while stating, in the same breath, that the model was built so that it could not be.}
 
 \paragraph{The mixing loss, annihilated at its own station.}
 Aungier's mixing loss is genuine physics --- a Borda--Carnot sudden expansion. Evaluated at the
@@ -419,8 +461,9 @@ C1 & \textbf{PR beyond \AungierPRMax} --- Aungier's only published bound. HECC \
      diffusion, leakage --- and $f_c$ itself \\
 C2 & $\alpha_2$ at \AlphaTwoHecc{} / \AlphaTwoCthree{} inside an \textbf{unbounded}
      $\sinh(\OhRecircSinhCoeff\,\alpha_2^{\OhRecircPower})$ & corrupts $\psi$ and $\eta$.
-     \textbf{By A4 it cannot move pressure --- and that was measured. It is not the
-     mechanism} \\
+     \textbf{By A4 --- a sourced choice the solver enforces --- it cannot move impeller
+     pressure. We do not offer it as the mechanism, and no test inside this model could
+     make it one} \\
 C3 & \textbf{Splittered impellers fed to a no-splitter slip fit.}
      $Z_{\mathrm{eff}}=\ZeffHecc$ / \ZeffCthree{} is \emph{our convention} & material on a
      stalled point; \textbf{the uncertainty budget carries no line for it} \\
@@ -449,7 +492,9 @@ calibration set contained no splitters. He never says.} The honest --- and stron
 statement is that \textbf{he never published the information that would tell you.}
 
 \textbf{C4.} Lieblein's own word for his stall threshold is ``\emph{taken}'', and he notes that
-considerably larger values occur. \citet{aungier1995} adopted it into radial machines
+considerably larger values occur --- words we read in NACA RM~E57A28, which we hold and have
+opened, and \emph{not} in the journal paper \citep{lieblein1959} that the correlation literature
+universally cites and that is not on our shelf. \citet{aungier1995} adopted it into radial machines
 explicitly: ``the blade stall limit of Lieblein \ldots{} has been found to be appropriate for
 impellers also.'' An axial-cascade threshold moved into a radial machine, by assertion.
 
@@ -483,19 +528,21 @@ D6 & Splitter-aware limiting-radius-ratio slip correction & \citet{aungier1995} 
 D7 & Inducer-stall criterion, $W_{1s}/W_{th}>\AungierInducerStall$ & \citet{aungier1995},
      citing \citet{kosuge1982}; no counterpart in our stack \\
 D8 & A volute & not required by these three rigs \\
-D9 & \textbf{Inducer throat blockage / discharge coefficient} & \textbf{nobody. It does not
-     exist in the open literature.} One fitted coefficient would close the choke gap exactly
-     --- and would hide the pressure error behind a plausible number. \textbf{It is not
-     adopted} \\
+D9 & \textbf{Inducer throat blockage / discharge coefficient} & \textbf{no source we opened
+     publishes one} (\S\ref{sec:04:missing} states the search). One fitted coefficient would
+     close the choke gap exactly --- and would hide the pressure error behind a plausible
+     number. \textbf{It is not adopted; $C_d=1$} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 D9 is the one to dwell on, because it is the temptation. A single scalar --- an inducer throat
-discharge coefficient --- would close the mass-flow discrepancy exactly. Nobody publishes one;
-\citet{harrison2020}, an expert on these machines, simply assumes a constant. Fitting it would
-make the choke error vanish and leave the pressure error intact but invisible. It is not
-adopted.
+discharge coefficient --- would close the mass-flow discrepancy exactly, and \emph{we found no
+source that publishes one}. That absence is reported in \S\ref{sec:04:missing} as our own search
+result, with the search described, and it is \textbf{not} attributed to any author: we decline to
+promote a hedge in somebody else's text into a statement about the literature. Fitting the
+coefficient would make the choke error vanish and leave the pressure error intact but invisible. It
+is not adopted.
 
 Two provenance gaps belong here rather than in a footnote. \textbf{Jansen's} skin-friction and
 clearance losses --- two of the three surviving internal terms --- rest on a paper we do
@@ -520,8 +567,11 @@ that several terms in the canon are structurally incapable of firing at all.
 
 \textbf{It does not claim} that the pressure mechanism is identified. It is not:
 \NMechanismsProposed{} mechanisms were proposed and \NMechanismsRefuted{} were refuted. It does
-not claim that the out-of-range parasitic terms explain the pressure error --- the
-internal/parasitic partition forbids it, and the measurement confirms it. It does not claim
+not claim that the out-of-range parasitic terms explain the pressure error --- but it is equally
+careful about \emph{why}: the internal/parasitic partition is a sourced modelling choice that the
+solver enforces by construction, so the deletion experiment \emph{verifies the implementation} and
+bounds what the term moves; it is not, and cannot be, a refutation of a mechanism the model was
+built to exclude. It does not claim
 that Aungier's calibration set contained no splitters. And it does not propose a missing shock
 loss: our shroud relative Mach numbers are \MwisEck, \MwisHecc{} and \MwisCthree{} --- all
 subsonic --- while \citet{galvas1973}'s own caveat is conditioned on relative Mach numbers

@@ -200,6 +200,21 @@ def build() -> str:
     w(f"\\newcommand{{\\KPsi}}{{\\ensuremath{{{k_psi:.2f}\\times}}}}")
     w(f"\\newcommand{{\\PRBandHecc}}{{{100 * cn.HECC_PR_BAND_REL:.2f}\\%}}")
     w("")
+    w("% ---------- 🛑 THE COVERAGE FACTORS. THEY ARE NOT THE SAME KIND OF OBJECT, AND THE")
+    w("%  PAPER'S CONCLUSION DEPENDS ON ECKARDT'S -- WHICH THE SOURCE NEVER STATES.")
+    w("%")
+    w("%  HECC  (Braunscheidel 2014, Table 5) -- an EXPLICIT 95 % confidence interval.")
+    w("%  ECKARDT (TM-75232, Table 5.1 / S5.6) -- 'an ESTIMATED, MEAN RELATIVE MEASUREMENT")
+    w("%     ERROR'. *** THE SOURCE NEVER SAYS WHETHER IT IS 1-sigma, 2-sigma, OR A BOUND. ***")
+    w("%     If it is a bound or 2-sigma, \\PREck lies outside its instrument at \\KPREck and")
+    w("%     the sign split stands. IF IT IS 1-sigma, THE DOUBLED INTERVAL SWALLOWS \\PREck,")
+    w("%     ECKARDT IS INSIDE ITS INSTRUMENT, AND THE PAPER'S CENTRAL CLAIM DIES.")
+    w("%     We do not know. WE DO NOT GUESS. This is the paper's own Aungier-splitters")
+    w("%     finding -- 'he never published the information that would tell you' -- turned")
+    w("%     on our own anchor, and it is stated in S6 and S7 as such.")
+    w("\\newcommand{\\PRBandHeccCoverage}{95\\%}  % STATED by Braunscheidel 2014, Table 5")
+    w("\\newcommand{\\EckBandCoverage}{NOT STATED BY THE SOURCE}")
+    w("")
 
     # ---- choke
     flows = []
@@ -531,6 +546,11 @@ def build() -> str:
         "C1 mixing": "AdoptMix",
         "C2 leakage xU2": "AdoptLeak",
         "C3 f_c": "AdoptFc",
+        # F5 plots the C1+C2 row, and it had NO MACRO -- so the figure printed +7.23 % while
+        # the nearest macro (\AdoptMixHecc, C1 ALONE) says +7.21 %, and a reader comparing the
+        # figure to §6's table saw an unexplained discrepancy in the last digit. It is not a
+        # discrepancy: THEY ARE DIFFERENT VARIANTS. Now both have macros and can be named.
+        "C1+C2": "AdoptMixLeak",
         "C1+C2+C3 (ADOPTED)": "AdoptAll",
     }
     # The ADOPTED row MUST be the model the rest of the paper reports. If it is not, these

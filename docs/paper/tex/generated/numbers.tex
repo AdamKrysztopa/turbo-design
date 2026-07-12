@@ -78,6 +78,21 @@
 \newcommand{\KPsi}{\ensuremath{1.85\times}}
 \newcommand{\PRBandHecc}{0.16\%}
 
+% ---------- 🛑 THE COVERAGE FACTORS. THEY ARE NOT THE SAME KIND OF OBJECT, AND THE
+%  PAPER'S CONCLUSION DEPENDS ON ECKARDT'S -- WHICH THE SOURCE NEVER STATES.
+%
+%  HECC  (Braunscheidel 2014, Table 5) -- an EXPLICIT 95 % confidence interval.
+%  ECKARDT (TM-75232, Table 5.1 / S5.6) -- 'an ESTIMATED, MEAN RELATIVE MEASUREMENT
+%     ERROR'. *** THE SOURCE NEVER SAYS WHETHER IT IS 1-sigma, 2-sigma, OR A BOUND. ***
+%     If it is a bound or 2-sigma, \PREck lies outside its instrument at \KPREck and
+%     the sign split stands. IF IT IS 1-sigma, THE DOUBLED INTERVAL SWALLOWS \PREck,
+%     ECKARDT IS INSIDE ITS INSTRUMENT, AND THE PAPER'S CENTRAL CLAIM DIES.
+%     We do not know. WE DO NOT GUESS. This is the paper's own Aungier-splitters
+%     finding -- 'he never published the information that would tell you' -- turned
+%     on our own anchor, and it is stated in S6 and S7 as such.
+\newcommand{\PRBandHeccCoverage}{95\%}  % STATED by Braunscheidel 2014, Table 5
+\newcommand{\EckBandCoverage}{NOT STATED BY THE SOURCE}
+
 % ---------- THE MACH GATE (Eckardt at 18 000 rpm, where M_w1s MATCHES HECC's)
 %  The GALVAS/shock hypothesis dies here: at MATCHED relative inlet Mach the two
 %  measured machines carry OPPOSITE SIGNS. A missing shock loss pushes BOTH high.
@@ -231,6 +246,9 @@
 \newcommand{\AdoptFcEck}{-5.14\%}
 \newcommand{\AdoptFcHecc}{+3.17\%}
 \newcommand{\AdoptFcCthree}{+16.24\%}
+\newcommand{\AdoptMixLeakEck}{-1.68\%}
+\newcommand{\AdoptMixLeakHecc}{+7.23\%}
+\newcommand{\AdoptMixLeakCthree}{+20.86\%}
 \newcommand{\AdoptAllEck}{-2.02\%}
 \newcommand{\AdoptAllHecc}{+5.50\%}
 \newcommand{\AdoptAllCthree}{+19.09\%}

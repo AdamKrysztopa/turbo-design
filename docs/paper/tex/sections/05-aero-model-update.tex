@@ -200,11 +200,18 @@ having a rule about it.
       the three machines. At the station its author's equation implies, Aungier's mixing loss is
       structurally near-zero for any attached impeller; it can fire only through the stall branch.
       It is a stall term wearing a mixing term's name --- and correcting it makes the errors worse.
-\item \textbf{The leakage factor.} The leakage work was dimensionally wrong. Aungier's Eq.~(10) and
-      Oh's Table~6 --- \textbf{two primaries, independently} --- agree on the missing $\times\,U_2$
-      \citep{aungier1995,oh1997}. It is a parasitic term, and it moves the pressure ratio by
-      essentially nothing; that null result is itself a check on rule~6, because had the pressure
-      moved, we would have had a leak in the solver.
+\item \textbf{The leakage factor.} The leakage work was dimensionally wrong: the code had dropped a
+      $\times\,U_2$ that \emph{Aungier's own Eq.~(10) carries} \citep{aungier1995}. Oh's Table~6
+      carries it too \citep{oh1997} --- but \textbf{Oh is not an independent witness}: his
+      reference column for that row reads ``Aungier'', and he adopts Aungier's leakage model and
+      credits it to him. \textbf{That is one primary, printed twice.} An earlier version of this
+      text called it ``two primaries, agreeing independently''. It was wrong, and it was wrong in
+      exactly the way this paper accuses the secondary literature of being wrong: \emph{a
+      head-count of transcriptions is not evidence.} We say it in our own voice because we
+      committed it. What the correction rests on is a single primary, read twice --- which is
+      sufficient, because the equation is Aungier's and the missing factor is one that dimensional
+      analysis demands anyway. It is a parasitic term, and it moves the pressure ratio by
+      essentially nothing.
 \item \textbf{$f_c$, the head-loss (compressibility) correction} --- \textbf{absent from our model
       entirely}. Aungier states the problem in his own words: the impeller loss models are adiabatic
       head losses, ``strictly valid for incompressible flow, only'', imposed at the impeller tip
@@ -284,9 +291,17 @@ citation is mis-attributed in the literature \citep{jansen1970}. Aungier's monog
 \citep{aungier2000} is not held either; where a secondary contradicts the 1995 paper that we do
 hold, we report the contradiction rather than choose between them.
 
-Finally: \textbf{every derived number printed in this paper is a macro emitted by a live re-solve of
-the model.} No number in the text was transcribed by hand. In this project a hand-typed number has
-gone stale at least \NStaleLiterals{} times --- including inside the file built to prevent stale
-numbers, and inside a
-blocking gate that re-solved every machine and then scored its verdict against three transcribed
-constants. A literal can rot. A macro cannot.
+Finally, and with the scope stated exactly: \textbf{every \emph{derived} number printed in this
+paper --- every model output, every error, every gate result --- is a macro emitted by a live
+re-solve of the model}, and a test fails if the macro file disagrees with the code. The
+\emph{published constants} quoted from the primaries are imported from the frozen coefficient
+ledger, so a typo in the paper would fail the same test that guards the model's inputs. \textbf{The
+counts are the exception, and we name them as one.} The tallies this paper prints --- how many
+correlations, how many experiments, how many mechanisms proposed and refuted, how many terms that
+could not fire --- are hand-maintained, some of them guarded by nothing at all. \emph{They are the
+one class of number in this paper that can still rot}, they are all floors rather than censuses,
+and we would rather say so than let the apparatus be read as covering more than it does. In this
+project a hand-typed number has gone stale at least \NStaleLiterals{} times --- including inside
+the file built to prevent stale numbers, and inside a blocking gate that re-solved every machine
+and then scored its verdict against three transcribed constants. A literal can rot. A macro
+cannot --- and a count that no test regenerates is a literal.
