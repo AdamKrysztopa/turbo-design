@@ -128,6 +128,67 @@ RULES FOR EVERY FIGURE: colourblind-safe; readable at one column; NO chartjunk; 
 the measurement band drawn wherever a measurement exists; and the caption states the SOURCE of every
 measured number. Publish the pack as an Artifact for the PI to review BEFORE the LaTeX starts.
 
+### C1b. THE LITERATURE REVIEW -- TWO HALVES, AND THE THEORY HALF IS A TABLE
+
+An existing draft lives at docs/centrifugal/13-literature-review.md. IT IS STALE AND IT HAS BEEN
+RETRACTED IN PLACE AT LEAST ONCE. Do not extend it -- REBUILD it as docs/paper/04-literature.md.
+
+**HALF ONE -- THEORY. ONE TABLE, EVERY EQUATION, AND WHETHER WE USE IT.**
+The centrifugal meanline loss canon is a CATALOG, and the paper's whole argument is about which
+members of it we invoke. So enumerate it. ONE ROW PER CORRELATION. Columns, exactly:
+
+  | # | loss / model | the EQUATION (LaTeX, as published) | author, year | source HELD? | INTERNAL or PARASITIC (rule 6) | USED? | value/coefficient as shipped | where it lives (file:line) | notes / caveats |
+
+  USED? must be one of, and be HONEST about it:
+    ADOPTED        -- wired into OhLossSet, fires on at least one machine
+    ADOPTED-INERT  -- wired in, but STRUCTURALLY ZERO on some/all machines. NAME WHICH MACHINES.
+                      (ImpellerChokeAungier is inert on HECC at every reachable flow;
+                       ImpellerEntranceDiffusionAungier is structurally ZERO on Eckardt and CC3
+                       because they publish no throat area. THIS IS THE "one coefficient set is NOT
+                       one model" FINDING -- the table is where it becomes visible.)
+    CANDIDATE      -- in candidates.py, tested, NOT adopted (Coppage recirculation; MixingBounded)
+    REJECTED       -- considered and rejected, WITH THE REASON AND THE NUMBER
+                      (Johnston & Dean two-zone: needs a jet/wake split this code cannot supply;
+                       Qiu slip: computed, not adopted; the LE-projection blade length; etc.)
+    NOT IMPLEMENTED-- exists in the canon, we do not have it. Say so. Do not hide the gaps.
+
+  Cover, at minimum: incidence (Stanitz / Conrad / Aungier / Gravdahl), choke (Aungier), entrance
+  diffusion (Aungier + the Kosuge stall branch -- WHICH WE DO NOT IMPLEMENT, say so), blade loading
+  (Coppage / Aungier), skin friction (Coppage / Jansen / Aungier), clearance (Jansen / Rodgers /
+  Krylov-Spunde / Aungier), mixing (Johnston & Dean / Aungier), recirculation (Coppage / Rodgers /
+  Oh / Aungier), disc friction (Shepherd / Daily & Nece / Aungier / Boyce), leakage (Aungier),
+  vaneless diffuser (Stanitz / Coppage / the 1-D ODE system), vaned diffuser + EGV (Aungier, Carter's
+  rule), and SLIP (Busemann / Stanitz / Wiesner / Qiu). A SECOND, SHORTER TABLE for slip is fine.
+
+  A companion table for the DIFFUSION SYSTEM (vaneless / vaned / EGV) and one for the SLIP models.
+
+**HALF TWO -- EXPERIMENTS. What has actually been MEASURED, and what the number really is.**
+One row per candidate validation machine -- INCLUDING THE ONES WE CANCELLED, because the cancellations
+are a result. Columns: machine | rig | source | what is PUBLISHED | MEASURED or DESIGN-INTENT? |
+measurand + rating station | stated uncertainty | USED / CANCELLED, and WHY.
+
+  *** THIS HALF IS WHERE THE PROJECT'S SHARPEST METHODOLOGY FINDING LIVES. *** FIVE times, a number
+  this project called "measured" was NOT: LSCC's PR is labelled "Estimated"; Eckardt's Table 4.1 is a
+  1969 Daimler-Benz DESIGN-CODE output (Table 6.1 is the measured one); LUT's headline is
+  total-to-STATIC past a VOLUTE; CC3's "4.0 / 0.60 / >=86%" sit under a caption reading "TABLE 1.--
+  DESIGN REQUIREMENTS" and the efficiency cell literally reads ">=86" (you cannot MEASURE ">=86%");
+  Eckardt Rotor A has no measured data in any held source. EVERY ONE was caught ONLY by opening the
+  source and reading the CAPTION. Put the caption text in the table, verbatim, in quotes.
+
+  Cover: HECC, Eckardt O, CC3 (the three RUN); LSCC, LUT, Eckardt A, SRV2 (the CANCELLED).
+
+**PROVENANCE RULES FOR BOTH HALVES -- NON-NEGOTIABLE:**
+  - Mark EVERY source HELD / NOT HELD / PAYWALLED. `ls research/papers/` DEFINES "held".
+  - *** DO NOT CITE AN EQUATION NUMBER TO A PAPER YOU HAVE NOT OPENED. *** This project has ONE
+    recorded defect of exactly that (R8, Meroni 2018) -- and then found THREE FABRICATED AUTHOR
+    ATTRIBUTIONS on papers it HAD opened and read correctly (Kovar-not-"Zhang";
+    Yang/Liu/Zhao-not-"Li,Zheng"; Agromayor/Muller/Nord -- "Anand" and "Pini" were INVENTED).
+    *** GETTING THE PHYSICS RIGHT IS NOT EVIDENCE THAT THE PROVENANCE IS RIGHT. ***
+    VERIFY EVERY AUTHOR LIST AGAINST THE PDF'S TITLE PAGE. Yes, all of them. Again.
+  - Where a correlation is known only through a SECONDARY transcription (Oh 1997, Aungier 2000,
+    Coppage 1956, Jansen 1967, Wiesner 1967 are ALL not held), SAY SO IN THE ROW. The equation is
+    cited "X via Y", never bare "X".
+
 ### C2. THE PAPER (only after the PI signs off on the figures)
 
 arXiv-first, LaTeX, in docs/paper/. Target: physics.flu-dyn or eess.SY.
