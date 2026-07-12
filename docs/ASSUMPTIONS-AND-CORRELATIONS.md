@@ -9,7 +9,7 @@
 > `uv run python my_scripts/correlation_audit.py`
 > Headline errors come from `docs/paper/CURRENT-NUMBERS.md` (**generated + guarded**).
 >
-> **State: post-E-R11 adoption.** Ledger blob `e94770bf…`. Eckardt **−2.02 %**, HECC **+5.50 %**,
+> **State: post-E-R11 adoption.** Ledger blob `71c3521a…`. Eckardt **−2.02 %**, HECC **+5.50 %**,
 > CC3 **+19.09 %**.
 
 ---
@@ -91,7 +91,7 @@ inside the range is the one machine carrying the negative sign.**
 
 | correlation | PHYSICS or FIT? | source experiment | **published range** | our machines | verdict |
 |---|---|---|---|---|---|
-| **`ImpellerBladeLoadingCoppage`** `0.05·D_f²·U₂²` ⭐ **NOW THE LARGEST INTERNAL LOSS ON ALL THREE MACHINES: 58.2 % / 61.4 % / 66.8 %** | **FIT** | Coppage et al., **WADC TR 55-257** (1956) | 🛑 **NONE. And its author disowns it:** *"can only be regarded as **HYPOTHESES**"* (p.11) | D_f = 0.61 / 0.52 / 0.50; **Δh = 1788 / 4295 / 3950 J/kg** | 🛑 **UNKNOWN — AND IT IS THE LARGEST INTERNAL LOSS ON EVERY MACHINE.** *The single most load-bearing number in the internal budget is one its own author declined to call a result.* |
+| **`ImpellerBladeLoadingCoppage`** `0.05·D_f²·U₂²` ⚠️ *(Coppage calls it the **DIFFUSION AND blade-loading** loss, `Δq_DBL` — our class name drops half the physics)* ⭐ **NOW THE LARGEST INTERNAL LOSS ON ALL THREE MACHINES: 58.2 % / 61.4 % / 66.8 %** | **FIT** | Coppage et al., **WADC TR 55-257** (1956) | 🛑 **VERIFIED VERBATIM, WADC TR 55-257 p.11** *(§2.4)*: **"In the cases of the diffusion and blade loading loss, and the recirculation loss, **experimental results were too meager to be of much assistance**. The expressions for these losses **can only be regarded as hypotheses**."** ⚠️ **SCOPE, EXACTLY:** he disowns **the EXPRESSIONS for TWO losses** — diffusion-and-blade-loading, and recirculation — **NOT "his coefficients" as a class**; he explicitly defends disk friction and skin friction as *"already well-established"*. **The blade-loading loss IS one of the two he names, so the claim STANDS — but it must be quoted this way.** The coefficient itself (**Eq. 2.34, p.16: `Δq_DBL = 0.050·Δ²`**) is introduced with *"based on **AiResearch experience**"* and carries **NO data, NO figure, NO range, NO uncertainty.** | D_f = 0.61 / 0.52 / 0.50; **Δh = 1788 / 4295 / 3950 J/kg** | 🛑 **UNKNOWN — AND IT IS THE LARGEST INTERNAL LOSS ON EVERY MACHINE.** *The single most load-bearing number in the internal budget rests on an expression its own author called a **hypothesis**, fitted to data he called **"too meager to be of much assistance."*** |
 | **`ImpellerSkinFrictionJansen`** `2·Cf·(L̃/d_h)·W̄²`, **Cf = 0.004** | **PHYSICS** (pipe friction) + **FIT** (Cf) | Jansen (1967) — ⚠️ **NOT the NASA SP-304 paper.** Cf from **Galvas, TN D-7487** | **NONE stated** | — | **UNKNOWN** |
 | **`ImpellerClearanceJansen`** `0.6·(ε/b₂)·V_u2·{…}` | **FIT** | Jansen (1967) | **NONE stated** | ε/b₂ = 0.019 / 0.020 / 0.012 | **UNKNOWN** |
 | **`ImpellerIncidenceConrad`** `f_inc·W_ui²/2` | **FIT** | Conrad et al. | **`f_inc = 0.5–0.7`** *(an interval, not a range)* ⚠️ **Oh never says which value he used** — an undisclosed free parameter **in his own results** | — | **partial** |

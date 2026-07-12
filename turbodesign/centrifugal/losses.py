@@ -778,6 +778,41 @@ class ImpellerBladeLoadingCoppage:
         Δh_bl = 0.05 * D_f^2 * U2^2
 
     Coefficient: 0.05 (Galvas, verified verbatim). ``D_f`` from :func:`_diffusion_factor`.
+
+    ==================== ⭐ THE LARGEST INTERNAL LOSS IN THE MODEL ====================
+    Post-E-R11 (the mixing loss's correct station annihilates it), THIS TERM IS THE
+    LARGEST INTERNAL LOSS ON ALL THREE MACHINES:
+
+        Eckardt 1788 J/kg (58.2 %)   HECC 4295 (61.4 %)   CC3 3950 (66.8 %)
+
+    *** AND ITS AUTHOR DISOWNS THE EXPRESSION IT COMES FROM. ***
+
+    PRIMARY, HELD and read from the page image -- Coppage et al., WADC TR 55-257 (1956),
+    p.11, S2.4, VERBATIM:
+
+        "In the cases of the DIFFUSION AND BLADE LOADING LOSS, and the recirculation
+         loss, EXPERIMENTAL RESULTS WERE TOO MEAGER TO BE OF MUCH ASSISTANCE. The
+         expressions for these losses CAN ONLY BE REGARDED AS HYPOTHESES."
+
+    And the coefficient itself, Eq. (2.34), p.16 -- note the lead-in:
+
+        "The expression for Dq_DBL which is proposed, BASED ON AiRESEARCH EXPERIENCE, is"
+            Dq_DBL = 0.050 * Delta**2                                          (2.34)
+
+    NO data. NO figure. NO validity range. NO uncertainty. Anywhere.
+
+    ⚠️ SCOPE -- DO NOT OVERQUOTE HIM. Coppage disowns THE EXPRESSIONS FOR TWO LOSSES
+    (diffusion-and-blade-loading, and recirculation) -- NOT "his coefficients" as a class.
+    In the very next paragraph he DEFENDS disk friction and skin friction as "already
+    well-established". BLADE LOADING IS ONE OF THE TWO HE NAMES, so the claim STANDS --
+    but it must be quoted this way and no other.
+
+    ⚠️ NAMING: Coppage calls this the "DIFFUSION AND blade loading" loss (Dq_DBL) -- it
+    lumps Lieblein-style diffusion together with blade loading in ONE term. This class's
+    name drops half of that. The number is unaffected.
+
+    See docs/ASSUMPTIONS-AND-CORRELATIONS.md (layer B) and data/coefficients.md (E5).
+    ==================================================================================
     """
 
     kind: ClassVar[Literal["internal", "parasitic"]] = "internal"

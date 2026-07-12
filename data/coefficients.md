@@ -76,9 +76,20 @@ stall branch. **The ELEVENTH "term that cannot fire" — and this one is in the 
 | `ImpellerMixingAungier` | **0.5** | **0.01 %** |
 
 > # 🛑 THE MODEL'S LARGEST INTERNAL LOSS — TWO-THIRDS OF THE BUDGET — IS COPPAGE'S `0.05`.
-> ### AND COPPAGE (WADC TR 55-257, p.11) SAYS HIS COEFFICIENTS **"CAN ONLY BE REGARDED AS HYPOTHESES."**
-> **The single most load-bearing number in the internal budget is one its own author declined to
-> call a result.**
+> ### AND COPPAGE DISOWNS THE EXPRESSION IT COMES FROM.
+> **WADC TR 55-257, p.11, VERBATIM:** *"In the cases of the **diffusion and blade loading loss**, and the
+> recirculation loss, **experimental results were too meager to be of much assistance. The expressions
+> for these losses can only be regarded as hypotheses.**"*
+>
+> ⚠️ **SCOPE, EXACTLY — DO NOT OVERQUOTE HIM:** he disowns **the EXPRESSIONS for TWO losses**, not *"his
+> coefficients"* as a class, and he explicitly defends **disk friction and skin friction** as *"already
+> well-established."* **Blade loading IS one of the two he names — the claim STANDS.**
+>
+> **The coefficient (Eq. 2.34, p.16: `Δq_DBL = 0.050·Δ²`) is introduced with *"based on AiResearch
+> experience"* and carries NO data, NO figure, NO range, NO uncertainty.**
+>
+> **The single most load-bearing number in the internal budget rests on an expression its own author
+> called a hypothesis, fitted to data he called "too meager to be of much assistance."**
 
 ### DEBT D6 — **CLOSED**
 
