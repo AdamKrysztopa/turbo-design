@@ -32,7 +32,93 @@ signs**, so it is not compressibility either.
 
 ---
 
-## 2. ⚠️ THE MECHANISM — and it is ONE TERM
+## 2a. 🛑 RETRACTION — §2 BELOW WAS WRONG, AND IT WAS WRONG IN THIS PROJECT'S SIGNATURE WAY
+
+**§2 claimed that Oh's recirculation term "explains all three signs" of the PR error. IT DOES NOT.
+It cannot. It is a PARASITIC loss, and by `docs/PHYSICS-RULES.md` rule 6 a parasitic loss ADDS WORK
+AND NO PRESSURE.**
+
+**Measured, by deleting the entire term** (`ImpellerRecirculationOh` removed from the loss set; every
+other model and every coefficient untouched):
+
+| HECC | PR | ψ |
+|---|---|---|
+| Oh set (as frozen) | 4.9558 | 0.8193 |
+| **recirculation DELETED** (−11.8 kJ/kg, 90 % of all parasitic work) | **4.9460** | **0.7759** |
+| **change** | **−0.20 %** | **−5.29 %** |
+
+**The PR error is +5.79 %. Deleting the term outright moves PR by 0.20 %.** It is not the cause of the
+pressure error. It is the cause of the **work** error.
+
+**And the evidence was already inside this document.** §2 cited the *parasitic probe* — *"deleting 90 %
+of HECC's parasitic work moves PR by 0.2 %"* — **as corroboration of a claim that it flatly
+contradicts.** The refuting number was quoted in support of the thing it refutes.
+
+> This is the **fourth** time the *explanation* attached to an honest number has been invented here:
+> the S4 mechanism was invented once in a commit and again in the review document written to catch the
+> first invention (`data/coefficients.md` §3.1b); the pre-registration was wrong in the way it was
+> written to prevent (`21-prereg.md` §11); and now the **synthesis document** — written to state the
+> mechanism — **stated the wrong one.** *An explanation is part of the provenance system: a wrong one
+> propagates into the next reader's reasoning exactly like a wrong coefficient would.*
+
+### The CORRECTED mechanism — TWO defects, not one
+
+They are **correlated, not causally linked.** Both are keyed on the same two geometric facts (**high
+blade count**, **high exit swirl**), which is why they move together and why one was mistaken for the
+other:
+
+| | driven by | what it breaks | evidence |
+|---|---|---|---|
+| **1. The INTERNAL collapse** — mixing falls **6.6×** across the three machines, via Aungier's `ΔW = 2πD₂·Cu₂/(Z·L̃)`: **more blades ⇒ smaller ΔW ⇒ less mixing loss** | **blade count Z** (30 vs 20) and `L̃` | **THE PR ERROR.** Internal loss destroys pressure; there is too little of it on the splittered machines and too much on Eckardt. | the `Z_exit` and `L̃` dependence is explicit in the closure |
+| **2. The PARASITIC explosion** — Oh's `sinh(3.5·α₂³)`, **15×** across the same three machines | **exit swirl α₂** | **THE ψ AND η ERRORS.** It cannot touch PR (probe above). | −0.20 % PR / −5.29 % ψ on deletion |
+
+**The doctrine failure on PRESSURE lives in the INTERNAL channel — principally MIXING.** The
+recirculation term is a *second, separate* defect that breaks *work*, and it is real (ψ +1.14 % on HECC,
+model ψ = 0.82 on CC3 against a design 0.60) — but **it is not the pressure mechanism, and this document
+said it was.**
+
+**Consequence for the next experiment (§6):** swapping Oh → Coppage will move **ψ and η** and will
+**barely move PR**. Any pre-registration that predicted otherwise is void. The pressure fix must be
+tested in the **internal** channel. §6 is rewritten accordingly.
+
+---
+
+## 2b. THE GEOMETRY GATE — the errors survive it; the *ordering* does not
+
+`my_scripts/geometry_sensitivity.py`. The **previous** sensitivity gate was **vacuous** (it perturbed the
+flowpath arc, which the meanline model never reads — `22-eckardt-result.md` §4). This one perturbs what
+the solver **actually reads** — `r1h, r1s, r2, b2, tip_clearance, backsweep_deg, inducer_blade_angle_deg,
+le_blade_thickness, blockage, Z_eff, l_blade_m` — each within **its own published band**, and re-solves.
+
+| machine | reported PR error | RSS geometric band | linear worst case | ratio | **verdict** |
+|---|---|---|---|---|---|
+| **HECC** | +5.79 % | 1.61 pp | 2.67 pp | **3.59×** | **ROBUST — not geometry** |
+| **Eckardt O** | −4.57 % | 0.62 pp | 1.24 pp | **7.38×** | **ROBUST — not geometry** |
+| **CC3** | +20.94 % | 3.98 pp | 9.49 pp | **5.27×** | **ROBUST — not geometry** |
+
+**No machine's PR-error sign can be flipped by its geometric band. H_doctrine survives.**
+
+**Dominant input per machine** — and note that on *two of three* it is the **backsweep**:
+HECC → `Z_eff` (25.4048 measured vs 30 naive — **knob #6**, 1.30 pp); Eckardt → `backsweep` (0.47 pp);
+**CC3 → `backsweep` (2.94 pp) — NASA's own documents disagree (Kulkarni/McKain 50° vs Medic ~47°), and
+that disagreement is the single largest geometric uncertainty in the campaign.**
+
+### ⚠️ But the MONOTONIC ORDERING is NOT robust, and two of §2's numbers were stale
+
+- **Geometry alone can reorder the HECC↔CC3 pair.** Internal loss: CC3 [1.93, 3.03] % overlaps HECC
+  [2.82, 3.28] %. Recirculation: HECC [3.74, 4.93] % overlaps CC3 [4.89, 9.86] %.
+  **Eckardt stays cleanly separated from both, in both trends** — so the *qualitative* split
+  (splitter-free vs splittered) holds, but **"monotonic across three machines" does not have margin,
+  and §2 should not have claimed it.**
+- **§2's HECC row was assembled from the LEDGER'S TEXT, not from a fresh solve.** A re-solve gives
+  internal **3.05 %** and recirculation **4.34 %**, not 3.49 % / 4.85 % — the table predates the R9/R10
+  fixes (`e10b665`, `7c826b4`). The stage PR error (+5.79 %) is unaffected and matches exactly.
+  **Reading a number out of our own document instead of re-running the model is the same defect this
+  project has now recorded five times.** It is corrected here rather than quietly re-pinned.
+
+---
+
+## 2. ⚠️ THE MECHANISM — and it is ONE TERM  *(RETRACTED — see §2a and §2b. Kept verbatim as the record of the error. Its HECC row is ALSO numerically stale: 3.49 %/4.85 % should be 3.05 %/4.34 %.)*
 
 Normalise every loss by `U₂²`, so machines of different size and speed become comparable:
 
