@@ -28,7 +28,7 @@ formula we had knowingly shipped BROKEN for months *'pending the primary'*.**
 
 ---
 
-## ✅ HELD — 15 sources, verified present on disk
+## ✅ HELD — 18 sources, verified present on disk
 
 | source | used for | what the primary actually says |
 |---|---|---|
@@ -47,6 +47,9 @@ formula we had knowingly shipped BROKEN for months *'pending the primary'*.**
 | **Braunscheidel et al. (2014) -- NASA HECC**<br>`hecc_braunscheidel_2014.pdf` | **HECC's measured stage PR_tt and its STATED uncertainty band** | **The ONLY machine in the set with a stated band on the exact quantity we score.** |
 | **Eckardt (1978), NASA TM-75232**<br>`eckardt_1978_TM-75232_dissertation_jetwake.pdf` | **Eckardt Rotor O measured impeller-only PR** (Table 6.1); the rig | ⭐ Its throttle ring was **CHOKED BY DESIGN**: *'downstream disturbances cannot react on the bladeless diffuser.'* **HECC's and CC3's rigs were not.** *(A LEAD, NOT A MECHANISM.)* |
 | **Kovar, Tater, Macak & Vampola (2021), Energies 14(24):8545**<br>`zhang-2021-energies-loss-model-set.pdf` | the transcription our loss set was built from | ⚠️ **THE FILENAME ON DISK IS WRONG -- it is NOT Zhang.** 🛑 **His Eq. (45) prints `W_u1xi` -- a station subscript that is NOT IN AUNGIER.** It is an **ADDITION, not a transcription**, and our code was byte-faithful to it. **Cite him as a DATAPOINT ABOUT TRANSCRIPTION, never as an authority for Aungier's equation.** |
+| **Medic et al. (2014), NASA/CR-2014-218114/REV1 -- HECC users guide**<br>`hecc_medic_2017_CR-2014-218114-REV1.pdf` | HECC geometry, the measured impeller-only table (A.5(b)), and **the rating plane** -- the diffuser loss is *'computed from diffuser LE to EGV LE'*, which is what makes E-R9's comparison like-for-like | **HELD and OPENED.** The rating plane it defines is ASSERTED in code (`my_scripts/hecc_impeller_only.py`), never assumed in prose. ⚠️ Was cited in the paper's §4/§6 with **no entry in refs.bib at all** until the collector caught it. |
+| **Hathaway et al. (1991), NASA TM-103710 -- LSCC facility**<br>`lscc_1991_hathaway_wood_wasserbauer_TM-103710_facility.pdf` | a REJECTED candidate machine (NASA LSCC) -- cited only to say why it is not in the matrix | **HELD.** Rejected as a validation case: a **large low-speed** rig, so it does not probe the pressure-ratio axis this work is falsifying on. It is cited for its *rejection*, never as authority for a value. |
+| **Krain et al., GT2011-46505 -- SRV2 optimisation**<br>`srv2_optimization_GT2011-46505.pdf` | a REJECTED candidate machine (SRV2, transonic) -- cited only to say why it is not in the matrix | **HELD.** Rejected as a validation case. Cited for its *rejection*, never as authority for a value. |
 
 ---
 

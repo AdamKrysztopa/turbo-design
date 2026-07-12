@@ -160,6 +160,37 @@ SOURCES: list[dict] = [
         used_for="(would open the BACKSWEEP axis of the validation matrix)",
         note="**NOT HELD (paywalled).** Rotor A has **no measured PR, eta or map in any held source** ⇒ **Eckardt A stays CANCELLED.**",
     ),
+    # ==================================================================================
+    # CITED BY THE PAPER, BUT NOT DEPENDED ON BY THE MODEL.
+    #
+    # These were MISSING from this manifest -- and the paper \citep{}s them. The collector
+    # caught it: rule 2 says a citation's status is settled HERE, so a source the paper
+    # cites and this file has never heard of CANNOT BE JUSTIFIED FROM THE SHELF, even when
+    # the PDF is sitting in research/papers/. The registry was scoped to "sources the MODEL
+    # depends on" and the paper quietly outgrew it.
+    #
+    #     THE MANIFEST GUARDED THE MODEL'S PROVENANCE AND NOT THE PAPER'S.
+    #
+    # `held` is still COMPUTED FROM THE FILESYSTEM. Adding a row cannot fake possession.
+    # ==================================================================================
+    dict(
+        cite="Medic et al. (2014), NASA/CR-2014-218114/REV1 -- HECC users guide",
+        filename="hecc_medic_2017_CR-2014-218114-REV1.pdf",
+        used_for="HECC geometry, the measured impeller-only table (A.5(b)), and **the rating plane** -- the diffuser loss is *'computed from diffuser LE to EGV LE'*, which is what makes E-R9's comparison like-for-like",
+        note="**HELD and OPENED.** The rating plane it defines is ASSERTED in code (`my_scripts/hecc_impeller_only.py`), never assumed in prose. ⚠️ Was cited in the paper's §4/§6 with **no entry in refs.bib at all** until the collector caught it.",
+    ),
+    dict(
+        cite="Hathaway et al. (1991), NASA TM-103710 -- LSCC facility",
+        filename="lscc_1991_hathaway_wood_wasserbauer_TM-103710_facility.pdf",
+        used_for="a REJECTED candidate machine (NASA LSCC) -- cited only to say why it is not in the matrix",
+        note="**HELD.** Rejected as a validation case: a **large low-speed** rig, so it does not probe the pressure-ratio axis this work is falsifying on. It is cited for its *rejection*, never as authority for a value.",
+    ),
+    dict(
+        cite="Krain et al., GT2011-46505 -- SRV2 optimisation",
+        filename="srv2_optimization_GT2011-46505.pdf",
+        used_for="a REJECTED candidate machine (SRV2, transonic) -- cited only to say why it is not in the matrix",
+        note="**HELD.** Rejected as a validation case. Cited for its *rejection*, never as authority for a value.",
+    ),
 ]
 
 
