@@ -432,6 +432,63 @@ def build() -> str:
     w(f"\\newcommand{{\\FcHeccNpts}}{{{len(fcs)}}}")
     w("")
 
+    # ==================================================================================
+    # ⭐ THE ADOPTION (E-R11), AGAINST A LIVE PRE-ADOPTION CONTROL.
+    #
+    # §6's central claim -- "three primary-sourced corrections, ZERO free parameters, and
+    # TWO OF THE THREE MAKE THE MODEL WORSE; adopted anyway" -- WAS NOT RE-SOLVABLE. C1 and
+    # C2 were merged into the base loss classes, so the pre-adoption model no longer existed
+    # in code, and `fc_adoption_probe.py`'s row labelled "FROZEN (control)" HAD SILENTLY
+    # BECOME THE ADOPTED MODEL. Six labels; two distinct models; no error; nothing red.
+    #
+    # my_scripts/preadoption_control.py recovers the two closures from git (af7088c) and
+    # tests/validation/test_preadoption_control.py proves the re-implementation reproduces
+    # the PUBLISHED table cell for cell. The counterfactual is an instrument again.
+    # ==================================================================================
+    import preadoption_control as pac  # noqa: PLC0415
+
+    adopt = pac.adoption_table()
+    ADOPT_MACRO = {
+        "FROZEN (control)": "AdoptControl",
+        "C1 mixing": "AdoptMix",
+        "C2 leakage xU2": "AdoptLeak",
+        "C3 f_c": "AdoptFc",
+        "C1+C2+C3 (ADOPTED)": "AdoptAll",
+    }
+    # The ADOPTED row MUST be the model the rest of the paper reports. If it is not, these
+    # deltas are measuring a different lineage than \PREck/\PRHecc/\PRCthree.
+    for name in SUFFIX:
+        assert abs(adopt["C1+C2+C3 (ADOPTED)"][name] - rows[name]["err"]) < 0.005, (
+            f"{name}: the adoption table's ADOPTED row is not the frozen set the paper reports."
+        )
+
+    w("% ---------- ⭐ THE ADOPTION (E-R11) vs a LIVE pre-adoption CONTROL.")
+    w("%  Each correction is PRIMARY-SOURCED and adds ZERO free parameters.")
+    w("%  \\AdoptNWorse of the three make the model WORSE. THEY WERE ADOPTED ANYWAY.")
+    w("%  Re-solved via my_scripts/preadoption_control.py (the closures recovered from git),")
+    w("%  and guarded cell-for-cell against the published table by a test. NOT transcribed.")
+    for label, macro in ADOPT_MACRO.items():
+        for name, s in SUFFIX.items():
+            w(f"\\newcommand{{\\{macro}{s}}}{{{_pct(adopt[label][name])}}}")
+    w("")
+
+    # How much of the error does f_c alone recover? (|control| - |C3 alone|, in pp.)
+    # This was PROSE ONLY ("2.13 pp / 3.00 pp") and explicitly marked as un-regenerated --
+    # it is a DIFFERENCE AGAINST THE CONTROL, so it could not be re-solved until now.
+    w("% ---------- what Aungier's f_c ALONE recovers, in percentage points of |error|.")
+    w("%  It is the ONLY one of the three that helps -- and IT DOES NOT SAVE THE MODEL.")
+    for name, s in SUFFIX.items():
+        rec = abs(adopt["FROZEN (control)"][name]) - abs(adopt["C3 f_c"][name])
+        w(f"\\newcommand{{\\FcRecovery{s}}}{{{rec:+.2f}}}")
+    n_worse = sum(
+        abs(adopt[lab]["NASA HECC"]) > abs(adopt["FROZEN (control)"]["NASA HECC"])
+        for lab in ("C1 mixing", "C2 leakage xU2", "C3 f_c")
+    )
+    w(f"\\newcommand{{\\AdoptNWorse}}{{{['zero', 'one', 'two', 'three'][n_worse]}}}")
+    w("\\newcommand{\\AdoptNCorrections}{three}")
+    w("\\newcommand{\\AdoptNFreeParams}{zero}")
+    w("")
+
     w("% ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET")
     w("\\newcommand{\\AungierPhiMin}{0.009}")
     w("\\newcommand{\\AungierPhiMax}{0.15}")
@@ -470,6 +527,24 @@ def build() -> str:
     w("")
     w("% Aungier (1995) Eq. (18) / Kosuge et al. (1982): the inducer-stall criterion.")
     w("\\newcommand{\\AungierInducerStall}{1.75}")
+    w("")
+    # §8's author found §3 TYPING these -- in the section that audits the correlations.
+    # They are PUBLISHED CONSTANTS of exactly the class that already has macros (\CoppageK,
+    # \JansenCf, \LiebleinDeqLimit). IMPORTED FROM THE FROZEN LEDGER, never typed.
+    w("% Oh, Yoon & Chung (1997) recirculation, via Kovar et al. (2021) Eq. (49), VERBATIM.")
+    w("% dh_RC = k * sinh(c * alpha2^p) * Df^2 * U2^2.  Oh publishes NO BOUND on alpha2 --")
+    w("% and sinh is EXPONENTIAL in it. Our machines run far past anything he sanctioned.")
+    # Render as maths, not as Python's "8e-05" -- this lands in a displayed equation.
+    _ohk = FROZEN["impeller.recirculation.k"]
+    _mant, _exp = f"{_ohk:.0e}".split("e")
+    w(f"\\newcommand{{\\OhRecircK}}{{${_mant}\\times10^{{{int(_exp)}}}$}}")
+    w(f"\\newcommand{{\\OhRecircSinhCoeff}}{{{FROZEN['impeller.recirculation.sinh_arg_coeff']}}}")
+    w(f"\\newcommand{{\\OhRecircPower}}{{{FROZEN['impeller.recirculation.alpha2_power']:.0f}}}")
+    w(f"\\newcommand{{\\OhAlphaWarn}}{{{FROZEN['impeller.recirculation.alpha2_warn_deg']:.0f}}}")
+    w("")
+    w("% Carter's rule (axial cascade) -- the deviation exponent. Used in the VANED DIFFUSER,")
+    w("% because a slip model must NEVER be applied there (omega = 0 kills the Coriolis term).")
+    w(f"\\newcommand{{\\CarterM}}{{{FROZEN['diffuser.carter.m']}}}")
     w("")
     w("% THE Cd WE DID NOT FIT. Aungier's gap discharge coefficient = sqrt(2/3). IMPORTED")
     w("% from the frozen ledger, not typed. It is the ONLY Cd in the model, it is PARASITIC,")

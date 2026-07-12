@@ -2,6 +2,31 @@
 
     uv run python my_scripts/fc_adoption_probe.py
 
+🛑🛑🛑 **SPENT INSTRUMENT. ITS LABELS NO LONGER MATCH WHAT IT COMPUTES.** 🛑🛑🛑
+
+    *** DO NOT TAKE A NUMBER FROM THIS SCRIPT. USE my_scripts/preadoption_control.py. ***
+
+This probe scored the adoption and the adoption PASSED -- so C1 and C2 were merged INTO
+``ImpellerMixingAungier`` and ``ImpellerLeakageAungier``. **That merge silently destroyed
+this script's control.** Today:
+
+  * ``MixingExitFrame`` and ``LeakageU2`` (below) are BYTE-FOR-BYTE the physics now living
+    in the base classes, so ``_swap`` swaps each class **for itself**;
+  * ``_swap``/``_apply_fc`` rebuild a bare ``LossSet``, whose ``apply_head_loss_correction``
+    defaults to **False** -- so every swapped variant silently turns **f_c OFF**;
+  * therefore the row printed as **"FROZEN (control)" IS THE ADOPTED MODEL**, and the six
+    variants collapse to **TWO distinct models wearing six names.**
+
+It still runs. It still prints six rows. **It never errored and nothing went red** -- the
+defect is that it kept answering after the question changed underneath it.
+
+    A SCRIPT THAT OUTLIVES ITS OWN CONTROL DOES NOT FAIL. IT LIES.
+
+Kept, unmodified, as the historical record of how the adoption was scored *at the time*
+(commit af7088c). ``my_scripts/preadoption_control.py`` rebuilds the pre-adoption closures
+from that commit and is guarded, cell-for-cell, against the published table.
+
+--------------------------------------------------------------------------------------
 THREE changes, measured against the FROZEN SET (the CONTROL). Primary: Aungier (1995),
 ASME J. Turbomach. 117(3):360-366 -- HELD, and scored in docs/centrifugal/40-aungier-primary-result.md.
 

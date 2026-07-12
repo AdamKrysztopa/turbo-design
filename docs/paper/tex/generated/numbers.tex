@@ -203,6 +203,36 @@
 \newcommand{\FcHeccMax}{1.2981}
 \newcommand{\FcHeccNpts}{20}
 
+% ---------- ⭐ THE ADOPTION (E-R11) vs a LIVE pre-adoption CONTROL.
+%  Each correction is PRIMARY-SOURCED and adds ZERO free parameters.
+%  \AdoptNWorse of the three make the model WORSE. THEY WERE ADOPTED ANYWAY.
+%  Re-solved via my_scripts/preadoption_control.py (the closures recovered from git),
+%  and guarded cell-for-cell against the published table by a test. NOT transcribed.
+\newcommand{\AdoptControlEck}{-4.51\%}
+\newcommand{\AdoptControlHecc}{+5.30\%}
+\newcommand{\AdoptControlCthree}{+19.24\%}
+\newcommand{\AdoptMixEck}{-1.68\%}
+\newcommand{\AdoptMixHecc}{+7.21\%}
+\newcommand{\AdoptMixCthree}{+20.86\%}
+\newcommand{\AdoptLeakEck}{-4.51\%}
+\newcommand{\AdoptLeakHecc}{+5.31\%}
+\newcommand{\AdoptLeakCthree}{+19.25\%}
+\newcommand{\AdoptFcEck}{-5.14\%}
+\newcommand{\AdoptFcHecc}{+3.17\%}
+\newcommand{\AdoptFcCthree}{+16.24\%}
+\newcommand{\AdoptAllEck}{-2.02\%}
+\newcommand{\AdoptAllHecc}{+5.50\%}
+\newcommand{\AdoptAllCthree}{+19.09\%}
+
+% ---------- what Aungier's f_c ALONE recovers, in percentage points of |error|.
+%  It is the ONLY one of the three that helps -- and IT DOES NOT SAVE THE MODEL.
+\newcommand{\FcRecoveryEck}{-0.63}
+\newcommand{\FcRecoveryHecc}{+2.12}
+\newcommand{\FcRecoveryCthree}{+3.00}
+\newcommand{\AdoptNWorse}{two}
+\newcommand{\AdoptNCorrections}{three}
+\newcommand{\AdoptNFreeParams}{zero}
+
 % ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET
 \newcommand{\AungierPhiMin}{0.009}
 \newcommand{\AungierPhiMax}{0.15}
@@ -241,6 +271,18 @@
 
 % Aungier (1995) Eq. (18) / Kosuge et al. (1982): the inducer-stall criterion.
 \newcommand{\AungierInducerStall}{1.75}
+
+% Oh, Yoon & Chung (1997) recirculation, via Kovar et al. (2021) Eq. (49), VERBATIM.
+% dh_RC = k * sinh(c * alpha2^p) * Df^2 * U2^2.  Oh publishes NO BOUND on alpha2 --
+% and sinh is EXPONENTIAL in it. Our machines run far past anything he sanctioned.
+\newcommand{\OhRecircK}{$8\times10^{-5}$}
+\newcommand{\OhRecircSinhCoeff}{3.5}
+\newcommand{\OhRecircPower}{3}
+\newcommand{\OhAlphaWarn}{70}
+
+% Carter's rule (axial cascade) -- the deviation exponent. Used in the VANED DIFFUSER,
+% because a slip model must NEVER be applied there (omega = 0 kills the Coriolis term).
+\newcommand{\CarterM}{0.26}
 
 % THE Cd WE DID NOT FIT. Aungier's gap discharge coefficient = sqrt(2/3). IMPORTED
 % from the frozen ledger, not typed. It is the ONLY Cd in the model, it is PARASITIC,

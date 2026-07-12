@@ -400,9 +400,24 @@ class LossSet:
     while the parasitic terms are SEPARATE work inputs in his Eq. (1). Scaling parasitic
     work by f_c would ADD WORK that no source puts there, violating rule 6.
 
-    It defaults to ``False`` so that the PRE-ADOPTION FROZEN SET REMAINS EXACTLY
-    REPRODUCIBLE as the published CONTROL: ``OhLossSet(apply_head_loss_correction=False)``
-    is bit-identical to the set every pre-E-R11 number was produced with.
+    It defaults to ``False`` here, and ``OhLossSet`` overrides it to ``True`` (E-R11).
+
+    🛑 **THIS DOCSTRING USED TO CLAIM THAT** ``OhLossSet(apply_head_loss_correction=False)``
+    **"is bit-identical to the set every pre-E-R11 number was produced with". THAT WAS
+    FALSE**, and it was false in the most dangerous way available: it was TRUE WHEN WRITTEN.
+
+    E-R11 adopted three corrections. C3 (``f_c``) is this flag -- so turning it off does undo
+    C3. But **C1** (mixing: the EXIT relative tangential, Aungier Eq. 26) and **C2** (leakage:
+    the missing ``* U2``) were merged **INTO** :class:`ImpellerMixingAungier` and
+    :class:`ImpellerLeakageAungier` themselves. They are not behind a flag. They cannot be
+    turned off. So ``OhLossSet(apply_head_loss_correction=False)`` reproduces **C1+C2**, not
+    the control -- and anyone who trusted this docstring to regenerate the published control
+    would have got the wrong model, with no error and nothing red.
+
+    **The pre-adoption control is reconstructed in** ``my_scripts/preadoption_control.py``
+    (the two closures recovered from ``af7088c``), and
+    ``tests/validation/test_preadoption_control.py`` proves that reconstruction reproduces
+    the published table cell for cell. **Use that. Do not use this flag alone.**
     """
 
     models: Sequence[LossModel]
