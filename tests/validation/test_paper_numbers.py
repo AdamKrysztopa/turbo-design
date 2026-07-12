@@ -102,6 +102,7 @@ ROLES: dict[str, str] = {
     "PHASE-C-PROMPT.md": BRIEF,
     "PHASE-D-PROMPT.md": BRIEF,
     "PHASE-E-PROMPT.md": BRIEF,
+    "PHASE-F-PROMPT.md": BRIEF,
 }
 
 # A RECORD must carry this, verbatim, so no reader (human or agent) mistakes it for status.
