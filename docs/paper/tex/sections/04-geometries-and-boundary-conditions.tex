@@ -15,9 +15,8 @@
 % reads the arc shape -- so it is UNBOUNDED, not small), and the Z_eff-convention spread.
 % Do NOT fill those with a number until something re-solves them.
 %
-% One bib key used below does not exist yet: `medic2017` (NASA/CR-2014-218114/REV1, Medic,
-% Sharma et al., Oct-2017 revision -- HELD and OPENED). It is named in prose, not \citep'd,
-% until that entry is added.
+% The NASA/CR-2014-218114/REV1 users guide is now citable as `medic2014' (HELD and OPENED,
+% registered in docs/SOURCES.md).
 
 \section{Analysed geometries and boundary conditions}
 \label{sec:04}
@@ -32,7 +31,15 @@ set out both what the evidence shows and, explicitly, what it does not.
 \subsection{The three rigs}
 \label{sec:04:rigs}
 
-\begin{table}[htbp]
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig01_geometry}
+\caption{The meridional passage each solver actually reads, for all three machines. Every scalar ($r_{1h}$, $r_{1s}$, $r_2$, $b_2$) is \emph{imported} from the driver that solves the machine, and every wall is read from the same CSV handed to the solver, so the figure and the model cannot disagree by construction. $b_2$ is drawn as an arrow \textbf{along $x$}: at a radial station hub and shroud share the \emph{radius} and are separated in $x$. An earlier version of this passage self-intersected --- hub outboard of shroud, negative area --- and survived the entire test suite, the registered experiments and four independent audit passes. It was found by a human being looking at this plot. \textbf{A geometry nothing plots is a geometry nothing checks.}}
+\label{fig:geometry}
+\end{figure}
+
+
+\begin{table}[!htbp]
 \centering
 \caption{The three machines. Every numeric cell is a macro, re-solved from the model. The
 geometric scalars a reader will expect and not find here --- blade counts, radii, passage

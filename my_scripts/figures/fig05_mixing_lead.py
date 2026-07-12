@@ -291,8 +291,40 @@ def solve_cc3(loss_set):
     return res[i].op, res[i].pr_measured, st
 
 
+# ======================================================================================
+# 🛑 READING A WAS `OhLossSet()` -- AND IT WAS LABELLED "AS PUBLISHED (as shipped)".
+#
+# THAT LABEL BECAME A LIE THE MOMENT E-R11 LANDED. C1 adopted the exit-frame correction
+# INTO `ImpellerMixingAungier` itself, so `OhLossSet()` no longer carries Kovar's Eq. (45).
+# Reading A had silently become reading B, and this figure -- whose entire subject is the
+# DIFFERENCE between them -- was comparing the corrected model AGAINST ITSELF. The bars
+# collapsed to zero, the label offsets (written when the values were in the thousands) flew
+# far outside the axes, and the saved figure ballooned to FOUR AND A HALF PAGES TALL.
+#
+#     THE SAME DEFECT AS fc_adoption_probe.py: A CONTROL THAT BECAME THE TREATMENT.
+#     THE FIGURE DID NOT ERROR. IT KEPT DRAWING BARS. THEY WERE THE WRONG BARS.
+#
+# Reading A now uses `PreAdoptionMixing` -- the closure as it was ACTUALLY SHIPPED,
+# recovered from git in my_scripts/preadoption_control.py and guarded, cell-for-cell,
+# against the published pre-adoption table. The label is true again.
+# ======================================================================================
+from preadoption_control import PreAdoptionMixing  # noqa: E402
+
+# ⚠️ THE SPY ABOVE PATCHES `ImpellerMixingAungier.delta_h`. `PreAdoptionMixing` OVERRIDES
+# that method, so the patch DOES NOT REACH IT and `_CAPTURED` comes back EMPTY. Instrument
+# the subclass too, or the converged-state diagnostics below silently have nothing to read.
+_orig_pre_delta_h = PreAdoptionMixing.delta_h
+
+
+def _spy_pre(self, state):
+    _CAPTURED.append(state)
+    return _orig_pre_delta_h(self, state)
+
+
+PreAdoptionMixing.delta_h = _spy_pre  # figure-local instrumentation; nothing persisted
+
 READINGS = {
-    "A": OhLossSet(),
+    "A": _swap_mixing(OhLossSet(), PreAdoptionMixing()),
     "B": _swap_mixing(OhLossSet(), _MixingExitFrameProbe()),
     "D": _swap_mixing(OhLossSet(), _MixingMeridionalProbe()),
 }
@@ -489,6 +521,7 @@ TITLE = {
 fig, (axL, axR) = plt.subplots(1, 2, figsize=(13.8, 6.4), gridspec_kw={"width_ratios": [1.0, 1.05]})
 x = np.arange(len(MACH))
 w = 0.26
+_ymax = max(_mixing_of(data[t][m][0]) for t in ("A", "B", "D") for m in MACH) * 2.15
 
 # ---------------- LEFT: the mixing loss itself. Correcting the station ANNIHILATES it.
 for i, tag in enumerate(("A", "B", "D")):
@@ -504,9 +537,12 @@ for i, tag in enumerate(("A", "B", "D")):
         label=TITLE[tag],
     )
     for xx, v in zip(x + (i - 1) * w, vals):
+        # Offset RELATIVE TO THE DATA, never an absolute "+70" -- that literal assumed the
+        # bars were in the thousands, and when the adoption collapsed them to zero it threw
+        # every label clean outside the axes and blew the saved bounding box to four pages.
         axL.text(
             xx,
-            max(v, 0) + 70,
+            max(v, 0) + 0.02 * _ymax,
             f"{v:.0f}" if v >= 1.0 else "≈0",
             ha="center",
             va="bottom",
@@ -524,7 +560,9 @@ axL.text(
     0.5,
     0.985,
     "CORRECT THE STATION AND THE TERM VANISHES.\n"
-    "$\\Delta h_{mix}$: 2769 / 1735 / 1198  →  ≈ 0 J kg$^{-1}$\n\n"
+    "$\\Delta h_{mix}$: "
+    + " / ".join(f"{_mixing_of(data['A'][m][0]):.0f}" for m in MACH)
+    + "  →  ≈ 0 J kg$^{-1}$\n\n"
     "At zero blockage on an ATTACHED impeller,\n"
     "$W_{sep}=W_2=\\mathrm{hypot}(C_{m2},W_{u2})$, so BOTH corrected\n"
     "readings are ANALYTICALLY ZERO.",
@@ -540,8 +578,7 @@ axL.text(
 axL.set_xticks(x)
 axL.set_xticklabels(MACH, fontsize=10, fontweight="bold")
 axL.set_ylabel("impeller mixing loss  $\\Delta h_{mix}$   [J kg$^{-1}$]", fontsize=10.5)
-_tallest = max(_mixing_of(data[t][m][0]) for t in ("A", "B", "D") for m in MACH)
-axL.set_ylim(0, _tallest * 2.15)  # headroom for the callout, computed from the bars
+axL.set_ylim(0, _ymax)  # headroom for the callout, computed from the bars
 axL.legend(
     loc="center left",
     # Over the SHORT bars and BELOW the callout -- collides with neither. The tallest bar
@@ -627,23 +664,22 @@ fig.suptitle(
     fontweight="bold",
     y=1.0,
 )
-fig.text(
-    0.5,
-    -0.055,
-    "$\\Delta h_{mix}=\\frac{1}{2}(W_{sep}-W_{out})^2$. Kovář et al. (2021) Eq. (45) prints $W_{u1\\xi}$ — an INLET tangential in an EXIT mixed-out state — and our code reproduces it faithfully. "
-    "FOUR independent SECONDARY restatements of Aungier (Güllü 2015 MSc METU, which cites the BOOK; Sanz 2016 MSc KTH; Gong & Chen 2014; Harrison 2020 PhD Purdue)\n"
-    "ALL place the tangential at STATION 2, and Harrison prints Kovář's equation term-for-term with that ONE subscript different. "
-    "*** KOVÁŘ Eq. (45) IS, ON THE BALANCE OF EVIDENCE, A TYPO — AND WE SHIPPED IT. Being byte-faithful to a source is not the same as being right. ***\n"
-    "Readings B and D are PROBES, defined in this script and never in turbodesign/. NOTHING IS ADOPTED. "
-    "Aungier (2000) is STILL NOT HELD — every equation here is SECONDARY, and the sources SPLIT on the algebraic form (meridional vs relative); that ambiguity is REPORTED, not resolved.\n"
-    "Pre-registered in docs/centrifugal/29-prereg-aungier-secondary.md BEFORE reading D was computed. P1 REFUTED (the corrected term is ANALYTICALLY ZERO for an attached, unblocked impeller — a TENTH 'term that cannot fire'). "
-    "P2 CONFIRMED. P3 CONFIRMED: the gap does NOT close, it WIDENS.",
-    ha="center",
-    va="top",
-    fontsize=7.3,
-    color="#555",
-    linespacing=1.65,
-)
+# 🛑 THE ESSAY THAT USED TO LIVE HERE IS NOW THE LaTeX CAPTION (see fig:mixing, section 8).
+#
+# A ~200-word fig.text() block sat at y = -0.055 with `bbox_inches="tight"`, and it blew the
+# saved bounding box out to 1201 x 4449 pt -- a figure 3.7x TALLER THAN IT IS WIDE, and
+# roughly FOUR AND A HALF TIMES THE HEIGHT OF THE PAGE it was meant to go on. LaTeX said
+# "Float too large for page by 1041pt" and the figure could not be placed at all.
+#
+# It is also the wrong place for it on principle:
+#
+#     PROSE BAKED INTO A PNG IS PROSE NO GUARD CAN READ, NO READER CAN SEARCH,
+#     AND NO TYPESETTER CAN SET.
+#
+# The provenance it carried (the Kovar Eq. 45 typo, the four secondary restatements, the
+# pre-registration, P1/P2/P3) is LOAD-BEARING and is NOT lost -- it is in the caption, where
+# it is searchable text and where the paper's rules apply to it.
+
 
 fig.savefig(OUT / "fig05_mixing_lead.pdf", bbox_inches="tight", metadata={"CreationDate": None})
 fig.savefig(OUT / "fig05_mixing_lead.png", dpi=190, bbox_inches="tight")

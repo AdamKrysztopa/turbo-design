@@ -24,6 +24,21 @@
 \usepackage{xcolor}
 \usepackage[margin=1in]{geometry}
 
+% ---- FLOATS STAY WITH THE ARGUMENT THEY BELONG TO.
+% Every table and figure is placed [!htbp] at the point in the prose that argues it, and
+% placeins puts a barrier at each section boundary so nothing can drift out of its own
+% section and pile up at the end of the paper. A figure the reader meets ten pages after
+% the sentence it supports is a figure the reader does not read.
+\usepackage{float}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
 % ---- THE NUMBERS. GENERATED. DO NOT EDIT.
 \input{generated/numbers}
 

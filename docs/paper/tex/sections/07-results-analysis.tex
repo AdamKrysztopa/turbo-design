@@ -25,9 +25,17 @@ it has been misled by us.
 \subsection{The signed errors---and there is no bias to calibrate out}
 \label{sec:07:signs}
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig02_the_map}
+\caption{\textbf{The map.} One frozen coefficient set, three machines, and the signed stage-pressure-ratio errors \PREck{}, \PRHecc{} and \PRCthree{}. \textbf{They do not share a sign}, so no rescaling of any coefficient can absorb them: there is no bias to calibrate out. The numbers printed here are re-solved from the model by the figure script itself and are guarded, against these same macros, by a test that reads them back out of this PDF.}
+\label{fig:map}
+\end{figure}
+
+
 Table~\ref{tab:07:signs} is the whole argument in one row per machine.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Stage pressure ratio, one frozen coefficient set, three machines. Eckardt~Rotor~O
 and CC3 are scored impeller-only against impeller-only measurements; HECC is scored as a
@@ -119,7 +127,7 @@ misses by \PRHecc{}, which is \KPR{} the stated $\pm$\PRBandHecc{} band. That is
 falsification. It is not close to the band; it is not marginally outside it; it is a
 multiple of it that no plausible instrument error can reach.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{HECC, the anchor: the three channels, and what each one is worth. The
 error/band multiple is what decides whether a channel is evidence.}
@@ -180,6 +188,14 @@ irreconcilable values, one for $\psi$ and one for $PR$.
 \subsection{The required-internal-loss gap---the surviving result}
 \label{sec:07:gap}
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig04_loss_budget}
+\caption{\textbf{The loss budget, normalised by $U_2^2$ --- and it is not one model.} The internal and parasitic budgets the frozen set produces on each machine. The three machines are not differently-tuned versions of one model; they are one model landing in three different regimes, which is what the required-internal-loss gap (Table~\ref{tab:07:gap}) then makes quantitative.}
+\label{fig:budget}
+\end{figure}
+
+
 The signed-error table says the model is wrong in two directions. It does not say \emph{by
 how much}, in the model's own currency, nor whether a coefficient set could in principle be
 found that fixes it. This subsection answers both, and it is the strongest result the
@@ -196,7 +212,7 @@ nothing is free, and every quantity other than the internal loss is held at the 
 answer. It is the question ``what would this model have needed to believe, to have been
 right?''---asked of each machine separately.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{\textbf{The required-internal-loss gap.} What the measured pressure demands of the
 internal loss, minus what the frozen set supplies. Positive means the model needs
@@ -336,6 +352,14 @@ because that is where a reader will look for it, and we label it for what it is.
 \subsubsection{The geometry gate---the signs cannot be flipped inside the published bands}
 \label{sec:07:geom}
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig06_geometry_tornado}
+\caption{\textbf{The geometry gate.} Every geometric input the solver actually reads, perturbed one at a time within its own published tolerance, and the resulting swing in pressure-ratio error. \textbf{No machine's sign can be flipped by its own geometry.} The bar the multiples are scored against (\GeomGateBar) is \emph{ours}, not the literature's --- and HECC, the anchor, clears it by the narrowest margin (\GeomGateRatioHecc).}
+\label{fig:tornado}
+\end{figure}
+
+
 Every geometric input the solver actually reads---hub and shroud radii, exit radius and
 passage height, tip clearance, backsweep angle, inducer blade angle, leading-edge thickness,
 exit blockage, effective blade count, blade length---was perturbed one at a time, each
@@ -343,7 +367,7 @@ within \emph{its own} published tolerance, and each machine re-solved. The pertu
 were then combined in root-sum-square, expressed directly in percentage points of stage
 pressure-ratio error.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{The geometry gate. The root-sum-square band is every published geometric tolerance,
 propagated by re-solve, in percentage points of pressure-ratio error. The ratio is the
@@ -383,6 +407,14 @@ generated macro.
 
 \subsubsection{The Mach gate---and why the shock argument is dead}
 \label{sec:07:mach}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig03_not_mach}
+\caption{\textbf{Not Mach.} The compressibility escape, closed. At \emph{matched} relative inlet Mach number (\MachGateMwisEck{} on Eckardt at \MachGateRpmEck{}~rpm, against \MwisHecc{} on HECC) the two measured machines carry \textbf{opposite signs} (\MachGatePREck{} against \PRHecc{}). A missing shock loss would have pushed \emph{both} high. It did not.}
+\label{fig:notmach}
+\end{figure}
+
 
 The most seductive explanation available to a reader of Table~\ref{tab:07:signs} is a
 missing inducer shock loss. Galvas states that omitting it makes the predicted pressure
@@ -441,7 +473,7 @@ than lending it Oh's authority.} It is
 therefore \emph{exactly} the term a reader will nominate as the cause of the pressure error.
 Delete it entirely, and re-solve.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{\textbf{The parasitic gate.} Oh's recirculation loss deleted \emph{entirely}, each
 machine re-solved. The share it carries of that machine's own parasitic work is re-computed
@@ -546,6 +578,14 @@ magnitudes are affected, and only the signs are safe.
 
 \subsection{The speedline and choke---one defect, two signatures}
 \label{sec:07:choke}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig07_hecc_speedline}
+\caption{\textbf{The HECC speedline.} Model against NASA's measurement, with the band the rig can actually resolve. The choke-flow error and the design-point pressure error are \textbf{one defect with two signatures} ($\dot{m}_{\mathrm{choke}} \propto P_0$), not two independent falsifications, and are not counted twice.}
+\label{fig:speedline}
+\end{figure}
+
 
 The design point is not the whole story, and a model can be wrong at a point for
 uninteresting reasons. The speedline is a second, structural channel, and it fails too---but

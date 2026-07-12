@@ -437,7 +437,9 @@ def build() -> str:
         # 1 decimal, NOT 0: HECC's ratio is barely above the 3x ROBUST threshold, and
         # rounding it to "3x" hides exactly how close it sits to WEAKENED. Say the number.
         w(f"\\newcommand{{\\GeomGate{s}}}{{{rss:.2f}}}")
-        w(f"\\newcommand{{\\GeomGateRatio{s}}}{{\\ensuremath{{{abs(mr.base[0]) / rss:.1f}\\times}}}}")
+        w(
+            f"\\newcommand{{\\GeomGateRatio{s}}}{{\\ensuremath{{{abs(mr.base[0]) / rss:.1f}\\times}}}}"
+        )
     w("")
 
     # ---- f_c IS NOT A CONSTANT. The audit prints it at the design point and warns, in a

@@ -52,6 +52,37 @@ def _read(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return np.asarray(d["x_m"], float), np.asarray(d["r_m"], float)
 
 
+# ======================================================================================
+# THE SIGNED PR ERRORS -- RE-SOLVED, NEVER TYPED.
+#
+# 🛑 THIS FILE USED TO HARD-CODE THEM AS STRINGS: err="-4.51 %", "+5.30 %", "+19.24 %".
+#    So `uv run python fig01_geometry.py` REGENERATED THE FIGURE AND CHANGED NOTHING.
+#    The E-R11 adoption moved all three errors and this figure went on printing the
+#    pre-adoption control for hours, inside a PDF, where no text guard could read it.
+#
+#        A NUMBER RENDERED INTO A PICTURE IS A NUMBER NO TEXT GUARD CAN READ.
+#
+#    Solved through ca.SOLVERS -- the SAME entry point paper_numbers_tex.py uses -- so the
+#    figure and the prose cannot disagree. Guarded by tests/validation/test_figure_numbers.py,
+#    which reads the numbers BACK OUT of the rendered PDF.
+# ======================================================================================
+import correlation_audit as ca  # noqa: E402
+from turbodesign.centrifugal.losses import OhLossSet  # noqa: E402
+
+
+def _signed_errors() -> dict[str, tuple[str, int]]:
+    out = {}
+    for name, solver in ca.SOLVERS.items():
+        op, pr_meas, *_ = solver(OhLossSet())
+        e = 100.0 * (op.stage_PR / pr_meas - 1.0)
+        # U+2212 MINUS SIGN for the negative, to match the figure's typography
+        txt = f"\N{MINUS SIGN}{abs(e):.2f} %" if e < 0 else f"+{e:.2f} %"
+        out[name] = (txt, 1 if e > 0 else -1)
+    return out
+
+
+_ERR = _signed_errors()
+
 # ---- the three machines, geometry IMPORTED from the drivers, curves from the solver's own CSVs
 MACHINES = [
     dict(
@@ -63,8 +94,8 @@ MACHINES = [
         b2=eckardt_stage.B2,
         r1h=eckardt_stage.R1H,
         r1s=eckardt_stage.R1S,
-        err="\N{MINUS SIGN}4.51 %",
-        errsign=-1,
+        err=_ERR["Eckardt Rotor O"][0],
+        errsign=_ERR["Eckardt Rotor O"][1],
     ),
     dict(
         name="NASA HECC",
@@ -75,8 +106,8 @@ MACHINES = [
         b2=0.01547,  # NASA/CR-2014-218114 Table 2; the centrifugal model derives it from the CSVs
         r1h=None,
         r1s=None,
-        err="+5.30 %",
-        errsign=+1,
+        err=_ERR["NASA HECC"][0],
+        errsign=_ERR["NASA HECC"][1],
     ),
     dict(
         name="NASA CC3",
@@ -87,8 +118,8 @@ MACHINES = [
         b2=cc3_stage.B2,
         r1h=cc3_stage.R1H,
         r1s=cc3_stage.R1S,
-        err="+19.24 %",
-        errsign=+1,
+        err=_ERR["NASA CC3"][0],
+        errsign=_ERR["NASA CC3"][1],
     ),
 ]
 
