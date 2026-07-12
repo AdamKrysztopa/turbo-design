@@ -152,12 +152,18 @@ ratio. RE-RUN EVERY NUMBER. Cite the script that produced it.
    appear in the paper without it. It is a DIAGNOSTIC PROBE, never a model.
 4. candidates.py is OUTSIDE the freeze guard's PHYSICS_MODULES -- k=0.02 and z_reference=25.0 have no
    chain of custody. Either bring them under the guard or state they are outside it.
-5. TWO UNVERIFIED PHYSICS FINDINGS from B1, NOT YET CONFIRMED BY THE PI -- VERIFY BEFORE USING:
-     (a) ImpellerSkinFrictionJansen's d_h may carry a factor 2 NOT in Kovar Eq. (29)
-         -> HECC PR +0.267%, Eckardt -4.57% -> -4.46%
-     (b) VanelessSpace's two friction ODEs (diffusion.py:220-221) disagree by exactly 2
-         -> HECC PR -0.729%, CC3 -1.63%
-   If confirmed, they move published numbers and the freeze must be re-declared, NOT quietly edited.
+5. TWO PHYSICS DEFECTS -- *** CONFIRMED BY THE PI ***, REPORTED, NOT FIXED
+   (docs/paper/03-phase-b-findings.md S4). BOTH move published numbers. NEITHER may be quietly
+   edited into the frozen set -- each needs a NEWLY PRE-REGISTERED experiment and a new blob.
+     (a) ImpellerSkinFrictionJansen d_h (losses.py:583) carries a factor 2.0 that Kovar Eq. (29)
+         DOES NOT HAVE, and that its own adjacent term2 does not have either. Ledger says
+         "VERBATIM". It is not. MEASURED: HECC PR 4.9558 -> 4.9691, +5.79% -> +6.06%.
+         *** THE SEVENTH TIME HONEST SOURCING MOVED THE MODEL AWAY FROM THE MEASUREMENT. ***
+     (b) VanelessSpace's two friction ODEs (diffusion.py:220-221) disagree by EXACTLY 2. The RATIO
+         of the two is rho*V^2/(r*Vt), INDEPENDENT of the Cf convention; the code's ratio is half
+         that, so NO definition of Cf makes both lines right. MEASURED: HECC PR -0.729%
+         (+5.79% -> ~+5.02%), CC3 -1.63%, Eckardt -0.05%. It moves HECC and CC3 TOWARD NASA and
+         leaves Eckardt alone -- it does NOT close the sign split. H_doctrine survives it.
 6. Five tables/figures have NO regeneration script (D4 blockage lever; D5 D_f envelope; D6 free slip;
    00-INDEX §4 six-corrections; the digitization pipeline). Either script them or cut them.
 
