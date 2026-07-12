@@ -34,9 +34,28 @@ pressure ratio / efficiency map**, and it covers a single speed:
   data. This is a real limitation of the source, not an extraction gap — flagged loudly per task
   instructions.
 
-## Vaneless configuration — NOT tested, NOT in `data/hecc/`
+## Vaneless configuration — not in `data/hecc/`. NOT TESTED *IN THE 2017 PROGRAM* — but tested LATER.
 
-The HECC vaneless-diffuser configuration was **never physically tested** in this program. Per the
+> ## 🛑 THE HEADING HERE USED TO READ *"Vaneless configuration — NOT tested"*, UNQUALIFIED.
+> **The body sentence below was always correctly scoped (*"in this program"*) and is still true of
+> Medic 2017. The HEADING was not, and nothing in this repo recorded that the test WAS SUBSEQUENTLY
+> DONE.** (E-R8, `docs/centrifugal/36-r8-result.md` §5.)
+>
+> **`research/papers/hecc_2023_vaneless_diffuser_followup_presentation.pdf` — Harrison, McNichols &
+> Blaha, GT2023-103128 (ASME Turbo Expo 2023), *"…High Efficiency Centrifugal Compressor VANELESS
+> DIFFUSER and Transition Duct Configurations"* — IS HELD IN THIS REPO AND REPORTS THAT TEST.**
+> Its own parameter table lists *"Diffuser Vane Count: n/a"*.
+>
+> ### ⭐ WHY THIS MATTERS MORE THAN ANY OTHER OPEN ITEM
+> HECC is currently the project's **STAGE** measurand, and that is the **confound the paper has to
+> argue around** (Eckardt and CC3 are impeller-only). **A HECC VANELESS map would remove the stage
+> confound entirely and give all three machines in ONE impeller-only measurand — the clean
+> three-machine comparison this project has never had.**
+>
+> **The DATA is not digitized here and its availability is UNVERIFIED.** → `docs/BLOCKED.md` §3e.
+> **Do not treat the vaneless map as unobtainable. Treat it as UNTRIED.**
+
+Per the
 Executive Summary (p.iii) and Section 12.1 ("Test Impeller With a Vaneless Diffuser", p.161-162,
 `_medic_raw.txt` line 7593): "An experimental program with a vaneless diffuser is recommended..."
 — it is listed as future work/recommendation, not something performed. Table A.21 (Fig. 204) does
@@ -105,6 +124,22 @@ impeller-inlet to EGV-exit — not diffuser-exit-only and not impeller-exit-only
 explicitly the data behind Figures 118-120, which are stage-level (impeller-inlet-to-EGV-exit)
 comparisons of data vs. CFD (separate tables, e.g. A.5, tabulate impeller-only PR/efficiency using
 a different downstream station — not used here).
+
+> ### ⚠️ THE TWO PRIMARY SOURCES USE DIFFERENT STATION SCHEMES, AND DIFFERENT INLET REFERENCES.
+> *(E-R8, `docs/centrifugal/36-r8-result.md` §5. Recorded because two sources disagreeing is exactly
+> the thing this project keeps getting bitten by — even when, as here, it turns out not to matter.)*
+>
+> - **Medic (CR-2014-218114/REV1)** §8.2.2, quoted above: *"from **impeller inlet** to EGV exit."*
+> - **Braunscheidel (2014)**, Nomenclature + §V.B: stations are **`0, in` = inlet PLENUM** … `3, ex`
+>   = EGV-exit rating plane, and the reported stage value is **`p₀,₃/p₀,₀` = 4.68** — **plenum**, not
+>   impeller inlet.
+>
+> **CONSEQUENCE: NONE, and that is itself the evidence.** Both sources report **4.68**, and
+> `design_point.csv`'s 4.6847 reproduces Braunscheidel to 4 decimals. Since total pressure is
+> conserved through an ideal inlet duct, the two definitions can only differ by the **inlet-duct
+> total-pressure loss** — and the fact that both land on the same number means that loss is
+> **negligible or ignored by both reports**. **No number moves. The definition quoted above is
+> Medic's, not Braunscheidel's, and it is not the one our value came from.**
 
 ## Design-point cross-check vs. reference values
 

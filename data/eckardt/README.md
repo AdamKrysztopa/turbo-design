@@ -1,8 +1,31 @@
-# ⚠️ Eckardt Rotor O / Rotor A — UNVERIFIED. SECONDARY LITERATURE ONLY.
+# Eckardt — Rotor O is PRIMARY-SOURCED. Rotor A is UNVERIFIED / PAYWALLED.
 
-## ⚠️ READ THIS BEFORE USING ANYTHING IN THIS DIRECTORY
+> ## 🛑 THIS FILE'S HEADER USED TO READ *"UNVERIFIED. SECONDARY LITERATURE ONLY."* FOR BOTH ROTORS.
+> **That is STALE for ROTOR O, and has been for some time.** (E-R8, `docs/centrifugal/36-r8-result.md` §5.)
+>
+> **`research/papers/eckardt_1978_TM-75232_dissertation_jetwake.pdf` — Eckardt's own dissertation,
+> NASA TM-75232 — IS HELD IN THIS REPO, in full text**, and it is the source of **both** Rotor O's
+> geometry **and** its measured data:
+>
+> | Rotor O quantity | value | where, in the HELD primary |
+> |---|---|---|
+> | D₂ | 400 mm | *"centrifugal impeller studied with a diameter of 400 mm"* |
+> | b₂ | 26.7 mm | Fig. 4.2 caption |
+> | Z | 20 blades, **no splitters** | Fig. 4.1 caption |
+> | β₂b | 90° (radial) | Fig. 4.1 caption |
+> | U₂ | 377 m/s @ 18 000 rpm | Table 4.1 |
+> | **measured Π_t,30** | **1.529 / 2.218 / 2.219 / 2.209 / 3.449** | **Table 6.1** — caption ends *"…MEASURED"* |
+> | **measuring station** | **R/R₂ = 1.017** | Table 6.1 column head: *"Impeller outlet, (R/R₂ = 1.017)"* |
+>
+> **Rotor O's geometry is NO LONGER "secondary-literature-only." Do not label it so.**
+>
+> ⚠️ **ROTOR A IS STILL UNVERIFIED AND STILL BLOCKED** — its measured data lives in the paywalled
+> 1979/80 ASME papers below, and **no measured PR, η or map for Rotor A exists in ANY held source.**
+> See `docs/BLOCKED.md` §1. Everything in the rest of this file applies to **Rotor A**.
 
-**Both Eckardt originals are paywalled ASME papers.** Neither was accessible in this
+## ⚠️ ROTOR A: READ THIS BEFORE USING ANYTHING IN THIS DIRECTORY
+
+**Both Eckardt ASME originals are paywalled.** Neither was accessible in this
 session or in the prior research pass (`research/notes/03-validation-cases.md`):
 
 - Eckardt, D. (1976), "Detailed Flow Investigations Within a High-Speed Centrifugal
