@@ -60,14 +60,21 @@ from quantities HECC *does* state.
 
 ### The consequence — and it is a headline result, not a footnote
 
+**⚠️ CURRENT values, post-E-R3** (`docs/centrifugal/26-prereg-r3.md` prereg, `27-r3-result.md` result,
+2026-07-12): two transcription defects repaired — a spurious `2.0 *` in Jansen's skin-friction `d_h`,
+and two `VanelessSpace` friction ODEs that disagreed by exactly 2. Neither was a coefficient-value
+change; both were structural-literal fixes. The frozen HECC design point moved; the table below
+supersedes the pre-E-R3 numbers (PR 4.955847012745787 / ψ 0.8192631815566565 /
+η_poly 0.8681262704965542, themselves superseding the still-earlier S0–S6 figures kept here as history).
+
 | quantity | model | measured | error | **error / (2σ)** |
 |---|---|---|---|---|
-| **stage PR_tt** | 4.9502 | 4.6847 ± 0.0074 | +0.2655 | **36×** |
-| **ψ** | 0.8190 | **0.8100 ± 0.0080** | +0.0090 | **1.12×** |
-| η_poly | 0.8678 | 0.8553 | +0.0125 | *(η_tt band: ~1×)* |
+| **stage PR_tt** | 4.932766316914807 | 4.6847 ± 0.0074 | +0.24806631691480696 | **33.5×** |
+| **ψ** | 0.8202614768286391 | **0.8100 ± 0.0080** | +0.010261476828639093 | **1.28×** |
+| η_poly | 0.8647596926867122 | 0.8553 | +0.009459692686712207 | *(η_tt band ±1.1 pt: 0.86×)* |
 
-> **ψ is BARELY falsified — it sits essentially AT the edge of the measurement noise. PR is falsified
-> by 36×.**
+> **ψ is BARELY falsified — it sits just past the edge of the measurement noise. PR is falsified
+> by 33.5×.**
 >
 > This is **independent, quantitative confirmation of the parasitic probe** (deleting 90 % of the
 > parasitic work moves PR by 0.2 %): **ψ and PR do not share a cause, and the PR error is the real
@@ -118,5 +125,5 @@ miss look significant), their bands are **SCALED from the most similar rig with 
   tighter than that is unverifiable *by the instrument*, whatever the model says.
 - **NASA's own design CFD missed HECC's measured efficiency by 2.7 points.** A meanline model claiming
   ±1 % would be claiming to **beat NASA's CFD** — which should provoke suspicion, not confidence.
-- **Only ONE quantity in this project is falsified beyond the instrument: stage PR (36×).** η is inside
-  its band. ψ is at 1.1×. **The paper's central claim rests on PR alone, and it must say so.**
+- **Only ONE quantity in this project is falsified beyond the instrument: stage PR (33.5×, post-E-R3).**
+  η is inside its band. ψ is at 1.28×. **The paper's central claim rests on PR alone, and it must say so.**

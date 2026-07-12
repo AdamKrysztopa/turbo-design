@@ -11,7 +11,7 @@ folder full of copied numbers rots the same way.** Re-derive; never transcribe.
 **Reproduce every number in this index:**
 ```bash
 uv run python my_scripts/hecc_stage.py     # the design point + speedline
-uv run pytest -q                            # 190 passed, 3 xfailed
+uv run pytest -q                            # 343 passed, 4 xfailed
 ```
 
 ---
@@ -32,17 +32,24 @@ because each change was true.**
 
 ## 2. Headline numbers — HECC design point
 
-| | model (start) | model (after S0–S6) | NASA measured ± 2σ | **error / 2σ** |
-|---|---|---|---|---|
-| **stage PR_tt** | 4.9222 (+5.07 %) | **4.9502 (+5.67 %)** | 4.6847 **± 0.0074** *(STATED)* | **36× — FALSIFIED** |
-| ψ (work factor) | 0.8235 (+1.67 %) | 0.8190 (+1.11 %) | 0.8100 **± 0.0080** *(**DERIVED**, §7)* | **1.12× — at the noise floor** |
-| η_poly (real-gas) | 0.8609 (+0.66 %) | 0.8678 (+1.46 %) | 0.8553 *(η_tt band ±1.1 pt)* | **~1× — inside the bars** |
+**⚠️ Superseded 2026-07-12 by E-R3** (`docs/centrifugal/26-prereg-r3.md` prereg, `27-r3-result.md`
+result): two transcription defects repaired (a spurious `2.0 *` in Jansen's skin-friction `d_h`; two
+`VanelessSpace` friction ODEs that disagreed by exactly 2). **Neither was a coefficient value change —
+both were structural-literal fixes.** The `model (after S0–S6)` and the intermediate S7-freeze columns
+below are kept as **history**; the rightmost model column is CURRENT.
 
-> **ONE quantity is falsified beyond the instrument: stage PR, by 36×.** η is *inside* its error bars.
-> **ψ sits at 1.1× its (derived) 2σ band — essentially at the noise floor.**
+| | model (start) | model (after S0–S6, historical) | **model (CURRENT — post-E-R3)** | NASA measured ± 2σ | **error / 2σ (current)** |
+|---|---|---|---|---|---|
+| **stage PR_tt** | 4.9222 (+5.07 %) | 4.9502 (+5.67 %) *(historical)* | **4.932766316914807 (+5.30 %)** | 4.6847 **± 0.0074** *(STATED)* | **33.5× — FALSIFIED** |
+| ψ (work factor) | 0.8235 (+1.67 %) | 0.8190 (+1.11 %) *(historical)* | **0.8202614768286391 (+1.27 %)** | 0.8100 **± 0.0080** *(**DERIVED**, §7)* | **1.28× — just past the noise floor** |
+| η_poly (real-gas) | 0.8609 (+0.66 %) | 0.8678 (+1.46 %) *(historical)* | **0.8647596926867122 (+1.10 %)** | 0.8553 *(η_tt band ±1.1 pt)* | **0.86× — inside the bars** |
+
+> **ONE quantity is falsified beyond the instrument: stage PR, by 33.5×.** η is *inside* its error bars.
+> **ψ sits at 1.28× its (derived) 2σ band — just past the noise floor.**
 >
 > **The paper's central claim rests on PR alone, and it says so.** Sources: `data/hecc/UNCERTAINTY.md`
-> (Braunscheidel et al. 2014) and `docs/paper/01-uncertainty.md` (ψ's propagated band).
+> (Braunscheidel et al. 2014), `docs/paper/01-uncertainty.md` (ψ's propagated band), and
+> `docs/centrifugal/27-r3-result.md` (E-R3, the CURRENT numbers — 2026-07-12).
 
 ---
 
@@ -101,14 +108,17 @@ Upstream NASA `turbodesign/` is **byte-identical to main** — verify:
 
 ## 6. The methodology findings — the transferable part
 
-1. **A term that cannot fire cannot be caught being wrong.** **Seven** bugs of this class:
+1. **A term that cannot fire cannot be caught being wrong.** **Eight** bugs of this class:
    identically-zero incidence; a dimensionally-wrong choke loss (**missing its square** — returned m/s
    where J/kg was needed); `Z_eff` from the shaft centerline; `Z_eff` blocking the **inlet** where the
    splitters *do not exist*; `W_th := W₁ξ`; **40 vanes at a 20-vane station**; a blade length taken
-   from the **leading-edge angle**.
-2. **Sourcing an input honestly moved the model AWAY from the measurement — four times** (Fig-18
-   backsweep; slip's Z; the camberline length; Galvas's K_BL). *That is the signature of a
-   compensating error being removed.*
+   from the **leading-edge angle**; and `ImpellerLeakageAungier`'s leakage loss, dimensionally m/s
+   where J/kg was needed (R1) — **the EIGHTH instance**, flagged `# BROKEN` rather than repaired
+   because fixing it would require inventing an unsourced factor (`docs/paper/02-experiment-register.md`
+   §C, R1).
+2. **Sourcing an input honestly moved the model AWAY from the measurement — SEVEN times now** (Fig-18
+   backsweep; slip's Z; the camberline length; Galvas's K_BL; and E-R3's Jansen skin-friction fix,
+   the seventh). *That is the signature of a compensating error being removed.*
 3. **A regression guard that duplicates the configuration it guards cannot fail for the reason it
    exists.** Found passing at `rel=1e-12` on a machine that no longer existed.
 4. **A derivation must not be chosen because it reproduces the prediction.** S1 nearly adopted a wrong
@@ -119,6 +129,26 @@ Upstream NASA `turbodesign/` is **byte-identical to main** — verify:
    a literature review and into a prediction. ***Verify against the source, not against our own
    summary*** — and the summary was ours.
 6. **We treated the rig as error-free.** It is not. Only PR is falsified beyond the instrument.
+7. **A GEOMETRY NOTHING PLOTS IS A GEOMETRY NOTHING CHECKS.** The HECC meridional passage
+   self-intersected — hub outboard of shroud from x = 0.341–0.361 m, exit area **23× too small**,
+   `b₂` encoded as 0.115 mm beside a comment claiming 15.47 mm (`docs/PHYSICS-RULES.md` rule 4
+   exactly inverted). It survived **340 tests, 63 registered experiments, a root-cause analysis that
+   NAMED this very defect (A2), and four audit passes.** A human found it in **two seconds**, by
+   looking at the plot — the first defect in this project a human caught rather than a probe.
+   (`docs/paper/03-phase-b-findings.md` §9)
+8. **A COEFFICIENT LEDGER GUARDS THE NUMBERS YOU THOUGHT TO NAME.** The freeze guard
+   (`test_frozen_coefficients.py`, 57 named coefficients, 120 assertions) stayed **GREEN throughout**
+   E-R3's two transcription-defect repairs, because **neither defect was a named coefficient** — both
+   were **structural literals** (a `2.0 *` inside an expression; a `/2.0` inside an ODE) that between
+   them moved HECC's stage PR by **1.0 percentage point**. The guard is not wrong; its scope is
+   narrower than "the coefficient set is frozen" has been assumed to mean.
+   (`docs/centrifugal/27-r3-result.md` §5)
+9. **Getting the physics right is not evidence that the provenance is right.** THREE fabricated
+   author attributions were found and corrected on papers this project had opened and read
+   correctly, equation numbers and all: **Kovář et al. 2021**, not "Zhang"; **Yang, Liu & Zhao
+   2023**, not "Li, Zheng"; **Agromayor, Müller & Nord (2019)**, not "Anand" and "Pini" —
+   both of the latter two names were invented outright. (`docs/paper/03-phase-b-findings.md` §3;
+   `data/coefficients.md` 2026-07-12 citation-correction note)
 
 ---
 
@@ -131,19 +161,22 @@ quantities HECC *does* state. `ψ = cp·ΔT₀/U₂²`, with σ(ΔT₀) = √(1.
 psi_measured = 0.8100 +- 0.0080   (2 sigma, DERIVED -- docs/paper/01-uncertainty.md)
 ```
 
+**CURRENT (post-E-R3, `docs/centrifugal/27-r3-result.md`):**
+
 | quantity | error | **error / (2σ)** |
 |---|---|---|
-| **stage PR_tt** | +0.2655 | **36×** |
-| **ψ** | +0.0090 | **1.12×** |
+| **stage PR_tt** | +0.24806631691480696 | **33.5×** |
+| **ψ** | +0.010261476828639093 | **1.28×** |
 
-> **ψ is BARELY falsified — it sits at the edge of the measurement noise. PR is falsified by 36×.**
+> **ψ is BARELY falsified — it sits just past the edge of the measurement noise. PR is falsified by
+> 33.5×.**
 >
 > **Independent, quantitative confirmation of the parasitic probe**, by a methodologically unrelated
 > route (instrument metrology vs a model sensitivity sweep): **ψ and PR do not share a cause.**
 >
 > **And it retires a target.** Every ψ gate this project has passed and failed against (±0.03 —
 > *engineering judgement*) was arguing about a quantity whose true 2σ band is **±0.008** and whose
-> residual is **1.1σ**. **The paper's central claim rests on PR alone, and it must say so.**
+> residual is **1.28× that band**. **The paper's central claim rests on PR alone, and it must say so.**
 
 ### ⚠️ SCALED uncertainties — the policy
 
