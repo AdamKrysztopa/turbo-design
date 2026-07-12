@@ -26,7 +26,7 @@ Frozen ledger blob: `71c3521ac434d95c73935fb5b3924981ccf66932`
 
 | machine | measurand | model PR_tt | measured PR_tt | **signed error** | measurement band (2σ) | k = err / band |
 |---|---|---|---|---|---|---|
-| **Eckardt Rotor O** (decisive: 14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED (TM-75232 Table 6.1) | 2.174265 | 2.2190 | **-2.02 %** | ±1.5 % *(STATED)* | 1.34× |
+| **Eckardt Rotor O** (decisive: 14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED (TM-75232 Table 6.1) | 2.174265 | 2.2190 | **-2.02 %** | ±1.5 % *(STATED -- but the source NEVER STATES THE COVERAGE FACTOR. If it is 1-sigma, this machine is INSIDE its instrument and the sign split DIES.)* | 1.34× |
 | **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.942431 | 4.6847 | **+5.50 %** | ±0.16 % *(STATED)* | **34.8×** |
 | **NASA CC3** (ṁ_corr = 4.563 kg/s) | impeller-only, DIGITIZED (Kulkarni Fig. 8) | 4.962161 | 4.1667 | **+19.09 %** | ±2.0 % *(digitization floor)* | 9.55× |
 

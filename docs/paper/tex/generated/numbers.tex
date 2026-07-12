@@ -100,12 +100,15 @@
 \newcommand{\MachGatePREck}{-4.14\%}
 \newcommand{\MachGateRpmEck}{18000}
 
-% ---------- efficiency: the 'eta is INSIDE its band' leg of the spine
+% ---------- efficiency: NOT SCOREABLE. eta_poly has NO PUBLISHED BAND.
 \newcommand{\EtaHecc}{0.8620}
-\newcommand{\EtaMeasHecc}{0.8553}
-% ⚠️ eta_poly has NO STATED BAND on HECC. The +/-1.1 pt is eta_tt's, quoted FOR SCALE
-%    ONLY. It must NEVER be presented as eta_poly's own band.
-\newcommand{\KEta}{\ensuremath{0.61\times}}
+\newcommand{\EtaMeasHecc}{0.8553}  % POLYTROPIC
+% Braunscheidel Table 5: the +/-1.1 pt band belongs to the ADIABATIC efficiency
+% (0.822), a DIFFERENT quantity. The POLYTROPIC value (0.855) is published with NO
+% band. \KEta USED TO DIVIDE ONE BY THE OTHER. IT IS DELETED. Do not resurrect it,
+% and NEVER write 'the polytropic efficiency is inside its band' -- IT HAS NO BAND.
+\newcommand{\EtaBandHecc}{none published}
+\newcommand{\EtaErrHecc}{+0.67}  % pp, UNSCOREABLE
 
 % ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)
 \newcommand{\ChokeModel}{5.78}
@@ -258,9 +261,42 @@
 \newcommand{\FcRecoveryEck}{-0.63}
 \newcommand{\FcRecoveryHecc}{+2.12}
 \newcommand{\FcRecoveryCthree}{+3.00}
+% ---------- ⭐ NOT ONE CORRECTION IMPROVES ALL THREE MACHINES.
+%  C1 helps Eckardt and hurts HECC and CC3. C3 (f_c) does the exact reverse.
+%  C2 moves nothing. A primary-sourced correction does not slide the fleet --
+%  IT TRADES ONE MACHINE AGAINST ANOTHER. Asserted in the generator.
+\newcommand{\AdoptNImproveAll}{zero}
+\newcommand{\AdoptNoneImproveAll}{none}
+
+% ⚠️ \AdoptNWorse IS SCORED ON HECC (THE ANCHOR) ALONE, AND IT COUNTS C2's +0.02 pp
+%    -- a move the paper elsewhere calls 'costs nothing and buys nothing'. IT IS
+%    FRAGILE. Prefer \AdoptNoneImproveAll, or say WHICH corrections and on WHICH
+%    machine. Do NOT write 'two of three make it worse' without naming the machine.
 \newcommand{\AdoptNWorse}{two}
+% The ADOPTED STACK vs the control, on the anchor. Positive = WORSE. Adopted anyway.
+\newcommand{\AdoptStackHecc}{+0.21}
 \newcommand{\AdoptNCorrections}{three}
 \newcommand{\AdoptNFreeParams}{zero}
+
+% ---------- ⭐ THE COEFFICIENT THAT ZEROES HECC -- AND STILL DOES NOT RESCUE THE FLEET
+%  Coppage's k was a DEAD DIMENSION in the identifiability Monte-Carlo: sampled,
+%  never passed. Swept here. It CAN zero HECC. It CANNOT reconcile the three --
+%  it drives Eckardt further negative. The signs still disagree. ASSERTED above.
+\newcommand{\KloadRescue}{0.1143}
+\newcommand{\KloadRatio}{2.29}
+\newcommand{\PREckAtKload}{-4.29\%}
+\newcommand{\PRCthreeAtKload}{+12.11\%}
+
+% ---------- ⭐ THE COMBINED k: geometry (+) measurement, in quadrature (GUM).
+%  The paper reported these in SEPARATE tables and quoted the LARGER multiple.
+%  Combined, HECC -- THE ANCHOR -- FALLS BELOW \GeomGateBar, THE BAR WE SET OURSELVES.
+%  This number is not flattering and it is going in the paper.
+\newcommand{\KCombEck}{\ensuremath{1.25\times}}
+\newcommand{\UCombEck}{1.61\%}
+\newcommand{\KCombHecc}{\ensuremath{3.00\times}}
+\newcommand{\UCombHecc}{1.83\%}
+\newcommand{\KCombCthree}{\ensuremath{3.81\times}}
+\newcommand{\UCombCthree}{5.02\%}
 
 % ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET
 \newcommand{\AungierPhiMin}{0.009}

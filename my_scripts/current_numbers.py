@@ -225,7 +225,9 @@ def build_document() -> str:
     w(
         f"| **Eckardt Rotor O** (decisive: 14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED "
         f"(TM-75232 Table 6.1) | {eck_dec['pr_model']:.6f} | {eck_dec['pr_meas']:.4f} | "
-        f"**{eck_dec['err']:+.2f} %** | ±1.5 % *(STATED)* | {abs(eck_dec['err']) / (100 * ECK_PR_BAND_REL):.2f}× |"
+        f"**{eck_dec['err']:+.2f} %** | ±1.5 % *(STATED -- but the source NEVER STATES THE "
+        f"COVERAGE FACTOR. If it is 1-sigma, this machine is INSIDE its instrument and the "
+        f"sign split DIES.)* | {abs(eck_dec['err']) / (100 * ECK_PR_BAND_REL):.2f}× |"
     )
     w(
         f"| **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | "
@@ -238,7 +240,39 @@ def build_document() -> str:
         f"**{cc3_err:+.2f} %** | ±2.0 % *(digitization floor)* | {abs(cc3_err) / (100 * CC3_PR_BAND_REL):.2f}× |"
     )
     w("")
-    w("**The errors do not share a sign. There is no bias to calibrate out.**")
+    # ======================================================================================
+    # 🛑 THIS SENTENCE USED TO BE WRITTEN UNCONDITIONALLY -- AND A TEST ASSERTED IT WAS HERE.
+    #
+    #     w("**The errors do not share a sign...**")          <- always emitted
+    #     assert "The errors do not share a sign" in doc      <- therefore always passed
+    #
+    # *** THAT TEST COULD NOT FAIL. *** If the model had started producing three errors of
+    # the SAME sign -- the event that KILLS THIS PAPER -- the generator would have gone on
+    # printing "the errors do not share a sign", and the guard would have gone on passing.
+    #
+    # It is the SIXTH time this project has found a check that cannot fire: twelve dead loss
+    # terms, a probe whose control became the treatment, a figure whose "as shipped" reading
+    # was the adopted model, a sources guard that asked is_file() instead of "can you read
+    # it", a unit test asserting sign(err) == sign(err) -- and now this one, guarding the
+    # central claim of the paper.
+    #
+    # The sentence is now DERIVED FROM THE SOLVED SIGNS. If they ever agree, this file says
+    # so, in the loudest words available, and the guard that reads it goes red.
+    # ======================================================================================
+    _errs = {"Eckardt": eck_dec["err"], "HECC": hecc_err, "CC3": cc3_err}
+    _signs = {name: (1 if e > 0 else -1) for name, e in _errs.items()}
+    if len(set(_signs.values())) > 1:
+        w("**The errors do not share a sign. There is no bias to calibrate out.**")
+    else:
+        w(
+            "🛑🛑 **THE ERRORS NOW SHARE A SIGN** "
+            f"({', '.join(f'{n} {e:+.2f} %' for n, e in _errs.items())}). "
+            "**H_doctrine IS DEAD.** The three-machine falsification rested on the signs "
+            "disagreeing, and they no longer do. The model is now uniformly high or "
+            "uniformly low, which is a CALIBRATABLE BIAS, not a falsification. "
+            "**STOP. THE PAPER'S CENTRAL CLAIM HAS CHANGED AND MUST BE REWRITTEN AROUND "
+            "THIS.**"
+        )
     w("")
     w("> ⚠️ **CC3 can only FAIL or be INCONCLUSIVE, never PASS** — its band is SCALED, and")
     w("> `01-uncertainty.md` rule 2 forbids a SCALED band from ever buying a pass.")

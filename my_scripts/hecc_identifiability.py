@@ -86,7 +86,29 @@ BOX = {
     "Cf_dif": (0.003, 0.008),
     # Kovář et al. 2021 Eq. (13): f_inc "commonly 0.6", published range 0.5-0.7.
     "f_inc": (0.5, 0.7),
-    # Galvas blade loading: 0.05 verbatim. Allow the rounding it was quoted to.
+    # ==================================================================================
+    # 🛑 COPPAGE'S BLADE-LOADING COEFFICIENT. *** THIS WAS SAMPLED AND NEVER PASSED. ***
+    #
+    # `build()` constructed ImpellerBladeLoadingCoppage() WITH NO ARGUMENT, so every one of
+    # this experiment's Monte-Carlo draws silently used the frozen 0.05. `k_load` appeared
+    # exactly ONCE in this file -- on this line -- and nowhere else.
+    #
+    #     THE DIMENSION WAS DEAD. THE INSTRUMENT THAT PROVES "NO COEFFICIENT CAN RESCUE
+    #     THIS MODEL" NEVER VARIED THE COEFFICIENT THAT CARRIES 61 % OF THE LOSS BUDGET.
+    #
+    # It is now passed. And the finding is that the claim was FALSE as stated:
+    #     k_load = 0.1143  ->  HECC's error is EXACTLY ZERO.
+    # That is 2.29x the value in the ledger, and FAR outside this box.
+    #
+    # ⚠️ BUT THE BOX ITSELF IS AN INVENTION, AND SO IS THE PHRASE "ITS PUBLISHED RANGE".
+    # COPPAGE PUBLISHES NO RANGE. His own words for the expression this coefficient sits
+    # in: "the experimental results were TOO MEAGER to be of much assistance... can only be
+    # regarded as HYPOTHESES", and the value is "based on AiResearch experience" -- no data,
+    # no figure, no range. (0.045, 0.055) is OUR +/-10 % rounding band around a number that
+    # was never bounded by anybody. A TIGHT INVENTED BOX MAKES THE FALSIFICATION LOOK
+    # STRONGER, which is the same sin as a SCALED band buying a PASS -- run in the direction
+    # that flatters us. WE KEEP THE BOX, BUT THE PAPER MUST SAY WHOSE BOX IT IS.
+    # ==================================================================================
     "k_load": (0.045, 0.055),
     # Aerodynamic blockage at the vaned-diffuser exit. THE UNSOURCED ONE: a separated
     # diffuser (our Df = 1.07) runs 15-30%; geometric vane metal alone is 3.1%.
@@ -112,7 +134,7 @@ def build(p) -> Stage:
     losses = LossSet(
         [
             ImpellerIncidenceConrad(f_inc=p["f_inc"]),
-            ImpellerBladeLoadingCoppage(),
+            ImpellerBladeLoadingCoppage(k=p["k_load"]),  # <- WAS NOT PASSED. A DEAD DIMENSION.
             ImpellerSkinFrictionJansen(Cf=p["Cf_imp"]),
             ImpellerClearanceJansen(),
             ImpellerMixingAungier(),

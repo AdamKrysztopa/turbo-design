@@ -250,23 +250,40 @@ def build() -> str:
     w(f"\\newcommand{{\\MachGateRpmEck}}{{{gate['rpm']:.0f}}}")
     w("")
 
-    w("% ---------- efficiency: the 'eta is INSIDE its band' leg of the spine")
-    w(f"\\newcommand{{\\EtaHecc}}{{{hecc_op.stage_eta_poly_realgas:.4f}}}")
-    # IMPORTED from hecc_stage.NASA -- the SAME dict this generator already imports psi and
-    # PR_tt from. It was TYPED here: the canonical source guarded against a copy of itself,
-    # which is defect d08786b, reappearing.
+    # ==================================================================================
+    # 🛑🛑 EFFICIENCY. *** \KEta IS DELETED. IT DIVIDED TWO DIFFERENT QUANTITIES. ***
     #
-    # 🛑 AND THERE IS AN UNRESOLVED LABEL CONFLICT ON THIS NUMBER. `hecc_stage.NASA` calls
-    #    0.8553 **eta_poly**. The comment that used to sit on this line called it **eta_tt**.
-    #    The +/-1.1 pt band belongs to eta_tt. THE ABSTRACT'S CLAIM THAT "THE POLYTROPIC
-    #    EFFICIENCY IS INSIDE ITS BAND" DEPENDS ON WHICH OF THE TWO THIS IS.
-    #    *** NOBODY HAS SETTLED IT AGAINST Braunscheidel (2014) Table 5. UNTIL SOMEBODY DOES,
-    #        \KEta IS A RATIO WHOSE NUMERATOR AND DENOMINATOR MAY BE DIFFERENT QUANTITIES. ***
-    w(f"\\newcommand{{\\EtaMeasHecc}}{{{cn.hecc_stage.NASA['eta_poly']:.4f}}}")
-    w("% ⚠️ eta_poly has NO STATED BAND on HECC. The +/-1.1 pt is eta_tt's, quoted FOR SCALE")
-    w("%    ONLY. It must NEVER be presented as eta_poly's own band.")
-    eta_err = hecc_op.stage_eta_poly_realgas - 0.8553
-    w(f"\\newcommand{{\\KEta}}{{\\ensuremath{{{abs(eta_err) / 0.011:.2f}\\times}}}}")
+    # SETTLED FROM THE SOURCE (Braunscheidel 2014, Table 5 + p.754, read directly):
+    #
+    #     total-to-total ADIABATIC  efficiency = 0.822  +/- 0.011   <- THE BAND IS THIS ONE'S
+    #     POLYTROPIC              efficiency = 0.855   NO BAND AT ALL
+    #     "Uncertainties were based on 2-sigma, 95% confidence level."
+    #
+    # \EtaMeasHecc (0.8553) IS the POLYTROPIC value -- hecc_stage.NASA's label was right.
+    # But \KEta was |eta_poly_model - eta_poly_meas| / 0.011, i.e. A POLYTROPIC RESIDUAL
+    # DIVIDED BY AN ADIABATIC BAND. Two different quantities, 3.3 points apart.
+    #
+    # And the paper printed it, and then wrote "the polytropic efficiency is INSIDE ITS
+    # BAND" -- in the ABSTRACT, as the sentence that SCOPES THE WHOLE FALSIFICATION.
+    #
+    #     *** eta_poly HAS NO PUBLISHED BAND. "INSIDE ITS BAND" IS NOT A WEAKER CLAIM
+    #         THAN THE TRUTH. IT IS A FALSE ONE. ***
+    #
+    # The honest position is narrower and it costs us nothing we are entitled to:
+    # HECC's stage PRESSURE RATIO is the ONLY channel, on ANY of the three machines, with a
+    # stated uncertainty ON THE QUANTITY WE SCORE. Efficiency is NOT SCOREABLE here. Say so.
+    # ==================================================================================
+    w("% ---------- efficiency: NOT SCOREABLE. eta_poly has NO PUBLISHED BAND.")
+    w(f"\\newcommand{{\\EtaHecc}}{{{hecc_op.stage_eta_poly_realgas:.4f}}}")
+    w(f"\\newcommand{{\\EtaMeasHecc}}{{{cn.hecc_stage.NASA['eta_poly']:.4f}}}  % POLYTROPIC")
+    w("% Braunscheidel Table 5: the +/-1.1 pt band belongs to the ADIABATIC efficiency")
+    w("% (0.822), a DIFFERENT quantity. The POLYTROPIC value (0.855) is published with NO")
+    w("% band. \\KEta USED TO DIVIDE ONE BY THE OTHER. IT IS DELETED. Do not resurrect it,")
+    w("% and NEVER write 'the polytropic efficiency is inside its band' -- IT HAS NO BAND.")
+    w("\\newcommand{\\EtaBandHecc}{none published}")
+    w(
+        f"\\newcommand{{\\EtaErrHecc}}{{{100 * (hecc_op.stage_eta_poly_realgas - cn.hecc_stage.NASA['eta_poly']):+.2f}}}  % pp, UNSCOREABLE"
+    )
     w("")
 
     w("% ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)")
@@ -578,13 +595,164 @@ def build() -> str:
     for name, s in SUFFIX.items():
         rec = abs(adopt["FROZEN (control)"][name]) - abs(adopt["C3 f_c"][name])
         w(f"\\newcommand{{\\FcRecovery{s}}}{{{rec:+.2f}}}")
+    # ==================================================================================
+    # 🛑 "TWO OF THE THREE CORRECTIONS MAKE THE MODEL WORSE" WAS RESTING ON A ROUNDING MOVE.
+    #
+    # \AdoptNWorse counted, ON HECC ONLY, how many corrections increase |error|. It got TWO
+    # by counting C1 (+1.92 pp, real) AND C2 (+0.02 pp -- a move the paper itself calls
+    # "costs nothing and buys nothing"). Meanwhile §6's prose meant a DIFFERENT two: C1 and
+    # C3. The guard passed; the prose was about something else; NOBODY WAS CHECKING THE
+    # SAME CLAIM. Found by the verifying referee.
+    #
+    # THE ROBUST FACT IS BETTER THAN THE FRAGILE ONE, and it is what the paper actually
+    # wants to say. Per machine, against the control:
+    #
+    #     C1 mixing   Eckardt -2.83 pp (BETTER)   HECC +1.92 (worse)   CC3 +1.62 (worse)
+    #     C2 leakage  Eckardt -0.00              HECC +0.02           CC3 +0.01   (NOTHING)
+    #     C3 f_c      Eckardt +0.63 (WORSE)      HECC -2.12 (better)  CC3 -3.00 (better)
+    #
+    #     *** NOT ONE OF THE THREE CORRECTIONS IMPROVES ALL THREE MACHINES. ***
+    #     C1 and C3 move them in OPPOSITE DIRECTIONS. C2 moves nothing.
+    #
+    # That is checkable, it cannot turn on a rounding digit, and it is the sharper point:
+    # a primary-sourced correction is not a knob that slides the fleet -- it TRADES one
+    # machine against another. Prefer \AdoptNoneImproveAll in prose.
+    # ==================================================================================
+    CORRECTIONS = ("C1 mixing", "C2 leakage xU2", "C3 f_c")
+    NUMWORD = ["zero", "one", "two", "three"]
+
+    def _improves(lab: str, machine: str) -> bool:
+        return abs(adopt[lab][machine]) < abs(adopt["FROZEN (control)"][machine])
+
+    n_improve_all = sum(all(_improves(lab, m) for m in SUFFIX) for lab in CORRECTIONS)
+    assert n_improve_all == 0, (
+        "A correction now improves ALL THREE machines. The paper's claim that the "
+        "corrections TRADE machines against each other is no longer true -- and a "
+        "correction that helps everywhere is a candidate MECHANISM. Investigate."
+    )
+    w("% ---------- ⭐ NOT ONE CORRECTION IMPROVES ALL THREE MACHINES.")
+    w("%  C1 helps Eckardt and hurts HECC and CC3. C3 (f_c) does the exact reverse.")
+    w("%  C2 moves nothing. A primary-sourced correction does not slide the fleet --")
+    w("%  IT TRADES ONE MACHINE AGAINST ANOTHER. Asserted in the generator.")
+    w(f"\\newcommand{{\\AdoptNImproveAll}}{{{NUMWORD[n_improve_all]}}}")
+    w("\\newcommand{\\AdoptNoneImproveAll}{none}")
+    w("")
+    w("% ⚠️ \\AdoptNWorse IS SCORED ON HECC (THE ANCHOR) ALONE, AND IT COUNTS C2's +0.02 pp")
+    w("%    -- a move the paper elsewhere calls 'costs nothing and buys nothing'. IT IS")
+    w("%    FRAGILE. Prefer \\AdoptNoneImproveAll, or say WHICH corrections and on WHICH")
+    w("%    machine. Do NOT write 'two of three make it worse' without naming the machine.")
     n_worse = sum(
         abs(adopt[lab]["NASA HECC"]) > abs(adopt["FROZEN (control)"]["NASA HECC"])
-        for lab in ("C1 mixing", "C2 leakage xU2", "C3 f_c")
+        for lab in CORRECTIONS
     )
-    w(f"\\newcommand{{\\AdoptNWorse}}{{{['zero', 'one', 'two', 'three'][n_worse]}}}")
+    w(f"\\newcommand{{\\AdoptNWorse}}{{{NUMWORD[n_worse]}}}")
+    # The ADOPTED STACK vs the control, on the anchor. THIS is robust and it is the point:
+    # the whole adoption, taken together, made the anchor WORSE, and we adopted it anyway.
+    _stack = abs(adopt["C1+C2+C3 (ADOPTED)"]["NASA HECC"]) - abs(
+        adopt["FROZEN (control)"]["NASA HECC"]
+    )
+    w("% The ADOPTED STACK vs the control, on the anchor. Positive = WORSE. Adopted anyway.")
+    w(f"\\newcommand{{\\AdoptStackHecc}}{{{_stack:+.2f}}}")
     w("\\newcommand{\\AdoptNCorrections}{three}")
     w("\\newcommand{\\AdoptNFreeParams}{zero}")
+    w("")
+
+    # ==================================================================================
+    # ⭐⭐ THE COEFFICIENT THAT RESCUES HECC -- AND WHY THAT IS NOT A RESCUE.
+    #
+    # A metrology referee found that `my_scripts/hecc_identifiability.py` SAMPLED Coppage's
+    # blade-loading coefficient AND NEVER PASSED IT. The Monte-Carlo that carries the claim
+    # "no coefficient can rescue this model" NEVER VARIED THE COEFFICIENT THAT IS
+    # \CoppageShareHecc OF HECC'S INTERNAL LOSS BUDGET. The dimension was DEAD. (Fixed.)
+    #
+    # So we swept it, here, live:
+    #     k_load = \KloadRescue  ->  HECC's error is EXACTLY ZERO.
+    #
+    # *** AND IT IS STILL NOT A RESCUE, WHICH IS THE WHOLE POINT OF THE PAPER. ***
+    # At that same value, the OTHER two machines move the WRONG WAY:
+    #     Eckardt \PREckAtKload   (was \PREck)   -- driven FURTHER negative
+    #     CC3     \PRCthreeAtKload (was \PRCthree) -- still far positive
+    # THE SIGNS STILL DISAGREE. One coefficient buys HECC and sells Eckardt.
+    #
+    # 🛑 AND THE PAPER MUST STOP SAYING "OUTSIDE ITS PUBLISHED RANGE". COPPAGE PUBLISHED NO
+    #    RANGE. "based on AiResearch experience" -- no data, no figure, no range, and he
+    #    disowns the expression itself. \KloadRescue is 2.29x the LEDGER value, and the
+    #    ledger value is a number one company remembered. You cannot be "outside the
+    #    published range" of a coefficient that was never published with one.
+    # ==================================================================================
+    def _coppage_swept(k: float) -> dict:
+        from turbodesign.centrifugal.losses import (  # noqa: PLC0415
+            ImpellerBladeLoadingCoppage,
+        )
+
+        base = OhLossSet()
+        ls = LossSet(
+            models=tuple(
+                ImpellerBladeLoadingCoppage(k=k)
+                if isinstance(m, ImpellerBladeLoadingCoppage)
+                else m
+                for m in base.models
+            ),
+            apply_head_loss_correction=base.apply_head_loss_correction,
+        )
+        out = {}
+        for nm, solver in ca.SOLVERS.items():
+            op, pr_meas, *_ = solver(ls)
+            out[nm] = 100.0 * (op.stage_PR / pr_meas - 1.0)
+        return out
+
+    lo, hi = 0.05, 0.25
+    for _ in range(40):  # bisect for the k that zeroes HECC
+        mid = 0.5 * (lo + hi)
+        if _coppage_swept(mid)["NASA HECC"] > 0.0:
+            lo = mid
+        else:
+            hi = mid
+    k_star = 0.5 * (lo + hi)
+    at_star = _coppage_swept(k_star)
+    assert abs(at_star["NASA HECC"]) < 0.02, "the bisection did not zero HECC"
+    signs = {n: (1 if v > 0 else -1) for n, v in at_star.items()}
+    assert len(set(signs.values())) > 1, (
+        "*** AT THE RESCUING COEFFICIENT THE SIGNS NOW AGREE. *** One coefficient would then "
+        "reconcile all three machines, the residual would be a CALIBRATION problem and not a "
+        "structural one, and THE PAPER'S CENTRAL CLAIM IS DEAD. Rewrite around this."
+    )
+    w("% ---------- ⭐ THE COEFFICIENT THAT ZEROES HECC -- AND STILL DOES NOT RESCUE THE FLEET")
+    w("%  Coppage's k was a DEAD DIMENSION in the identifiability Monte-Carlo: sampled,")
+    w("%  never passed. Swept here. It CAN zero HECC. It CANNOT reconcile the three --")
+    w("%  it drives Eckardt further negative. The signs still disagree. ASSERTED above.")
+    w(f"\\newcommand{{\\KloadRescue}}{{{k_star:.4f}}}")
+    w(f"\\newcommand{{\\KloadRatio}}{{{k_star / FROZEN['impeller.blade_loading.k']:.2f}}}")
+    w(f"\\newcommand{{\\PREckAtKload}}{{{_pct(at_star['Eckardt Rotor O'])}}}")
+    w(f"\\newcommand{{\\PRCthreeAtKload}}{{{_pct(at_star['NASA CC3'])}}}")
+    w("")
+
+    # ---- ⭐ THE COMBINED k. The paper scored geometry and measurement in SEPARATE tables
+    # and headlined the larger multiple. They are uncertainties on THE SAME DIFFERENCE
+    # (model - measured), and GUM says combine them in quadrature. Refusing to is the single
+    # most flattering thing the paper does. HECC -- THE ANCHOR -- FALLS BELOW OUR OWN BAR.
+    w("% ---------- ⭐ THE COMBINED k: geometry (+) measurement, in quadrature (GUM).")
+    w("%  The paper reported these in SEPARATE tables and quoted the LARGER multiple.")
+    w("%  Combined, HECC -- THE ANCHOR -- FALLS BELOW \\GeomGateBar, THE BAR WE SET OURSELVES.")
+    w("%  This number is not flattering and it is going in the paper.")
+    GEOM = {
+        name: gs._rss(
+            [
+                r_.absmax_pr
+                for r_ in {"Eckardt O": gs.run_eckardt, "HECC": gs.run_hecc, "CC3": gs.run_cc3}[
+                    ALIAS[name]
+                ]().rows
+            ]
+        )
+        for name in SUFFIX
+    }
+    for name, s in SUFFIX.items():
+        meas = 100.0 * BAND_REL[name]
+        comb = math.hypot(meas, GEOM[name])
+        w(
+            f"\\newcommand{{\\KComb{s}}}{{\\ensuremath{{{abs(rows[name]['err']) / comb:.2f}\\times}}}}"
+        )
+        w(f"\\newcommand{{\\UComb{s}}}{{{comb:.2f}\\%}}")
     w("")
 
     w("% ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET")
