@@ -46,9 +46,43 @@ def test_the_headline_macros_exist_and_are_not_empty():
         "\\FcHecc",
         "\\KPR",
         "\\KPsi",
+        # --- the required-internal-loss gap: THE SURVIVING RESULT OF THE PROJECT.
+        # Without these the paper literally cannot state its own conclusion.
+        "\\GapIntEck",
+        "\\GapIntHecc",
+        "\\GapIntCthree",
+        # --- the parasitic gate: the measurement that FORBIDS the alpha_2 mechanism
+        "\\ParaGateDPRHecc",
+        "\\ParaGateDPsiHecc",
+        # --- E-R9: the diffusion system is not load-bearing
+        "\\ImpOnlyErrHecc",
+        # --- the two nines, which MUST stay distinguishable
+        "\\NHonestSourcingAway",
+        "\\NStaleLiterals",
     ]
     missing = [m for m in required if f"newcommand{{{m}}}" not in doc]
     assert not missing, f"load-bearing macros missing from numbers.tex: {missing}"
+
+
+def test_the_required_loss_gaps_still_do_not_share_a_sign():
+    """THE SURVIVING RESULT, AS A UNIT TEST.
+
+    Eckardt's measured pressure demands LESS internal loss than the frozen set supplies;
+    HECC's and CC3's demand MORE. One coefficient set cannot move in two directions at
+    once -- which is why there is no bias to calibrate out, and why this is a
+    FALSIFICATION rather than a tuning problem.
+
+    If this ever goes green-to-red, the paper's conclusion has changed.
+    """
+    doc = pnt.OUT.read_text()
+
+    def macro(name: str) -> float:
+        line = next(ln for ln in doc.splitlines() if f"newcommand{{{name}}}" in ln)
+        return float(line.split("{")[-1].rstrip("}").replace("\\%", "").replace("+", ""))
+
+    assert macro("\\GapIntEck") < 0.0, "Eckardt no longer requires LESS internal loss."
+    assert macro("\\GapIntHecc") > 0.0, "HECC no longer requires MORE internal loss."
+    assert macro("\\GapIntCthree") > 0.0, "CC3 no longer requires MORE internal loss."
 
 
 def test_the_signs_still_do_not_agree():

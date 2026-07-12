@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from hecc_stage import BACKSWEEP, P01, RPM, T01, build  # noqa: E402
+from hecc_stage import BACKSWEEP, NASA, P01, RPM, T01, build  # noqa: E402
 
 from turbodesign.centrifugal import InletState  # noqa: E402
 
@@ -51,9 +51,60 @@ def interp(rows, m):
     raise ValueError(f"{m} outside measured range {rows[0][0]}..{rows[-1][0]}")
 
 
-def main() -> None:
+DESIGN_MDOT = 4.925013  # kg/s, NASA's measured grid point == 10.86 lbm/s (Table A.5(b))
+MEASURED_FLOWS = (4.752648, 4.843367, DESIGN_MDOT, 5.002124, 5.098378, 5.199168)
+NASA_RATING_RATIO = 1.0719  # users guide Table 4/6 -- diffuser LE, r/r2
+
+
+def result() -> dict:
+    """E-R9, RE-SOLVED. The single entry point -- paper_numbers_tex.py imports THIS.
+
+    Nothing here is transcribed. The stage error is re-solved from the SAME stage object
+    that produces the impeller-only error, so the two can never drift apart. (They HAD:
+    this function's print block used to quote a hand-typed stage error of +5.30 %, against
+    a canonical +5.50 %. That literal is now gone.)
+    """
     meas = load_measured()
     stage = build(BACKSWEEP)
+
+    # --- the rating plane, ASSERTED, not assumed -----------------------------
+    op = stage.solve(mdot=DESIGN_MDOT, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
+    s_le = op.stage_states[0]  # vaneless exit == vaned-diffuser INLET == NASA's rating plane
+    r2_m = R2_IN * 0.0254
+    ratio = s_le.r / r2_m
+    assert abs(ratio - NASA_RATING_RATIO) < 0.002, (
+        f"RATING PLANE MISMATCH: {ratio:.4f} -- the test is VOID"
+    )
+
+    lo, hi = meas[0][0], meas[-1][0]
+    rows = []
+    for m in MEASURED_FLOWS:
+        if not (lo <= m <= hi):
+            continue
+        o = stage.solve(mdot=m, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
+        pr_model = o.stage_states[0].P0 / P01
+        pr_nasa = interp(meas, m)
+        rows.append((m, pr_model, pr_nasa, (pr_model / pr_nasa - 1.0) * 100.0))
+
+    dp = next(r for r in rows if abs(r[0] - DESIGN_MDOT) < 1e-6)
+
+    # The STAGE error, from the SAME solve -- never transcribed from a prose document.
+    stage_err = 100.0 * (op.stage_PR / NASA["PR_tt"] - 1.0)
+
+    return dict(
+        rows=rows,
+        ratio=ratio,
+        r2_m=r2_m,
+        pr_model=dp[1],
+        pr_nasa=dp[2],
+        err=dp[3],
+        stage_err=stage_err,
+        all_positive=all(r[3] > 0 for r in rows),
+    )
+
+
+def main() -> None:
+    res = result()
 
     print("=" * 80)
     print("E-R9 (P3/P4) -- HECC AS AN IMPELLER-ONLY MEASURAND.  Scores 38-prereg-r9.md.")
@@ -61,47 +112,31 @@ def main() -> None:
     print("*** P3/P4 are STATED COMPUTATIONS, not blind predictions (prereg section 0). ***")
     print()
 
-    # --- the rating plane, ASSERTED, not assumed -----------------------------
-    op = stage.solve(mdot=4.925013, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
-    s_le = op.stage_states[0]  # vaneless exit == vaned-diffuser INLET == NASA's rating plane
-    r2_m = R2_IN * 0.0254
-    ratio = s_le.r / r2_m
-    print(f"model rating plane r = {s_le.r:.5f} m   r2 = {r2_m:.5f} m   r/r2 = {ratio:.4f}")
-    print("NASA rating plane (diffuser LE, users guide Table 4/6)      r/r2 = 1.0719")
-    assert abs(ratio - 1.0719) < 0.002, f"RATING PLANE MISMATCH: {ratio:.4f} -- the test is VOID"
+    print(
+        f"model rating plane r = {res['ratio'] * res['r2_m']:.5f} m   "
+        f"r2 = {res['r2_m']:.5f} m   r/r2 = {res['ratio']:.4f}"
+    )
+    print(f"NASA rating plane (diffuser LE, users guide Table 4/6)      r/r2 = {NASA_RATING_RATIO}")
     print("  ==> PLANES MATCH. The comparison is like-for-like.")
     print()
 
-    # --- score across NASA's measured flows ----------------------------------
     print(f"{'mdot [kg/s]':>12} {'model PR':>10} {'NASA PR':>9} {'error':>9}")
-    lo, hi = meas[0][0], meas[-1][0]
-    errs = []
-    for m in (4.752648, 4.843367, 4.925013, 5.002124, 5.098378, 5.199168):
-        if not (lo <= m <= hi):
-            continue
-        o = stage.solve(mdot=m, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
-        pr_model = o.stage_states[0].P0 / P01
-        pr_nasa = interp(meas, m)
-        err = (pr_model / pr_nasa - 1.0) * 100.0
-        errs.append(err)
-        star = "  <- DESIGN (10.86 lbm/s)" if abs(m - 4.925013) < 1e-6 else ""
+    for m, pr_model, pr_nasa, err in res["rows"]:
+        star = "  <- DESIGN (10.86 lbm/s)" if abs(m - DESIGN_MDOT) < 1e-6 else ""
         print(f"{m:12.4f} {pr_model:10.4f} {pr_nasa:9.4f} {err:+8.2f} %{star}")
 
     print()
     print("-" * 80)
     print("P3 / P4 -- THE VERDICT")
     print("-" * 80)
-    o = stage.solve(mdot=4.925013, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
-    pr_model = o.stage_states[0].P0 / P01
-    pr_nasa = interp(meas, 4.925013)
-    err_dp = (pr_model / pr_nasa - 1.0) * 100.0
+    err_dp = res["err"]
 
     print("  HECC IMPELLER-ONLY, at NASA's own design flow (10.86 lbm/s):")
-    print(f"    model  = {pr_model:.4f}")
-    print(f"    NASA   = {pr_nasa:.4f}   (MEASURED, Table A.5(b) -- not CFD)")
+    print(f"    model  = {res['pr_model']:.4f}")
+    print(f"    NASA   = {res['pr_nasa']:.4f}   (MEASURED, Table A.5(b) -- not CFD)")
     print(f"    error  = {err_dp:+.2f} %")
     print()
-    print("  For comparison, HECC as a STAGE: +5.30 % (CURRENT-NUMBERS.md section 2)")
+    print(f"  For comparison, HECC as a STAGE: {res['stage_err']:+.2f} %  (RE-SOLVED, same stage)")
     print()
     if err_dp > 0:
         print("  ==> P3 CONFIRMED (as a computation, not a test): the impeller-only error is")

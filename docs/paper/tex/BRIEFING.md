@@ -25,6 +25,30 @@ type it, do NOT round one you found in prose.** We will add it to the generator.
 
 **Do not run the model.** You are writing, not measuring.
 
+### 🛑 READ THE COMMENTS IN `numbers.tex`. THEY ARE NOT DECORATION.
+
+Several macros carry a **loud warning above them**, because quoting them naively makes a **false
+claim**. Wave 1 caught one of these before it shipped (the Mach gate at the wrong operating point).
+Four now carry such a warning:
+
+- **`\ParaGateShare*`** — **do NOT write "90 % of parasitic work" as a general fact.** It is
+  `\ParaGateShareCthree` on CC3 but only `\ParaGateShareEck` on Eckardt. Quote the machine's own macro.
+- **`\ParaGateRatioEck`** — its denominator is essentially zero. **Use `\ParaGateDPREck` directly**;
+  *"PR does not move at all"* is both honest and stronger.
+- **`\ImpOnlyStageErrHecc` is NOT `\PRHecc`.** Different flows, not a disagreement. The first is
+  E-R9's like-for-like comparator; the second is the headline. **Never substitute one for the other.**
+- **`\MachGate*`** — the Mach gate has its OWN operating point. **Never use `\Mwis*` for it.**
+
+### 🛑 THE TWO NINES ARE NOT THE SAME NINE.
+
+- **`\NHonestSourcingAway`** = honest sourcing moved the model **AWAY from the measurement**. A
+  *physics* result; part of the argument.
+- **`\NStaleLiterals`** = a **hand-typed number went stale**. A *methodology* confession about our
+  own process; the reason `numbers.tex` exists.
+
+They both happen to equal nine. **That is a coincidence and it is a trap.** An abstract that says
+"nine times" without saying *which nine* has fused a finding with a confession.
+
 ---
 
 ## 🛑 RULE 2 — **NEVER CITE A SOURCE YOU HAVE NOT OPENED.**

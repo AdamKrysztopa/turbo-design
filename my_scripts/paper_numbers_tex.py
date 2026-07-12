@@ -30,14 +30,31 @@ import warnings  # noqa: E402
 
 warnings.simplefilter("ignore")
 
+import cc3_stage  # noqa: E402
 import correlation_audit as ca  # noqa: E402
 import current_numbers as cn  # noqa: E402
-from turbodesign.centrifugal.losses import OhLossSet  # noqa: E402
+import eckardt_stage  # noqa: E402
+import geometry_sensitivity as gs  # noqa: E402
+import hecc_impeller_only as r9  # noqa: E402
+import loss_channel_experiment as lce  # noqa: E402
+from turbodesign.centrifugal.coefficients import FROZEN  # noqa: E402
+from turbodesign.centrifugal.losses import (  # noqa: E402
+    ImpellerRecirculationOh,
+    LossSet,
+    OhLossSet,
+    head_loss_correction,
+)
 
 OUT = REPO / "docs" / "paper" / "tex" / "generated" / "numbers.tex"
 
 # Machine -> LaTeX macro suffix
 SUFFIX = {"Eckardt Rotor O": "Eck", "NASA HECC": "Hecc", "NASA CC3": "Cthree"}
+
+# ⚠️ THE MACHINE KEYS DIFFER BETWEEN MODULES. correlation_audit/fc_adoption_probe say
+# "NASA HECC"; loss_channel_experiment and geometry_sensitivity say "HECC". A wrong KeyError
+# is the GOOD case -- a wrong MAPPING is a false claim. Every use of this table is asserted
+# against the measured PR the other module carries, below.
+ALIAS = {"Eckardt Rotor O": "Eckardt O", "NASA HECC": "HECC", "NASA CC3": "CC3"}
 
 
 def _pct(x: float) -> str:
@@ -118,7 +135,6 @@ def build() -> str:
 
     # ---- Eckardt's WHOLE speedline: the Mach gate lives at 18 000 rpm, NOT at the
     # decisive point. Solved here so the gate's numbers come from the model, not from prose.
-    import eckardt_stage  # noqa: PLC0415
 
     eck_st = eckardt_stage.build_stage(eckardt_stage.HUB_CSV, eckardt_stage.SHROUD_CSV)
     cn_eck_rows = [
@@ -196,6 +212,185 @@ def build() -> str:
     w(f"\\newcommand{{\\ChokeErr}}{{{_pct(100.0 * (choke_model / choke_nasa - 1.0))}}}")
     w("")
 
+    # ==================================================================================
+    # ⭐ THE REQUIRED INTERNAL LOSS -- THE SURVIVING RESULT OF THE PROJECT.
+    #
+    # Invert each machine's MEASURED pressure for the internal loss it REQUIRES, holding
+    # every other aerodynamic quantity at the model's own converged value (the algebra is
+    # in loss_channel_experiment.py's docstring). Then subtract what the frozen set
+    # actually supplies. The residual is THE GAP.
+    #
+    # *** THE GAPS DO NOT SHARE A SIGN. *** Eckardt needs LESS internal loss; HECC and CC3
+    # need MORE. No single coefficient set can move in two directions at once -- which is
+    # why there is no bias to calibrate out, and why this is a FALSIFICATION and not a
+    # tuning problem. Asserted below, so the paper cannot print it if it stops being true.
+    # ==================================================================================
+    lce_points = {
+        "Eckardt Rotor O": lce._eckardt_point(),
+        "NASA HECC": lce._hecc_point(),
+        "NASA CC3": lce._cc3_point(),
+    }
+    invs = {}
+    for name, mp in lce_points.items():
+        # THE CROSS-MODULE ASSERTION. loss_channel_experiment and correlation_audit build
+        # their machines INDEPENDENTLY. If they ever pick different operating points or
+        # different measured pressures, the paper's loss gaps and its errors would describe
+        # DIFFERENT EXPERIMENTS -- and nothing would say so. This is that alarm.
+        assert abs(mp.pr_measured - rows[name]["PR_meas"]) < 1e-9, (
+            f"{name}: loss_channel_experiment measures PR={mp.pr_measured} but "
+            f"correlation_audit measures PR={rows[name]['PR_meas']}. The two halves of the "
+            "paper are scoring DIFFERENT POINTS. STOP."
+        )
+        invs[name] = lce.invert_required_internal_loss(mp, lce._solve(mp, OhLossSet()))
+
+    assert invs["Eckardt Rotor O"].gap < 0.0, (
+        "Eckardt no longer needs LESS loss -- H_doctrine moved."
+    )
+    assert invs["NASA HECC"].gap > 0.0, "HECC no longer needs MORE loss -- H_doctrine moved."
+    assert invs["NASA CC3"].gap > 0.0, "CC3 no longer needs MORE loss -- H_doctrine moved."
+
+    w("% ---------- ⭐ THE REQUIRED-INTERNAL-LOSS GAP. THE SURVIVING RESULT.")
+    w("%  What the MEASURED pressure demands of the internal loss, minus what the frozen")
+    w("%  set supplies. *** THE GAPS DO NOT SHARE A SIGN: Eckardt needs LESS, HECC and CC3")
+    w("%  need MORE. *** One coefficient set cannot move in two directions. Guarded by an")
+    w("%  assertion in this generator -- if the signs ever agree, this file will not build.")
+    for name, s in SUFFIX.items():
+        inv = invs[name]
+        w(f"\\newcommand{{\\DhIntReq{s}}}{{{inv.dh_int_required:.0f}}}")
+        w(f"\\newcommand{{\\GapInt{s}}}{{{inv.gap:+.0f}}}")
+        w(f"\\newcommand{{\\GapIntKj{s}}}{{{inv.gap / 1000.0:+.1f}}}")
+        w(f"\\newcommand{{\\GapIntUsq{s}}}{{{inv.gap_pct_U2sq:+.2f}\\%}}")
+        w(f"\\newcommand{{\\GapIntRel{s}}}{{{100.0 * inv.gap / inv.dh_int_model:+.0f}\\%}}")
+    w("")
+
+    # ==================================================================================
+    # ⭐ THE PARASITIC GATE -- THE MEASUREMENT THAT FORBIDS THE ALPHA-2 MECHANISM.
+    #
+    # Delete Oh's recirculation term ENTIRELY. It is the overwhelming majority of the
+    # parasitic work (the share is RE-SOLVED below -- we do not type "90 %"). Rule 6 says a
+    # parasitic loss ADDS WORK and CANNOT MOVE PRESSURE. This measures that:
+    #     psi collapses.  PR BARELY MOVES.
+    # So Oh's out-of-range alpha_2 -- however far outside its fitted range it runs -- CANNOT
+    # be the pressure defect. Section 3 had to write "essentially unmoved". Now it has the
+    # number, and the RATIO, which is the whole argument in one figure.
+    # ==================================================================================
+    def _strip_recirc(ls: LossSet) -> LossSet:
+        return LossSet(
+            models=tuple(m for m in ls.models if not isinstance(m, ImpellerRecirculationOh)),
+            apply_head_loss_correction=ls.apply_head_loss_correction,
+        )
+
+    w("% ---------- ⭐ THE PARASITIC GATE. Rule 6, MEASURED.")
+    w("%  Delete Oh's recirculation ENTIRELY. psi COLLAPSES. PR BARELY MOVES. A parasitic")
+    w("%  term cannot move pressure -- so the out-of-range alpha_2 CANNOT be the pressure")
+    w("%  defect, however far outside its fitted range it runs. THIS MEASUREMENT FORBIDS IT.")
+    w("%")
+    w("%  🛑 DO NOT WRITE '90 % OF PARASITIC WORK' AS A GENERAL FACT. It is not one.")
+    w("%     The share is RE-SOLVED per machine and it is NOT the same on all three:")
+    w("%     it is \\ParaGateShareCthree on CC3 but only \\ParaGateShareEck on Eckardt.")
+    w("%     The '90 %' in the experiment register is a HECC/CC3-era number. Quote the")
+    w("%     MACRO for the machine you are discussing, and never generalise it.")
+    for name, solver in ca.SOLVERS.items():
+        s = SUFFIX[name]
+        base = solver(OhLossSet())[0]
+        cut = solver(_strip_recirc(OhLossSet()))[0]
+        recirc = base.losses.parasitic.get("ImpellerRecirculationOh", 0.0)
+        share = 100.0 * recirc / base.losses.parasitic_total
+        dpr = 100.0 * (cut.stage_PR / base.stage_PR - 1.0)
+        dpsi = 100.0 * (cut.psi / base.psi - 1.0)
+        w(f"\\newcommand{{\\ParaGateShare{s}}}{{{share:.0f}\\%}}")
+        # 3 decimals, NOT 2: on Eckardt the PR swing rounds to -0.00 % at 2 dp, which reads
+        # as a missing number rather than as the result. The result IS that it does not move.
+        w(f"\\newcommand{{\\ParaGateDPR{s}}}{{{dpr:+.3f}\\%}}")
+        w(f"\\newcommand{{\\ParaGateDPsi{s}}}{{{dpsi:+.2f}\\%}}")
+        # The ratio IS the argument: the same deletion moves psi N times as far as PR.
+        # ⚠️ ON ECKARDT THE DENOMINATOR IS ESSENTIALLY ZERO, so its ratio is float noise
+        # dressed as precision. USE \ParaGateDPREck AND \ParaGateDPsiEck DIRECTLY THERE --
+        # "PR does not move at all" is the honest claim, and it is the STRONGER one.
+        # The ratio is safe to quote on HECC and CC3, where the denominator is real.
+        w(f"\\newcommand{{\\ParaGateRatio{s}}}{{{abs(dpsi / dpr):.0f}$\\times$}}")
+    w("")
+
+    # ==================================================================================
+    # ⭐ E-R9 -- HECC AS AN IMPELLER-ONLY MEASURAND. The cleanest same-measurand result.
+    # Strip the ENTIRE diffusion system and the positive sign SURVIVES, at every measured
+    # flow. The vaned-diffuser caveat the paper spends a paragraph on DOES NOT CARRY IT.
+    # ==================================================================================
+    er9 = r9.result()
+    assert er9["all_positive"], "E-R9: the impeller-only error is no longer positive at every flow."
+    w("% ---------- ⭐ E-R9: HECC IMPELLER-ONLY. The diffusion system is NOT load-bearing.")
+    w("%  Rating plane = vaneless exit = vaned-diffuser inlet = NASA's own diffuser LE.")
+    w("%  ASSERTED like-for-like in hecc_impeller_only.py, not assumed.")
+    w("%")
+    w("%  🛑 \\ImpOnlyStageErrHecc IS NOT \\PRHecc, AND THE DIFFERENCE IS NOT A BUG.")
+    w("%     E-R9 is scored at NASA's MEASURED grid point (10.86 lbm/s); \\PRHecc is scored")
+    w("%     at the corrected DESIGN flow. Different flows -> the last digit differs.")
+    w("%     \\ImpOnlyStageErrHecc is the LIKE-FOR-LIKE comparator for \\ImpOnlyErrHecc")
+    w("%     (same flow, same solve). \\PRHecc is the HEADLINE. NEVER SUBSTITUTE ONE FOR")
+    w("%     THE OTHER, and never present them as a disagreement -- they are two flows.")
+    w(f"\\newcommand{{\\ImpOnlyPRmodelHecc}}{{{er9['pr_model']:.4f}}}")
+    w(f"\\newcommand{{\\ImpOnlyPRmeasHecc}}{{{er9['pr_nasa']:.4f}}}")
+    w(f"\\newcommand{{\\ImpOnlyErrHecc}}{{{_pct(er9['err'])}}}")
+    w(f"\\newcommand{{\\ImpOnlyStageErrHecc}}{{{_pct(er9['stage_err'])}}}")
+    w(f"\\newcommand{{\\ImpOnlyNFlows}}{{{len(er9['rows'])}}}")
+    w("")
+
+    # ---- the measuring stations. IMPORTED from each driver, never re-typed.
+    w("% ---------- THE MEASURING STATIONS (r3/r2). Every machine is rated at a DIFFERENT")
+    w("%  radius, and each ratio is its OWN source's. Imported from the drivers.")
+    w(f"\\newcommand{{\\RthreeRtwoEck}}{{{eckardt_stage.R3 / eckardt_stage.R2:.4f}}}")
+    w(f"\\newcommand{{\\RthreeRtwoHecc}}{{{er9['ratio']:.4f}}}")
+    w(f"\\newcommand{{\\RthreeRtwoCthree}}{{{cc3_stage.R3 / cc3_stage.R2:.4f}}}")
+    w("")
+
+    # ---- the parameters the OTHER correlations key on (already in the audit; never emitted)
+    w("% ---------- what the REMAINING correlations key on, per machine")
+    for name, s in SUFFIX.items():
+        r = rows[name]
+        w(f"\\newcommand{{\\Df{s}}}{{{r['Df']:.3f}}}")
+        w(f"\\newcommand{{\\EpsBtwo{s}}}{{{r['eps_over_b2']:.4f}}}")
+        w(f"\\newcommand{{\\Redf{s}}}{{{r['Re_df']:.2e}}}")
+        w(f"\\newcommand{{\\Zmain{s}}}{{{r['Z_main']:.0f}}}")
+        w(f"\\newcommand{{\\BtwoRtwo{s}}}{{{r['b2_over_r2']:.4f}}}")
+        w(f"\\newcommand{{\\Blockage{s}}}{{{r['blockage2']:.4f}}}")
+    w("")
+
+    # ---- THE GEOMETRY GATE. Could the published geometric tolerances alone explain the
+    # error? RSS every one-at-a-time perturbation's PR swing and compare against the error.
+    w("% ---------- THE GEOMETRY GATE: RSS of every geometric band, in PR percentage points.")
+    w("%  The error survives it. Ratio = |error| / RSS band. >3x = ROBUST.")
+    for name, s in SUFFIX.items():
+        mr = {"Eckardt O": gs.run_eckardt, "HECC": gs.run_hecc, "CC3": gs.run_cc3}[ALIAS[name]]()
+        rss = gs._rss([r_.absmax_pr for r_ in mr.rows])
+        # 1 decimal, NOT 0: HECC's ratio is barely above the 3x ROBUST threshold, and
+        # rounding it to "3x" hides exactly how close it sits to WEAKENED. Say the number.
+        w(f"\\newcommand{{\\GeomGate{s}}}{{{rss:.2f}}}")
+        w(f"\\newcommand{{\\GeomGateRatio{s}}}{{{abs(mr.base[0]) / rss:.1f}$\\times$}}")
+    w("")
+
+    # ---- f_c IS NOT A CONSTANT. The audit prints it at the design point and warns, in a
+    # comment, that "it varies with flow" -- but NO SCRIPT HAD EVER MEASURED THAT. This does.
+    # Aungier's f_c (Eq. 32) is a head-loss correction, and the paper claims it moves across
+    # the speedline; a claim nobody had computed is a claim nobody could check.
+    fcs = []
+    for mdot, _pr, _eta in cn.hecc_stage.nasa_speedline():
+        ca._CAP.clear()
+        try:
+            _, op = cn.solve_hecc(mdot)
+        except Exception:  # noqa: BLE001 -- a flow the model cannot converge is simply not sampled
+            continue
+        st = [s_ for s_ in ca._CAP if abs(s_.mdot - mdot) < 1e-6]
+        if st:
+            fcs.append((mdot, head_loss_correction(st[-1])))
+    assert len(fcs) >= 3, "f_c-vs-flow: too few converged points to make a range claim."
+    w("% ---------- f_c IS NOT A CONSTANT. Measured across NASA's OWN measured HECC flows.")
+    w("%  correlation_audit prints f_c at the design point and says, in a COMMENT, that it")
+    w("%  varies with flow. Nothing had ever computed that. These macros do.")
+    w(f"\\newcommand{{\\FcHeccMin}}{{{min(v for _, v in fcs):.4f}}}")
+    w(f"\\newcommand{{\\FcHeccMax}}{{{max(v for _, v in fcs):.4f}}}")
+    w(f"\\newcommand{{\\FcHeccNpts}}{{{len(fcs)}}}")
+    w("")
+
     w("% ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET")
     w("\\newcommand{\\AungierPhiMin}{0.009}")
     w("\\newcommand{\\AungierPhiMax}{0.15}")
@@ -235,6 +430,13 @@ def build() -> str:
     w("% Aungier (1995) Eq. (18) / Kosuge et al. (1982): the inducer-stall criterion.")
     w("\\newcommand{\\AungierInducerStall}{1.75}")
     w("")
+    w("% THE Cd WE DID NOT FIT. Aungier's gap discharge coefficient = sqrt(2/3). IMPORTED")
+    w("% from the frozen ledger, not typed. It is the ONLY Cd in the model, it is PARASITIC,")
+    w("% and -- per rule 6 -- it CANNOT move pressure. It feeds a closure this project has")
+    w("% recorded as DIMENSIONALLY BROKEN (debt D6, a strict xfail). We left the published")
+    w("% value ALONE rather than guess the missing factor. NOT FITTING IT IS THE POINT.")
+    w(f"\\newcommand{{\\LeakageCd}}{{{FROZEN['impeller.leakage.discharge_coeff']:.3f}}}")
+    w("")
     w("% ---------- the measurement bands (docs/paper/01-uncertainty.md)")
     w(
         f"\\newcommand{{\\EckBand}}{{{100 * cn.ECK_PR_BAND_REL:.1f}\\%}}  % STATED, TM-75232 Table 5.1"
@@ -248,7 +450,30 @@ def build() -> str:
     w("\\newcommand{\\NMechanismsProposed}{six}")
     w("\\newcommand{\\NMechanismsRefuted}{six}")
     w("\\newcommand{\\NTermsCannotFire}{twelve}")
+    w("")
+    w("% ====================================================================")
+    w("%  🛑 THE TWO NINES. THEY ARE NOT THE SAME NINE. DO NOT CONFLATE THEM.")
+    w("%")
+    w("%  \\NHonestSourcingAway -- how many times going to a PRIMARY SOURCE and")
+    w("%      implementing what it ACTUALLY says moved the model AWAY from the")
+    w("%      measurement. This is a PHYSICS result, and it belongs to the paper's")
+    w("%      argument: honesty cost us accuracy, and we published it anyway.")
+    w("%")
+    w("%  \\NStaleLiterals -- how many times a number TYPED BY HAND in this repo")
+    w("%      went stale. This is a METHODOLOGY result about our own process, and it")
+    w("%      is the reason numbers.tex exists at all. It is NOT about physics.")
+    w("%")
+    w("%  An abstract that says 'nine times' without saying WHICH NINE has merged a")
+    w("%  physics finding with a process confession. They are both nine. That is a")
+    w("%  COINCIDENCE, and it is a trap.")
+    w("% ====================================================================")
     w("\\newcommand{\\NHonestSourcingAway}{nine}")
+    w("% A FLOOR, not a census ('at least nine' -- BRIEFING.md rule 1). A TENTH was found")
+    w("% on 2026-07-12 while writing this generator: my_scripts/hecc_impeller_only.py:104")
+    w("% printed a hand-typed stage error of +5.30 % against a canonical +5.50 %. It has")
+    w("% been replaced with a re-solve. The count stays at the documented floor because")
+    w("% nobody has enumerated the nine -- DO NOT raise it without listing them.")
+    w("\\newcommand{\\NStaleLiterals}{nine}")
     w("\\newcommand{\\NCorrelations}{22}")
     w("\\newcommand{\\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary")
     w("\\newcommand{\\NWithPublishedRange}{one}")

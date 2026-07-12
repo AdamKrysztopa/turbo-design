@@ -86,6 +86,108 @@
 \newcommand{\ChokeNasa}{5.24}
 \newcommand{\ChokeErr}{+10.32\%}
 
+% ---------- ⭐ THE REQUIRED-INTERNAL-LOSS GAP. THE SURVIVING RESULT.
+%  What the MEASURED pressure demands of the internal loss, minus what the frozen
+%  set supplies. *** THE GAPS DO NOT SHARE A SIGN: Eckardt needs LESS, HECC and CC3
+%  need MORE. *** One coefficient set cannot move in two directions. Guarded by an
+%  assertion in this generator -- if the signs ever agree, this file will not build.
+\newcommand{\DhIntReqEck}{1171}
+\newcommand{\GapIntEck}{-1900}
+\newcommand{\GapIntKjEck}{-1.9}
+\newcommand{\GapIntUsqEck}{-2.21\%}
+\newcommand{\GapIntRelEck}{-62\%}
+\newcommand{\DhIntReqHecc}{13115}
+\newcommand{\GapIntHecc}{+6122}
+\newcommand{\GapIntKjHecc}{+6.1}
+\newcommand{\GapIntUsqHecc}{+2.52\%}
+\newcommand{\GapIntRelHecc}{+88\%}
+\newcommand{\DhIntReqCthree}{25844}
+\newcommand{\GapIntCthree}{+19932}
+\newcommand{\GapIntKjCthree}{+19.9}
+\newcommand{\GapIntUsqCthree}{+8.24\%}
+\newcommand{\GapIntRelCthree}{+337\%}
+
+% ---------- ⭐ THE PARASITIC GATE. Rule 6, MEASURED.
+%  Delete Oh's recirculation ENTIRELY. psi COLLAPSES. PR BARELY MOVES. A parasitic
+%  term cannot move pressure -- so the out-of-range alpha_2 CANNOT be the pressure
+%  defect, however far outside its fitted range it runs. THIS MEASUREMENT FORBIDS IT.
+%
+%  🛑 DO NOT WRITE '90 % OF PARASITIC WORK' AS A GENERAL FACT. It is not one.
+%     The share is RE-SOLVED per machine and it is NOT the same on all three:
+%     it is \ParaGateShareCthree on CC3 but only \ParaGateShareEck on Eckardt.
+%     The '90 %' in the experiment register is a HECC/CC3-era number. Quote the
+%     MACRO for the machine you are discussing, and never generalise it.
+\newcommand{\ParaGateShareEck}{43\%}
+\newcommand{\ParaGateDPREck}{-0.000\%}
+\newcommand{\ParaGateDPsiEck}{-0.66\%}
+\newcommand{\ParaGateRatioEck}{3950$\times$}
+\newcommand{\ParaGateShareHecc}{83\%}
+\newcommand{\ParaGateDPRHecc}{-0.220\%}
+\newcommand{\ParaGateDPsiHecc}{-5.39\%}
+\newcommand{\ParaGateRatioHecc}{25$\times$}
+\newcommand{\ParaGateShareCthree}{90\%}
+\newcommand{\ParaGateDPRCthree}{-0.157\%}
+\newcommand{\ParaGateDPsiCthree}{-9.00\%}
+\newcommand{\ParaGateRatioCthree}{57$\times$}
+
+% ---------- ⭐ E-R9: HECC IMPELLER-ONLY. The diffusion system is NOT load-bearing.
+%  Rating plane = vaneless exit = vaned-diffuser inlet = NASA's own diffuser LE.
+%  ASSERTED like-for-like in hecc_impeller_only.py, not assumed.
+%
+%  🛑 \ImpOnlyStageErrHecc IS NOT \PRHecc, AND THE DIFFERENCE IS NOT A BUG.
+%     E-R9 is scored at NASA's MEASURED grid point (10.86 lbm/s); \PRHecc is scored
+%     at the corrected DESIGN flow. Different flows -> the last digit differs.
+%     \ImpOnlyStageErrHecc is the LIKE-FOR-LIKE comparator for \ImpOnlyErrHecc
+%     (same flow, same solve). \PRHecc is the HEADLINE. NEVER SUBSTITUTE ONE FOR
+%     THE OTHER, and never present them as a disagreement -- they are two flows.
+\newcommand{\ImpOnlyPRmodelHecc}{5.3051}
+\newcommand{\ImpOnlyPRmeasHecc}{5.0720}
+\newcommand{\ImpOnlyErrHecc}{+4.60\%}
+\newcommand{\ImpOnlyStageErrHecc}{+5.51\%}
+\newcommand{\ImpOnlyNFlows}{6}
+
+% ---------- THE MEASURING STATIONS (r3/r2). Every machine is rated at a DIFFERENT
+%  radius, and each ratio is its OWN source's. Imported from the drivers.
+\newcommand{\RthreeRtwoEck}{1.0170}
+\newcommand{\RthreeRtwoHecc}{1.0719}
+\newcommand{\RthreeRtwoCthree}{1.1800}
+
+% ---------- what the REMAINING correlations key on, per machine
+\newcommand{\DfEck}{0.609}
+\newcommand{\EpsBtwoEck}{0.0192}
+\newcommand{\RedfEck}{5.37e+06}
+\newcommand{\ZmainEck}{20}
+\newcommand{\BtwoRtwoEck}{0.1300}
+\newcommand{\BlockageEck}{0.0000}
+\newcommand{\DfHecc}{0.524}
+\newcommand{\EpsBtwoHecc}{0.0196}
+\newcommand{\RedfHecc}{1.62e+07}
+\newcommand{\ZmainHecc}{15}
+\newcommand{\BtwoRtwoHecc}{0.0720}
+\newcommand{\BlockageHecc}{0.0158}
+\newcommand{\DfCthree}{0.504}
+\newcommand{\EpsBtwoCthree}{0.0120}
+\newcommand{\RedfCthree}{1.35e+07}
+\newcommand{\ZmainCthree}{15}
+\newcommand{\BtwoRtwoCthree}{0.0789}
+\newcommand{\BlockageCthree}{0.0000}
+
+% ---------- THE GEOMETRY GATE: RSS of every geometric band, in PR percentage points.
+%  The error survives it. Ratio = |error| / RSS band. >3x = ROBUST.
+\newcommand{\GeomGateEck}{0.59}
+\newcommand{\GeomGateRatioEck}{3.4$\times$}
+\newcommand{\GeomGateHecc}{1.83}
+\newcommand{\GeomGateRatioHecc}{3.0$\times$}
+\newcommand{\GeomGateCthree}{4.60}
+\newcommand{\GeomGateRatioCthree}{4.2$\times$}
+
+% ---------- f_c IS NOT A CONSTANT. Measured across NASA's OWN measured HECC flows.
+%  correlation_audit prints f_c at the design point and says, in a COMMENT, that it
+%  varies with flow. Nothing had ever computed that. These macros do.
+\newcommand{\FcHeccMin}{1.2816}
+\newcommand{\FcHeccMax}{1.2981}
+\newcommand{\FcHeccNpts}{20}
+
 % ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET
 \newcommand{\AungierPhiMin}{0.009}
 \newcommand{\AungierPhiMax}{0.15}
@@ -125,6 +227,13 @@
 % Aungier (1995) Eq. (18) / Kosuge et al. (1982): the inducer-stall criterion.
 \newcommand{\AungierInducerStall}{1.75}
 
+% THE Cd WE DID NOT FIT. Aungier's gap discharge coefficient = sqrt(2/3). IMPORTED
+% from the frozen ledger, not typed. It is the ONLY Cd in the model, it is PARASITIC,
+% and -- per rule 6 -- it CANNOT move pressure. It feeds a closure this project has
+% recorded as DIMENSIONALLY BROKEN (debt D6, a strict xfail). We left the published
+% value ALONE rather than guess the missing factor. NOT FITTING IT IS THE POINT.
+\newcommand{\LeakageCd}{0.816}
+
 % ---------- the measurement bands (docs/paper/01-uncertainty.md)
 \newcommand{\EckBand}{1.5\%}  % STATED, TM-75232 Table 5.1
 \newcommand{\CthreeBand}{2.0\%}  % DIGITIZATION FLOOR -- a SCALED band can NEVER buy a pass
@@ -133,7 +242,30 @@
 \newcommand{\NMechanismsProposed}{six}
 \newcommand{\NMechanismsRefuted}{six}
 \newcommand{\NTermsCannotFire}{twelve}
+
+% ====================================================================
+%  🛑 THE TWO NINES. THEY ARE NOT THE SAME NINE. DO NOT CONFLATE THEM.
+%
+%  \NHonestSourcingAway -- how many times going to a PRIMARY SOURCE and
+%      implementing what it ACTUALLY says moved the model AWAY from the
+%      measurement. This is a PHYSICS result, and it belongs to the paper's
+%      argument: honesty cost us accuracy, and we published it anyway.
+%
+%  \NStaleLiterals -- how many times a number TYPED BY HAND in this repo
+%      went stale. This is a METHODOLOGY result about our own process, and it
+%      is the reason numbers.tex exists at all. It is NOT about physics.
+%
+%  An abstract that says 'nine times' without saying WHICH NINE has merged a
+%  physics finding with a process confession. They are both nine. That is a
+%  COINCIDENCE, and it is a trap.
+% ====================================================================
 \newcommand{\NHonestSourcingAway}{nine}
+% A FLOOR, not a census ('at least nine' -- BRIEFING.md rule 1). A TENTH was found
+% on 2026-07-12 while writing this generator: my_scripts/hecc_impeller_only.py:104
+% printed a hand-typed stage error of +5.30 % against a canonical +5.50 %. It has
+% been replaced with a re-solve. The count stays at the documented floor because
+% nobody has enumerated the nine -- DO NOT raise it without listing them.
+\newcommand{\NStaleLiterals}{nine}
 \newcommand{\NCorrelations}{22}
 \newcommand{\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary
 \newcommand{\NWithPublishedRange}{one}
