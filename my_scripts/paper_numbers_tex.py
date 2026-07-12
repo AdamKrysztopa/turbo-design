@@ -131,6 +131,36 @@ def build() -> str:
         w(f"\\newcommand{{\\CoppageShare{s}}}{{{r['coppage_share']:.1f}\\%}}")
         w(f"\\newcommand{{\\DhChoke{s}}}{{{r['dh_choke']:.2f}}}")
         w(f"\\newcommand{{\\InternalTotal{s}}}{{{r['internal_total']:.0f}}}")
+        w(f"\\newcommand{{\\ParasiticTotal{s}}}{{{r['parasitic_total']:.0f}}}")
+    w("")
+
+    # ---- HOW FAR IS EACH MACHINE BEYOND ITS *OWN* INSTRUMENT?
+    #
+    # \KPR is HECC's. S7's author needed Eckardt's and CC3's to say, macro-only, how far
+    # each error sits outside its own band -- and REFUSED to transcribe them from prose.
+    # Here they are, re-solved, each against ITS OWN machine's band.
+    #
+    # 🛑 THE THREE BANDS ARE NOT THE SAME KIND OF OBJECT AND THE MULTIPLES ARE NOT
+    #    COMPARABLE AS IF THEY WERE:
+    #      Eckardt -- STATED by the source (TM-75232 Table 5.1).
+    #      HECC    -- STATED by the source (Braunscheidel 2014 Table 5).
+    #      CC3     -- *** A DIGITIZATION FLOOR WE INVENTED. *** It is a SCALED band.
+    #    \KPRCthree is therefore an UPPER BOUND ON OUR OWN CONFIDENCE, not a measurement
+    #    of CC3. A scaled band can never buy a PASS (and CC3 structurally cannot pass) --
+    #    but neither can it be quoted as though NASA had published it. SAY WHICH IS WHICH,
+    #    EVERY TIME.
+    BAND_REL = {
+        "Eckardt Rotor O": cn.ECK_PR_BAND_REL,
+        "NASA HECC": cn.HECC_PR_BAND_REL,
+        "NASA CC3": cn.CC3_PR_BAND_REL,
+    }
+    w("% ---------- how far each machine sits beyond ITS OWN instrument band")
+    w("%  ⚠️ Eckardt's and HECC's bands are STATED BY THEIR SOURCES. CC3's is a")
+    w("%     DIGITIZATION FLOOR WE INVENTED -- \\KPRCthree bounds OUR confidence, it does")
+    w("%     not measure CC3. Never present the three multiples as like-for-like.")
+    for name, s in SUFFIX.items():
+        k = abs(rows[name]["err"]) / (100.0 * BAND_REL[name])
+        w(f"\\newcommand{{\\KPR{s}}}{{{k:.2f}$\\times$}}")
     w("")
 
     # ---- Eckardt's WHOLE speedline: the Mach gate lives at 18 000 rpm, NOT at the
@@ -158,7 +188,14 @@ def build() -> str:
     w("% ---------- the HECC anchor. ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.")
     w(f"\\newcommand{{\\PsiHecc}}{{{hecc_op.psi:.4f}}}")
     w(f"\\newcommand{{\\PsiMeasHecc}}{{{cn.hecc_stage.NASA['psi']:.4f}}}")
-    w(f"\\newcommand{{\\KPR}}{{{k_pr:.1f}$\\times$}}")
+    # \KPR IS AN ALIAS, NOT A SECOND COMPUTATION. It predates \KPRHecc and the sections
+    # already cite it. Two macros for ONE quantity is precisely how a number rots -- they
+    # were about to differ in the DECIMAL PLACE alone (1.f vs 2.f), which is the most
+    # plausible-looking kind of wrong. It cannot drift from \KPRHecc because it IS \KPRHecc.
+    assert abs(k_pr - abs(rows["NASA HECC"]["err"]) / (100.0 * cn.HECC_PR_BAND_REL)) < 1e-9, (
+        "\\KPR and \\KPRHecc disagree -- two computations of ONE number have drifted."
+    )
+    w("\\newcommand{\\KPR}{\\KPRHecc}")
     w(f"\\newcommand{{\\KPsi}}{{{k_psi:.2f}$\\times$}}")
     w(f"\\newcommand{{\\PRBandHecc}}{{{100 * cn.HECC_PR_BAND_REL:.2f}\\%}}")
     w("")
@@ -358,7 +395,11 @@ def build() -> str:
     # ---- THE GEOMETRY GATE. Could the published geometric tolerances alone explain the
     # error? RSS every one-at-a-time perturbation's PR swing and compare against the error.
     w("% ---------- THE GEOMETRY GATE: RSS of every geometric band, in PR percentage points.")
-    w("%  The error survives it. Ratio = |error| / RSS band. >3x = ROBUST.")
+    w("%  The error survives it. Ratio = |error| / RSS band.")
+    w("%  ⚠️ \\GeomGateBar IS OUR OWN CHOICE, NOT A PUBLISHED CRITERION. No source sets it.")
+    w("%     It is the bar THIS WORK adopted, and the paper must attribute it to us, not to")
+    w("%     the literature. HECC clears it by the narrowest margin of the three -- say so.")
+    w("\\newcommand{\\GeomGateBar}{3$\\times$}")
     for name, s in SUFFIX.items():
         mr = {"Eckardt O": gs.run_eckardt, "HECC": gs.run_hecc, "CC3": gs.run_cc3}[ALIAS[name]]()
         rss = gs._rss([r_.absmax_pr for r_ in mr.rows])

@@ -5,4 +5,373 @@
 \section{Modelling and validation against test}
 \label{sec:06}
 
-% TODO
+This section states what was validated, against what, and under what rules. It does not state the
+verdict: the signed errors, their robustness and their interpretation belong to \S\ref{sec:07}. What
+is set out here is the \emph{protocol} --- the three machines and the three different quantities they
+actually measure, the frozen coefficient set that is this experiment's control, the corrections
+adopted from the primary sources, and the guards that make each of those things checkable by a test
+rather than by an assurance.
+
+\subsection{The doctrine: one coefficient set, all machines, no per-machine retuning}
+\label{sec:06:doctrine}
+
+The model carries \NCorrelations{} correlations --- internal losses, parasitic losses, a slip factor,
+a deviation rule, several friction coefficients --- and a ledger of scores of named constants
+beneath them. \textbf{A meanline code with that many free parameters can be made to reproduce any
+single design point.} Hitting one point is therefore not evidence about the physics; it is evidence
+about the number of knobs. This is not a hypothetical failure mode in this field. It is the ordinary
+practice: a loss set is calibrated on a machine, the calibration is reported as a validation, and the
+reader is given no way to tell how much of the agreement was bought.
+
+The doctrine adopted here is the only one that leaves the exercise falsifiable:
+
+\begin{quote}
+\textbf{One coefficient set. All machines. No per-machine retuning. Every coefficient at its
+published value. Every departure from a published value logged, justified, and named with the cases
+it was validated against.}
+\end{quote}
+
+Under this rule the coefficient set is not a starting guess to be improved --- it is the experiment's
+\textbf{control}. It is frozen before the machines are scored and it is not touched afterwards,
+whatever the residuals turn out to be. A set that is adjusted after seeing the residual is no longer
+a control, and the run that follows it is no longer a measurement of anything. The three signed
+errors reported in \S\ref{sec:07} are the errors of \emph{one} model, not of three fitted models that
+happen to share a name.
+
+The rule is enforced mechanically, not by intention. The ledger lists every centrifugal coefficient,
+its value and its primary source; a test parses the ledger, imports the code, and fails if the two
+disagree. The test carries \textbf{no values of its own} --- it cannot pass by copying what it
+guards. That failure mode is not hypothetical: an earlier regression guard here copied a driver's
+configuration rather than importing it, and went on passing at machine precision while guarding a
+machine that no longer existed.
+
+\paragraph{And a coefficient ledger only guards the coefficients you thought to name.} That
+limitation is stated because it was measured. The ledger stayed entirely green through two real
+defects, because both were factors of two hiding in the \emph{algebra} rather than in a named
+constant --- and between them they moved HECC's pressure ratio by about a percentage point. This is
+why the model's \emph{outputs} are guarded by a second, independent register (\S\ref{sec:06:guards}),
+and why this paper's headline numbers are not read out of the ledger.
+
+\subsection{The three machines --- and three different measurands}
+\label{sec:06:machines}
+
+\textbf{The three machines do not measure the same thing.} They are rated at three different radii,
+their uncertainty bands come from three different tiers of evidence, and one of them cannot in
+principle be passed. All three facts are load-bearing, and all three are stated before any error is
+quoted.
+
+\paragraph{Eckardt Rotor~O \citep{eckardt1978}.} An unsplittered, radial-bladed impeller of
+\ZmainEck{} blades, discharging into a bladeless diffuser that was deliberately isolated from
+everything behind it: the rig's throttle ring reaches a critical state by design, so that downstream
+disturbances cannot react on the diffuser. The measurand is an \textbf{impeller-only} total pressure
+ratio, tabulated in the report's own \emph{measured} table, at a rating radius of \RthreeRtwoEck{}
+impeller-exit radii --- essentially \emph{at the lip}. The band is \EckBand{}, and it is
+\textbf{STATED}: the report publishes an uncertainty analysis for total pressure and mass flow. (Its
+velocity and flow-angle channels are far weaker --- degrees, not tenths of a per cent --- so no claim
+in this work is ever gated on Eckardt's directions.) The decisive point carries a measured pressure
+ratio of \PRmeasEck{}, at flow coefficient \PhiflowEck{}, shroud relative inlet Mach number
+\MwisEck{} and tip Mach number \MuEck{}. \textbf{It is the only one of the three inside the only
+validity range anybody published} (\S\ref{sec:06:frozen}).
+
+\paragraph{NASA HECC \citep{braunscheidel2014}.} A splittered impeller --- \ZmainHecc{} full blades
+and as many splitters, giving an effective blade count of \ZeffHecc{} under the convention we chose
+--- discharging into a vaned diffuser, a bend and an exit guide vane. The measurand is a
+\textbf{stage} total pressure ratio, \PRmeasHecc{}, spanning the inlet plenum to the EGV-exit rating
+plane at \RthreeRtwoHecc{} impeller-exit radii. Its band is \PRBandHecc{}, and it is \textbf{STATED
+on the exact quantity we score}. \textbf{HECC is the only machine in the set of which that is true},
+which is why it, and not the two impeller-only cases, is the anchor of the central claim. Its design
+point sits at \PhiflowHecc{}, \MwisHecc{} and \MuHecc{}. HECC also publishes a \emph{measured
+impeller-only} rating plane at the diffuser leading edge; where that plane is used, the model's
+rating plane is \emph{asserted in code} to coincide with it, rather than assumed to in prose.
+
+\paragraph{NASA CC3 \citep{kulkarni2014,mckain1997}.} A splittered impeller of the same
+configuration class as HECC --- \ZmainCthree{} full blades plus splitters, effective count
+\ZeffCthree{} --- run into a vaneless diffuser. The measurand is an \textbf{impeller-only} total
+pressure ratio at \RthreeRtwoCthree{} impeller-exit radii: markedly further out than Eckardt's, past
+a substantial span of vaneless diffusion. Its design point sits at \PhiflowCthree{}, \MwisCthree{}
+and \MuCthree{}, and its measured pressure ratio, \PRmeasCthree{}, is \textbf{digitized from a
+figure}.
+
+\paragraph{CC3 can never be a PASS --- structurally, and permanently.} \textbf{CC3 publishes no
+measurement uncertainty of any kind.} Its band, \CthreeBand{}, is not a stated instrument band and it
+is not propagated from one. \textbf{It is a digitization floor}: an estimate of how finely a number
+can be read off a printed curve. A band cannot be tighter than the ruler used to read the number, and
+an assumed band can never buy a pass, because a pass inside an assumed band is an assumption agreeing
+with itself. The rule is stated in the uncertainty budget and it binds here:
+
+\begin{quote}
+\textbf{CC3 can only FAIL or be INCONCLUSIVE. It can never PASS} --- whatever the model does, now or
+after any future improvement. A scaled or floor-derived band may be used to judge whether a
+\emph{miss} is significant, and for nothing else.
+\end{quote}
+
+This cuts against our own case as often as for it, and it is applied in both directions. CC3
+corroborates a \emph{sign} and nothing more: it is never cited as agreement, it never carries a claim
+on its own, and its magnitude is explicitly treated as contaminated --- three of its inputs are
+reconstructed rather than measured, including blade lengths that fall back to a closure whose primary
+is paywalled and \textbf{not held}. The matrix also records an irony against itself: CC3 shares
+HECC's rig, which is exactly what makes its uncertainty scaling defensible --- \emph{and exactly what
+disqualifies it from testing rig bias}. The same fact cuts both ways, and it is not used in one
+direction while being ignored in the other.
+
+\paragraph{Why three, and not more.} Four further machines were considered and are recorded as
+rejected rather than quietly omitted (\S\ref{sec:01}): two whose headline figures turn out, on
+opening the source, to be labelled \emph{estimated} or to sit in a table captioned \emph{design
+requirements} \citep{hathaway1991}; one whose only published performance is total-to-static, taken
+past a volute this code does not model; one transonic case with no stated uncertainty and no shock
+path in this model \citep{srv2gt2011}; and Eckardt Rotor~A, which would have opened the backsweep
+axis of the matrix and has no measured map in any source we hold --- so the axis is cancelled with
+it. \textbf{Every one of those rejections was found by opening the source and reading the caption}
+--- never by a test, never by a review.
+
+\subsection{The frozen set, and what it was never shown}
+\label{sec:06:frozen}
+
+The frozen set is a \textbf{hybrid}. It takes the diffusion-and-blade-loading loss from Coppage
+\citep{coppage1956}; skin friction and clearance from Jansen \citep{jansen1970}; mixing, choke,
+entrance diffusion and leakage from Aungier \citep{aungier1995}; recirculation from Oh
+\citep{oh1997}; disc friction from Daily and Nece \citep{dailynece1960}; slip from Wiesner
+\citep{wiesner1967}; a stall threshold from Lieblein \citep{lieblein1959}; and a deviation rule for
+the stationary rows from Carter \citep{carter1950}. \textbf{No published paper ever validated this
+combination as a set}, and we do not claim one did. Oh's own set contains neither a choke loss nor an
+entrance-diffusion loss, and his mixing loss is not Aungier's.
+
+Two facts about that set govern how any validation of it must be read. Both are established in
+\S\ref{sec:03} and are not re-argued here; they are restated because the protocol depends on them.
+
+\begin{itemize}
+\item \textbf{Of \NCorrelations{} correlations, \NWithPublishedRange{} published a numeric validity
+      range.} That one is Aungier: stage flow coefficients from \AungierPhiMin{} to \AungierPhiMax{},
+      and pressure ratios up to about \AungierPRMax{} --- he brackets turbocharger data as far as
+      \AungierPRTurbo{}, with the remark that its test uncertainty is much greater. Oh's validation
+      base is \OhNImpellers{} impellers, three of them Eckardt's, topping out near \OhPRMax{}, all
+      vaneless. Coppage's coefficient rests on company experience, with no data, no figure and no
+      range. Jansen, Wiesner, Daily and Nece, and Carter state no range at all.
+\item Consequently: \textbf{these correlations were never shown a machine of this class --- and
+      because almost none of them published a range, a user cannot know they are extrapolating.} On
+      the one axis that discriminates, pressure ratio, Eckardt is inside and HECC and CC3 are
+      outside. On the other published axis, flow coefficient, all three are inside. \textbf{The
+      violation is on pressure ratio, and on pressure ratio alone.} We say exactly that, and no more.
+\end{itemize}
+
+\paragraph{What we do not claim about Aungier's calibration set.} It would be convenient to say that
+his impellers carried no splitters, and thereby to dispose of the two splittered machines.
+\textbf{We cannot say it, because he never says it.} He discloses no blade configuration for his
+validation set at all. The honest claim is also the stronger one: \textbf{he never published the
+information that would tell a user whether they are extrapolating.} That is a statement about the
+literature, and it is the one we make.
+
+\subsection{The adoption: three corrections, and two of them make the model worse}
+\label{sec:06:adoption}
+
+Before the frozen set was scored across the three machines, the primaries were opened and the model
+was corrected against what they actually say. \S\ref{sec:05:adoption} gives \emph{what} the three
+corrections are and how they are implemented. This section is about their \emph{adoption} --- the
+decision rule, and what it cost.
+
+All three corrections share three properties.
+
+\begin{enumerate}
+\item \textbf{Each traces to a primary source this project actually opened} --- not to a secondary
+      that transcribes one. The mixing-loss station comes from Aungier's own equation, which prints a
+      bare tangential velocity where the widely used secondary transcription \citep{kovar2021}
+      silently supplies an inlet subscript; our code had been byte-faithful to the secondary. The
+      leakage factor is agreed \emph{independently} by two primaries, Aungier's equation and Oh's
+      table \citep{aungier1995,oh1997} --- and Oh's table had been sitting on our shelf, cited in the
+      same source file for eight other terms, throughout the months we recorded that term as broken
+      \emph{pending a primary}. The head-loss correction $f_c$ is Aungier's, written by him precisely
+      because losses imposed at the impeller tip are, in his words, valid for incompressible flow
+      only, with the consequence of a deterioration in prediction accuracy as pressure ratio rises
+      --- \emph{our exact failure axis}.
+\item \textbf{Each adds ZERO free parameters.} There is nothing in any of them to tune. $f_c$ is
+      computed from thermodynamic state; the station correction moves a subscript; the leakage factor
+      restores a velocity that dimensional analysis demands. \textbf{Adopting them cannot be a fit,
+      because there is nothing to fit.}
+\item \textbf{Each was pre-registered before it was computed} --- predictions, directions and
+      falsification criteria committed to the repository before any of the resulting numbers existed.
+\end{enumerate}
+
+\paragraph{And two of the three make the model worse.} The mixing-station correction moves HECC's
+error \emph{further} from the measurement. $f_c$ moves Eckardt's error \emph{further} from the
+measurement --- and that direction was \emph{pre-registered as a prediction}, on the reasoning that
+Eckardt already sits low, so a correction which can only reduce pressure ratio can only push it
+lower. \textbf{Both were adopted anyway.} They are what the sources say. A correction is not a knob,
+and it is not adopted or rejected on the strength of which way it moves the residual.
+
+\begin{quote}
+\textbf{An input is adopted because it is right, not because it helps.} In this project, going to a
+primary source and implementing what it actually says has moved the model \emph{away} from the
+measurement at least \NHonestSourcingAway{} times. That is a physics result about the state of the
+published correlations, and it is reported --- not tuned away.
+\end{quote}
+
+$f_c$ deserves one further sentence here, because it is the strongest single candidate the sources
+themselves offer. It is real, it is primary-sourced, it is physically motivated, it was written by
+the author of several of the correlations we run, and it was written \emph{for exactly the failure
+axis we exhibit}. It is above unity on every machine and it is markedly lowest on the low-Mach machine
+that lies inside the published range --- \FcEck{} on Eckardt against \FcHecc{} and \FcCthree{} on the
+other two --- which is what a correction scaling with Mach number and pressure ratio ought to do.
+\textbf{And it does not save the model.} A correction that improves two machines and degrades the
+third is a missing term, not a unifying mechanism, and it is not presented as one. (Nor is it one
+number per machine: those are design-point values, and $f_c$ varies with operating point --- on HECC
+it ranges over \FcHeccMin{} to \FcHeccMax{} across \FcHeccNpts{} of NASA's own measured flows. It
+must never be quoted as a constant.)
+
+Two consequences of the adoption change what the validation is measuring, and both are corrections to
+claims this project itself had made earlier.
+
+\paragraph{The mixing loss is annihilated at its own station.} At the station Aungier's own equation
+implies, the term falls to \DhMixEck{}, \DhMixHecc{} and \DhMixCthree{}~J/kg on the three machines.
+It is structurally near-zero for any attached impeller, and can fire only through the stall branch:
+\textbf{a stall term wearing a mixing term's name.} What fills the hole is the correction we did
+\emph{not} make. With mixing gone, the largest internal loss on every machine is Coppage's
+diffusion-and-blade-loading term --- \CoppageShareEck{}, \CoppageShareHecc{} and \CoppageShareCthree{}
+of internal budgets of \InternalTotalEck{}, \InternalTotalHecc{} and \InternalTotalCthree{}~J/kg,
+respectively --- an expression its own author declined to call a result \citep{coppage1956}.
+\textbf{The single most load-bearing number in the model's internal budget arrived there as a
+consequence of correcting the model against its own primaries, not as an assumption we started
+from.}
+
+\paragraph{The adoption pushed Eckardt's decisive point across the stall threshold.} Its equivalent
+diffusion factor is now \DeqEck{}, against Lieblein's threshold of \LiebleinDeqLimit{}
+\citep{lieblein1959} --- a threshold his own word for which was \emph{taken}, from a low-speed
+two-dimensional \emph{axial} cascade, and which was carried into radial machines by assertion. HECC
+(\DeqHecc{}) and CC3 (\DeqCthree{}) remain on the unstalled side. This matters to the uncertainty
+budget rather than to the result. On the stalled branch the blade count becomes load-bearing --- and
+\textbf{blade count is undefined for Wiesner's slip factor on a splittered impeller}, his fit being
+to an inviscid, two-dimensional, no-splitter theory \citep{wiesner1967}; the effective counts we feed
+it, \ZeffHecc{} and \ZeffCthree{}, are a convention we chose, not a count anyone measured.
+\textbf{Eckardt costs us nothing here: its \ZmainEck{} blades are a count, and it carries no
+splitters.} A splittered machine at a stalled point would carry roughly two percentage points of
+pressure-ratio uncertainty that no published band covers. The budget now carries a line for it, so
+that the first such result cannot be published without one.
+
+\subsection{The protocol, and the four registers that guard it}
+\label{sec:06:guards}
+
+Each machine is solved from its own geometry and its own inlet conditions, at its own decisive
+operating point, with the frozen set and nothing else. The model output is compared with the measured
+value at \emph{that machine's} rating station, and the signed error is divided by \emph{that
+machine's} band, with the band's tier --- STATED, DERIVED or SCALED --- printed beside it. A miss is
+significant only against a STATED or DERIVED band; a scaled or floor band can establish a miss, never
+a pass.
+
+Around that solve, four registers are \textbf{generated and test-guarded}. Each guards a different
+face of the model; none is hand-maintained, and none may be skipped.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+register & what it guards \\
+\midrule
+the coefficient ledger      & the model's \textbf{INPUTS} \\
+the canonical-numbers file  & the model's \textbf{OUTPUTS} \\
+the source manifest         & the model's \textbf{PROVENANCE} \\
+the generated macro file    & the \textbf{PAPER's} numbers \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ledger is described in \S\ref{sec:06:doctrine}. The canonical-numbers file is regenerated by
+\emph{re-solving every machine}, and a test fails if a single digit of it has drifted; it exists
+because a ledger cannot see a defect that lives in the algebra. The source manifest is generated by
+checking the citation registry against the actual contents of the papers directory, and it fails if
+the two disagree; it exists because a hand-maintained blocker register once listed as unavailable
+eleven papers that were sitting on the shelf --- among them the primary whose table carried the
+leakage formula we had knowingly shipped broken for months, \emph{pending that primary}. \emph{A
+shelf is not a search; holding a source is not reading it.} And the macro file guards this paper:
+\textbf{every derived number printed here is emitted by a live re-solve of the model.} In this
+project a hand-typed number has gone stale at least \NStaleLiterals{} times --- including inside the
+file built to prevent stale numbers, and inside a blocking gate that re-solved every machine and then
+scored its verdict against three transcribed constants. \emph{A literal can rot. A macro cannot.}
+
+\paragraph{The two counts are not the same count.} The \NStaleLiterals{} above is a confession about
+our own process, and it is the reason the macro file exists. The \NHonestSourcingAway{} of
+\S\ref{sec:06:adoption} is a finding about the physics of the published correlations. They happen to
+be the same word. They are not the same thing, and this paper never fuses them.
+
+\paragraph{The gates.} Beyond the registers, the protocol runs gates whose purpose is to \emph{attack}
+the result rather than confirm it. A \textbf{geometry gate} perturbs every geometric input the solver
+actually reads, one at a time, within that input's own published band, and re-solves. A \textbf{Mach
+gate} re-solves Eckardt at \MachGateRpmEck{}~rpm, where its shroud relative inlet Mach number,
+\MachGateMwisEck{}, matches HECC's, so that the two \emph{measured} machines can be compared at
+matched inlet conditions; the error there is \MachGatePREck{}. A \textbf{parasitic gate} deletes the
+dominant parasitic term outright and measures what the pressure ratio does. An \textbf{impeller-only
+gate} strips the entire diffusion system from HECC and re-scores the impeller against NASA's own
+measured impeller-exit plane across \ImpOnlyNFlows{} measured flows, with the like-for-like rating
+plane \emph{asserted} in code. What the gates found belongs to \S\ref{sec:07}. What belongs here is
+that they were built to fail the result --- and that two earlier gates in this project \textbf{passed
+with a spread of exactly zero}, because the solver never reads what they perturbed. \textbf{A gate
+that cannot fail is not a gate}, and that is reported as a finding rather than banked as a pass.
+
+\paragraph{Rule~6 is part of the protocol, not part of the interpretation.} Internal losses destroy
+total pressure and add no work; parasitic losses add work and no pressure; the two are never summed
+into a single loss coefficient. This is not our bookkeeping convention --- it is Oh's algebra, whose
+first equation carries internal losses only and in whose second parasitic work alone appears
+\citep{oh1997}. It is enforced at the type level in the code, and it is \emph{measured}. Deleting the
+dominant parasitic term removes \ParaGateShareHecc{} of HECC's parasitic work and moves its pressure
+ratio by \ParaGateDPRHecc{}, while its work factor moves by \ParaGateDPsiHecc{}. On CC3 the same
+deletion removes \ParaGateShareCthree{} of the parasitic work and moves pressure by
+\ParaGateDPRCthree{}, against a work-factor move of \ParaGateDPsiCthree{}. On Eckardt, where that
+term is far smaller (\ParaGateShareEck{}), the pressure ratio \textbf{does not move at all}:
+\ParaGateDPREck{}. \textbf{The parasitic share is different on every machine and must never be quoted
+as a single general figure.} The conclusion, however, is the same on all three: \textbf{a parasitic
+term cannot move pressure, at any coefficient value} --- and therefore no pressure-ratio error in
+this paper may be attributed to one, however far outside its fitted range that term is running.
+
+\subsection{The discharge coefficient we did not fit}
+\label{sec:06:cd}
+
+One number illustrates the doctrine better than any argument for it, because it is the fit we could
+have made and did not.
+
+The model chokes at \ChokeModel{}~kg/s against NASA's measured \ChokeNasa{}~kg/s --- an error of
+\ChokeErr{}. There exists an inducer throat blockage, or equivalently a throat discharge coefficient,
+that would close that gap \emph{exactly}. The model has no term for it, and \textbf{the open
+literature has no value for it}: nobody publishes one, and an expert on these machines simply assumes
+a constant \citep{harrison2020}. Fitting it would have been trivial. It would have produced a single
+plausible number, and it would have \textbf{hidden a pressure error behind it} --- because sonic
+capacity is linear in total pressure, so the choke error and the pressure error are one defect with
+two signatures, not two independent findings, and this paper does not double-count them.
+\textbf{It is not adopted. The gap is reported.}
+
+The one discharge coefficient the model does carry is Aungier's published gap value, \LeakageCd{}
+\citep{aungier1995}. It is \emph{parasitic}, so by rule~6 it cannot move pressure at any value it
+takes. It feeds a closure that this project records as \textbf{dimensionally broken} --- carried as a
+named debt and as a strict expected-failure test, not as a comment --- and \textbf{we left the
+published value alone rather than guess the missing factor.} Repairing it by inventing a coefficient
+with no primary source is exactly the magic-number anti-pattern this work exists to prevent; the
+missing factor was eventually settled not by guessing but by reading two primaries that agreed, one
+of which we had held all along.
+
+\begin{quote}
+\textbf{Not fitting it is the point.} A meanline code that fits its own discharge coefficients has not
+validated anything. It has drawn a curve through a measurement, and then reported the curve.
+\end{quote}
+
+\subsection{What this section does not claim}
+\label{sec:06:notclaimed}
+
+\begin{itemize}
+  \item \textbf{Not} that the pressure mechanism is identified. \textbf{It is not.}
+        \NMechanismsProposed{} mechanisms have been proposed for it and \NMechanismsRefuted{} have
+        been refuted --- several of them by the very documents written to catch the previous one. The
+        adoption of \S\ref{sec:06:adoption} supplies a correction, not an explanation.
+  \item \textbf{Not} that Aungier's calibration set contained no splitters. \emph{He never says.}
+        What is claimed is that he never published the information that would tell you.
+  \item \textbf{Not} that CC3 passes, or could ever pass. Its band is a digitization floor and its
+        magnitude is contaminated. It corroborates a sign, and nothing beyond that.
+  \item \textbf{Not} that any parasitic term --- including the one running furthest outside its
+        fitted range --- explains the pressure error. Rule~6 forbids it, and the parasitic gate
+        measured it.
+  \item \textbf{Not} that the choke discrepancy is a second, independent falsification. \textbf{One
+        defect, two signatures.}
+  \item \textbf{Not} that the frozen set is the best set obtainable, or that no better set exists.
+        The claim under test is narrower and harder: that \emph{this} set, at its published values,
+        with every correction its own primaries supply, cannot span these three machines.
+  \item \textbf{Not} that the validation is complete. Two of the three geometries required an
+        unpublished internal flow path to be reconstructed; the gates built to test those
+        reconstructions proved vacuous; and \NTermsCannotFire{} terms in this model have at some
+        point been structurally unable to fire at all. Those are findings, reported in
+        \S\ref{sec:08} --- not netted off against the result.
+\end{itemize}

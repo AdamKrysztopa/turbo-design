@@ -49,21 +49,32 @@
 \newcommand{\CoppageShareEck}{58.2\%}
 \newcommand{\DhChokeEck}{0.00}
 \newcommand{\InternalTotalEck}{3072}
+\newcommand{\ParasiticTotalEck}{1180}
 \newcommand{\DhMixHecc}{0.54}
 \newcommand{\DhCoppageHecc}{4295}
 \newcommand{\CoppageShareHecc}{61.4\%}
 \newcommand{\DhChokeHecc}{0.00}
 \newcommand{\InternalTotalHecc}{6993}
+\newcommand{\ParasiticTotalHecc}{12989}
 \newcommand{\DhMixCthree}{0.00}
 \newcommand{\DhCoppageCthree}{3950}
 \newcommand{\CoppageShareCthree}{66.8\%}
 \newcommand{\DhChokeCthree}{0.00}
 \newcommand{\InternalTotalCthree}{5912}
+\newcommand{\ParasiticTotalCthree}{19960}
+
+% ---------- how far each machine sits beyond ITS OWN instrument band
+%  ⚠️ Eckardt's and HECC's bands are STATED BY THEIR SOURCES. CC3's is a
+%     DIGITIZATION FLOOR WE INVENTED -- \KPRCthree bounds OUR confidence, it does
+%     not measure CC3. Never present the three multiples as like-for-like.
+\newcommand{\KPREck}{1.34$\times$}
+\newcommand{\KPRHecc}{34.83$\times$}
+\newcommand{\KPRCthree}{9.55$\times$}
 
 % ---------- the HECC anchor. ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.
 \newcommand{\PsiHecc}{0.8248}
 \newcommand{\PsiMeasHecc}{0.8100}
-\newcommand{\KPR}{34.8$\times$}
+\newcommand{\KPR}{\KPRHecc}
 \newcommand{\KPsi}{1.85$\times$}
 \newcommand{\PRBandHecc}{0.16\%}
 
@@ -173,7 +184,11 @@
 \newcommand{\BlockageCthree}{0.0000}
 
 % ---------- THE GEOMETRY GATE: RSS of every geometric band, in PR percentage points.
-%  The error survives it. Ratio = |error| / RSS band. >3x = ROBUST.
+%  The error survives it. Ratio = |error| / RSS band.
+%  ⚠️ \GeomGateBar IS OUR OWN CHOICE, NOT A PUBLISHED CRITERION. No source sets it.
+%     It is the bar THIS WORK adopted, and the paper must attribute it to us, not to
+%     the literature. HECC clears it by the narrowest margin of the three -- say so.
+\newcommand{\GeomGateBar}{3$\times$}
 \newcommand{\GeomGateEck}{0.59}
 \newcommand{\GeomGateRatioEck}{3.4$\times$}
 \newcommand{\GeomGateHecc}{1.83}
