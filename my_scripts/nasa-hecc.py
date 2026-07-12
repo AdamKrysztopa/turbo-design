@@ -105,7 +105,9 @@ def build_hecc_endwalls():
     duplicated.
     """
     hub = np.genfromtxt(REPO / "data" / "hecc" / "flowpath_hub.csv", delimiter=",", names=True)
-    shroud = np.genfromtxt(REPO / "data" / "hecc" / "flowpath_shroud.csv", delimiter=",", names=True)
+    shroud = np.genfromtxt(
+        REPO / "data" / "hecc" / "flowpath_shroud.csv", delimiter=",", names=True
+    )
 
     # The upstream Passage pairs hub and shroud by INDEX, so it requires equal-length
     # arrays; NASA's two curves are 350 and 310 points. Resample both to a common count by

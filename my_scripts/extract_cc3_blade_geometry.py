@@ -127,9 +127,7 @@ def partial_hub_run(
         pairing exists to enable a genuinely different second method here).
     Returns (arc_m_forward, arc_m_reverse, station_lo, station_hi).
     """
-    have = sorted(
-        st for st, v in stations.items() if "R_HUB" in v and "Z_HUB" in v
-    )
+    have = sorted(st for st, v in stations.items() if "R_HUB" in v and "Z_HUB" in v)
     # longest contiguous run
     runs: list[list[int]] = []
     cur: list[int] = []
@@ -167,7 +165,9 @@ def main() -> None:
     print("=" * 78)
     print("CC3 blade geometry extraction -- McKain & Holbrook CR-204134, Tables II/III")
     print("=" * 78)
-    print(f"\nRows loaded: {len(rows)}  (MAIN stations: {len(main_st)}, SPLITTER stations: {len(splitter_st)})")
+    print(
+        f"\nRows loaded: {len(rows)}  (MAIN stations: {len(main_st)}, SPLITTER stations: {len(splitter_st)})"
+    )
 
     # ---------------------------------------------------------------- L_main (chord floor)
     print("\n--- L_main: MEAN-LINE meridional length, %M/M0 = 0 -> 100 ---")
@@ -198,7 +198,9 @@ def main() -> None:
         print(f"  Contiguous run: stations {lo}-{hi} (%M/M0 = {pct_lo:.1f} -> {pct_hi:.1f})")
         print(f"  Route A (forward trapezoidal sum over R_HUB,Z_HUB):  {fwd:.6f} m")
         print(f"  Route B (same points, reverse accumulation order):  {rev:.6f} m")
-        print(f"  Agreement: {agree_pct:.4f}%  (expected ~100% -- this checks arithmetic, not data quality)")
+        print(
+            f"  Agreement: {agree_pct:.4f}%  (expected ~100% -- this checks arithmetic, not data quality)"
+        )
         print(
             f"  This covers only {pct_hi - pct_lo:.1f} of the true 100% M/M0 range, on the HUB\n"
             "  contour alone (no shroud, no mean-line average). It is NOT l_main_m."
@@ -207,9 +209,7 @@ def main() -> None:
     # -------------------------------------------------------------------- L_blade
     print("\n--- L_blade: true 3-D camberline length (needs paired R + THETA, dense) ---")
     theta_and_r = [
-        st
-        for st, v in main_st.items()
-        if "THETA_SHROUD" in v and "R_HUB" in v and "R_SHROUD" in v
+        st for st, v in main_st.items() if "THETA_SHROUD" in v and "R_HUB" in v and "R_SHROUD" in v
     ]
     print(
         f"  Stations with BOTH a THETA and an R value present simultaneously: {sorted(theta_and_r)}"
@@ -229,7 +229,7 @@ def main() -> None:
     print(
         f"\n  For reference (already committed in my_scripts/cc3_stage.py, NOT derived by this\n"
         f"  script): Z_eff naive (splitters full-length) = {Z_EFF_NAIVE:.1f}; McKain-implied\n"
-        f"  bound (splitter LE at {MCKAIN_SPLITTER_LE_FRACTION*100:.0f}% M/M0 of the main blade,\n"
+        f"  bound (splitter LE at {MCKAIN_SPLITTER_LE_FRACTION * 100:.0f}% M/M0 of the main blade,\n"
         f"  i.e. L_SB/L_FB = {1 - MCKAIN_SPLITTER_LE_FRACTION:.2f} exactly) "
         f"= {Z_EFF_MCKAIN_BOUND:.1f}.\n"
         f"  This script CANNOT independently confirm the L_SB/L_FB=0.70 ratio numerically\n"
