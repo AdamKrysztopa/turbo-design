@@ -16,7 +16,7 @@ rather than by an assurance.
 \label{sec:06:doctrine}
 
 The model carries \NCorrelations{} correlations --- internal losses, parasitic losses, a slip factor,
-a deviation rule, several friction coefficients --- and a ledger of scores of named constants
+a deviation rule, several friction coefficients --- and a ledger of \NCoefficients{} named constants
 beneath them. \textbf{A meanline code with that many free parameters can be made to reproduce any
 single design point.} Hitting one point is therefore not evidence about the physics; it is evidence
 about the number of knobs. This is not a hypothetical failure mode in this field. It is the ordinary
@@ -114,6 +114,16 @@ HECC's rig, which is exactly what makes its uncertainty scaling defensible --- \
 disqualifies it from testing rig bias}. The same fact cuts both ways, and it is not used in one
 direction while being ignored in the other.
 
+\paragraph{And the three bands are not three of the same object.} Each machine is scored against
+\emph{its own} band, and \S\ref{sec:07} reports how many band-widths the model misses each one by:
+\KPREck{} on Eckardt, \KPRHecc{} on HECC, \KPRCthree{} on CC3. \textbf{Those three multiples must
+never be read as a like-for-like ranking.} Eckardt's and HECC's denominators are \textbf{stated by
+their sources} --- they are instrument bands, and a multiple of them is a statement about the
+machine. CC3's denominator is the digitization floor \emph{we} invented; \KPRCthree{} therefore
+bounds \textbf{our own confidence in reading a printed curve}, and measures nothing about CC3. The
+same number in the same column means two different things depending on the row, and this paper says
+which is which every time it prints one.
+
 \paragraph{Why three, and not more.} Four further machines were considered and are recorded as
 rejected rather than quietly omitted (\S\ref{sec:01}): two whose headline figures turn out, on
 opening the source, to be labelled \emph{estimated} or to sit in a table captioned \emph{design
@@ -132,7 +142,9 @@ The frozen set is a \textbf{hybrid}. It takes the diffusion-and-blade-loading lo
 entrance diffusion and leakage from Aungier \citep{aungier1995}; recirculation from Oh
 \citep{oh1997}; disc friction from Daily and Nece \citep{dailynece1960}; slip from Wiesner
 \citep{wiesner1967}; a stall threshold from Lieblein \citep{lieblein1959}; and a deviation rule for
-the stationary rows from Carter \citep{carter1950}. \textbf{No published paper ever validated this
+the stationary rows from Carter \citep{carter1950}, at his exponent \CarterM{} --- a slip model
+must never be used there, because with $\omega = 0$ the Coriolis term the derivation rests on is
+identically zero. \textbf{No published paper ever validated this
 combination as a set}, and we do not claim one did. Oh's own set contains neither a choke loss nor an
 entrance-diffusion loss, and his mixing loss is not Aungier's.
 
@@ -161,15 +173,43 @@ validation set at all. The honest claim is also the stronger one: \textbf{he nev
 information that would tell a user whether they are extrapolating.} That is a statement about the
 literature, and it is the one we make.
 
-\subsection{The adoption: three corrections, and two of them make the model worse}
+\subsection{The adoption: \AdoptNCorrections{} corrections, and \AdoptNWorse{} of them make the model worse}
 \label{sec:06:adoption}
 
 Before the frozen set was scored across the three machines, the primaries were opened and the model
-was corrected against what they actually say. \S\ref{sec:05:adoption} gives \emph{what} the three
-corrections are and how they are implemented. This section is about their \emph{adoption} --- the
-decision rule, and what it cost.
+was corrected against what they actually say. \S\ref{sec:05:adoption} gives \emph{what} the
+\AdoptNCorrections{} corrections are and how they are implemented. This section is about their
+\emph{adoption} --- the decision rule, and what it cost.
 
-All three corrections share three properties.
+The cost is measurable, because the \textbf{pre-adoption model is a live control}, not a memory. It
+is re-solved from the closures as they stood before the corrections, and every cell of
+Table~\ref{tab:06:adoption} is a re-solve, guarded cell-for-cell by a test. That control had to be
+rebuilt: the corrections had been merged into the loss classes themselves, so the probe that claimed
+to print a \emph{frozen} row had silently become the adopted model --- six labels over two distinct
+models, no error and no warning. \textbf{A control that has quietly become the treatment is the most
+expensive kind of green.}
+
+\begin{table}[htbp]
+\centering
+\caption{The adoption, re-solved. Signed pressure-ratio error against each machine's own measurand.
+Each correction is applied \emph{alone} to the pre-adoption control; the last row is the adopted
+stack and is the model reported throughout this paper.}
+\label{tab:06:adoption}
+\begin{tabular}{llll}
+\toprule
+model & Eckardt & HECC & CC3 \\
+\midrule
+pre-adoption control                 & \AdoptControlEck{}  & \AdoptControlHecc{}  & \AdoptControlCthree{} \\
+\quad + mixing station (C1) alone    & \AdoptMixEck{}      & \AdoptMixHecc{}      & \AdoptMixCthree{} \\
+\quad + leakage factor (C2) alone    & \AdoptLeakEck{}     & \AdoptLeakHecc{}     & \AdoptLeakCthree{} \\
+\quad + head-loss $f_c$ (C3) alone   & \AdoptFcEck{}       & \AdoptFcHecc{}       & \AdoptFcCthree{} \\
+\midrule
+\textbf{adopted (C1+C2+C3)}          & \AdoptAllEck{}      & \AdoptAllHecc{}      & \AdoptAllCthree{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All \AdoptNCorrections{} corrections share three properties.
 
 \begin{enumerate}
 \item \textbf{Each traces to a primary source this project actually opened} --- not to a secondary
@@ -183,7 +223,7 @@ All three corrections share three properties.
       because losses imposed at the impeller tip are, in his words, valid for incompressible flow
       only, with the consequence of a deterioration in prediction accuracy as pressure ratio rises
       --- \emph{our exact failure axis}.
-\item \textbf{Each adds ZERO free parameters.} There is nothing in any of them to tune. $f_c$ is
+\item \textbf{Each adds \AdoptNFreeParams{} free parameters.} There is nothing in any of them to tune. $f_c$ is
       computed from thermodynamic state; the station correction moves a subscript; the leakage factor
       restores a velocity that dimensional analysis demands. \textbf{Adopting them cannot be a fit,
       because there is nothing to fit.}
@@ -191,12 +231,27 @@ All three corrections share three properties.
       falsification criteria committed to the repository before any of the resulting numbers existed.
 \end{enumerate}
 
-\paragraph{And two of the three make the model worse.} The mixing-station correction moves HECC's
-error \emph{further} from the measurement. $f_c$ moves Eckardt's error \emph{further} from the
-measurement --- and that direction was \emph{pre-registered as a prediction}, on the reasoning that
-Eckardt already sits low, so a correction which can only reduce pressure ratio can only push it
-lower. \textbf{Both were adopted anyway.} They are what the sources say. A correction is not a knob,
-and it is not adopted or rejected on the strength of which way it moves the residual.
+\paragraph{And \AdoptNWorse{} of the \AdoptNCorrections{} make the model worse.} Read
+Table~\ref{tab:06:adoption} row by row. The mixing-station correction (C1) moves HECC from
+\AdoptControlHecc{} to \AdoptMixHecc{} and CC3 from \AdoptControlCthree{} to \AdoptMixCthree{} ---
+\emph{further} from both measurements. The head-loss correction (C3) moves Eckardt from
+\AdoptControlEck{} to \AdoptFcEck{} --- \emph{further} again, and that direction was
+\emph{pre-registered as a prediction}, on the reasoning that Eckardt already sits low, so a
+correction which can only reduce pressure ratio can only push it lower. The leakage factor (C2) is
+the one that costs nothing and buys nothing: \AdoptLeakEck{}, \AdoptLeakHecc{}, \AdoptLeakCthree{},
+against a control of \AdoptControlEck{}, \AdoptControlHecc{} and \AdoptControlCthree{}. \textbf{All
+\AdoptNCorrections{} were adopted anyway.} They are what the sources say, and each adds
+\AdoptNFreeParams{} free parameters --- so adopting them cannot be a fit even in principle. A
+correction is not a knob, and it is not adopted or rejected on the strength of which way it moves the
+residual.
+
+\paragraph{And the corrections do not agree with each other.} This is the sharpest thing the table
+says, and it is easy to miss. \textbf{Not one of the \AdoptNCorrections{} moves all three machines
+the same way.} $f_c$ --- the only correction that helps HECC and CC3, recovering
+\FcRecoveryHecc{} and \FcRecoveryCthree{}~percentage points of $|\text{error}|$ respectively ---
+recovers \FcRecoveryEck{} on Eckardt: it makes the one machine inside the published range
+\emph{worse}. A correction can rescale an error. \textbf{It cannot repair a disagreement in sign},
+and the errors of these three machines do not share one.
 
 \begin{quote}
 \textbf{An input is adopted because it is right, not because it helps.} In this project, going to a
@@ -294,7 +349,12 @@ be the same word. They are not the same thing, and this paper never fuses them.
 
 \paragraph{The gates.} Beyond the registers, the protocol runs gates whose purpose is to \emph{attack}
 the result rather than confirm it. A \textbf{geometry gate} perturbs every geometric input the solver
-actually reads, one at a time, within that input's own published band, and re-solves. A \textbf{Mach
+actually reads, one at a time, within that input's own published band, re-solves, and combines the
+resulting pressure-ratio excursions in RSS. An error survives the gate if it exceeds that RSS band by
+a factor of \GeomGateBar{}. \textbf{That bar is ours.} No source sets it; no published criterion
+requires it; it is the threshold \emph{this work} adopted before scoring, and it is stated as our
+choice rather than borrowed authority. A reader who thinks it too lenient has the RSS bands
+themselves (\S\ref{sec:07}) and may set their own. A \textbf{Mach
 gate} re-solves Eckardt at \MachGateRpmEck{}~rpm, where its shroud relative inlet Mach number,
 \MachGateMwisEck{}, matches HECC's, so that the two \emph{measured} machines can be compared at
 matched inlet conditions; the error there is \MachGatePREck{}. A \textbf{parasitic gate} deletes the
@@ -310,7 +370,15 @@ that cannot fail is not a gate}, and that is reported as a finding rather than b
 total pressure and add no work; parasitic losses add work and no pressure; the two are never summed
 into a single loss coefficient. This is not our bookkeeping convention --- it is Oh's algebra, whose
 first equation carries internal losses only and in whose second parasitic work alone appears
-\citep{oh1997}. It is enforced at the type level in the code, and it is \emph{measured}. Deleting the
+\citep{oh1997}. It is enforced at the type level in the code, and it is \emph{measured}.
+
+The dominant parasitic term is Oh's recirculation loss, $\Delta h_{RC} = k\,\sinh(c\,\alpha_2^{\,p})
+\, D_f^2 U_2^2$, where $k$~=~\OhRecircK{}, $c$~=~\OhRecircSinhCoeff{} and $p$~=~\OhRecircPower{}
+\citep{oh1997}. It is the term running furthest outside anything its author sanctioned: it is
+\textbf{exponential} in the exit swirl angle $\alpha_2$, and \textbf{Oh publishes no bound on
+$\alpha_2$ at all}. Our machines run at \AlphaTwoEck{}, \AlphaTwoHecc{} and \AlphaTwoCthree{}; the
+code raises a warning past \OhAlphaWarn{}$^\circ$, a threshold we set ourselves for want of a
+published one. That is precisely why the term is gated rather than argued about. Deleting the
 dominant parasitic term removes \ParaGateShareHecc{} of HECC's parasitic work and moves its pressure
 ratio by \ParaGateDPRHecc{}, while its work factor moves by \ParaGateDPsiHecc{}. On CC3 the same
 deletion removes \ParaGateShareCthree{} of the parasitic work and moves pressure by

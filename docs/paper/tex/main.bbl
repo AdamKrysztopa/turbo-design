@@ -1,0 +1,166 @@
+\begin{thebibliography}{19}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[srv(2011)]{srv2gt2011}
+Optimization of the srv2 centrifugal compressor.
+\newblock In \emph{ASME Turbo Expo}, number GT2011-46505, 2011.
+\newblock HELD. CONSIDERED AND REJECTED as a validation case.
+
+\bibitem[Aungier(1995)]{aungier1995}
+R.~H. Aungier.
+\newblock Mean streamline aerodynamic performance analysis of centrifugal
+  compressors.
+\newblock \emph{Journal of Turbomachinery}, 117\penalty0 (3):\penalty0
+  360--366, 1995.
+\newblock \doi{10.1115/1.2835669}.
+\newblock HELD. The ONLY source in the frozen set that publishes a numeric
+  validity range: stage flow coefficients 0.009--0.15 and pressure ratios up to
+  about 3.5.
+
+\bibitem[Aungier(2000)]{aungier2000}
+R.~H. Aungier.
+\newblock \emph{Centrifugal Compressors: A Strategy for Aerodynamic Design and
+  Analysis}.
+\newblock ASME Press, 2000.
+\newblock ISBN 0-7918-0093-8.
+\newblock NOT HELD. Sole author -- Harrison (2020) mis-cites this as ``Aungier
+  and Cassin (2003)''; there is no such co-author and the year is wrong.
+
+\bibitem[Braunscheidel et~al.(2014)]{braunscheidel2014}
+E.~P. Braunscheidel et~al.
+\newblock Nasa high efficiency centrifugal compressor (hecc).
+\newblock Technical report, NASA, 2014.
+\newblock HELD. The measured stage PR\_tt and its STATED band.
+
+\bibitem[Carter(1950)]{carter1950}
+A.~D.~S. Carter.
+\newblock The low speed performance of related aerofoils in cascade.
+\newblock Technical Report CP-29, Aeronautical Research Council, 1950.
+\newblock HELD. A low-speed AXIAL cascade.
+
+\bibitem[Coppage et~al.(1956)]{coppage1956}
+J.~E. Coppage et~al.
+\newblock Study of supersonic radial compressors for refrigeration and
+  pressurization systems.
+\newblock Technical Report WADC TR 55-257, Wright Air Development Center, 1956.
+\newblock HELD (file on disk is TRUNCATED -- re-download from DTIC). p.11: the
+  expressions for the diffusion-and-blade-loading and recirculation losses
+  ``can only be regarded as hypotheses''; the data was ``too meager to be of
+  much assistance''.
+
+\bibitem[Daily and Nece(1960)]{dailynece1960}
+J.~W. Daily and R.~E. Nece.
+\newblock Chamber dimension effects on induced flow and frictional resistance
+  of enclosed rotating disks.
+\newblock \emph{Journal of Basic Engineering}, 82:\penalty0 217--232, 1960.
+\newblock HELD. ENCLOSED rotating disks.
+
+\bibitem[Eckardt(1978)]{eckardt1978}
+D.~Eckardt.
+\newblock Investigation of the jet-wake flow of a highly-loaded centrifugal
+  compressor impeller.
+\newblock Technical Report TM-75232, NASA, 1978.
+\newblock HELD. Rotor O measured impeller-only PR (Table 6.1). Its throttle
+  ring was CHOKED BY DESIGN so that ``downstream disturbances cannot react on
+  the bladeless diffuser''.
+
+\bibitem[Galvas(1973)]{galvas1973}
+M.~R. Galvas.
+\newblock Fortran program for predicting off-design performance of centrifugal
+  compressors.
+\newblock Technical Report TN D-7487, NASA, 1973.
+\newblock HELD. His shock caveat is conditioned on relative Mach numbers
+  ``appreciably in excess of unity''. Ours are all subsonic -- the condition is
+  NOT met.
+
+\bibitem[Harrison(2020)]{harrison2020}
+H.~M. Harrison.
+\newblock \emph{Slip and Work Input in Centrifugal Compressors}.
+\newblock PhD thesis, Purdue University, 2020.
+\newblock HELD. His bibliography prints ``Aungier, R. H., \& Cassin, I.
+  (2003)'' -- a co-author who does not exist and a wrong year. DO NOT
+  PROPAGATE.
+
+\bibitem[Hathaway et~al.(1991)Hathaway, Wood, and Wasserbauer]{hathaway1991}
+M.~D. Hathaway, J.~R. Wood, and C.~A. Wasserbauer.
+\newblock Nasa low-speed centrifugal compressor for three-dimensional viscous
+  code assessment.
+\newblock Technical Report TM-103710, NASA, 1991.
+\newblock HELD. CONSIDERED AND REJECTED as a validation case: low-speed, wrong
+  regime.
+
+\bibitem[Jansen(1970)]{jansen1970}
+W.~Jansen.
+\newblock A method for calculating the flow in a centrifugal impeller when
+  entropy gradients are present.
+\newblock In \emph{Internal Aerodynamics (Turbomachinery)}, pages 133--146.
+  Institution of Mechanical Engineers, 1970.
+\newblock NOT HELD. LCCN 72180515, no DOI. It is NOT in NASA SP-304 -- SP-304's
+  only Jansen paper is a blade-design method. The universally-cited year
+  ``1967'' may be wrong.
+
+\bibitem[Kosuge et~al.(1982)Kosuge, Ito, and Nakanishi]{kosuge1982}
+H.~Kosuge, T.~Ito, and K.~Nakanishi.
+\newblock A consideration concerning stall and surge limitations within
+  centrifugal compressors.
+\newblock \emph{Journal of Engineering for Power}, 104:\penalty0 782--787,
+  1982.
+\newblock HELD.
+
+\bibitem[Kov\'{a}\v{r} et~al.(2021)Kov\'{a}\v{r}, Tater, Ma\v{c}\'{a}k, and
+  Vampola]{kovar2021}
+P.~Kov\'{a}\v{r}, A.~Tater, P.~Ma\v{c}\'{a}k, and T.~Vampola.
+\newblock Loss model set for centrifugal compressors.
+\newblock \emph{Energies}, 14\penalty0 (24):\penalty0 8545, 2021.
+\newblock HELD. His Eq. (45) prints ``W\_\{u1xi\}'' -- a station subscript that
+  is NOT IN AUNGIER. It is an ADDITION, not a transcription. Cite him as a
+  datapoint about transcription, NOT as an authority for Aungier's equation.
+
+\bibitem[Kulkarni et~al.(2014)Kulkarni, Beach, and Skoch]{kulkarni2014}
+S.~Kulkarni, T.~A. Beach, and G.~J. Skoch.
+\newblock Computational study of the cc3 impeller and vaneless diffuser
+  experiment.
+\newblock In \emph{50th AIAA/ASME/SAE/ASEE Joint Propulsion Conference}, 2014.
+\newblock HELD. CC3's ONLY measured performance -- Fig. 8, p.6, DIGITIZED by
+  us. CC3 publishes NO measurement uncertainty; its band is a DIGITIZATION
+  FLOOR, so CC3 can only FAIL or be INCONCLUSIVE -- IT CAN NEVER PASS.
+
+\bibitem[Lieblein(1959)]{lieblein1959}
+S.~Lieblein.
+\newblock Loss and stall analysis of compressor cascades.
+\newblock \emph{Journal of Basic Engineering}, 81:\penalty0 387--400, 1959.
+\newblock HELD (via NACA RM E53D01 / RM E57A28). Stall was ``TAKEN'' to occur
+  at D\_eq = 2.0; ``considerably larger values'' occur. Low-speed 2-D AXIAL
+  cascade.
+
+\bibitem[McKain and Holbrook(1997)]{mckain1997}
+T.~F. McKain and G.~J. Holbrook.
+\newblock Coordinates for a high performance 4:1 pressure ratio centrifugal
+  compressor.
+\newblock Technical Report CR-204134, NASA, 1997.
+\newblock HELD. CC3 geometry. Its 4.0 / 0.60 / >=86 figures come from a table
+  captioned ``DESIGN REQUIREMENTS'' -- you cannot MEASURE ``>=86 percent''.
+
+\bibitem[Oh et~al.(1997)Oh, Yoon, and Chung]{oh1997}
+H.~W. Oh, E.~S. Yoon, and M.~K. Chung.
+\newblock An optimum set of loss models for performance prediction of
+  centrifugal compressors.
+\newblock \emph{Proceedings of the Institution of Mechanical Engineers, Part
+  A}, 211\penalty0 (4):\penalty0 331--338, 1997.
+\newblock \doi{10.1243/0957650971537231}.
+\newblock HELD. Validation base: four impellers (three Eckardt + KIMM), PR <=
+  ~2.5, vaneless. States NO validity range of any kind, and NO bound on
+  alpha\_2.
+
+\bibitem[Wiesner(1967)]{wiesner1967}
+F.~J. Wiesner.
+\newblock A review of slip factors for centrifugal impellers.
+\newblock \emph{Journal of Engineering for Power}, 89:\penalty0 558--572, 1967.
+\newblock HELD. A curve fit to Busemann's 1928 INVISCID, 2-D, NO-SPLITTER
+  solution.
+
+\end{thebibliography}

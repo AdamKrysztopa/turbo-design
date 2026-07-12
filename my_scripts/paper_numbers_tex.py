@@ -160,7 +160,7 @@ def build() -> str:
     w("%     not measure CC3. Never present the three multiples as like-for-like.")
     for name, s in SUFFIX.items():
         k = abs(rows[name]["err"]) / (100.0 * BAND_REL[name])
-        w(f"\\newcommand{{\\KPR{s}}}{{{k:.2f}$\\times$}}")
+        w(f"\\newcommand{{\\KPR{s}}}{{\\ensuremath{{{k:.2f}\\times}}}}")
     w("")
 
     # ---- Eckardt's WHOLE speedline: the Mach gate lives at 18 000 rpm, NOT at the
@@ -196,7 +196,7 @@ def build() -> str:
         "\\KPR and \\KPRHecc disagree -- two computations of ONE number have drifted."
     )
     w("\\newcommand{\\KPR}{\\KPRHecc}")
-    w(f"\\newcommand{{\\KPsi}}{{{k_psi:.2f}$\\times$}}")
+    w(f"\\newcommand{{\\KPsi}}{{\\ensuremath{{{k_psi:.2f}\\times}}}}")
     w(f"\\newcommand{{\\PRBandHecc}}{{{100 * cn.HECC_PR_BAND_REL:.2f}\\%}}")
     w("")
 
@@ -240,7 +240,7 @@ def build() -> str:
     w("% ⚠️ eta_poly has NO STATED BAND on HECC. The +/-1.1 pt is eta_tt's, quoted FOR SCALE")
     w("%    ONLY. It must NEVER be presented as eta_poly's own band.")
     eta_err = hecc_op.stage_eta_poly_realgas - 0.8553
-    w(f"\\newcommand{{\\KEta}}{{{abs(eta_err) / 0.011:.2f}$\\times$}}")
+    w(f"\\newcommand{{\\KEta}}{{\\ensuremath{{{abs(eta_err) / 0.011:.2f}\\times}}}}")
     w("")
 
     w("% ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)")
@@ -345,7 +345,7 @@ def build() -> str:
         # dressed as precision. USE \ParaGateDPREck AND \ParaGateDPsiEck DIRECTLY THERE --
         # "PR does not move at all" is the honest claim, and it is the STRONGER one.
         # The ratio is safe to quote on HECC and CC3, where the denominator is real.
-        w(f"\\newcommand{{\\ParaGateRatio{s}}}{{{abs(dpsi / dpr):.0f}$\\times$}}")
+        w(f"\\newcommand{{\\ParaGateRatio{s}}}{{\\ensuremath{{{abs(dpsi / dpr):.0f}\\times}}}}")
     w("")
 
     # ==================================================================================
@@ -430,14 +430,14 @@ def build() -> str:
     w("%  ⚠️ \\GeomGateBar IS OUR OWN CHOICE, NOT A PUBLISHED CRITERION. No source sets it.")
     w("%     It is the bar THIS WORK adopted, and the paper must attribute it to us, not to")
     w("%     the literature. HECC clears it by the narrowest margin of the three -- say so.")
-    w("\\newcommand{\\GeomGateBar}{3$\\times$}")
+    w("\\newcommand{\\GeomGateBar}{\\ensuremath{3\\times}}")
     for name, s in SUFFIX.items():
         mr = {"Eckardt O": gs.run_eckardt, "HECC": gs.run_hecc, "CC3": gs.run_cc3}[ALIAS[name]]()
         rss = gs._rss([r_.absmax_pr for r_ in mr.rows])
         # 1 decimal, NOT 0: HECC's ratio is barely above the 3x ROBUST threshold, and
         # rounding it to "3x" hides exactly how close it sits to WEAKENED. Say the number.
         w(f"\\newcommand{{\\GeomGate{s}}}{{{rss:.2f}}}")
-        w(f"\\newcommand{{\\GeomGateRatio{s}}}{{{abs(mr.base[0]) / rss:.1f}$\\times$}}")
+        w(f"\\newcommand{{\\GeomGateRatio{s}}}{{\\ensuremath{{{abs(mr.base[0]) / rss:.1f}\\times}}}}")
     w("")
 
     # ---- f_c IS NOT A CONSTANT. The audit prints it at the design point and warns, in a
@@ -568,7 +568,7 @@ def build() -> str:
     # Render as maths, not as Python's "8e-05" -- this lands in a displayed equation.
     _ohk = FROZEN["impeller.recirculation.k"]
     _mant, _exp = f"{_ohk:.0e}".split("e")
-    w(f"\\newcommand{{\\OhRecircK}}{{${_mant}\\times10^{{{int(_exp)}}}$}}")
+    w(f"\\newcommand{{\\OhRecircK}}{{\\ensuremath{{{_mant}\\times10^{{{int(_exp)}}}}}}}")
     w(f"\\newcommand{{\\OhRecircSinhCoeff}}{{{FROZEN['impeller.recirculation.sinh_arg_coeff']}}}")
     w(f"\\newcommand{{\\OhRecircPower}}{{{FROZEN['impeller.recirculation.alpha2_power']:.0f}}}")
     w(f"\\newcommand{{\\OhAlphaWarn}}{{{FROZEN['impeller.recirculation.alpha2_warn_deg']:.0f}}}")

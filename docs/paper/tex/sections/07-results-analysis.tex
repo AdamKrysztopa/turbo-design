@@ -31,16 +31,22 @@ Table~\ref{tab:07:signs} is the whole argument in one row per machine.
 \centering
 \caption{Stage pressure ratio, one frozen coefficient set, three machines. Eckardt~Rotor~O
 and CC3 are scored impeller-only against impeller-only measurements; HECC is scored as a
-complete stage. \textbf{The signs do not agree.}}
+complete stage. \textbf{The signs do not agree.} \textbf{The three bands in the last two
+columns are not the same kind of object and the multiples must not be compared as though they
+were}: Eckardt's and HECC's bands are \emph{stated by their own sources}, so their multiples
+measure the machine. CC3's is a \emph{digitisation floor that we imposed}, so \KPRCthree{}
+bounds \emph{our own confidence in our own reading of a figure}---it is not a measurement of
+CC3, and a scaled band can never buy a pass.}
 \label{tab:07:signs}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \hline
-machine & model $PR_{tt}$ & measured $PR_{tt}$ & signed error & band (2$\sigma$) \\
+machine & model $PR_{tt}$ & measured $PR_{tt}$ & signed error & band (2$\sigma$) & err/band \\
 \hline
-Eckardt Rotor~O \citep{eckardt1978} & \PRmodelEck{} & \PRmeasEck{} & \textbf{\PREck{}} & $\pm$\EckBand{} \emph{(stated)} \\
-NASA HECC \citep{braunscheidel2014} & \PRmodelHecc{} & \PRmeasHecc{} & \textbf{\PRHecc{}} & $\pm$\PRBandHecc{} \emph{(stated)} \\
-NASA CC3 \citep{kulkarni2014} & \PRmodelCthree{} & \PRmeasCthree{} & \textbf{\PRCthree{}} & $\pm$\CthreeBand{} \emph{(digitisation floor)} \\
+Eckardt Rotor~O \citep{eckardt1978} & \PRmodelEck{} & \PRmeasEck{} & \textbf{\PREck{}} & $\pm$\EckBand{} \emph{(stated)} & \KPREck{} \\
+NASA HECC \citep{braunscheidel2014} & \PRmodelHecc{} & \PRmeasHecc{} & \textbf{\PRHecc{}} & $\pm$\PRBandHecc{} \emph{(stated)} & \textbf{\KPRHecc{}} \\
+NASA CC3 \citep{kulkarni2014} & \PRmodelCthree{} & \PRmeasCthree{} & \textbf{\PRCthree{}} & $\pm$\CthreeBand{} \emph{(ours: digitisation floor)} & \KPRCthree{}$^{\dagger}$ \\
 \hline
+\multicolumn{6}{l}{\footnotesize $^{\dagger}$ a bound on \emph{our} confidence, not a measurement of CC3. See the caption.} \\
 \end{tabular}
 \end{table}
 
@@ -50,6 +56,18 @@ coefficient scaling---any coefficient, any value---moves all three machines in t
 direction. The measurements demand that it move them in two.} No monotone rescaling of any
 internal-loss coefficient in the set can therefore satisfy Eckardt and HECC simultaneously,
 and the sign structure is what forbids it, not the magnitude of any individual residual.
+
+The last column is the one that decides whether each row is evidence at all, and it must be
+read one row at a time rather than down the column. Eckardt's \PREck{} is \KPREck{} its
+\emph{stated} $\pm$\EckBand{} band---a genuine miss, but a small multiple of a real
+instrument. HECC's \PRHecc{} is \KPRHecc{} its \emph{stated} $\pm$\PRBandHecc{} band, and
+that is the falsification: it is not marginal, and no plausible instrument error reaches it.
+CC3's \KPRCthree{} is a different animal entirely. Its denominator is a floor \emph{we}
+chose, in the absence of any stated uncertainty from the source, to bound how badly our own
+digitisation of a published figure could be wrong. \textbf{A multiple built on a band of our
+own construction can establish that a miss is too large to be our reading error. It cannot
+adjudicate the machine, and it cannot buy a pass.} CC3 is here for its \emph{sign}, and the
+sign is what it contributes.
 
 The three machines are not exotic outliers chosen to embarrass the model. Eckardt~Rotor~O is
 the machine on which several of the correlations in the set were themselves
@@ -61,6 +79,23 @@ to \AungierPhiMax{}, pressure ratio to about \AungierPRMax{}~\citep{aungier1995}
 exceeds even the \AungierPRTurbo{} turbocharger allowance Aungier grants with the explicit
 caveat of much greater test uncertainty. \textbf{The one machine inside the published range
 is the one carrying the negative sign.}
+
+\paragraph{The sign split is not an artefact of the corrections we adopted.} The errors in
+Table~\ref{tab:07:signs} are those of the frozen set \emph{after} it was given
+\AdoptNCorrections{} corrections that its own primary sources publish, at a cost of
+\AdoptNFreeParams{} free parameters. Section~\ref{sec:06} tells that story; the only part of
+it this section needs is that the sign split does not depend on it. Against a live
+pre-adoption control---the same solver, the closures recovered from version control and
+re-solved rather than transcribed---the errors are \AdoptControlEck{}, \AdoptControlHecc{} and
+\AdoptControlCthree{}. \textbf{Eckardt is negative and the two NASA machines are positive
+before the corrections, exactly as they are after.} The corrections moved the magnitudes; they
+did not create the sign split, and no subset of them removes it. It is worth recording here
+that \AdoptNWorse{} of the \AdoptNCorrections{} made the model \emph{worse} and were adopted
+anyway---and that the one which helps, Aungier's compressibility correction $f_c$, recovers
+\FcRecoveryHecc{} and \FcRecoveryCthree{} percentage points of error on HECC and CC3, moves
+Eckardt by \FcRecoveryEck{}~percentage points---\emph{the wrong way}. A correction that pulls
+two machines toward the measurement and pushes the third away from it is the sign split in
+miniature.
 
 The flow coefficients do not discriminate: \PhiflowEck{}, \PhiflowHecc{} and
 \PhiflowCthree{} all sit inside Aungier's $\phi$ window. It is the \emph{pressure} axis that
@@ -169,17 +204,33 @@ internal loss, minus what the frozen set supplies. Positive means the model need
 \emph{less}. \textbf{The gaps do not share a sign.} The last column normalises by the
 model's own internal total on that machine.}
 \label{tab:07:gap}
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \hline
-machine & $\Delta h_\mathrm{int}^\mathrm{req}$ & supplied & \textbf{gap} & gap & gap \\
- & [J/kg] & [J/kg] & [J/kg] & [\% $U_2^2$] & [\% of own internal] \\
+machine & $\Delta h_\mathrm{int}^\mathrm{req}$ & supplied & \textbf{gap} & gap & gap & (parasitic) \\
+ & [J/kg] & internal [J/kg] & [J/kg] & [\% $U_2^2$] & [\% of own internal] & [J/kg] \\
 \hline
-Eckardt Rotor~O & \DhIntReqEck{} & \InternalTotalEck{} & \textbf{\GapIntEck{}} & \GapIntUsqEck{} & \GapIntRelEck{} \\
-NASA HECC & \DhIntReqHecc{} & \InternalTotalHecc{} & \textbf{\GapIntHecc{}} & \GapIntUsqHecc{} & \GapIntRelHecc{} \\
-NASA CC3 & \DhIntReqCthree{} & \InternalTotalCthree{} & \textbf{\GapIntCthree{}} & \GapIntUsqCthree{} & \GapIntRelCthree{} \\
+Eckardt Rotor~O & \DhIntReqEck{} & \InternalTotalEck{} & \textbf{\GapIntEck{}} & \GapIntUsqEck{} & \GapIntRelEck{} & \ParasiticTotalEck{} \\
+NASA HECC & \DhIntReqHecc{} & \InternalTotalHecc{} & \textbf{\GapIntHecc{}} & \GapIntUsqHecc{} & \GapIntRelHecc{} & \ParasiticTotalHecc{} \\
+NASA CC3 & \DhIntReqCthree{} & \InternalTotalCthree{} & \textbf{\GapIntCthree{}} & \GapIntUsqCthree{} & \GapIntRelCthree{} & \ParasiticTotalCthree{} \\
 \hline
+\multicolumn{7}{l}{\footnotesize The parasitic column is shown \emph{for scale only}. It does not enter the gap: a parasitic term} \\
+\multicolumn{7}{l}{\footnotesize adds work and no pressure, so it cannot supply---or relieve---any part of a pressure deficit.} \\
 \end{tabular}
 \end{table}
+
+\paragraph{The split matters, and it is not the same on the three machines.} The last column
+of Table~\ref{tab:07:gap} is the parasitic total the frozen set computes on each machine, and
+it is there to make one point of scale. On Eckardt the model's loss budget is
+internal-dominated: \InternalTotalEck{}~J/kg internal against \ParasiticTotalEck{}~J/kg
+parasitic. On HECC and CC3 the balance inverts, hard---\InternalTotalHecc{} against
+\ParasiticTotalHecc{}~J/kg on HECC, and \InternalTotalCthree{} against
+\ParasiticTotalCthree{}~J/kg on CC3, where the parasitic work is several times the internal
+loss. \textbf{That inversion is not a defence of the model; it is an aggravation of the
+problem.} The two machines on which the correlations pour the most parasitic work are the two
+machines whose \emph{pressure} the model most over-predicts---and by rule 6, none of that
+parasitic work is available to fix the pressure. The parasitic column is quoted for scale and
+takes no part in the gap arithmetic. The gate in Section~\ref{sec:07:para} is what turns that
+statement from a rule into a measurement.
 
 \paragraph{The result.} Eckardt~Rotor~O requires \emph{less} internal loss than the frozen
 set supplies: the gap is \GapIntEck{}~J/kg, or \GapIntKjEck{}~kJ/kg---which is
@@ -200,6 +251,7 @@ measurements. \emph{This is a proof, not a hypothesis.}
 \paragraph{Why this is stronger than the pressure-error table.} A signed pressure error is a
 statement about a model's output. It invites the reply: ``your solver may be mis-integrated;
 your stations may be misaligned; the two machines may not be comparable measurands.'' The
+station reply is answered directly, and with a number, in Section~\ref{sec:07:station}. The
 gap is immune to all three replies, because it is computed \emph{inside} each machine's own
 converged solution, in the model's own units, using the model's own definition of internal
 loss. It says: whatever your solver is doing, it is doing it with too much internal loss on
@@ -225,11 +277,13 @@ is a \emph{quantification} of the failure. It is not a \emph{mechanism}. It says
 internal loss is mis-split across the map. It does not say which term, and this paper does
 not claim to know.
 
-\subsection{The gates: four attempts to kill the result, and four failures}
+\subsection{The gates: five attempts to kill the result, and five failures}
 \label{sec:07:gates}
 
-A falsification is worth exactly as much as the confounds it survives. Four gates were built
-specifically to destroy it. Each of them could have; none of them did.
+A falsification is worth exactly as much as the confounds it survives. Five gates were built
+specifically to destroy it: the published geometric tolerances, the relative inlet Mach
+number, the dominant parasitic loss, the entire diffusion system, and the rating station at
+which each machine is scored. Each of them could have killed the result; none of them did.
 
 \subsubsection{The geometry gate---the signs cannot be flipped inside the published bands}
 \label{sec:07:geom}
@@ -245,22 +299,27 @@ pressure-ratio error.
 \centering
 \caption{The geometry gate. The root-sum-square band is every published geometric tolerance,
 propagated by re-solve, in percentage points of pressure-ratio error. The ratio is the
-observed error divided by that band. \textbf{No machine's error interval crosses zero.}}
+observed error divided by that band, and it is scored against a pass bar of \GeomGateBar{}.
+\textbf{The \GeomGateBar{} bar is \emph{our} choice, not a published criterion---no source in
+the matrix sets one.} \textbf{No machine's error interval crosses zero.}}
 \label{tab:07:geom}
 \begin{tabular}{lccc}
 \hline
-machine & error & RSS geometric band [pp] & ratio \\
+machine & error & RSS geometric band [pp] & ratio (bar: \GeomGateBar{}, \emph{ours}) \\
 \hline
 Eckardt Rotor~O & \PREck{} & \GeomGateEck{} & \GeomGateRatioEck{} \\
-NASA HECC & \PRHecc{} & \GeomGateHecc{} & \GeomGateRatioHecc{} \\
+NASA HECC & \PRHecc{} & \GeomGateHecc{} & \textbf{\GeomGateRatioHecc{}} \emph{(narrowest)} \\
 NASA CC3 & \PRCthree{} & \GeomGateCthree{} & \GeomGateRatioCthree{} \\
 \hline
 \end{tabular}
 \end{table}
 
-The signs are not a geometry artefact. But we will not oversell the margin. \textbf{HECC's
-ratio, \GeomGateRatioHecc{}, is the smallest of the three, and it sits only just above the
-robustness bar this work adopted}---a bar chosen in advance and not moved afterwards. It is
+The signs are not a geometry artefact. But we will not oversell the margin, and we will not
+dress up the bar as somebody else's. \textbf{The \GeomGateBar{} robustness bar is a criterion
+\emph{this work} imposed on itself.} No source in the matrix publishes one; we fixed it
+before the gate was run and did not move it afterwards, but it is ours, and a reader is
+entitled to substitute their own. \textbf{HECC's ratio, \GeomGateRatioHecc{}, is the
+narrowest margin of the three, and it clears our own \GeomGateBar{} bar by very little.} It is
 not a comfortable clearance. It is a clearance. Eckardt's \GeomGateRatioEck{} and CC3's
 \GeomGateRatioCthree{} are larger, but CC3's is the one we trust least for the reasons given
 above. \emph{The claim the gate supports is that the signs cannot be flipped within the
@@ -313,10 +372,24 @@ total temperature---and add no pressure; they enter the efficiency in the
 equations carry the internal terms alone, with the parasitic terms entering a separate
 equation~\citep{oh1997}.
 
-That is a rule. Here it is as a measurement. Oh's recirculation loss is the dominant
-parasitic term in the set, and it is the term whose fitted range our machines most flagrantly
-violate---its exit swirl angle argument runs to \AlphaTwoHecc{} on HECC and \AlphaTwoCthree{}
-on CC3, and \citet{oh1997} states no bound on it whatsoever, so any bound is ours. It is
+That is a rule. Here it is as a measurement. Oh's recirculation loss is the dominant parasitic
+term in the set, and it is the term running \emph{furthest outside anything its author ever
+sanctioned}. \textbf{That is a deliberately different statement from ``furthest outside its
+fitted range'', and the difference is the paper's whole point: \citet{oh1997} states no range
+at all, so there is no fitted range to violate.} What there is, is a form---as transcribed by
+\citet{kovar2021}, whose rendering is the one our set was built from and is therefore quoted
+here as a secondary, not as Oh's authority:
+$\Delta h_\mathrm{RC} = k \sinh(c\,\alpha_2^{\,p})\,D_f^2\,U_2^2$ with
+$k=\OhRecircK{}$, $c=\OhRecircSinhCoeff{}$ and $p=\OhRecircPower{}$---that is
+\emph{exponential} in the exit swirl angle, a validation base of \OhNImpellers{} impellers
+none of which exceeded about $PR=\OhPRMax{}$, and an argument that runs to \AlphaTwoHecc{} on
+HECC and \AlphaTwoCthree{} on CC3---past \OhAlphaWarn{}$^\circ$, the angle beyond which our
+solver raises a warning because a $\sinh$ of a cube has entered its violently exponential
+regime. \textbf{That \OhAlphaWarn{}$^\circ$ threshold is \emph{ours}: it is engineering
+judgement, it is not published, and it is not Oh's.} A user of this correlation cannot
+discover from the source that they are extrapolating, because the source never drew a line to
+cross. \textbf{Every bound on $\alpha_2$ in this work is therefore ours, and we say so rather
+than lending it Oh's authority.} It is
 therefore \emph{exactly} the term a reader will nominate as the cause of the pressure error.
 Delete it entirely, and re-solve.
 
@@ -349,8 +422,8 @@ to two orders of magnitude more than the pressure does.
 \textbf{Rule 6 is not asserted here. It is measured, on three machines, and the pressure
 channel does not respond to a parasitic term at any coefficient value---including zero.}
 This forecloses, quantitatively and permanently, the most natural repair anybody would
-propose: \emph{the out-of-range exit swirl angle in Oh's recirculation loss cannot be the
-pressure defect, however far outside its fitted range it runs.} It corrupts $\psi$ and
+propose: \emph{the extrapolated exit swirl angle in Oh's recirculation loss cannot be the
+pressure defect, however far past anything its author sanctioned it runs.} It corrupts $\psi$ and
 $\eta$. It cannot move $PR$. An independent confirmation exists---replacing Oh's
 recirculation with Coppage's~\citep{coppage1956} as a whole-loss-set swap moves the pressure
 by a fraction of a percent on all three machines, while overshooting $\psi$ and $\eta$ past
@@ -398,6 +471,28 @@ scored at the corrected design flow. \emph{They are two different flows, and the
 between them is not a disagreement.} \ImpOnlyStageErrHecc{} exists to be differenced against
 \ImpOnlyErrHecc{}---same flow, same solve---and for nothing else. It must never be
 substituted for the headline, and the two must never be presented as inconsistent.
+
+\subsubsection{The rating-station gate---the sign is not a measurand artefact}
+\label{sec:07:station}
+
+The remaining structural objection is that the three machines are not scored at the same
+place. They are not. Each is rated where \emph{its own source} rated it, and the radius ratios
+differ: $r_3/r_2 = \RthreeRtwoEck{}$ on Eckardt, \RthreeRtwoHecc{} on HECC, and
+\RthreeRtwoCthree{} on CC3---the widest station of the three. CC3 is therefore measured
+furthest downstream, where more vaneless diffusion has occurred, and a reader may reasonably
+ask whether the positive sign on CC3 is bought by the station rather than by the physics.
+An earlier draft of this work promised to quantify that and then wrote ``several percentage
+points'' instead of a number. Here is the number.
+
+Re-score CC3 at \emph{Eckardt's} rating station---the tightest of the three---and its error
+moves by \StationShiftCthree{}~percentage points, to \StationErrCthreeAtEck{}. \textbf{It
+stays strongly positive.} The station shift is real and it is not negligible; it is also far
+smaller than the opposite-signed spread between the machines, and it moves CC3's error in the
+\emph{wrong} direction to explain anything: transporting CC3 onto Eckardt's station makes the
+disagreement between them larger, not smaller. \textbf{The sign split is not an artefact of
+comparing measurands taken at different radii.} What the gate does not license is a
+cross-machine comparison of \emph{magnitudes} at face value; the stations differ, the
+magnitudes are affected, and only the signs are safe.
 
 \subsection{The speedline and choke---one defect, two signatures}
 \label{sec:07:choke}
@@ -453,8 +548,11 @@ each measurement for the internal loss it requires yields gaps of \GapIntKjEck{}
 \GapIntKjHecc{} and \GapIntKjCthree{}~kJ/kg---again in two directions, and of order
 \GapIntUsqEck{} to \GapIntUsqCthree{} of $U_2^2$. The result survives perturbation of every
 published geometric tolerance, survives matching the relative inlet Mach number between two
-machines, survives the complete deletion of the dominant parasitic loss, and survives
-stripping the entire diffusion system at every measured flow.
+machines, survives the complete deletion of the dominant parasitic loss, survives stripping
+the entire diffusion system at every measured flow, and survives re-scoring CC3 at Eckardt's
+own rating station (\StationErrCthreeAtEck{}, still strongly positive). It is also not an
+artefact of the corrections: before any of them, the errors were \AdoptControlEck{},
+\AdoptControlHecc{} and \AdoptControlCthree{}---already in two directions.
 
 \paragraph{Not claimed: the mechanism.} \NMechanismsProposed{} mechanisms were proposed for
 the pressure error in the course of this work and \NMechanismsRefuted{} were refuted---two of

@@ -2,20 +2,26 @@
 %
 % *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
 %
-% Numbers this section NEEDED and could not use, because NO MACRO EXISTS.
+% RESOLVED since the first draft -- now imported, never typed:
+%   Oh's recirculation constants (\OhRecircK, \OhRecircSinhCoeff, \OhRecircPower),
+%   our own alpha_2 tripwire (\OhAlphaWarn), Carter's exponent (\CarterM),
+%   the coefficient count (\NCoefficients), the rating-station gate
+%   (\StationShiftCthree, \StationErrCthreeAtEck), our geometry-gate bar
+%   (\GeomGateBar -- OURS, not published), and the whole live pre-adoption control
+%   (\AdoptControl*, \AdoptFc*, \AdoptAll*, \FcRecovery*, \AdoptN*).
+%
+% Numbers this section STILL needs and cannot use, because NO MACRO EXISTS.
 % All are reported to the collector; NONE are typed below.
 %   - the count of correlations publishing NO range (\NCorrelations minus
 %     \NWithPublishedRange) -- worked around in words
 %   - Dh_skin-friction and Dh_clearance, per machine (only Coppage's has a macro)
 %   - the recirculation growth factor between our alpha_2 guard and our alpha_2
-%   - our alpha_2 guard angle itself (a tripwire we chose, not Oh's)
-%   - Oh's recirculation constants (the 8e-5 prefactor, the cubic power 3.5)
-%   - Carter's deviation exponent m
-%   - the Z_eff slip convention's worth in PR on a stalled point
 %   - the count of upstream axial-assumption defects
 %   - the count of "tests that cannot fire"
 %   - the count of candidate machines rejected on reading the source
 %   - the passage-height variation the vacuous gates could not see
+% NOT reintroduced: the Z_eff-convention spread in PR. Impeller.Z_eff is a derived
+% property and is not cheaply re-solvable; it was DELETED rather than guessed.
 
 \section{What we missed, and why}
 \label{sec:08}
@@ -42,8 +48,8 @@ is reported rather than repaired with a seventh invention.
 from reading them}
 \label{sec:08:noranges}
 
-Of the \NCorrelations{} correlations in the frozen set, \NWithPublishedRange{} publishes a numeric
-validity range (\S\ref{sec:03:range}). Every other one --- Oh's recirculation, Coppage's
+Of the \NCorrelations{} correlations in the frozen set --- \NCoefficients{} coefficients between them
+--- \NWithPublishedRange{} publishes a numeric validity range (\S\ref{sec:03:range}). Every other one --- Oh's recirculation, Coppage's
 diffusion-and-blade-loading, Jansen's skin friction and clearance, Wiesner's slip, Daily and Nece's
 disc friction, Carter's deviation --- states no range at all. Not a pressure ratio, not a Mach number,
 not a flow coefficient, not a blade count.
@@ -88,6 +94,12 @@ how much, or in which direction. What it removes is the last respectable reading
 that the model is simply mis-coded, or that the machines are not comparable. \textbf{The one machine
 these correlations were actually shown behaves differently from the two they were not.} That is a
 statement about coverage, and coverage is the only thing the literature lets us speak about.
+
+Nor is the split an artefact of where each machine happens to be rated. Every machine is scored at its
+own source's measuring station, and those stations differ (\S\ref{sec:04}). Re-scored at
+\emph{Eckardt's} radius ratio, CC3's error moves by \StationShiftCthree{} percentage points --- to
+\StationErrCthreeAtEck{}, from \PRCthree{}. It is still strongly positive, and it is still the opposite
+sign to \PREck{}. \textbf{The measurand moves the magnitude. It does not move the sign.}
 
 \paragraph{The canon is far narrower than its use.} \citet{oh1997} --- the set our loss stack is named
 after --- validated against \OhNImpellers{} impellers. \textbf{Three of the four are Eckardt's own.}
@@ -152,10 +164,13 @@ term we had been computing at the wrong station promoted this one to two-thirds 
 canon's weakest expression was uncovered by taking the canon seriously.
 
 \paragraph{The rest of the stack, on the axes it actually reads.} Oh's recirculation loss keys on the
-exit swirl angle, inside an unbounded hyperbolic sine of its \emph{cube}; we run it at \AlphaTwoHecc{}
-on HECC and \AlphaTwoCthree{} on CC3, against \AlphaTwoEck{} on the in-range machine, and
-\citet{oh1997} states no bound on that angle anywhere in eight journal pages --- the guard our code
-applies is \emph{ours}, a tripwire and not physics. The diffusion factor both Coppage and Oh key on
+exit swirl angle, inside an unbounded hyperbolic sine of its \emph{cube}:
+$\Delta h_{RC} = \OhRecircK\,\sinh\!\left(\OhRecircSinhCoeff\,\alpha_2^{\OhRecircPower}\right) D_f^2
+U_2^2$. We run it at \AlphaTwoHecc{} on HECC and \AlphaTwoCthree{} on CC3, against \AlphaTwoEck{} on
+the in-range machine, and \citet{oh1997} states no bound on that angle anywhere in eight journal pages.
+The guard our code applies --- a warning above $\alpha_2 = \OhAlphaWarn\degree$ --- is \emph{ours}, a
+tripwire we chose, and not physics: it is the bound the source declines to set, invented by the user of
+the source. The diffusion factor both Coppage and Oh key on
 sits at \DfEck{}, \DfHecc{} and \DfCthree{}. Jansen's clearance loss keys on $\varepsilon/b_2$ ---
 \EpsBtwoEck{}, \EpsBtwoHecc{}, \EpsBtwoCthree{} --- from a paper we do \textbf{not hold}, and whose
 canonical citation is mis-attributed throughout the secondary literature; we therefore do not cite it,
@@ -172,7 +187,8 @@ full blades. Lieblein's stall threshold, $D_{eq}=\LiebleinDeqLimit{}$, is a low-
 \emph{axial} cascade result whose author's own word for it is ``taken'' \citep{lieblein1959} --- and
 Eckardt's decisive point now sits at \DeqEck{}, \emph{across} it, while HECC (\DeqHecc{}) and CC3
 (\DeqCthree{}) sit below. Carter's deviation rule, another low-speed axial cascade \citep{carter1950},
-sets the exit flow angle of \emph{both} radial stationary rows.
+sets the exit flow angle of \emph{both} radial stationary rows --- on a fixed exponent $m=\CarterM{}$,
+carried over unchanged from that cascade to a radial vaned diffuser.
 
 \begin{quote}
 \textbf{Every one of these is used outside the conditions it was fitted to, or in conditions its author
@@ -184,8 +200,8 @@ out.}
 \MuEck{} on Eckardt against \MuHecc{} and \MuCthree{} on the other two. Aungier's own statement of the
 problem is written on exactly this axis: head losses imposed at the impeller tip are ``strictly valid
 for incompressible flow, only,'' with ``a deterioration in prediction accuracy as rotational Mach number
-(or pressure ratio) increases.'' His remedy, $f_c$, carries zero free parameters, and we have adopted
-it --- \FcEck{}, \FcHecc{} and \FcCthree{} at the decisive points, markedly lowest on the low-Mach
+(or pressure ratio) increases.'' His remedy, $f_c$, carries \AdoptNFreeParams{} free parameters, and we
+have adopted it --- \FcEck{}, \FcHecc{} and \FcCthree{} at the decisive points, markedly lowest on the low-Mach
 machine that lies inside his range, which is what a correction scaling with Mach number and pressure
 ratio ought to do. \textbf{It helps, and it does not save the model.} It must also never be quoted as
 one number per machine: on HECC it ranges over \FcHeccMin{} to \FcHeccMax{} across \FcHeccNpts{} of
@@ -300,22 +316,37 @@ is the first place the next reader will go. \emph{We went there too.}
 
 \paragraph{And the sixth was real, primary-sourced, adopted --- and it still does not explain the
 result.} Aungier's $f_c$ is not a Galvas-style pattern match. It is published by the author of several
-of the correlations we run; it was absent from our code; it carries zero free parameters; it moves the
-model in the direction and with the scaling he says it should; and \textbf{it was written for exactly
-the failure axis we exhibit.} It recovers a substantial part of HECC's and CC3's errors. \textbf{And it
-makes Eckardt worse} --- a direction \emph{pre-registered as a prediction} before it was computed, on the
-reasoning that Eckardt already sits low, so a correction which can only reduce pressure ratio can only
-push it further from the measurement.
+of the correlations we run; it was absent from our code; it carries \AdoptNFreeParams{} free
+parameters; it moves the model in the direction and with the scaling he says it should; and \textbf{it
+was written for exactly the failure axis we exhibit.} Against a live pre-adoption control ---
+\AdoptControlEck{}, \AdoptControlHecc{} and \AdoptControlCthree{} --- $f_c$ acting alone takes HECC to
+\AdoptFcHecc{} and CC3 to \AdoptFcCthree{}: it recovers \FcRecoveryHecc{} and \FcRecoveryCthree{}
+percentage points of their errors. \textbf{And on Eckardt its recovery is \FcRecoveryEck{} --- a
+negative number.} It carries Eckardt from \AdoptControlEck{} to \AdoptFcEck{}: further from the
+measurement, not closer. That direction was \emph{pre-registered as a prediction} before it was
+computed, on the reasoning that Eckardt already sits low, so a correction which can only reduce pressure
+ratio can only push it further away.
+
+That is the whole difficulty in one line. Of the \AdoptNCorrections{} primary-sourced corrections we
+adopted, $f_c$ is the \emph{only} one that helps HECC and CC3 at all --- and it is the one that hurts
+Eckardt.
 
 \begin{quote}
-\textbf{A correction that improves two machines and degrades the third is a missing term, not a
-unifying mechanism.} We adopted it regardless, because it is what the source says. \textbf{An input is
-adopted because it is right, not because it helps.}
+\textbf{Not one of the \AdoptNCorrections{} corrections moves all three machines the same way, and the
+one written for our failure axis moves them in opposite directions.} A correction is a term added to
+every machine. \textbf{It cannot repair a disagreement in \emph{sign}} --- it can only slide all three
+errors along the same axis, and no slide brings \PREck{}, \PRHecc{} and \PRCthree{} together. A
+correction that improves two machines and degrades the third is a missing term, not a unifying
+mechanism. We adopted it regardless, because it is what the source says. \textbf{An input is adopted
+because it is right, not because it helps.}
 \end{quote}
 
 \paragraph{What that leaves.} The falsification of \S\ref{sec:07} now stands against a model that has
-been given \textbf{every correction its own primary sources publish}, with zero free parameters added ---
-two of which made the agreement \emph{worse} and were adopted anyway. The required-internal-loss gaps of
+been given \textbf{every correction its own primary sources publish} --- \AdoptNCorrections{} of them,
+adding \AdoptNFreeParams{} free parameters, of which \AdoptNWorse{} made the agreement \emph{worse} and
+were adopted anyway. From the pre-adoption control (\AdoptControlEck{}, \AdoptControlHecc{},
+\AdoptControlCthree{}) to the adopted set (\AdoptAllEck{}, \AdoptAllHecc{}, \AdoptAllCthree{}), the
+errors moved. \textbf{The sign split did not close.} The required-internal-loss gaps of
 \S\ref{sec:07:gap} --- \GapIntKjEck{}, \GapIntKjHecc{} and \GapIntKjCthree{}~kJ\,kg$^{-1}$, in two
 directions --- are a \emph{quantification} of the failure. They are not a mechanism. They say the
 internal loss is mis-split across the map. \textbf{They do not say which term, and we do not know which
@@ -345,8 +376,9 @@ exit count made pressure ratio, work coefficient \emph{and} choke flow all worse
 camberline-length error of more than an order of magnitude made pressure ratio worse. Adopting Galvas's
 own splitter constant made it worse. Correcting the station at which two losses are evaluated made it
 worse. Making the diffuser's hydraulic-diameter convention consistent with the impeller's made it worse.
-Correcting the mixing loss to the station Aungier's own equation implies made it worse. Adopting $f_c$
-made Eckardt worse.
+Correcting the mixing loss to the station Aungier's own equation implies took HECC from
+\AdoptControlHecc{} to \AdoptMixHecc{} and CC3 from \AdoptControlCthree{} to \AdoptMixCthree{} --- worse
+on both. Adopting $f_c$ took Eckardt from \AdoptControlEck{} to \AdoptFcEck{} --- worse.
 
 None of these was reversed. Each is a correction, not a knob, and a correction is not adopted or
 rejected on the strength of which way it moves the residual. \textbf{That the model got worse as it got
@@ -366,9 +398,8 @@ physics of the published correlations. The other is a finding about typing.
 \subsection{What we missed in our own instruments}
 \label{sec:08:instruments}
 
-The title of this section is not only about the literature. Three of our own failures generalise, and
-all three have the same shape: \textbf{an instrument that cannot register a defect will report its
-absence.}
+The title of this section is not only about the literature. Four of our own failures generalise, and all
+four have the same shape: \textbf{an instrument that cannot register a defect will report its absence.}
 
 \paragraph{A gate that cannot fail is not a gate.} Two sensitivity gates in this project passed with a
 spread of \emph{exactly zero} across every reconstruction of an unpublished internal flow path --- once
@@ -380,6 +411,13 @@ signature, and it took a second, independent occurrence before we treated it as 
 stated against our own interest: two of the three geometries required an unpublished internal flow path
 to be reconstructed, and \textbf{the gates built to test those reconstructions are vacuous. We cannot
 bound that uncertainty, and we do not pretend to.}
+
+And a gate that \emph{can} fail still has to be scored against a bar somebody chose. The bar the
+geometry gate is scored against --- an error of at least \GeomGateBar{} the RSS geometric band --- is
+\textbf{ours}. No source sets it; no convention in this literature sets it; we
+adopted it, and it is a floor for the confidence \emph{we} are willing to claim, not a criterion we
+inherited. HECC clears it by the narrowest margin of the three. Anyone who wishes to move the bar is
+entitled to, and should be told whose bar they are moving.
 
 \paragraph{A shelf is not a search.} We left a loss term knowingly broken for months, marked in the code
 as awaiting a primary source --- while that primary sat in our own papers directory, cited in the same
@@ -396,6 +434,28 @@ pre-registered prediction as refuted, and then to write a paragraph explaining w
 reasoning had been unsound. \textbf{The reasoning was fine. The measurement was not.} And the one
 machine that agreed --- the machine that structurally could not have exposed the bug --- was the machine
 we checked.
+
+\paragraph{A control that had quietly become the thing it was controlling against.} The last of the four
+is a near-miss, and we report it as one. The adoption of \S\ref{sec:08:mechanism} is scored against a
+pre-adoption control, and \textbf{that control had ceased to exist in the code}: the corrected loss
+classes had been folded back into the base classes they were meant to be compared with. The probe that
+scored the adoption was therefore substituting each corrected class \emph{for itself} --- silently
+dropping the $f_c$ flag in the process --- and printing a row labelled \textsc{frozen (control)} that
+was in fact the adopted model. Distinct labels; one model behind more than one of them. Nothing errored.
+Nothing went red.
+
+\begin{quote}
+\textbf{A script that outlives its own control does not fail. It lies} --- in the one direction that
+flatters, because a control which has become the treatment can only show the treatment doing nothing.
+\end{quote}
+
+We are precise about the damage, in both directions. \textbf{It corrupted no published number}: the
+adoption table was produced while the labels were still true, and the control has since been
+reconstructed from version history and guarded cell for cell against that table --- which is how we know
+it had drifted, and how we know the drift came later. So this cost the paper nothing. \textbf{It is
+reported because of what it nearly cost}, and because it is this subsection's own thesis one level
+further in: the vacuous gates could not register a defect in a \emph{geometry}; this one could not
+register a defect in an \emph{experiment}, and the defect it could not register was itself.
 
 % =====================================================================
 \subsection{What is missing from the model, and what we would need in order to find it}

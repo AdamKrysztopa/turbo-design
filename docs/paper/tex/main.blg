@@ -1,0 +1,50 @@
+This is BibTeX, Version 0.99d (TeX Live 2025)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: plainnat.bst
+Database file #1: refs.bib
+Warning--to sort, need author or key in srv2gt2011
+Warning--empty author in srv2gt2011
+Warning--there's a number but no series in srv2gt2011
+You've used 19 entries,
+            2773 wiz_defined-function locations,
+            723 strings with 9802 characters,
+and the built_in function-call counts, 7460 in all, are:
+= -- 716
+> -- 331
+< -- 21
++ -- 118
+- -- 99
+* -- 530
+:= -- 1191
+add.period$ -- 79
+call.type$ -- 19
+change.case$ -- 87
+chr.to.int$ -- 19
+cite$ -- 42
+duplicate$ -- 370
+empty$ -- 630
+format.name$ -- 123
+if$ -- 1554
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 12
+newline$ -- 124
+num.names$ -- 72
+pop$ -- 142
+preamble$ -- 1
+purify$ -- 69
+quote$ -- 0
+skip$ -- 265
+stack$ -- 0
+substring$ -- 233
+swap$ -- 31
+text.length$ -- 8
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 204
+warning$ -- 3
+while$ -- 70
+width$ -- 0
+write$ -- 295
+(There were 3 warnings)
