@@ -126,6 +126,18 @@ def test_te_metal_blockage_from_appendix_c():
     Imports the derivation, does not duplicate it (docs/centrifugal/17-tdd-plan.md's
     own rule: never copy configuration/derivations into a test).
     """
+    _medic_raw = REPO / "research" / "notes" / "_medic_raw.txt"
+    if not _medic_raw.exists():
+        pytest.skip(
+            f"{_medic_raw} is not present -- it is an UNTRACKED local research artifact "
+            "(research/ is machine-local, see .git/info/exclude) and is never committed on "
+            "any branch. It is NASA/CR-2014-218114's raw Appendix C text, extracted with:\n"
+            f"  pdftotext -layout "
+            "research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf "
+            f"{_medic_raw}\n"
+            "Regenerate it from the source PDF, then re-run this test."
+        )
+
     from extract_hecc_te_blockage import (
         IN_TO_M,
         N_MAIN,
@@ -164,6 +176,18 @@ def test_te_blockage_station_choice_lever_is_visible():
     """98%/99%/100% chord must NOT agree -- the near-point TE closure (mirroring t1's
     near-point LE) makes 'the TE thickness' a station choice with a large lever, and
     that lever must be visible, not hidden behind the one adopted number."""
+    _medic_raw = REPO / "research" / "notes" / "_medic_raw.txt"
+    if not _medic_raw.exists():
+        pytest.skip(
+            f"{_medic_raw} is not present -- it is an UNTRACKED local research artifact "
+            "(research/ is machine-local, see .git/info/exclude) and is never committed on "
+            "any branch. It is NASA/CR-2014-218114's raw Appendix C text, extracted with:\n"
+            f"  pdftotext -layout "
+            "research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf "
+            f"{_medic_raw}\n"
+            "Regenerate it from the source PDF, then re-run this test."
+        )
+
     from extract_hecc_te_blockage import (
         IN_TO_M,
         N_MAIN,

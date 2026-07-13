@@ -193,6 +193,18 @@ def test_blade_length_is_the_measured_arc_not_the_LE_angle_projection():
     happened to agree with a rough L_m/<cos beta> figure quoted in the slice-S1 plan.
     AGREEING WITH YOUR OWN ESTIMATE IS NOT VALIDATION.
     """
+    _medic_raw = REPO / "research" / "notes" / "_medic_raw.txt"
+    if not _medic_raw.exists():
+        pytest.skip(
+            f"{_medic_raw} is not present -- it is an UNTRACKED local research artifact "
+            "(research/ is machine-local, see .git/info/exclude) and is never committed on "
+            "any branch. It is NASA/CR-2014-218114's raw Appendix C text, extracted with:\n"
+            f"  pdftotext -layout "
+            "research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf "
+            f"{_medic_raw}\n"
+            "Regenerate it from the source PDF, then re-run this test."
+        )
+
     sys.path.insert(0, str(REPO / "my_scripts"))
     from extract_hecc_blade_angles import _lines, blade_length_estimates, find_sections
 
