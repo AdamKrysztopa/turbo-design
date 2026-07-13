@@ -614,13 +614,38 @@ def _diffusion_factor(state: ImpellerLossState) -> float:
 
 @dataclass(frozen=True)
 class ImpellerSkinFrictionJansen:
-    """Jansen (1967) impeller skin-friction loss -- Oh, Yoon & Chung (1997)'s own choice
-    (research notes S5c; Kovář et al. 2021, *Energies* 14(24) 8545, Eqs. (29), (32)-(33),
-    verified transcription; confirmed independently by CIMdes ``loss.py::SkinFricLoss``,
-    ``dH_sf = 2*cf*Lb*W_avg**2/d_hyd``). INTERNAL: turbulent wall friction over the wetted
-    passage area destroys total pressure without adding work.
+    """Impeller skin-friction loss -- Oh, Yoon & Chung (1997), Table 6, p. 336, row
+    "Skin friction loss" (read from a rendered page image of the primary). Oh attributes
+    the correlation to Jansen (1967); **JANSEN (1967) ITSELF IS NOT HELD** -- our authority
+    for the printed form below is OH'S TABLE 6, and nothing else. Do not cite Jansen for it.
+    (The class keeps its ``...Jansen`` name only because renaming it is a public-API change
+    orthogonal to this fix; the SOURCE is Oh.) INTERNAL: turbulent wall friction over the
+    wetted passage area destroys total pressure without adding work.
 
-        Δh_sf = 2 * Cf * (L̃/d_h) * W̄²,      W̄ = (2*W2 + W1s - W1h) / 4
+        Δh_sf = 2 * Cf * (L̃/d_h) * W̄²
+        W̄ = (V_1t + V_2 + W_1t + 2*W_1h + 3*W_2) / 8       <- Oh 1997, Table 6
+
+    **W̄ WAS WRONG, AND THE ERROR WAS IN THE SOURCE WE COPIED.** This class previously
+    computed ``W̄ = (2*W2 + W1s - W1h) / 4`` -- a byte-faithful transcription of Kovář
+    et al. 2021, *Energies* 14(24) 8545, Eq. (33). We did not mis-transcribe it; **Kovář's
+    Eq. (33) is itself broken, and it fails on its own terms: the weights sum to 2 over a
+    denominator of 4.** Put W1s = W1h = W2 = W into it and this "mean" returns W/2. *A mean
+    that does not reproduce a constant is not a mean.* At the HECC design point it returned
+    **101.95 m/s -- BELOW the minimum (145.3 m/s) of the three velocities it averages** --
+    and skin friction came out low by ~3.7x.
+
+    The repair is NOT a patch of Kovář (a "+W1h" 3-term variant normalises correctly but has
+    no primary behind it). It is **Oh's printed five-term form**: weights 1+1+1+2+3 = 8 = the
+    denominator, all terms POSITIVE, so it reproduces a constant exactly. Frames, as Oh
+    prints them: ``V_1t`` and ``V_2`` are **ABSOLUTE** velocities (inducer tip / impeller
+    exit), ``W_1t``/``W_1h`` are **RELATIVE** at the inducer tip/hub, ``W_2`` is **RELATIVE**
+    at exit. With no inlet prewhirl anywhere in this module, the absolute inlet velocity is
+    purely meridional, so ``V_1t = Vm1`` exactly (uniform-Vm1 across the span --
+    :attr:`ImpellerLossState.W1h`); ``V_2 = hypot(Cm2, Vt2)``.
+
+    This change was compelled by the normalisation failure, not chosen for agreement: it
+    makes HECC better, Eckardt WORSE, and leaves CC3 falsified
+    (docs/centrifugal/45-jansen-skinfriction-fix.md).
 
     ``d_h`` (Jansen's hydraulic diameter, notes S5.0 / Kovář et al. Eq. 29) is the average of the
     exit and inlet hydraulic diameters of one blade passage:
@@ -694,7 +719,16 @@ class ImpellerSkinFrictionJansen:
         d_h = D2 * (term1 + term2)
 
         L_tilde = _camberline_length(state)  # slice S1: unified, no more inline copy
-        W_bar = (2.0 * W2 + W1s - W1h) / 4.0
+
+        # Oh, Yoon & Chung (1997) Table 6: W_bar = (V_1t + V_2 + W_1t + 2*W_1h + 3*W_2)/8.
+        # Weights 1+1+1+2+3 = 8 = the denominator, so W_bar == W when all five are W. The
+        # form this replaces -- Kovar et al. 2021 Eq. (33), (2*W2 + W1s - W1h)/4 -- summed
+        # its weights to 2 over a denominator of 4 and returned W/2 for a constant field.
+        # FRAMES (Oh's symbols): V_* ABSOLUTE, W_* RELATIVE. No inlet prewhirl in this
+        # module => the absolute inlet velocity is purely meridional, so V_1t = Vm1 exactly.
+        V1t = Vm1  # ABSOLUTE at the inducer tip (Vt1 = 0; uniform-Vm1, see W1h's docstring)
+        V2 = math.hypot(state.Cm2, state.Vt2)  # ABSOLUTE at the impeller exit
+        W_bar = (V1t + V2 + W1s + 2.0 * W1h + 3.0 * W2) / 8.0
 
         dh = 2.0 * self.Cf * (L_tilde / d_h) * W_bar**2
         return max(dh, 0.0)
@@ -1063,7 +1097,7 @@ class ImpellerChokeAungier:
 
     Coefficients: 0.05; the 7th power; onset scale 10; onset threshold 1.1; the
     SQUARE ROOT in ``Cr`` (verified, R7 (``docs/centrifugal/20-review-fixes.md``),
-    against the held PDF ``research/papers/zhang-2021-energies-loss-model-set.pdf``,
+    against the held PDF ``research/papers/kovar_2021_energies-14-8545_loss-model-set.pdf``,
     Eq. (21): ``Cr = sqrt(A1 sin(beta~1xi) / Ath)`` -- the square root is present in
     the source and had been DROPPED here. See the note below the reciprocal-ratio
     discussion.
@@ -1090,7 +1124,7 @@ class ImpellerChokeAungier:
     ⚠ **R7, docs/centrifugal/20-review-fixes.md: the square root in ``Cr`` had been
     DROPPED, under the claim above that "every published NUMBER is unchanged."**
     Kovář et al. 2021 Eq. (21), verified against the held PDF
-    (``research/papers/zhang-2021-energies-loss-model-set.pdf``): ``Cr = sqrt(A1 *
+    (``research/papers/kovar_2021_energies-14-8545_loss-model-set.pdf``): ``Cr = sqrt(A1 *
     sin(beta_1xi) / A_th)``. The code had ``Cr = A1*sin(beta_1xi)/A_th`` -- no
     ``sqrt`` -- which is not a coefficient error but a dropped operator. Restored.
     **Verified inert either way** (see the module-level sweep note referenced by
@@ -1437,10 +1471,19 @@ class ImpellerDiscFrictionDaily:
 
         Re2 = U2 * D2 / nu2,   nu2 = mu / rho2,   G = 2*eps/D2 (back-face axial-gap ratio)
 
-    Notes S8a flags the leading ``0.25 * (.../4)`` double factor as a possible
-    transcription artefact in Kovář et al., but it is the number the notes box and this class
-    reproduces it EXACTLY -- not tuned, not "fixed" against a second source, per
-    docs/PHYSICS-RULES.md's "do not tune a coefficient to close a gap" rule. The laminar/turbulent
+    **THE "TRANSCRIPTION ARTEFACT" CAVEAT ON THE LEADING 0.25 IS WITHDRAWN.** Notes S8a --
+    and, until now, this docstring and ``data/coefficients.md`` -- flagged the leading
+    ``0.25 * (.../4)`` as a "possible transcription artefact in Kovář et al., reproduced
+    exactly". **It is not an artefact. It is a unit conversion, and the code is right.**
+    Oh, Yoon & Chung (1997), Table 6, p. 336 prints the disc-friction row as
+
+        Δh_df = f_df * rho_bar * r2**2 * U2**3 / (4 * mdot)     <- r2 SQUARED, not D2
+
+    and since ``D2**2 = 4*r2**2``, writing it over D2 costs exactly a factor 1/4: the 0.25
+    IS the D2 -> r2 conversion, algebraically identical to Oh. Checked numerically against
+    Oh's own form: this class returns **1.058x** Oh's value, and the whole of that residual
+    is Kovář's clearance term inside Kf, not the prefactor. **The VERBATIM stamp in
+    data/coefficients.md is CORRECT and stays.** The laminar/turbulent
     transition Reynolds number is ALSO inconsistent across the literature (Kovář et al.: 3e4;
     radcomp/CIMdes: 3e5) -- flagged, not resolved; HECC's Re2 is ~3e7 either way (see
     below), so the choice is immaterial here.

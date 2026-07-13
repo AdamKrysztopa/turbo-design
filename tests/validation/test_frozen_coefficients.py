@@ -188,7 +188,15 @@ def test_every_frozen_coefficient_has_a_consumer(key: str) -> None:
 
 # Structural numbers -- ALGEBRA, NOT PHYSICS. The 2 in 2*pi*r, the 0.5 in an arithmetic mean, the
 # 4 in D/4, the exponents of exact identities, a percent conversion. Citing these would be noise.
-_STRUCTURAL = {0, 1, 2, 3, 4, 0.5, 100.0}
+#
+# 8 is here for ONE reason, and it is the reason this whole guard exists: it is the DENOMINATOR of
+# Oh, Yoon & Chung (1997) Table 6's skin-friction velocity average,
+# W_bar = (V_1t + V_2 + W_1t + 2*W_1h + 3*W_2)/8 -- and 1+1+1+2+3 = 8 EXACTLY. It is the sum of the
+# weights above it, i.e. the NORMALISER, which is algebra, not physics. (The form it replaced,
+# Kovar et al. 2021 Eq. (33), summed its weights to 2 over a denominator of 4 and was therefore not
+# a mean at all. If this number ever stops equalling the sum of the weights beside it, the loss is
+# broken again -- see docs/centrifugal/45-jansen-skinfriction-fix.md.)
+_STRUCTURAL = {0, 1, 2, 3, 4, 8, 0.5, 100.0}
 
 # Solver tolerances and iteration counts -- they set how PRECISELY the model answers, not WHAT it
 # answers (data/coefficients.md §7: "Numerics, not physics ... No tunable coefficient lives here").

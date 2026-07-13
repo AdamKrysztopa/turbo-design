@@ -258,11 +258,20 @@ def test_skin_friction_at_hecc_design_point():
     # (unscaled) loss ALSO moved, 913.6 -> 912.1 J/kg, because C3 feeds back through the
     # solve (more internal loss -> lower rho2 -> higher Cm2 -> a different W_bar). The
     # camberline arc L~ = 0.237875 m -- the quantity THIS file is about -- is untouched.
-    assert dh_sf == pytest.approx(1175.0, abs=150.0), (
-        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~1175 +- 150 (= f_c * ~912; pre-E-R11: "
-        "915; pre-E-R3: 1179; pre-S1: 2580). If this misses, the loss is not scaling as "
-        "Delta_h_sf = f_c * 2*Cf*(L~/d_h)*W_bar**2 requires, and the bug is not where this "
-        "slice's diagnosis says it is."
+    #
+    # ⭐ THE W-bar FIX (docs/centrifugal/45-jansen-skinfriction-fix.md) RE-CENTRES THIS PIN
+    # 1175 -> 4427 J/kg, and the ratio (3.65x) is the whole story. W_bar was Kovar et al. 2021
+    # Eq. (33), (2*W2 + W1s - W1h)/4 -- weights summing to 2 over a denominator of 4, so it
+    # returned W/2 for a constant field and 103.6 m/s at HECC, BELOW the minimum (148.6 m/s) of
+    # the velocities it averaged. It is now Oh, Yoon & Chung (1997) Table 6's printed five-term
+    # form, W_bar = (V_1t + V_2 + W_1t + 2*W_1h + 3*W_2)/8, which normalises: 197.9 m/s.
+    # L~ is UNTOUCHED, which is why this file still pins the number -- the band moved because
+    # the VELOCITY did, not because the length did.
+    assert dh_sf == pytest.approx(4427.0, abs=150.0), (
+        f"Delta_h_sf = {dh_sf:.1f} J/kg -- expected ~4427 +- 150 (= f_c * ~3436; pre-W-bar-fix: "
+        "1175; pre-E-R11: 915; pre-E-R3: 1179; pre-S1: 2580). If this misses, the loss is not "
+        "scaling as Delta_h_sf = f_c * 2*Cf*(L~/d_h)*W_bar**2 requires, and the bug is not "
+        "where this slice's diagnosis says it is."
     )
 
 

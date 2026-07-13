@@ -57,7 +57,9 @@ Coefficient = Union[float, Tuple[Tuple[float, float], ...]]
 FROZEN: Mapping[str, Coefficient] = MappingProxyType(
     {
         # ---------------------------------------------------------------- impeller: internal
-        # Jansen (1967) skin friction. Galvas, NASA TN D-7487 (1973). VERBATIM.
+        # Skin friction. Cf: Galvas, NASA TN D-7487 (1973). VERBATIM.
+        # (The FORM of the loss is Oh, Yoon & Chung (1997) Table 6 -- Jansen (1967) is NOT
+        # HELD and is not our authority for it. See data/coefficients.md, skin-friction row.)
         "impeller.skin_friction.cf": 0.004,
         # Conrad (1979) incidence. Kovář et al. 2021 Eq. (13), "commonly 0.6". VERBATIM.
         "impeller.incidence.f_inc": 0.6,

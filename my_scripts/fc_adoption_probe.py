@@ -314,7 +314,7 @@ def main() -> None:
             results[tag][m] = dict(
                 pr=op.stage_PR,
                 err=err,
-                eta=op.eta_is,
+                eta=op.impeller_eta_is,
                 psi=op.psi,
                 internal=op.losses.internal_total,
                 parasitic=op.losses.parasitic_total,
@@ -347,7 +347,7 @@ def main() -> None:
         assert matches, f"{m}: spy never saw the decisive mdot={mdot}"
         print(f"   {m:<18} f_c = {f_c(matches[-1]):.4f}")
 
-    print("\nimpeller eta_is  (C2 is PARASITIC -- rule 6: it must move eta, NOT PR):")
+    print("\nimpeller_eta_is  (C2 is PARASITIC -- rule 6: it must move eta, NOT PR):")
     print(f"{'variant':<18} " + " ".join(f"{m:>17}" for m in SOLVERS))
     for tag in VARIANTS:
         print(f"{tag:<18} " + " ".join(f"{results[tag][m]['eta']:>17.4f}" for m in SOLVERS))

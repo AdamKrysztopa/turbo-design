@@ -51,10 +51,14 @@ from turbodesign.centrifugal.losses import ImpellerLossState  # noqa: E402
 # C3 f_c, Aungier's head-loss correction, default-ON) all live INSIDE OhLossSet, so the
 # control legitimately moves with them. Kept bit-identical to
 # tests/unit/test_ledger_truth.py::PSI_AFTER_S5 / STAGE_PR_AFTER_S5, as before.
-PSI_FROZEN = 0.82479529307983035  # E-R11 (C1+C2+C3); was 0.8202614768286391
-STAGE_PR_FROZEN = (
-    4.9424308497058096  # E-R11 (C1+C2+C3); was 4.932766316914807 (+5.30% -> +5.50% vs NASA)
-)
+#
+# ⭐ RE-PINNED AGAIN by the skin-friction (W-bar) fix -- Kovar et al. 2021 Eq. (33)'s velocity
+# average did not normalise (weights summed to 2 over a denominator of 4) and was replaced by
+# Oh, Yoon & Chung (1997) Table 6's five-term form. That correction ALSO lives inside OhLossSet,
+# so this control legitimately moves with it, exactly as it did for C1/C2/C3.
+# docs/centrifugal/45-jansen-skinfriction-fix.md.
+PSI_FROZEN = 0.8127325809383643  # W-bar fix; was 0.82479529307983035 (E-R11)
+STAGE_PR_FROZEN = 4.780524485318113  # W-bar fix; was 4.9424308497058096 (+5.50% -> +2.05% vs NASA)
 
 
 def test_oh_loss_set_is_unchanged():

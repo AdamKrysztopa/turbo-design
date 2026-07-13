@@ -273,14 +273,21 @@ def test_vane_le_incidence_stays_near_nasas_measurement():
     op = _solve_design_point()
     incidence = _vane_le_incidence_deg(op)
 
-    POST_R9_INCIDENCE_DEG = (
-        -3.9068913341758105
-    )  # E-R11 (docs/centrifugal/42-r11-result.md): C1/C2/C3 all act at or before the
-    # IMPELLER EXIT, which is upstream of the vaneless space -- so the impeller-exit
-    # velocity triangle the diffuser inherits shifts, and with it the swirl angle reaching
-    # the vane LE. Same mechanism as the R9/E-R3 re-pins below, same tiny magnitude:
-    # -3.913939152888119 -> -3.906891 deg (+0.007 deg). It moves marginally AWAY from
-    # NASA's measured -4.4 deg -- reported, not tuned. (Pre-E-R3: -3.8441599944219433.)
+    POST_R9_INCIDENCE_DEG = -4.361734120788512  # ⭐ RE-PINNED BY THE SKIN-FRICTION (W-bar) FIX
+    # (docs/centrifugal/45-jansen-skinfriction-fix.md). SAME MECHANISM as the E-R11 re-pin
+    # below: the correction acts INSIDE THE IMPELLER, upstream of the vaneless space, so the
+    # impeller-exit velocity triangle the diffuser inherits shifts and the swirl angle
+    # reaching the vane LE shifts with it. But the magnitude is NOT tiny this time:
+    # -3.906891 -> -4.361734 deg (-0.455 deg, 65x the E-R11 move).
+    #
+    # ⚠️ IT MOVED *TOWARD* NASA'S MEASURED -4.4 deg -- it now sits 0.04 deg off a number this
+    # test has been 0.5 deg away from for its whole life. THIS WAS NOT SOUGHT AND IS NOT
+    # EVIDENCE FOR THE FIX: nothing in the W-bar correction was chosen with the vane-LE
+    # incidence in view (the fix was compelled by a normalisation failure in Kovar's Eq. (33),
+    # and it makes Eckardt's PR WORSE). It is recorded because it is an INDEPENDENT
+    # measurement the model was not fitted to, and it is the one place the fix landed on a
+    # NASA number it had no business landing on. Reported, not banked.
+    # (E-R11: -3.913939152888119 -> -3.906891. Pre-E-R3: -3.8441599944219433.)
     assert incidence == pytest.approx(POST_R9_INCIDENCE_DEG, abs=1e-6), (
         f"vane-LE incidence moved to {incidence:.3f} deg -- this slice must not touch "
         "incidence (it only changes the diffusion-factor/loading-loss vane count), and "

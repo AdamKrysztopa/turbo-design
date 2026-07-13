@@ -234,9 +234,14 @@ ax.annotate(
     xytext=(2.0, cc3_err + 2.2),
     arrowprops=dict(arrowstyle="-", color="#888", lw=1.0, ls=(0, (4, 3)), alpha=0.7),
 )
+# y was 16.0. The skin-friction (W-bar) fix moved CC3 from +19.09 % to +15.52 %, which brought
+# its "+15.52 %" data label DOWN into this box -- pdftotext extracted the two as one run
+# ("THE ERRORS DO NOT SHARE+15.52"), and tests/validation/test_figure_numbers.py caught it. That
+# guard exists because a figure that OVERPRINTS its own number is a figure that mis-reports it.
+# The box moves DOWN, away from CC3's label; it is a layout fix, and no plotted value changed.
 ax.text(
     1.42,
-    16.0,
+    10.5,
     "THE ERRORS DO NOT SHARE A SIGN.\nThere is no bias to calibrate out.",
     fontsize=11,
     fontweight="bold",

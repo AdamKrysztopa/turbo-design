@@ -8,14 +8,14 @@
 % ======================================================================
 
 % ---------- THE HEADLINE: signed stage-PR error, one frozen coefficient set
-\newcommand{\PREck}{-2.02\%}
-\newcommand{\PRmodelEck}{2.1743}
+\newcommand{\PREck}{-2.73\%}
+\newcommand{\PRmodelEck}{2.1584}
 \newcommand{\PRmeasEck}{2.2190}
-\newcommand{\PRHecc}{+5.50\%}
-\newcommand{\PRmodelHecc}{4.9424}
+\newcommand{\PRHecc}{+2.05\%}
+\newcommand{\PRmodelHecc}{4.7805}
 \newcommand{\PRmeasHecc}{4.6847}
-\newcommand{\PRCthree}{+19.09\%}
-\newcommand{\PRmodelCthree}{4.9622}
+\newcommand{\PRCthree}{+15.52\%}
+\newcommand{\PRmodelCthree}{4.8132}
 \newcommand{\PRmeasCthree}{4.1667}
 
 % ---------- Aungier's ONLY published axes (phi 0.009-0.15, PR <= ~3.5)
@@ -24,74 +24,123 @@
 \newcommand{\PhiflowCthree}{0.0519}
 
 % ---------- the parameters each correlation ACTUALLY keys on
-\newcommand{\AlphaTwoEck}{68.5\degree}
-\newcommand{\DeqEck}{2.0364}
+\newcommand{\AlphaTwoEck}{68.3\degree}
+\newcommand{\DeqEck}{2.0256}
 \newcommand{\MwisEck}{0.652}
 \newcommand{\MuEck}{0.862}
 \newcommand{\FcEck}{1.1198}
 \newcommand{\ZeffEck}{20.000}
-\newcommand{\AlphaTwoHecc}{76.4\degree}
-\newcommand{\DeqHecc}{1.7885}
+\newcommand{\AlphaTwoHecc}{76.0\degree}
+\newcommand{\DeqHecc}{1.7570}
 \newcommand{\MwisHecc}{0.840}
 \newcommand{\MuHecc}{1.447}
 \newcommand{\FcHecc}{1.2883}
 \newcommand{\ZeffHecc}{25.405}
-\newcommand{\AlphaTwoCthree}{78.2\degree}
-\newcommand{\DeqCthree}{1.8723}
+\newcommand{\AlphaTwoCthree}{77.8\degree}
+\newcommand{\DeqCthree}{1.8410}
 \newcommand{\MwisCthree}{0.826}
 \newcommand{\MuCthree}{1.445}
 \newcommand{\FcCthree}{1.2859}
 \newcommand{\ZeffCthree}{30.000}
 
 % ---------- the internal budget AFTER E-R11 (the mixing loss is annihilated)
-\newcommand{\DhMixEck}{2.15}
-\newcommand{\DhCoppageEck}{1788}
-\newcommand{\CoppageShareEck}{58.2\%}
+\newcommand{\DhMixEck}{1.07}
+\newcommand{\DhCoppageEck}{1772}
+\newcommand{\CoppageShareEck}{47.2\%}
 \newcommand{\DhChokeEck}{0.00}
-\newcommand{\InternalTotalEck}{3072}
-\newcommand{\ParasiticTotalEck}{1180}
-\newcommand{\DhMixHecc}{0.54}
-\newcommand{\DhCoppageHecc}{4295}
-\newcommand{\CoppageShareHecc}{61.4\%}
+\newcommand{\InternalTotalEck}{3757}
+\newcommand{\ParasiticTotalEck}{1157}
+\newcommand{\DhMixHecc}{0.58}
+\newcommand{\DhCoppageHecc}{4114}
+\newcommand{\CoppageShareHecc}{40.9\%}
 \newcommand{\DhChokeHecc}{0.00}
-\newcommand{\InternalTotalHecc}{6993}
-\newcommand{\ParasiticTotalHecc}{12989}
+\newcommand{\InternalTotalHecc}{10056}
+\newcommand{\ParasiticTotalHecc}{11063}
 \newcommand{\DhMixCthree}{0.00}
-\newcommand{\DhCoppageCthree}{3950}
-\newcommand{\CoppageShareCthree}{66.8\%}
+\newcommand{\DhCoppageCthree}{3788}
+\newcommand{\CoppageShareCthree}{44.6\%}
 \newcommand{\DhChokeCthree}{0.00}
-\newcommand{\InternalTotalCthree}{5912}
-\newcommand{\ParasiticTotalCthree}{19960}
+\newcommand{\InternalTotalCthree}{8495}
+\newcommand{\ParasiticTotalCthree}{17163}
+
+% ---------- two ratios C1 quotes. Re-computed, never typed.
+\newcommand{\PhitLocalRatio}{\ensuremath{12.5\times}}
+\newcommand{\DailyOverOh}{\ensuremath{1.058\times}}
 
 % ---------- how far each machine sits beyond ITS OWN instrument band
-%  ⚠️ Eckardt's and HECC's bands are STATED BY THEIR SOURCES. CC3's is a
+%  ⚠️ Eckardt's and HECC's band VALUES are stated by their sources; NEITHER SOURCE
+%     STATES A COVERAGE FACTOR ON THE PROPAGATED PR BAND (see below). CC3's is a
 %     DIGITIZATION FLOOR WE INVENTED -- \KPRCthree bounds OUR confidence, it does
 %     not measure CC3. Never present the three multiples as like-for-like.
-\newcommand{\KPREck}{\ensuremath{1.34\times}}
-\newcommand{\KPRHecc}{\ensuremath{34.83\times}}
-\newcommand{\KPRCthree}{\ensuremath{9.55\times}}
+\newcommand{\KPREck}{\ensuremath{1.82\times}}
+\newcommand{\KPRHecc}{\ensuremath{12.95\times}}
+\newcommand{\KPRCthree}{\ensuremath{7.76\times}}
 
 % ---------- the HECC anchor. ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.
-\newcommand{\PsiHecc}{0.8248}
-\newcommand{\PsiMeasHecc}{0.8100}
+% \PsiHecc and \PsiMeasHecc are BOTH dH0/U2^2 on the real-gas cp_mean -- NASA's own
+% printed definition (Braunscheidel Table 5). \PsiHeccConstCp / \KPsiConstCp are the
+% SUPERSEDED constant-cp pair, emitted ONLY so the paper can name the error it made.
+\newcommand{\PsiHecc}{0.8191}
+\newcommand{\PsiMeasHecc}{0.8073}
+\newcommand{\PsiMeasHeccPrinted}{0.81}
+\newcommand{\PsiHeccConstCp}{0.8127}
+\newcommand{\KPsiConstCp}{\ensuremath{0.34\times}}
+\newcommand{\PsiBandHecc}{0.0080}
+\newcommand{\DTZeroModelHecc}{196.1}
+\newcommand{\DTZeroMeasHecc}{193.3}
+\newcommand{\DTZeroBandHecc}{1.89}
+\newcommand{\WorkErrHecc}{+1.44\%}
 \newcommand{\KPR}{\KPRHecc}
-\newcommand{\KPsi}{\ensuremath{1.85\times}}
+\newcommand{\KPsi}{\ensuremath{1.48\times}}
 \newcommand{\PRBandHecc}{0.16\%}
 
-% ---------- 🛑 THE COVERAGE FACTORS. THEY ARE NOT THE SAME KIND OF OBJECT, AND THE
-%  PAPER'S CONCLUSION DEPENDS ON ECKARDT'S -- WHICH THE SOURCE NEVER STATES.
-%
-%  HECC  (Braunscheidel 2014, Table 5) -- an EXPLICIT 95 % confidence interval.
-%  ECKARDT (TM-75232, Table 5.1 / S5.6) -- 'an ESTIMATED, MEAN RELATIVE MEASUREMENT
-%     ERROR'. *** THE SOURCE NEVER SAYS WHETHER IT IS 1-sigma, 2-sigma, OR A BOUND. ***
-%     If it is a bound or 2-sigma, \PREck lies outside its instrument at \KPREck and
-%     the sign split stands. IF IT IS 1-sigma, THE DOUBLED INTERVAL SWALLOWS \PREck,
-%     ECKARDT IS INSIDE ITS INSTRUMENT, AND THE PAPER'S CENTRAL CLAIM DIES.
-%     We do not know. WE DO NOT GUESS. This is the paper's own Aungier-splitters
-%     finding -- 'he never published the information that would tell you' -- turned
-%     on our own anchor, and it is stated in S6 and S7 as such.
-\newcommand{\PRBandHeccCoverage}{95\%}  % STATED by Braunscheidel 2014, Table 5
+% ---------- 🛑 THE COVERAGE FACTORS. NEITHER SOURCE STATES ONE ON ITS PROPAGATED
+%  PR BAND. Braunscheidel Table 5 (p. 11) carries only a '(+/-Uncertainty)' column
+%  header; the '2-sigma, 95 % confidence' sentence (p. 6, S III.B) is attached to the
+%  SCANNING-PRESSURE SYSTEM and the ISOTHERMAL REFERENCE BLOCK -- instrument level --
+%  and never to the propagated PR/mdot/eta of Table 5. Eckardt's is 'an estimated,
+%  mean relative measurement error', also uncovered. THE CAVEAT IS SYMMETRIC.
+%  What breaks the symmetry is MAGNITUDE, not provenance: double either band and
+%  HECC's miss survives while Eckardt's does not. THOSE ARE THE MACROS BELOW.
+%  *** \PRBandHeccCoverage IS DELETED ON PURPOSE. DO NOT REINSTATE IT. ***
+\newcommand{\HeccBandCoverage}{NOT STATED BY THE SOURCE}
 \newcommand{\EckBandCoverage}{NOT STATED BY THE SOURCE}
+\newcommand{\KPRHeccDoubled}{\ensuremath{6.47\times}}
+\newcommand{\KPREckDoubled}{\ensuremath{0.91\times}}
+
+% ---------- E-R12, THE SLIP EXPERIMENT (46-r12-result.md). VERDICT: H_null.
+%  \SigmaInv* is SEMI-MEASURED: it needs dh_par and Cm2/U2 FROM THE MODEL, and it
+%  is PINNED to the CONTROL (Wiesner) converged state. It is NOT 'the truth'.
+%  \SigmaInvNoParEck IS 21-prereg S12's OWN NUMBER -- the parasitic budget, unsubtracted.
+\newcommand{\SigmaWiesnerEck}{0.8772}
+\newcommand{\SigmaInvEck}{0.8889}
+\newcommand{\SigmaInvNoParEck}{0.9023}
+\newcommand{\SigmaBandEck}{0.0316}
+\newcommand{\DSigmaEck}{+0.0117}
+\newcommand{\KSigmaEck}{\ensuremath{0.37\times}}
+\newcommand{\ParFracEck}{1.49\%}
+\newcommand{\SigmaWiesnerHecc}{0.9066}
+\newcommand{\SigmaInvHecc}{0.8950}
+\newcommand{\SigmaInvNoParHecc}{0.9406}
+\newcommand{\SigmaBandHecc}{0.0078}
+\newcommand{\DSigmaHecc}{-0.0116}
+\newcommand{\KSigmaHecc}{\ensuremath{1.48\times}}
+\newcommand{\ParFracHecc}{5.69\%}
+\newcommand{\SigmaWiesnerCthree}{0.9259}
+\newcommand{\SigmaInvCthree}{0.8140}
+\newcommand{\SigmaInvNoParCthree}{0.8850}
+\newcommand{\SigmaBandCthree}{0.0180}
+\newcommand{\DSigmaCthree}{-0.1118}
+\newcommand{\KSigmaCthree}{\ensuremath{6.20\times}}
+\newcommand{\ParFracCthree}{10.21\%}
+
+% ---------- the sweep. F1 FIRES: THE BEST ADMISSIBLE SPREAD IS THE CONTROL'S OWN.
+\newcommand{\SlipSpreadControl}{18.25}
+\newcommand{\SlipSpreadQiu}{22.97}
+\newcommand{\SlipXBar}{9.13}
+\newcommand{\StanitzErrEck}{-0.92\%}
+\newcommand{\SigmaStanitzEck}{0.9010}
+\newcommand{\StanitzBetaLimit}{45\degree}
 
 % ---------- THE MACH GATE (Eckardt at 18 000 rpm, where M_w1s MATCHES HECC's)
 %  🛑 THIS COMMENT USED TO SAY: 'The GALVAS/shock hypothesis DIES HERE: at matched
@@ -111,23 +160,23 @@
 %     (A section author read this comment and nearly re-armed the withdrawn claim.
 %      A STALE COMMENT ABOVE A CORRECT MACRO IS A TRAP FOR THE NEXT WRITER.)
 \newcommand{\MachGateMwisEck}{0.857}
-\newcommand{\MachGatePREck}{-4.14\%}
+\newcommand{\MachGatePREck}{-5.32\%}
 \newcommand{\MachGateRpmEck}{18000}
 
 % ---------- efficiency: NOT SCOREABLE. eta_poly has NO PUBLISHED BAND.
-\newcommand{\EtaHecc}{0.8620}
+\newcommand{\EtaHecc}{0.8540}
 \newcommand{\EtaMeasHecc}{0.8553}  % POLYTROPIC
 % Braunscheidel Table 5: the +/-1.1 pt band belongs to the ADIABATIC efficiency
 % (0.822), a DIFFERENT quantity. The POLYTROPIC value (0.855) is published with NO
 % band. \KEta USED TO DIVIDE ONE BY THE OTHER. IT IS DELETED. Do not resurrect it,
 % and NEVER write 'the polytropic efficiency is inside its band' -- IT HAS NO BAND.
 \newcommand{\EtaBandHecc}{none published}
-\newcommand{\EtaErrHecc}{+0.67}  % pp, UNSCOREABLE
+\newcommand{\EtaErrHecc}{-0.13}  % pp, UNSCOREABLE
 
 % ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)
-\newcommand{\ChokeModel}{5.78}
+\newcommand{\ChokeModel}{5.60}
 \newcommand{\ChokeNasa}{5.24}
-\newcommand{\ChokeErr}{+10.32\%}
+\newcommand{\ChokeErr}{+6.88\%}
 
 % ---------- THE REQUIRED-INTERNAL-LOSS GAP -- A RESTATEMENT, NOT A SECOND RESULT.
 %  What the MEASURED pressure demands of the internal loss, minus what the frozen set
@@ -138,21 +187,21 @@
 %     PRESSURE ERROR -- verified to 5e-15. It is the SAME FINDING IN J/kg, which is
 %     the currency a loss modeller can act in. Counting it twice is the very
 %     double-count the paper refuses to commit for choke.
-\newcommand{\DhIntReqEck}{1171}
-\newcommand{\GapIntEck}{-1900}
-\newcommand{\GapIntKjEck}{-1.9}
-\newcommand{\GapIntUsqEck}{-2.21\%}
-\newcommand{\GapIntRelEck}{-62\%}
-\newcommand{\DhIntReqHecc}{13115}
-\newcommand{\GapIntHecc}{+6122}
-\newcommand{\GapIntKjHecc}{+6.1}
-\newcommand{\GapIntUsqHecc}{+2.52\%}
-\newcommand{\GapIntRelHecc}{+88\%}
-\newcommand{\DhIntReqCthree}{25844}
-\newcommand{\GapIntCthree}{+19932}
-\newcommand{\GapIntKjCthree}{+19.9}
-\newcommand{\GapIntUsqCthree}{+8.24\%}
-\newcommand{\GapIntRelCthree}{+337\%}
+\newcommand{\DhIntReqEck}{1172}
+\newcommand{\GapIntEck}{-2585}
+\newcommand{\GapIntKjEck}{-2.6}
+\newcommand{\GapIntUsqEck}{-3.01\%}
+\newcommand{\GapIntRelEck}{-69\%}
+\newcommand{\DhIntReqHecc}{12368}
+\newcommand{\GapIntHecc}{+2312}
+\newcommand{\GapIntKjHecc}{+2.3}
+\newcommand{\GapIntUsqHecc}{+0.95\%}
+\newcommand{\GapIntRelHecc}{+23\%}
+\newcommand{\DhIntReqCthree}{24932}
+\newcommand{\GapIntCthree}{+16436}
+\newcommand{\GapIntKjCthree}{+16.4}
+\newcommand{\GapIntUsqCthree}{+6.80\%}
+\newcommand{\GapIntRelCthree}{+193\%}
 
 % ---------- ⭐ THE PARASITIC GATE. Rule 6, MEASURED.
 %  Delete Oh's recirculation ENTIRELY. psi COLLAPSES. PR BARELY MOVES. A parasitic
@@ -164,18 +213,18 @@
 %     it is \ParaGateShareCthree on CC3 but only \ParaGateShareEck on Eckardt.
 %     The '90 %' in the experiment register is a HECC/CC3-era number. Quote the
 %     MACRO for the machine you are discussing, and never generalise it.
-\newcommand{\ParaGateShareEck}{43\%}
+\newcommand{\ParaGateShareEck}{42\%}
 \newcommand{\ParaGateDPREck}{-0.000\%}
-\newcommand{\ParaGateDPsiEck}{-0.66\%}
-\newcommand{\ParaGateRatioEck}{\ensuremath{3950\times}}
-\newcommand{\ParaGateShareHecc}{83\%}
-\newcommand{\ParaGateDPRHecc}{-0.220\%}
-\newcommand{\ParaGateDPsiHecc}{-5.39\%}
+\newcommand{\ParaGateDPsiEck}{-0.63\%}
+\newcommand{\ParaGateRatioEck}{\ensuremath{3984\times}}
+\newcommand{\ParaGateShareHecc}{80\%}
+\newcommand{\ParaGateDPRHecc}{-0.178\%}
+\newcommand{\ParaGateDPsiHecc}{-4.50\%}
 \newcommand{\ParaGateRatioHecc}{\ensuremath{25\times}}
-\newcommand{\ParaGateShareCthree}{90\%}
-\newcommand{\ParaGateDPRCthree}{-0.157\%}
-\newcommand{\ParaGateDPsiCthree}{-9.00\%}
-\newcommand{\ParaGateRatioCthree}{\ensuremath{57\times}}
+\newcommand{\ParaGateShareCthree}{88\%}
+\newcommand{\ParaGateDPRCthree}{-0.129\%}
+\newcommand{\ParaGateDPsiCthree}{-7.76\%}
+\newcommand{\ParaGateRatioCthree}{\ensuremath{60\times}}
 
 % ---------- ⭐ E-R9: HECC IMPELLER-ONLY. The diffusion system is NOT load-bearing.
 %  Rating plane = vaneless exit = vaned-diffuser inlet = NASA's own diffuser LE.
@@ -187,11 +236,13 @@
 %     \ImpOnlyStageErrHecc is the LIKE-FOR-LIKE comparator for \ImpOnlyErrHecc
 %     (same flow, same solve). \PRHecc is the HEADLINE. NEVER SUBSTITUTE ONE FOR
 %     THE OTHER, and never present them as a disagreement -- they are two flows.
-\newcommand{\ImpOnlyPRmodelHecc}{5.3051}
+\newcommand{\ImpOnlyPRmodelHecc}{5.1289}
 \newcommand{\ImpOnlyPRmeasHecc}{5.0720}
-\newcommand{\ImpOnlyErrHecc}{+4.60\%}
-\newcommand{\ImpOnlyStageErrHecc}{+5.51\%}
+\newcommand{\ImpOnlyErrHecc}{+1.12\%}
+\newcommand{\ImpOnlyStageErrHecc}{+2.05\%}
 \newcommand{\ImpOnlyNFlows}{6}
+\newcommand{\ImpOnlyNPositive}{5}
+\newcommand{\ImpOnlyErrLowestHecc}{-0.17\%}
 
 % ---------- THE MEASURING STATIONS (r3/r2). Every machine is rated at a DIFFERENT
 %  radius, and each ratio is its OWN source's. Imported from the drivers.
@@ -203,23 +254,23 @@
 %  §4 promised to quantify this and then wrote 'several percentage points'. Here it is.
 %  The shift is real -- and it is far smaller than the OPPOSITE-SIGNED SPREAD between
 %  the machines. The disagreement in sign is NOT a measurand artefact.
-\newcommand{\StationShiftCthree}{+3.58}
-\newcommand{\StationErrCthreeAtEck}{+22.67\%}
+\newcommand{\StationShiftCthree}{+3.38}
+\newcommand{\StationErrCthreeAtEck}{+18.90\%}
 
 % ---------- what the REMAINING correlations key on, per machine
-\newcommand{\DfEck}{0.609}
+\newcommand{\DfEck}{0.607}
 \newcommand{\EpsBtwoEck}{0.0192}
 \newcommand{\RedfEck}{5.37e+06}
 \newcommand{\ZmainEck}{20}
 \newcommand{\BtwoRtwoEck}{0.1300}
 \newcommand{\BlockageEck}{0.0000}
-\newcommand{\DfHecc}{0.524}
+\newcommand{\DfHecc}{0.513}
 \newcommand{\EpsBtwoHecc}{0.0196}
-\newcommand{\RedfHecc}{1.62e+07}
+\newcommand{\RedfHecc}{1.61e+07}
 \newcommand{\ZmainHecc}{15}
 \newcommand{\BtwoRtwoHecc}{0.0720}
 \newcommand{\BlockageHecc}{0.0158}
-\newcommand{\DfCthree}{0.504}
+\newcommand{\DfCthree}{0.494}
 \newcommand{\EpsBtwoCthree}{0.0120}
 \newcommand{\RedfCthree}{1.35e+07}
 \newcommand{\ZmainCthree}{15}
@@ -233,11 +284,11 @@
 %     the literature. HECC clears it by the narrowest margin of the three -- say so.
 \newcommand{\GeomGateBar}{\ensuremath{3\times}}
 \newcommand{\GeomGateEck}{0.59}
-\newcommand{\GeomGateRatioEck}{\ensuremath{3.4\times}}
-\newcommand{\GeomGateHecc}{1.83}
-\newcommand{\GeomGateRatioHecc}{\ensuremath{3.0\times}}
-\newcommand{\GeomGateCthree}{4.60}
-\newcommand{\GeomGateRatioCthree}{\ensuremath{4.2\times}}
+\newcommand{\GeomGateRatioEck}{\ensuremath{4.6\times}}
+\newcommand{\GeomGateHecc}{1.55}
+\newcommand{\GeomGateRatioHecc}{\ensuremath{1.3\times}}
+\newcommand{\GeomGateCthree}{4.44}
+\newcommand{\GeomGateRatioCthree}{\ensuremath{3.5\times}}
 
 % ---------- f_c IS NOT A CONSTANT. Measured across NASA's OWN measured HECC flows.
 %  correlation_audit prints f_c at the design point and says, in a COMMENT, that it
@@ -251,30 +302,30 @@
 %  \AdoptNWorse of the three make the model WORSE. THEY WERE ADOPTED ANYWAY.
 %  Re-solved via my_scripts/preadoption_control.py (the closures recovered from git),
 %  and guarded cell-for-cell against the published table by a test. NOT transcribed.
-\newcommand{\AdoptControlEck}{-4.51\%}
-\newcommand{\AdoptControlHecc}{+5.30\%}
-\newcommand{\AdoptControlCthree}{+19.24\%}
-\newcommand{\AdoptMixEck}{-1.68\%}
-\newcommand{\AdoptMixHecc}{+7.21\%}
-\newcommand{\AdoptMixCthree}{+20.86\%}
-\newcommand{\AdoptLeakEck}{-4.51\%}
-\newcommand{\AdoptLeakHecc}{+5.31\%}
-\newcommand{\AdoptLeakCthree}{+19.25\%}
-\newcommand{\AdoptFcEck}{-5.14\%}
-\newcommand{\AdoptFcHecc}{+3.17\%}
-\newcommand{\AdoptFcCthree}{+16.24\%}
-\newcommand{\AdoptMixLeakEck}{-1.68\%}
-\newcommand{\AdoptMixLeakHecc}{+7.23\%}
-\newcommand{\AdoptMixLeakCthree}{+20.86\%}
-\newcommand{\AdoptAllEck}{-2.02\%}
-\newcommand{\AdoptAllHecc}{+5.50\%}
-\newcommand{\AdoptAllCthree}{+19.09\%}
+\newcommand{\AdoptControlEck}{-5.12\%}
+\newcommand{\AdoptControlHecc}{+2.68\%}
+\newcommand{\AdoptControlCthree}{+16.53\%}
+\newcommand{\AdoptMixEck}{-2.32\%}
+\newcommand{\AdoptMixHecc}{+4.47\%}
+\newcommand{\AdoptMixCthree}{+18.02\%}
+\newcommand{\AdoptLeakEck}{-5.12\%}
+\newcommand{\AdoptLeakHecc}{+2.70\%}
+\newcommand{\AdoptLeakCthree}{+16.54\%}
+\newcommand{\AdoptFcEck}{-5.82\%}
+\newcommand{\AdoptFcHecc}{-0.08\%}
+\newcommand{\AdoptFcCthree}{\textsc{choked}}
+\newcommand{\AdoptMixLeakEck}{-2.32\%}
+\newcommand{\AdoptMixLeakHecc}{+4.49\%}
+\newcommand{\AdoptMixLeakCthree}{+18.02\%}
+\newcommand{\AdoptAllEck}{-2.73\%}
+\newcommand{\AdoptAllHecc}{+2.05\%}
+\newcommand{\AdoptAllCthree}{+15.52\%}
 
 % ---------- what Aungier's f_c ALONE recovers, in percentage points of |error|.
 %  It is the ONLY one of the three that helps -- and IT DOES NOT SAVE THE MODEL.
-\newcommand{\FcRecoveryEck}{-0.63}
-\newcommand{\FcRecoveryHecc}{+2.12}
-\newcommand{\FcRecoveryCthree}{+3.00}
+\newcommand{\FcRecoveryEck}{-0.70}
+\newcommand{\FcRecoveryHecc}{+2.60}
+\newcommand{\FcRecoveryCthree}{\textsc{choked}}
 % ---------- ⭐ NOT ONE CORRECTION IMPROVES ALL THREE MACHINES.
 %  C1 helps Eckardt and hurts HECC and CC3. C3 (f_c) does the exact reverse.
 %  C2 moves nothing. A primary-sourced correction does not slide the fleet --
@@ -288,7 +339,7 @@
 %    machine. Do NOT write 'two of three make it worse' without naming the machine.
 \newcommand{\AdoptNWorse}{two}
 % The ADOPTED STACK vs the control, on the anchor. Positive = WORSE. Adopted anyway.
-\newcommand{\AdoptStackHecc}{+0.21}
+\newcommand{\AdoptStackHecc}{-0.64}
 \newcommand{\AdoptNCorrections}{three}
 \newcommand{\AdoptNFreeParams}{zero}
 
@@ -296,21 +347,21 @@
 %  Coppage's k was a DEAD DIMENSION in the identifiability Monte-Carlo: sampled,
 %  never passed. Swept here. It CAN zero HECC. It CANNOT reconcile the three --
 %  it drives Eckardt further negative. The signs still disagree. ASSERTED above.
-\newcommand{\KloadRescue}{0.1143}
-\newcommand{\KloadRatio}{2.29}
-\newcommand{\PREckAtKload}{-4.29\%}
-\newcommand{\PRCthreeAtKload}{+12.11\%}
+\newcommand{\KloadRescue}{0.0741}
+\newcommand{\KloadRatio}{1.48}
+\newcommand{\PREckAtKload}{-3.60\%}
+\newcommand{\PRCthreeAtKload}{+13.22\%}
 
 % ---------- ⭐ THE COMBINED k: geometry (+) measurement, in quadrature (GUM).
 %  The paper reported these in SEPARATE tables and quoted the LARGER multiple.
 %  Combined, HECC -- THE ANCHOR -- FALLS BELOW \GeomGateBar, THE BAR WE SET OURSELVES.
 %  This number is not flattering and it is going in the paper.
-\newcommand{\KCombEck}{\ensuremath{1.25\times}}
+\newcommand{\KCombEck}{\ensuremath{1.70\times}}
 \newcommand{\UCombEck}{1.61\%}
-\newcommand{\KCombHecc}{\ensuremath{3.00\times}}
-\newcommand{\UCombHecc}{1.83\%}
-\newcommand{\KCombCthree}{\ensuremath{3.81\times}}
-\newcommand{\UCombCthree}{5.02\%}
+\newcommand{\KCombHecc}{\ensuremath{1.31\times}}
+\newcommand{\UCombHecc}{1.56\%}
+\newcommand{\KCombCthree}{\ensuremath{3.18\times}}
+\newcommand{\UCombCthree}{4.87\%}
 
 % ---------- Aungier (1995)'s stated range -- THE ONLY ONE IN THE ENTIRE SET
 \newcommand{\AungierPhiMin}{0.009}

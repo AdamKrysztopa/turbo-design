@@ -246,23 +246,76 @@ def solve_hecc(ls):
     return op.stage_PR, hecc_stage.NASA["PR_tt"]
 
 
+class DecisivePointChoked(Exception):
+    """CC3's DECISIVE operating point has no solution under this loss variant.
+
+    Raised instead of silently scoring a DIFFERENT flow. See :func:`solve_cc3`.
+    """
+
+
+def _cc3_decisive_mdot_corr() -> float:
+    """The DECISIVE row's own mdot_corr, resolved against the FULL measured list.
+
+    ``cc3_stage.DECISIVE_MDOT_CORR`` (4.563) is a ROUNDED LABEL; the digitized row it names
+    is 4.5633. Snapping to the nearest MEASURED flow -- never to the nearest SOLVED one --
+    is what makes the identity of the decisive point independent of which points happen to
+    converge under a given loss variant. That independence is the whole guard.
+    """
+    measured = [m for m, _pr, _eta in cc3_stage.load_measured_pr_tt()]
+    return min(measured, key=lambda m: abs(m - cc3_stage.DECISIVE_MDOT_CORR))
+
+
 def solve_cc3(ls):
     st = replace(cc3_stage.build_stage(cc3_stage.HUB_CSV, cc3_stage.SHROUD_CSV), losses=ls)
     res = cc3_stage.solve_all(st, cc3_stage.load_measured_pr_tt())
-    i = min(range(len(res)), key=lambda i: abs(res[i].mdot_corr - cc3_stage.DECISIVE_MDOT_CORR))
-    return res[i].op.stage_PR, res[i].pr_measured
+    decisive = _cc3_decisive_mdot_corr()
+
+    # 🛑 THIS USED TO BE A BARE `min(..., key=lambda i: abs(mdot_corr - DECISIVE))`, AND THAT
+    #    IS A SILENT MEASURAND SUBSTITUTION -- THE EXACT BUG CLASS THIS WHOLE MODULE EXISTS TO
+    #    CATCH. `min` always returns SOMETHING. When the decisive point itself fails to solve,
+    #    `solve_all` simply omits it, and `min` then hands back the NEAREST SURVIVING flow --
+    #    a different operating point, reported under the decisive point's name, with no error
+    #    and no warning. (And when NO point solves, `min` raises "empty iterable", which is at
+    #    least loud but says nothing useful.)
+    #
+    #    It was latent until the skin-friction (W-bar) fix
+    #    (docs/centrifugal/45-jansen-skinfriction-fix.md), which raises the internal loss sum,
+    #    lowers rho2, raises Cm2, and walks CC3's impeller EXIT toward Mm = 1. Under the
+    #    `C3 f_c` variant the decisive point (mdot_corr = 4.5633 kg/s) NOW CHOKES OUTRIGHT --
+    #    so the old code would have quietly scored a neighbouring flow and published it as the
+    #    decisive one.
+    hits = [r for r in res if r.mdot_corr == decisive]
+    if not hits:
+        raise DecisivePointChoked(
+            f"CC3's decisive point (mdot_corr = {decisive} kg/s) has no solution under this "
+            f"loss variant -- the impeller exit is choked there. {len(res)} of the "
+            f"{len(cc3_stage.load_measured_pr_tt())} measured points solved. REFUSING to score "
+            f"a neighbouring flow under the decisive point's name."
+        )
+    r = hits[0]
+    return r.op.stage_PR, r.pr_measured
 
 
 SOLVERS = {"Eckardt Rotor O": solve_eckardt, "NASA HECC": solve_hecc, "NASA CC3": solve_cc3}
 
 
-def adoption_table() -> dict[str, dict[str, float]]:
-    """{variant: {machine: signed stage-PR error %}}. RE-SOLVED. The paper imports THIS."""
-    out = {}
+def adoption_table() -> dict[str, dict[str, float | None]]:
+    """{variant: {machine: signed stage-PR error %}}. RE-SOLVED. The paper imports THIS.
+
+    A cell is ``None`` when the machine's DECISIVE point does not exist under that loss
+    variant (CC3 under `C3 f_c`, post-W-bar-fix: the impeller exit chokes there). ``None``
+    is the honest answer -- the counterfactual has no value at that point, and inventing one
+    from a neighbouring flow is what :func:`solve_cc3` now refuses to do.
+    """
+    out: dict[str, dict[str, float | None]] = {}
     for label, ls in variants().items():
         out[label] = {}
         for machine, solver in SOLVERS.items():
-            pr_model, pr_meas = solver(ls)
+            try:
+                pr_model, pr_meas = solver(ls)
+            except DecisivePointChoked:
+                out[label][machine] = None
+                continue
             out[label][machine] = 100.0 * (pr_model / pr_meas - 1.0)
     return out
 
@@ -278,7 +331,21 @@ def main() -> None:
     print(hdr)
     print("-" * len(hdr))
     for label, row in tbl.items():
-        print(f"{label:<22}" + "".join(f"{row[m]:>17.2f}%" for m in machines))
+        # A None cell is a DECISIVE POINT THAT CHOKES under this variant -- printed as such,
+        # never silently filled from a neighbouring flow (see solve_cc3).
+        print(
+            f"{label:<22}"
+            + "".join(
+                f"{row[m]:>17.2f}%" if row[m] is not None else f"{'CHOKED':>18}" for m in machines
+            )
+        )
+    if any(v is None for row in tbl.values() for v in row.values()):
+        print(
+            "\n  CHOKED = the machine's DECISIVE operating point has NO SOLUTION under that\n"
+            "  loss variant (the impeller exit is choked there). Post-skin-friction-fix this\n"
+            "  is CC3 under `C3 f_c`, which published +16.24% at af7088c. The cell is empty\n"
+            "  rather than scored at a neighbouring flow -- docs/centrifugal/45-jansen-skinfriction-fix.md."
+        )
 
     ctrl = tbl["FROZEN (control)"]
 

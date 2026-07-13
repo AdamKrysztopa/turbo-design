@@ -18,7 +18,7 @@ in the *algebra*, not in the ledger — and they moved HECC's PR by 1.0 pp.
 **A coefficient ledger guards the numbers you thought to name. This file guards the numbers
 they produce.**
 
-Frozen ledger blob: `71c3521ac434d95c73935fb5b3924981ccf66932`
+Frozen ledger blob: `f6ab39cdeae2f5bc0efe4be0e411928ddaad5070`
 
 ---
 
@@ -26,9 +26,9 @@ Frozen ledger blob: `71c3521ac434d95c73935fb5b3924981ccf66932`
 
 | machine | measurand | model PR_tt | measured PR_tt | **signed error** | measurement band (2σ) | k = err / band |
 |---|---|---|---|---|---|---|
-| **Eckardt Rotor O** (decisive: 14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED (TM-75232 Table 6.1) | 2.174265 | 2.2190 | **-2.02 %** | ±1.5 % *(STATED -- but the source NEVER STATES THE COVERAGE FACTOR. If it is 1-sigma, this machine is INSIDE its instrument and the sign split DIES.)* | 1.34× |
-| **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.942431 | 4.6847 | **+5.50 %** | ±0.16 % *(STATED)* | **34.8×** |
-| **NASA CC3** (ṁ_corr = 4.563 kg/s) | impeller-only, DIGITIZED (Kulkarni Fig. 8) | 4.962161 | 4.1667 | **+19.09 %** | ±2.0 % *(digitization floor)* | 9.55× |
+| **Eckardt Rotor O** (decisive: 14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED (TM-75232 Table 6.1) | 2.158352 | 2.2190 | **-2.73 %** | ±1.5 % *(STATED -- but the source NEVER STATES THE COVERAGE FACTOR. If it is 1-sigma, this machine is INSIDE its instrument and the sign split DIES.)* | 1.82× |
+| **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.780524 | 4.6847 | **+2.05 %** | ±0.16 % *(STATED)* | **12.9×** |
+| **NASA CC3** (ṁ_corr = 4.563 kg/s) | impeller-only, DIGITIZED (Kulkarni Fig. 8) | 4.813221 | 4.1667 | **+15.52 %** | ±2.0 % *(digitization floor)* | 7.76× |
 
 **The errors do not share a sign. There is no bias to calibrate out.**
 
@@ -39,12 +39,22 @@ Frozen ledger blob: `71c3521ac434d95c73935fb5b3924981ccf66932`
 
 | quantity | model | measured | error | error / (2σ) | verdict |
 |---|---|---|---|---|---|
-| **stage PR_tt** | **4.94243084970581** | 4.6847 ± 0.0074 *(STATED)* | +0.257731 | **34.8×** | **FALSIFIED beyond the instrument** |
-| ψ (work factor) | 0.8247952930798303 | 0.8100 ± 0.0080 *(DERIVED)* | +0.014795 | 1.85× | past its band, but **19× less far than PR** |
-| η_poly (real-gas) | 0.8620497879314093 | 0.8553 *(η_tt band ±1.1 pt)* | +0.006750 | 0.61× | **INSIDE its band — not evidence** |
+| **stage PR_tt** | **4.780524485318113** | 4.6847 ± 0.0074 *(STATED)* | +0.095824 | **12.9×** | **FALSIFIED beyond the instrument** |
+| ψ = ΔH₀/U₂² (work factor, **real-gas**) | 0.8191204325778865 | 0.807313 ± 0.008 *(band DERIVED BY US — NASA states none)* | +0.011808 | 1.48× | past its band, but **9× less far than PR** |
+| η_poly (real-gas) | 0.853991995752914 | 0.8553 *(η_tt band ±1.1 pt)* | -0.001308 | 0.12× | **INSIDE its band — not evidence** |
 
-> **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.** η is inside its band; ψ is at **1.85× its DERIVED 2σ band** — past it, but **19× less far than PR**.
-> **The paper's central claim rests on PR alone, and it must say so.**
+> **PR IS THE ONLY CHANNEL A SOURCE GIVES US A BAND FOR.** η is unscoreable (NASA publishes no band on η_poly); ψ is at **1.48× a 2σ band WE DERIVED** — past it, but **9× less far than PR**.
+> **The falsification rests on PR — the only channel whose band is the source's.**
+
+> 🛑 **ψ IS NOW SCORED LIKE-FOR-LIKE, AND THE VERDICT REVERSED.** Braunscheidel Table 5
+> *prints* the metric's definition: **ΔH₀/U₂²** — a **real-gas** enthalpy rise, quoted to
+> **2 s.f.** (`0.81`), with **no stated band**. `OperatingPoint.psi` is a **constant-cp**
+> `cp·ΔT₀/U₂²` (**0.8127**). **THEY ARE NOT THE SAME QUANTITY.** Scoring one
+> against the other gave **0.34× — 'inside its band'**, and that was wrong. On the
+> library's own real-gas `cp_mean`: model **0.8191** vs measured
+> **0.8073** (from ΔT₀ = 193.3 ± 1.89 K, which rounds to
+> NASA's printed 0.81) ⇒ **1.48×**, i.e. **OUTSIDE**. See
+> `docs/centrifugal/46-r12-result.md` §2.1; it retracts `45-jansen-skinfriction-fix.md` §5.1.
 
 > ⚠️ η_poly has **NO stated uncertainty** on HECC (`01-uncertainty.md` §1 — the cell reads
 > *"BLANK. NOT STATED"*). The ±1.1 pt above is **η_tt's** band, a DIFFERENT quantity, quoted
@@ -54,9 +64,9 @@ Frozen ledger blob: `71c3521ac434d95c73935fb5b3924981ccf66932`
 
 | quantity | model | NASA measured | error |
 |---|---|---|---|
-| choke flow (100 % speedline) | **5.78 kg/s** | **5.24 kg/s** | **+10.3 %** |
+| choke flow (100 % speedline) | **5.60 kg/s** | **5.24 kg/s** | **+6.9 %** |
 
-**The model passes ~11 % more flow than the rig before choking.** The measured line goes
+**The model passes ~7 % more flow than the rig before choking.** The measured line goes
 vertical into choke (PR collapses 4.8 → 3.4 at essentially constant flow); the model stays
 nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design point.**
 
@@ -78,7 +88,7 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 >
 > **THE PAPER MUST NOT DOUBLE-COUNT THIS AS A SECOND FALSIFICATION.**
 > **ONE defect. TWO signatures.** The pressure error is not a constant offset — it **GROWS**
-> along the speedline (**+5.50 %** at the design point → **+11.9 %** at NASA's choke
+> along the speedline (**+2.05 %** at the design point → **+11.9 %** at NASA's choke
 > flow), and that flow-dependence is the sharpest surviving lead to the unidentified mechanism.
 >
 > ### ⚠️ THE THREE PRESSURE NUMBERS ABOVE (475.0 / 474.3 / 531.5 kPa, +11.9 %) ARE **PRE-ADOPTION**.
@@ -87,7 +97,7 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 > as **HARD-CODED PROSE**, which means **THIS GUARD CANNOT SEE THEM GO STALE** — the exact
 > defect class this file exists to prevent, found *inside* the file that prevents it.
 >
-> **The choke-flow error above is LIVE and has moved to +10.3 %.**
+> **The choke-flow error above is LIVE and has moved to +6.9 %.**
 > **The +11.9 % pressure error has NOT been re-measured post-adoption, so the *'they are the
 > same number'* identity is NOT currently verified against the adopted set.** `f_c` lowers the
 > internal-loss-bearing exit pressure, so it should move — **and it is a NEW EXPERIMENT (E-R6b),
@@ -104,11 +114,11 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 
 | rpm | ṁ [kg/s] | model PR | measured PR | error | M_w1s | D_eq | mixing branch |
 |---|---|---|---|---|---|---|---|
-| 10000 | 3.81 | 1.5227 | 1.529 | **-0.41 %** | 0.464 | 1.8556 | unstalled |
-| 14000 | 6.07 | 2.1787 | 2.218 | **-1.77 %** | 0.668 | 1.8733 | unstalled |
-| 14000 | 5.31 | 2.1743 | 2.219 | **-2.02 %** | 0.652 | 2.0364 | **STALLED** ⬅ **DECISIVE** |
-| 14000 | 4.53 | 2.1658 | 2.209 | **-1.95 %** | 0.638 | 2.2461 | **STALLED** |
-| 18000 | 7.40 | 3.3063 | 3.449 | **-4.14 %** | 0.857 | 2.1781 | **STALLED** |
+| 10000 | 3.81 | 1.5167 | 1.529 | **-0.81 %** | 0.464 | 1.8505 | unstalled |
+| 14000 | 6.07 | 2.1603 | 2.218 | **-2.60 %** | 0.668 | 1.8614 | unstalled |
+| 14000 | 5.31 | 2.1584 | 2.219 | **-2.73 %** | 0.652 | 2.0256 | **STALLED** ⬅ **DECISIVE** |
+| 14000 | 4.53 | 2.1521 | 2.209 | **-2.58 %** | 0.638 | 2.2361 | **STALLED** |
+| 18000 | 7.40 | 3.2654 | 3.449 | **-5.32 %** | 0.857 | 2.1579 | **STALLED** |
 
 > ⚠️ **3 of Eckardt's 5 measured points sit on the STALLED mixing branch** (D_eq > 2.0), where `W_sep = W2·D_eq/2` and the blade count Z becomes load-bearing.
 > `24-the-map.md` §2a's *"ALL THREE MACHINES ARE ON THE SAME SIDE"* and *"Z is inert on all
@@ -131,7 +141,7 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 > that `Z` is *structurally* inert is **FALSE**.
 >
 > **The MACH GATE still STANDS** — Eckardt's `Z` is a **count** (20 blades, no splitters), not
-> a convention, so F3's **-4.14 %** is what the real machine gives. ⚠️ But on a **SPLITTERED**
+> a convention, so F3's **-5.32 %** is what the real machine gives. ⚠️ But on a **SPLITTERED**
 > machine (HECC, CC3), where `Z_eff` **is** a convention, a stalled point would carry a
 > **~2 pp uncertainty that `01-uncertainty.md` has no line for.**
 
@@ -139,13 +149,13 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 
 | machine | D_eq | branch |
 |---|---|---|
-| Eckardt Rotor O | 2.0364 | **STALLED** |
-| NASA HECC | 1.7885 | unstalled |
-| NASA CC3 | 1.8723 | unstalled |
+| Eckardt Rotor O | 2.0256 | **STALLED** |
+| NASA HECC | 1.7570 | unstalled |
+| NASA CC3 | 1.8410 | unstalled |
 
 ⚠️ **Eckardt Rotor O: STALLED** (threshold D_eq = 2.0). The others are unstalled.
 
-> ### 🛑 **Eckardt Rotor O's DECISIVE POINT HAS CROSSED THE THRESHOLD.** D_eq = **2.0364**, against **1.9986 pre-E-R11** — i.e. the ADOPTION
+> ### 🛑 **Eckardt Rotor O's DECISIVE POINT HAS CROSSED THE THRESHOLD.** D_eq = **2.0256**, against **1.9986 pre-E-R11** — i.e. the ADOPTION
 > pushed it across. Its mixing loss now fires **only** through the stall branch, and `Z`
 > is **live** there (E-R7).
 >
@@ -171,9 +181,9 @@ perturbed ONE AT A TIME within ITS OWN published band, re-solved.
 
 | machine | re-solved PR error | RSS band | linear worst case | ratio | interval | crosses zero? |
 |---|---|---|---|---|---|---|
-| **Eckardt O** | -2.02 % | 0.5914 pp | 1.0032 pp | **3.41×** | [-2.61, -1.42] % | **NO** |
-| **HECC** | +5.50 % | 1.8278 pp | 3.0140 pp | **3.01×** | [+3.67, +7.33] % | **NO** |
-| **CC3** | +19.09 % | 4.6002 pp | 10.1946 pp | **4.15×** | [+14.49, +23.69] % | **NO** |
+| **Eckardt O** | -2.73 % | 0.5889 pp | 1.0057 pp | **4.64×** | [-3.32, -2.14] % | **NO** |
+| **HECC** | +2.05 % | 1.5543 pp | 2.7367 pp | **1.32×** | [+0.49, +3.60] % | **NO** |
+| **CC3** | +15.52 % | 4.4438 pp | 10.5402 pp | **3.49×** | [+11.07, +19.96] % | **NO** |
 
 **SIGN-FLIP-CAPABLE: NO.** No machine's error interval crosses zero,
 so the opposite signs are **not** an input-uncertainty artefact.
@@ -190,18 +200,18 @@ They are different physics and are never summed into a single `Yp`.
 | term | kind | Eckardt Rotor O | NASA HECC | NASA CC3 |
 |---|---|---|---|---|
 | `ImpellerIncidenceConrad` | internal | 0.082 % | 0.032 % | 0.154 % |
-| `ImpellerBladeLoadingCoppage` | internal | 2.080 % | 1.771 % | 1.634 % |
-| `ImpellerSkinFrictionJansen` | internal | 0.450 % | 0.485 % | 0.415 % |
-| `ImpellerClearanceJansen` | internal | 0.958 % | 0.464 % | 0.243 % |
-| `ImpellerMixingAungier` | internal | 0.002 % | 0.000 % | **0.0 — ✗ STRUCTURALLY ZERO** |
+| `ImpellerBladeLoadingCoppage` | internal | 2.061 % | 1.697 % | 1.567 % |
+| `ImpellerSkinFrictionJansen` | internal | 1.267 % | 1.826 % | 1.552 % |
+| `ImpellerClearanceJansen` | internal | 0.958 % | 0.460 % | 0.241 % |
+| `ImpellerMixingAungier` | internal | 0.001 % | 0.000 % | **0.0 — ✗ STRUCTURALLY ZERO** |
 | `ImpellerChokeAungier` | internal | **0.0 — ✗ STRUCTURALLY ZERO** | **0.0 — ✗ STRUCTURALLY ZERO** | **0.0 — ✗ STRUCTURALLY ZERO** |
 | `ImpellerEntranceDiffusionAungier` | internal | **0.0 — ✗ STRUCTURALLY ZERO** | 0.132 % | **0.0 — ✗ STRUCTURALLY ZERO** |
-| `ImpellerDiscFrictionDaily` | **parasitic** | 0.231 % | 0.521 % | 0.581 % |
-| `ImpellerRecirculationOh` | **parasitic** | 0.589 % | 4.449 % | 7.415 % |
-| `ImpellerLeakageAungier` | **parasitic** | 0.553 % | 0.387 % | 0.259 % |
+| `ImpellerDiscFrictionDaily` | **parasitic** | 0.230 % | 0.513 % | 0.574 % |
+| `ImpellerRecirculationOh` | **parasitic** | 0.560 % | 3.661 % | 6.265 % |
+| `ImpellerLeakageAungier` | **parasitic** | 0.555 % | 0.388 % | 0.259 % |
 | | | | | |
-| **INTERNAL total** | | **3.57 %** | **2.88 %** | **2.45 %** |
-| **PARASITIC total** | | **1.37 %** | **5.36 %** | **8.26 %** |
+| **INTERNAL total** | | **4.37 %** | **4.15 %** | **3.51 %** |
+| **PARASITIC total** | | **1.35 %** | **4.56 %** | **7.10 %** |
 
 ### ⚠️ ONE COEFFICIENT SET IS **NOT** ONE MODEL
 

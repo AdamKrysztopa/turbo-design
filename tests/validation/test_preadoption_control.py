@@ -27,8 +27,43 @@ sys.path.insert(0, str(REPO / "my_scripts"))
 
 import preadoption_control as pac  # noqa: E402
 
-# docs/centrifugal/42-r11-result.md S1 -- the table as published, from af7088c.
+# ⭐⭐ THIS TABLE WAS RE-DERIVED BY THE SKIN-FRICTION (W-bar) FIX, AND THIS GUARD IS WHAT CAUGHT IT.
+#
+# The old literals were the six-row table of docs/centrifugal/42-r11-result.md S1, produced by the
+# code at af7088c. They no longer reproduce -- and the failure message below named the reason
+# correctly on its first firing: "OR a shared closure it depends on has changed underneath it."
+# It had. ImpellerSkinFrictionJansen's velocity average was Kovar et al. 2021 Eq. (33),
+# W_bar = (2*W2 + W1s - W1h)/4, whose weights sum to 2 over a denominator of 4 -- so it was not a
+# mean at all (it returned W/2 for a constant field). It is now Oh, Yoon & Chung (1997) Table 6's
+# printed five-term form, which normalises. See docs/centrifugal/45-jansen-skinfriction-fix.md.
+#
+# 🛑 THE af7088c TABLE IS NOT HISTORY TO BE PRESERVED -- IT IS A COUNTERFACTUAL, AND A
+#    COUNTERFACTUAL IS ONLY MEANINGFUL AGAINST THE CURRENT LIBRARY. This control's job is
+#    "what would TODAY's model say WITHOUT C1/C2/C3", so when a shared closure is CORRECTED the
+#    whole table must move with it -- exactly as the ADOPTED row must, which
+#    test_the_adopted_row_matches_todays_frozen_set independently pins to the live frozen set.
+#    The literals are therefore RE-PINNED to the re-solved values, NOT relaxed: the tolerance is
+#    still abs=0.005.
+#
+# 🛑 "C3 f_c" / NASA CC3 IS NOW None, AND THAT IS A RESULT, NOT A HOLE. Under f_c alone, the extra
+#    internal loss lowers rho2 far enough that CC3's DECISIVE point (mdot_corr = 4.5633 kg/s)
+#    CHOKES AT THE IMPELLER EXIT -- the counterfactual has no value there. It published +16.24 %
+#    before. The old harness would have SILENTLY scored a neighbouring flow under the decisive
+#    point's name (a bare `min` over the surviving points); preadoption_control.solve_cc3 now
+#    raises DecisivePointChoked instead, and this cell is honestly empty.
 PUBLISHED = {
+    "FROZEN (control)": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.68, "NASA CC3": +16.53},
+    "C1 mixing": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.47, "NASA CC3": +18.02},
+    "C2 leakage xU2": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.70, "NASA CC3": +16.54},
+    "C3 f_c": {"Eckardt Rotor O": -5.82, "NASA HECC": -0.08, "NASA CC3": None},
+    "C1+C2": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.49, "NASA CC3": +18.02},
+    "C1+C2+C3 (ADOPTED)": {"Eckardt Rotor O": -2.73, "NASA HECC": +2.05, "NASA CC3": +15.52},
+}
+
+# The table as published at af7088c, retained ONLY so the supersession is auditable from this file
+# and cannot be quietly forgotten. NOT asserted: it is not reproducible by today's library, and
+# that is precisely the finding.
+PUBLISHED_AT_AF7088C = {
     "FROZEN (control)": {"Eckardt Rotor O": -4.51, "NASA HECC": +5.30, "NASA CC3": +19.24},
     "C1 mixing": {"Eckardt Rotor O": -1.68, "NASA HECC": +7.21, "NASA CC3": +20.86},
     "C2 leakage xU2": {"Eckardt Rotor O": -4.51, "NASA HECC": +5.31, "NASA CC3": +19.25},
@@ -48,6 +83,18 @@ def test_reproduces_the_published_adoption_table(table, variant):
     """Every cell, to the precision the source published (2 dp)."""
     for machine, expected in PUBLISHED[variant].items():
         got = table[variant][machine]
+        if expected is None:
+            assert got is None, (
+                f"{variant} / {machine}: this cell is expected to be UNSOLVABLE -- the decisive "
+                f"point chokes at the impeller exit under this variant -- but it re-solved to "
+                f"{got:+.2f} %. If the choke has genuinely gone away, that is a physics change "
+                "and must be REPORTED, not quietly filled in."
+            )
+            continue
+        assert got is not None, (
+            f"{variant} / {machine}: expected {expected:+.2f} % but the decisive point now "
+            "CHOKES and has no solution at all. A cell that used to exist has vanished."
+        )
         assert got == pytest.approx(expected, abs=0.005), (
             f"THE PRE-ADOPTION CONTROL NO LONGER REPRODUCES ITS OWN HISTORY.\n"
             f"  {variant} / {machine}: re-solved {got:+.2f} %, published {expected:+.2f} %\n"

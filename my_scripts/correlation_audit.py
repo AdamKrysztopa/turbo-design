@@ -72,7 +72,27 @@ def solve_eckardt(ls):
 def solve_cc3(ls):
     st = replace(cc3_stage.build_stage(cc3_stage.HUB_CSV, cc3_stage.SHROUD_CSV), losses=ls)
     res = cc3_stage.solve_all(st, cc3_stage.load_measured_pr_tt())
-    i = min(range(len(res)), key=lambda i: abs(res[i].mdot_corr - cc3_stage.DECISIVE_MDOT_CORR))
+    # SAME GUARD AS my_scripts/preadoption_control.py::solve_cc3, and for the same reason: a
+    # bare `min` over the SURVIVING points silently scores a NEIGHBOURING flow under the
+    # decisive point's name whenever the decisive point itself chokes out (and raises an
+    # unreadable "empty iterable" when none survive). Post-skin-friction-fix
+    # (docs/centrifugal/45-jansen-skinfriction-fix.md) CC3's exit chokes at high internal
+    # loss, so this is reachable, not theoretical -- a sweep that pushes the loss up walks
+    # right into it. Refuse, loudly.
+    # DECISIVE_MDOT_CORR (4.563) is a ROUNDED LABEL; the digitized row it names is 4.5633. Snap
+    # to the nearest MEASURED flow, never to the nearest SOLVED one -- that is what makes the
+    # decisive point's identity independent of which points happen to converge.
+    measured = [m for m, _pr, _eta in cc3_stage.load_measured_pr_tt()]
+    decisive = min(measured, key=lambda m: abs(m - cc3_stage.DECISIVE_MDOT_CORR))
+    hits = [k for k, r in enumerate(res) if r.mdot_corr == decisive]
+    if not hits:
+        raise RuntimeError(
+            f"CC3's decisive point (mdot_corr = {decisive} kg/s) has no solution under this "
+            f"loss set -- the impeller exit is choked there. {len(res)} of {len(measured)} "
+            f"measured points solved. REFUSING to score a neighbouring flow under the decisive "
+            f"point's name."
+        )
+    i = hits[0]
     # CC3 ran a SUPPRESSED inlet (P0 = 85 360 Pa, Kulkarni Sec. IV) -- NOT standard day.
     # Aungier's phi = mdot/(pi*rho_T0*r2**2*U2) must pair the PHYSICAL mass flow with the
     # ACTUAL inlet total density. Pairing mdot_phys with a standard-day rho_T0 understates

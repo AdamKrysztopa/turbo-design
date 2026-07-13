@@ -81,10 +81,25 @@ class OperatingPoint:
     ``work_euler + losses.parasitic_total``, EXACTLY (docs/PHYSICS-RULES.md rule 6: parasitic ADDS
     work). ``eta_poly`` is the standard polytropic efficiency,
     ``(gamma-1)/gamma * ln(PR) / ln(T02/T01)``, using the ACTUAL (post-loss) PR and
-    T-ratio. ``eta_is`` is Oh, Yoon & Chung (1997)'s isentropic-efficiency split
-    (research notes S0.1, Kovář et al. 2021 Eq. 6):
-    ``(work_euler - losses.internal_total) / work_actual`` (``dh_static = 0`` here --
-    no stationary-component losses exist yet; ``diffuser`` is still ``None``-only).
+    T-ratio.
+
+    ``impeller_eta_is`` is the isentropic-efficiency split
+    ``(work_euler - losses.internal_total) / work_actual``, parasitic in the denominator
+    (docs/PHYSICS-RULES.md rule 6). It is **IMPELLER-ONLY, and it is NOT Oh's Eq. (2).**
+    This field used to be called ``eta_is`` and to advertise itself as "Oh, Yoon & Chung
+    (1997)'s isentropic-efficiency split"; that was wrong twice over.
+
+    1. Oh's Eq. (2) puts SIX internal mechanisms in the numerator, and one of them is the
+       VANELESS-DIFFUSER loss -- a STATIONARY component. Our ``internal_total``
+       (``Stage.solve``) sums only the SEVEN IMPELLER internal models. Same algebraic
+       shape, different loss set: it is not Oh's number and must not be reported as such.
+    2. The old docstring's parenthetical "``dh_static = 0`` -- no stationary-component
+       losses exist yet; ``diffuser`` is still ``None``-only" went STALE the moment
+       ``Stage.components`` was populated. Stationary losses DO exist now; this quantity
+       simply does not include them, BY CONSTRUCTION.
+
+    For a number comparable to a measured stage efficiency, use ``stage_eta_poly_realgas``
+    (post-diffuser, post-EGV, real-gas exponent) -- that is what the paper reports.
     """
 
     PR: float  # IMPELLER total-to-total pressure ratio (P02/P01) -- NOT the stage value
@@ -94,7 +109,9 @@ class OperatingPoint:
     work_euler: float = 0.0
     work_actual: float = 0.0
     eta_poly: float = 1.0  # IMPELLER polytropic efficiency -- NOT the stage value
-    eta_is: float = 1.0
+    # IMPELLER isentropic efficiency -- NOT the stage value, and NOT Oh's Eq. (2) (which
+    # also carries the vaneless-diffuser loss in its numerator). See the class docstring.
+    impeller_eta_is: float = 1.0
 
     # The stationary flow path, when Stage.components is configured. THESE are the numbers
     # comparable to NASA's published STAGE values (PR_tt 4.6847, eta_poly 0.8553);
@@ -698,11 +715,12 @@ class Stage:
         work_actual = work_euler + parasitic_total  # exact, Tier A (rel<=1e-9)
         gamma = fluid.gamma
         eta_poly = ((gamma - 1.0) / gamma) * math.log(PR) / math.log(T02 / T01)
-        # Oh, Yoon & Chung (1997) isentropic-efficiency split (research notes S0.1;
-        # Kovář et al. 2021 Eq. 6): parasitic in the denominator, internal in the
-        # numerator. dh_static = 0 -- no stationary-component (diffuser) losses exist
-        # yet in this module.
-        eta_is = (work_euler - internal_total) / work_actual
+        # IMPELLER isentropic efficiency: parasitic in the denominator, internal in the
+        # numerator (docs/PHYSICS-RULES.md rule 6). internal_total sums the SEVEN IMPELLER
+        # internal models ONLY -- the stationary components' losses are NOT in it, so this
+        # is NOT Oh 1997's Eq. (2) (his numerator carries the vaneless-diffuser loss too).
+        # Compare a measured stage efficiency against stage_eta_poly_realgas, not this.
+        impeller_eta_is = (work_euler - internal_total) / work_actual
 
         # ---------------------------------------------------- the stationary flow path
         # Solve the components in order. T0 is conserved across all of them (U = 0 -> no
@@ -754,7 +772,7 @@ class Stage:
             work_euler=work_euler,
             work_actual=work_actual,
             eta_poly=eta_poly,
-            eta_is=eta_is,
+            impeller_eta_is=impeller_eta_is,
             stage_states=tuple(stage_states),
             stage_PR=stage_PR,
             stage_eta_poly=stage_eta_poly,

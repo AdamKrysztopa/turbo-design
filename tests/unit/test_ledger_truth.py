@@ -253,11 +253,19 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # Net: PR 4.932766 (+5.30% vs NASA) -> 4.942431 (+5.50%). C1 alone would have given
 # +7.23%; C3 claws most of that back. psi rises because the parasitic leakage term (C2)
 # now carries real work.
-PSI_AFTER_S5 = 0.82479529307983035  # E-R11 (C1+C2+C3); was 0.8202614768286391
+#
+# ⭐ RE-PINNED BY THE SKIN-FRICTION (W-bar) FIX -- docs/centrifugal/45-jansen-skinfriction-fix.md.
+# ImpellerSkinFrictionJansen's velocity average was Kovar et al. 2021 Eq. (33),
+# W_bar = (2*W2 + W1s - W1h)/4, whose weights sum to 2 over a denominator of 4: it returned W/2
+# for a constant velocity field, and 103.6 m/s at HECC -- BELOW the minimum (148.6 m/s) of the
+# velocities it averaged. Replaced with Oh, Yoon & Chung (1997) Table 6's printed five-term form,
+# which normalises. Delta_h_sf 1213.8 -> 4426.7 J/kg; stage PR error +5.50% -> +2.05%.
+# These pins are UPDATED, not relaxed: the tolerance is still rel=1e-12.
+PSI_AFTER_S5 = 0.8127325809383643  # W-bar fix; was 0.82479529307983035 (E-R11)
 STAGE_PR_AFTER_S5 = (
-    4.9424308497058096  # E-R11 (C1+C2+C3); was 4.932766316914807 (+5.30% -> +5.50% vs NASA)
+    4.780524485318113  # W-bar fix; was 4.9424308497058096 (+5.50% -> +2.05% vs NASA)
 )
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.86204978793140929  # E-R11; was 0.8647596926867122
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.853991995752914  # W-bar fix; was 0.86204978793140929
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

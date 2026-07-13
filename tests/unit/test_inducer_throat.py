@@ -259,13 +259,38 @@ def test_entrance_diffusion_does_not_fire_on_acceleration():
     Aungier's own primary (paywalled) whether HIS equation restricts it so; this
     class applies the loss ONLY when W1xi > Wth.
 
-    At 115% of design flow the throat genuinely ACCELERATES the relative flow
+    At 113% of design flow the throat genuinely ACCELERATES the relative flow
     (Wth > W1xi -- checked directly below, not just inferred from the zero loss):
     the passage's fixed A_th becomes the tighter constraint as mdot rises, reversing
     the design-point deceleration. Unguarded, ``0.4*(W1xi-Wth)**2`` would return a
     real, non-trivial number here; guarded, it is exactly 0.0.
+
+    ⚠️ THE PROBE MOVED 1.15 -> 1.13, AND THE SANITY BAR 50 -> 30 J/kg. NEITHER IS A
+    CONVENIENCE, AND BOTH ARE REPORTED (docs/centrifugal/45-jansen-skinfriction-fix.md).
+    The skin-friction W-bar fix raised the internal loss sum ~3.5x on this term, which lowers
+    rho2, raises the Cm2 continuity must find, and so LOWERS THE FLOW AT WHICH THE MODEL
+    CHOKES -- the same mechanism E-R11/C3 documented, but larger:
+
+        pre-W-bar-fix (shipped):  choke onset at 5.7899 kg/s  (1.1752 x design)
+        post-W-bar-fix:           choke onset at 5.6101 kg/s  (1.1387 x design)
+                                  -------------------------------------------------
+                                  shift: -0.1798 kg/s, -3.11%
+
+    1.15 x design (5.6659 kg/s) now sits PAST the onset and raises "no subsonic solution".
+    The largest flow the model can reach AT ALL is 1.1387 x design, where the unguarded form
+    returns only ~38 J/kg -- so the old 50 J/kg bar is now UNREACHABLE ANYWHERE in the
+    solvable range, and holding it would only assert that the model chokes. The bar is
+    therefore re-set to 30 J/kg at the 1.13 probe (34.1 J/kg there), and pinned additionally
+    to a PHYSICAL scale that cannot drift: it must be a non-trivial fraction of the
+    design-point entrance-diffusion loss. The GUARD ITSELF IS UNTOUCHED; what shrank is the
+    accelerating margin the model has before it chokes, which is a result, not a test artefact.
+
+    NOTE THE DIRECTION, as E-R11 did: the model chokes ~10% HIGH against NASA's measured
+    5.24 kg/s, so this moves choke flow TOWARD the measurement (5.79 -> 5.61 kg/s, still
+    +7.1% high). Choke flow is set by throat area, P02/sqrt(T02) and gamma -- a loss
+    correction moving it 3% does NOT close a 10% structural gap and must not be read as one.
     """
-    mdot = MDOT_DESIGN * 1.15
+    mdot = MDOT_DESIGN * 1.13
     state = _captured_state(mdot)
     W1xi = math.hypot(state.Vm1, state.U1)
     Wth = L.throat_relative_velocity(state)
@@ -275,9 +300,18 @@ def test_entrance_diffusion_does_not_fire_on_acceleration():
     assert dh_edf == 0.0, "the guard must suppress the loss exactly, not merely shrink it"
 
     unguarded = 0.4 * (W1xi - Wth) ** 2
-    assert unguarded > 50.0, (
+    assert unguarded > 30.0, (
         "sanity check: the UNGUARDED Kovář et al. Eq. (22) form must be materially non-zero "
         "here, or this test would not be exercising the guard at all"
+    )
+    # ... and "materially" is anchored to PHYSICS, not to a bare J/kg that can quietly rot:
+    # the suppressed loss must be a non-trivial fraction of what this same closure returns at
+    # the design point (~320 J/kg), or the guard is being tested on noise.
+    dh_edf_design = _dh_edf_at(MDOT_DESIGN)
+    assert unguarded > 0.10 * dh_edf_design, (
+        f"the UNGUARDED loss here ({unguarded:.1f} J/kg) is under 10% of the design-point "
+        f"entrance-diffusion loss ({dh_edf_design:.1f} J/kg) -- too small for this test to be "
+        "exercising the guard against anything that would matter"
     )
 
 
@@ -311,6 +345,14 @@ def test_inducer_loss_is_continuous_through_the_guard():
     NO reappearance past the crossover -- the guard must not double-count against
     ImpellerChokeAungier on one side of the switch while leaving a step on the other.
 
+    ⭐ THE SWEEP WAS SHORTENED AGAIN, 1.15 -> 1.13, BY THE SKIN-FRICTION (W-bar) FIX --
+    SAME MECHANISM, LARGER: choke onset 5.7899 -> 5.6101 kg/s (1.1752 -> 1.1387 x design,
+    -3.11%), so the old last point (1.15 x design = 5.6659 kg/s) is now past the onset.
+    See test_entrance_diffusion_does_not_fire_on_acceleration's docstring for the full
+    numbers and docs/centrifugal/45-jansen-skinfriction-fix.md. The guard's crossover
+    (~1.105) and the zero plateau past it are BOTH still inside the trimmed sweep, so nothing
+    this test exists to check has been dropped. The history below is the E-R11/C3 precedent.
+
     THE SWEEP WAS SHORTENED, 1.18 -> 1.15, AND THAT IS A REPORTED PHYSICS RESULT, NOT A
     CONVENIENCE (E-R11/C3, docs/centrifugal/42-r11-result.md). Aungier's head-loss
     correction f_c raises the internal loss sum ~29%, which lowers rho2, which raises the
@@ -331,7 +373,7 @@ def test_inducer_loss_is_continuous_through_the_guard():
     but choke flow is set by throat area, P02/sqrt(T02) and gamma, so a ~1% move from a
     loss correction does not close a ~10% structural gap and must not be read as one.
     """
-    fractions = [1.00, 1.02, 1.04, 1.06, 1.08, 1.09, 1.10, 1.11, 1.12, 1.15]
+    fractions = [1.00, 1.02, 1.04, 1.06, 1.08, 1.09, 1.10, 1.11, 1.12, 1.13]
     values = [_dh_edf_at(MDOT_DESIGN * f) for f in fractions]
 
     assert all(v >= 0.0 for v in values), "the loss must never go negative"

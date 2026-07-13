@@ -59,7 +59,46 @@ OUT_DOC = REPO / "docs" / "paper" / "CURRENT-NUMBERS.md"
 
 # The STATED 2-sigma measurement bands (docs/paper/01-uncertainty.md S1).
 HECC_PR_BAND_REL = 0.0074 / 4.6847  # STATED, Braunscheidel 2014 Table 5
-HECC_PSI_BAND = 0.0080  # DERIVED, 01-uncertainty.md S2
+HECC_PSI_BAND = 0.0080  # DERIVED BY US, 01-uncertainty.md S2. *** NASA STATES NO BAND ON THE
+# WORK FACTOR AT ALL *** -- Braunscheidel Table 5's (+/-Uncertainty) column carries a band on
+# PR_tt, mdot and eta_tt, and on NOTHING ELSE. Never present this band as the source's.
+HECC_DT0_MEAS = 193.3  # K. THE PRIMARY MEASURAND: T01*(T0r - 1) = 288.15*(1.671 - 1),
+HECC_DT0_BAND = 1.89  # K, 2-sigma: sqrt(1.28^2 + 1.39^2). Both 01-uncertainty.md S2.
+
+
+def work_factor_realgas(op, dT0: float = None) -> float:
+    """NASA'S OWN WORK FACTOR: ``dH0/U2^2`` -- a REAL total-ENTHALPY rise.
+
+    🛑 THIS IS NOT ``OperatingPoint.psi``. ``solver.py`` computes ``psi = cp*(T02-T01)/U2^2``
+    with the CONSTANT cp (1005.0 J/(kg K)). Braunscheidel (2014) Table 5, p. 11 -- read from a
+    RENDERED PAGE IMAGE -- PRINTS the metric's definition in its Design-Goal column:
+    ``0.60 < dH0/U2^2 < 0.75``. It is the REAL-GAS enthalpy rise. THEY ARE NOT THE SAME
+    QUANTITY, and this project scored one against the other for weeks and called the gap a
+    disagreement (docs/centrifugal/46-r12-result.md S2.1 -- which RETRACTS 45-...md S5.1's
+    claim that psi had "crossed into its band"; it had not, and the honest number is WORSE
+    for us, not better).
+
+    The real-gas cp is the LIBRARY'S OWN (``state.py::Air.cp_mean``, Cengel & Boles table,
+    mass-averaged over the machine's own compression). No new constant is introduced.
+    """
+    from turbodesign.centrifugal.state import Air
+
+    U2 = op.stations.impeller_te.U
+    T01 = op.stations.impeller_le.T0
+    dT0 = (op.stations.impeller_te.T0 - T01) if dT0 is None else dT0
+    return Air().cp_mean(T01, T01 + dT0) * dT0 / (U2 * U2)
+
+
+def hecc_psi_measured_realgas() -> float:
+    """NASA's MEASURED work factor, recomputed from the PRIMARY MEASURAND (dT0 = 193.3 K) in
+    NASA's OWN frame (dH0/U2^2, real-gas cp_mean). It comes out 0.8073 -- WHICH ROUNDS TO THE
+    0.81 BRAUNSCHEIDEL PRINTS at the 2 s.f. he prints it to. That agreement is the check that
+    the frame is right; the printed 0.81 is not used as the comparand, because a 2-s.f. round
+    of a derived ratio is not a measurement and the thermocouple reading is."""
+    _, op = solve_hecc()
+    return work_factor_realgas(op, dT0=HECC_DT0_MEAS)
+
+
 ECK_PR_BAND_REL = 0.015  # STATED, TM-75232 Table 5.1 (the wider end)
 CC3_PR_BAND_REL = 0.020  # DIGITIZATION floor. A SCALED band can NEVER buy a pass (rule 2).
 
@@ -286,7 +325,14 @@ def build_document() -> str:
     k_pr = abs(hecc_op.stage_PR - hecc_stage.NASA["PR_tt"]) / (
         HECC_PR_BAND_REL * hecc_stage.NASA["PR_tt"]
     )
-    psi_err = hecc_op.psi - hecc_stage.NASA["psi"]
+    # 🛑 LIKE-FOR-LIKE. Both sides are now NASA's OWN metric, dH0/U2^2 on the real-gas cp_mean
+    # (Braunscheidel Table 5 PRINTS that definition). This file used to score the model's
+    # CONSTANT-cp psi (0.8127) against NASA's REAL-GAS 0.81 and report 0.34x -- INSIDE the band.
+    # THEY WERE NEVER THE SAME QUANTITY. Like-for-like it is 1.48x: OUTSIDE. The verdict
+    # reverses, it reverses AGAINST us, and 46-r12-result.md S2.1 retracts the old claim.
+    psi_model_rg = work_factor_realgas(hecc_op)
+    psi_meas_rg = work_factor_realgas(hecc_op, dT0=HECC_DT0_MEAS)
+    psi_err = psi_model_rg - psi_meas_rg
     k_psi = abs(psi_err) / HECC_PSI_BAND
     # DERIVED, never hard-coded. This cell once read "barely falsified -- 1.3σ" as a LITERAL
     # while the k_psi beside it regenerated to 1.85 -- a stale number INSIDE the file built to
@@ -303,19 +349,43 @@ def build_document() -> str:
         f"**FALSIFIED beyond the instrument** |"
     )
     w(
-        f"| ψ (work factor) | {hecc_op.psi!r} | 0.8100 ± 0.0080 *(DERIVED)* | {psi_err:+.6f} | "
-        f"{k_psi:.2f}× | {psi_verdict} |"
+        f"| ψ = ΔH₀/U₂² (work factor, **real-gas**) | {psi_model_rg!r} | "
+        f"{psi_meas_rg:.6f} ± {HECC_PSI_BAND} *(band DERIVED BY US — NASA states none)* | "
+        f"{psi_err:+.6f} | {k_psi:.2f}× | {psi_verdict} |"
     )
     w(
         f"| η_poly (real-gas) | {hecc_op.stage_eta_poly_realgas!r} | 0.8553 *(η_tt band ±1.1 pt)* | "
         f"{eta_err:+.6f} | {abs(eta_err) / 0.011:.2f}× | **INSIDE its band — not evidence** |"
     )
     w("")
-    w(
-        f"> **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.** η is inside its band; ψ is at "
-        f"**{k_psi:.2f}× its DERIVED 2σ band** — past it, but **{k_pr / k_psi:.0f}× less far than PR**."
+    # SAME RULE AS psi_verdict ABOVE, AND THIS LINE BROKE IT. It read "... — past it, but N x less
+    # far than PR" as a HARD-CODED clause while the k_psi beside it was computed. The
+    # skin-friction (W-bar) fix drove k_psi from 1.85 to 0.34 -- INSIDE the band -- and this
+    # sentence went on saying "past it". The stale-number defect, inside the file built to prevent
+    # stale numbers, for the THIRD time. The clause is now a FUNCTION of k_psi.
+    psi_clause = (
+        f"**INSIDE it** ({k_pr / k_psi:.0f}× less far than PR)"
+        if k_psi <= 1.0
+        else f"past it, but **{k_pr / k_psi:.0f}× less far than PR**"
     )
-    w("> **The paper's central claim rests on PR alone, and it must say so.**")
+    w(
+        f"> **PR IS THE ONLY CHANNEL A SOURCE GIVES US A BAND FOR.** η is unscoreable (NASA "
+        f"publishes no band on η_poly); ψ is at **{k_psi:.2f}× a 2σ band WE DERIVED** — "
+        f"{psi_clause}."
+    )
+    w("> **The falsification rests on PR — the only channel whose band is the source's.**")
+    w("")
+    w("> 🛑 **ψ IS NOW SCORED LIKE-FOR-LIKE, AND THE VERDICT REVERSED.** Braunscheidel Table 5")
+    w("> *prints* the metric's definition: **ΔH₀/U₂²** — a **real-gas** enthalpy rise, quoted to")
+    w("> **2 s.f.** (`0.81`), with **no stated band**. `OperatingPoint.psi` is a **constant-cp**")
+    w(f"> `cp·ΔT₀/U₂²` (**{hecc_op.psi:.4f}**). **THEY ARE NOT THE SAME QUANTITY.** Scoring one")
+    w("> against the other gave **0.34× — 'inside its band'**, and that was wrong. On the")
+    w(f"> library's own real-gas `cp_mean`: model **{psi_model_rg:.4f}** vs measured")
+    w(f"> **{psi_meas_rg:.4f}** (from ΔT₀ = {HECC_DT0_MEAS} ± {HECC_DT0_BAND} K, which rounds to")
+    w(f"> NASA's printed 0.81) ⇒ **{k_psi:.2f}×**, i.e. **OUTSIDE**. See")
+    w(
+        "> `docs/centrifugal/46-r12-result.md` §2.1; it retracts `45-jansen-skinfriction-fix.md` §5.1."
+    )
     w("")
     w("> ⚠️ η_poly has **NO stated uncertainty** on HECC (`01-uncertainty.md` §1 — the cell reads")
     w(
@@ -334,7 +404,12 @@ def build_document() -> str:
         f"**{100.0 * (choke_model / choke_nasa - 1.0):+.1f} %** |"
     )
     w("")
-    w("**The model passes ~11 % more flow than the rig before choking.** The measured line goes")
+    # DERIVED, not "~11 %" as a literal -- the W-bar fix moved this to +6.9 % and the hard-coded
+    # "~11 %" would have gone on contradicting the computed cell one line above it.
+    w(
+        f"**The model passes ~{100.0 * (choke_model / choke_nasa - 1.0):.0f} % more flow than the "
+        "rig before choking.** The measured line goes"
+    )
     w("vertical into choke (PR collapses 4.8 → 3.4 at essentially constant flow); the model stays")
     w("nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design point.**")
     w("")

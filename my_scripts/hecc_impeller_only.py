@@ -99,7 +99,16 @@ def result() -> dict:
         pr_nasa=dp[2],
         err=dp[3],
         stage_err=stage_err,
+        # ⚠️ WAS True UNTIL THE SKIN-FRICTION (W-bar) FIX. It is now False: the impeller-only
+        # error is positive at 5 of the 6 measured flows, and at the LOWEST measured flow
+        # (4.7526 kg/s) it is -0.17 %. The fix cut the model's PR by ~3.5 points, so the
+        # lowest-flow point crossed zero. The paper's claim "positive at EVERY measured flow"
+        # is therefore RETRACTED and replaced by the counted version below --
+        # docs/centrifugal/45-jansen-skinfriction-fix.md. The headline argument (the sign at
+        # the compared grid point, and the order of magnitude) is UNCHANGED.
         all_positive=all(r[3] > 0 for r in rows),
+        n_positive=sum(1 for r in rows if r[3] > 0),
+        err_lowest_flow=min(rows, key=lambda r: r[0])[3],
     )
 
 

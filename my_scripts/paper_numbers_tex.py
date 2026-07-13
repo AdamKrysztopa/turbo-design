@@ -40,9 +40,11 @@ import hecc_impeller_only as r9  # noqa: E402
 import loss_channel_experiment as lce  # noqa: E402
 from turbodesign.centrifugal.coefficients import FROZEN  # noqa: E402
 from turbodesign.centrifugal.losses import (  # noqa: E402
+    ImpellerDiscFrictionDaily,
     ImpellerRecirculationOh,
     LossSet,
     OhLossSet,
+    _global_flow_coefficient,
     head_loss_correction,
 )
 
@@ -135,6 +137,37 @@ def build() -> str:
         w(f"\\newcommand{{\\ParasiticTotal{s}}}{{{r['parasitic_total']:.0f}}}")
     w("")
 
+    # ---- two ratios C1 (the equations companion) quotes. BOTH WERE TYPED LITERALS.
+    #      They are RE-COMPUTED here, from the model, so they cannot go stale.
+    #
+    #      \PhitLocalRatio -- Gambini & Vellini's axial-length closure keys on the GLOBAL flow
+    #        coefficient phi_t. The code shipped the LOCAL one (Vm1/U1) in the dominant term.
+    #        The ratio IS the bug's size. (losses.py::_global_flow_coefficient.)
+    #
+    #      \DailyOverOh -- our Daily & Nece disc friction against OH 1997 TABLE 6's OWN PRINTED
+    #        FORM, dh_df = f_df*rho_bar*r2^2*U2^3/(4*mdot) with f_df = 0.0622/Re^0.2 (turbulent;
+    #        Re on r2, not D2 -- the convention that reproduces the 1.058 recorded independently
+    #        in data/coefficients.md and the class docstring, to 4 s.f.). It is emitted to make
+    #        one point and only one: THE LEADING 0.25 IS NOT A TRANSCRIPTION ARTEFACT. Since
+    #        D2^2 = 4*r2^2, the 0.25 IS the D2->r2 conversion, and the two forms are
+    #        algebraically identical. The whole residual is Kovar's G^0.1 clearance factor inside
+    #        Kf. "Fixing" the 0.25 away would have made disc friction 4x TOO HIGH. The accusation
+    #        was OURS, and it was wrong.
+    cn._CAP.clear()
+    cn.solve_hecc()
+    hecc_state = cn._CAP[-1]
+    phi_local = hecc_state.Vm1 / hecc_state.U1
+    phi_t = _global_flow_coefficient(hecc_state)
+    U2h, r2h = hecc_state.U2, hecc_state.r2
+    rho_bar = 0.5 * (hecc_state.rho1 + hecc_state.rho2)
+    Re_oh = U2h * r2h * hecc_state.rho2 / hecc_state.fluid.mu  # Oh's Re, on r2
+    dh_oh = (0.0622 / Re_oh**0.2) * rho_bar * r2h**2 * U2h**3 / (4.0 * hecc_state.mdot)
+    dh_ours = ImpellerDiscFrictionDaily().delta_h(hecc_state)
+    w("% ---------- two ratios C1 quotes. Re-computed, never typed.")
+    w(f"\\newcommand{{\\PhitLocalRatio}}{{\\ensuremath{{{phi_local / phi_t:.1f}\\times}}}}")
+    w(f"\\newcommand{{\\DailyOverOh}}{{\\ensuremath{{{dh_ours / dh_oh:.3f}\\times}}}}")
+    w("")
+
     # ---- HOW FAR IS EACH MACHINE BEYOND ITS *OWN* INSTRUMENT?
     #
     # \KPR is HECC's. S7's author needed Eckardt's and CC3's to say, macro-only, how far
@@ -143,8 +176,11 @@ def build() -> str:
     #
     # 🛑 THE THREE BANDS ARE NOT THE SAME KIND OF OBJECT AND THE MULTIPLES ARE NOT
     #    COMPARABLE AS IF THEY WERE:
-    #      Eckardt -- STATED by the source (TM-75232 Table 5.1).
-    #      HECC    -- STATED by the source (Braunscheidel 2014 Table 5).
+    #      Eckardt -- VALUE stated by the source (TM-75232 Table 5.1). COVERAGE FACTOR NOT.
+    #      HECC    -- VALUE stated by the source (Braunscheidel 2014 Table 5). *** COVERAGE
+    #                 FACTOR NOT. *** See the coverage block below: Table 5's column header
+    #                 reads only "(+/-Uncertainty)". This file used to claim a stated 95 %
+    #                 CI here. THAT CLAIM WAS FALSE AND IT WAS OURS.
     #      CC3     -- *** A DIGITIZATION FLOOR WE INVENTED. *** It is a SCALED band.
     #    \KPRCthree is therefore an UPPER BOUND ON OUR OWN CONFIDENCE, not a measurement
     #    of CC3. A scaled band can never buy a PASS (and CC3 structurally cannot pass) --
@@ -156,7 +192,8 @@ def build() -> str:
         "NASA CC3": cn.CC3_PR_BAND_REL,
     }
     w("% ---------- how far each machine sits beyond ITS OWN instrument band")
-    w("%  ⚠️ Eckardt's and HECC's bands are STATED BY THEIR SOURCES. CC3's is a")
+    w("%  ⚠️ Eckardt's and HECC's band VALUES are stated by their sources; NEITHER SOURCE")
+    w("%     STATES A COVERAGE FACTOR ON THE PROPAGATED PR BAND (see below). CC3's is a")
     w("%     DIGITIZATION FLOOR WE INVENTED -- \\KPRCthree bounds OUR confidence, it does")
     w("%     not measure CC3. Never present the three multiples as like-for-like.")
     for name, s in SUFFIX.items():
@@ -183,12 +220,59 @@ def build() -> str:
     _, hecc_op = cn.solve_hecc()
     hecc_err = 100.0 * (hecc_op.stage_PR / cn.hecc_stage.NASA["PR_tt"] - 1.0)
     k_pr = abs(hecc_err) / (100 * cn.HECC_PR_BAND_REL)
-    psi_err = hecc_op.psi - cn.hecc_stage.NASA["psi"]
+
+    # ---- 🛑 THE WORK FACTOR. *** WE WERE SCORING TWO DIFFERENT QUANTITIES AGAINST EACH
+    #      OTHER, AND CALLING THE DIFFERENCE A DISAGREEMENT. ***
+    #
+    #      Braunscheidel 2014 Table 5 (p. 11, read from a RENDERED PAGE IMAGE, not OCR)
+    #      PRINTS THE METRIC'S DEFINITION in its Design-Goal column: `0.60 < dH0/U2^2 <
+    #      0.75`. It is a REAL total-ENTHALPY rise over U2^2. It is NOT cp*dT0/U2^2 with a
+    #      CONSTANT cp -- which is exactly what `solver.py`'s `OperatingPoint.psi` is.
+    #      The Measured cell reads `0.81`, to TWO significant figures, and Table 5 states
+    #      NO uncertainty on it at all (only PR, mdot and eta_tt carry a +/-).
+    #
+    #      So this file used to emit
+    #          \PsiHecc      = 0.8127   <- the model's CONSTANT-cp cp*dT0/U2^2
+    #          \PsiMeasHecc  = 0.8100   <- NASA's REAL-GAS dH0/U2^2, rounded to 2 s.f.
+    #          \KPsi         = 0.34x    <- the difference of two DIFFERENT QUANTITIES
+    #      and the paper reported, on the strength of it, that psi had come INSIDE its
+    #      band. IT HAD NOT. Like-for-like, on the library's OWN real-gas table
+    #      (`state.py::Air.cp_mean`, Cengel & Boles -- no new constant), psi sits at
+    #      1.48x its band. THE VERDICT REVERSES. See docs/centrifugal/46-r12-result.md
+    #      S2.1, which retracts docs/centrifugal/45-jansen-skinfriction-fix.md S5.1.
+    #
+    #      This is the same class of error as the frame and dimensional defects this paper
+    #      is ABOUT: a comparison between two quantities that are not the same quantity is
+    #      not a measurement. It is emitted here, both ways, so the trap can be NAMED in
+    #      the paper rather than quietly corrected.
+    #
+    #      THE MEASURED SIDE IS RECOMPUTED FROM THE PRIMARY MEASURAND (dT0 = 193.3 K, a
+    #      thermocouple reading, 01-uncertainty.md S2), not from NASA's rounded 0.81 --
+    #      and it reproduces that 0.81 at 2 s.f., which is the check that the frame is
+    #      right. The band remains the one WE DERIVED (0.0080); NASA states none.
+    psi_model = cn.work_factor_realgas(hecc_op)  # dH0/U2^2, NASA's definition
+    psi_meas = cn.hecc_psi_measured_realgas()  # same definition, on the measured dT0
+    psi_err = psi_model - psi_meas
     k_psi = abs(psi_err) / cn.HECC_PSI_BAND
+    # the SUPERSEDED, apples-to-oranges pair -- kept so the paper can name what it got wrong
+    k_psi_constcp = abs(hecc_op.psi - cn.hecc_stage.NASA["psi"]) / cn.HECC_PSI_BAND
+    te = hecc_op.stations.impeller_te
+    dT0_model = te.T0 - hecc_op.stations.impeller_le.T0
 
     w("% ---------- the HECC anchor. ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.")
-    w(f"\\newcommand{{\\PsiHecc}}{{{hecc_op.psi:.4f}}}")
-    w(f"\\newcommand{{\\PsiMeasHecc}}{{{cn.hecc_stage.NASA['psi']:.4f}}}")
+    w("% \\PsiHecc and \\PsiMeasHecc are BOTH dH0/U2^2 on the real-gas cp_mean -- NASA's own")
+    w("% printed definition (Braunscheidel Table 5). \\PsiHeccConstCp / \\KPsiConstCp are the")
+    w("% SUPERSEDED constant-cp pair, emitted ONLY so the paper can name the error it made.")
+    w(f"\\newcommand{{\\PsiHecc}}{{{psi_model:.4f}}}")
+    w(f"\\newcommand{{\\PsiMeasHecc}}{{{psi_meas:.4f}}}")
+    w(f"\\newcommand{{\\PsiMeasHeccPrinted}}{{{cn.hecc_stage.NASA['psi']:.2f}}}")
+    w(f"\\newcommand{{\\PsiHeccConstCp}}{{{hecc_op.psi:.4f}}}")
+    w(f"\\newcommand{{\\KPsiConstCp}}{{\\ensuremath{{{k_psi_constcp:.2f}\\times}}}}")
+    w(f"\\newcommand{{\\PsiBandHecc}}{{{cn.HECC_PSI_BAND:.4f}}}")
+    w(f"\\newcommand{{\\DTZeroModelHecc}}{{{dT0_model:.1f}}}")
+    w(f"\\newcommand{{\\DTZeroMeasHecc}}{{{cn.HECC_DT0_MEAS:.1f}}}")
+    w(f"\\newcommand{{\\DTZeroBandHecc}}{{{cn.HECC_DT0_BAND:.2f}}}")
+    w(f"\\newcommand{{\\WorkErrHecc}}{{{_pct(100.0 * (dT0_model / cn.HECC_DT0_MEAS - 1.0))}}}")
     # \KPR IS AN ALIAS, NOT A SECOND COMPUTATION. It predates \KPRHecc and the sections
     # already cite it. Two macros for ONE quantity is precisely how a number rots -- they
     # were about to differ in the DECIMAL PLACE alone (1.f vs 2.f), which is the most
@@ -200,21 +284,147 @@ def build() -> str:
     w(f"\\newcommand{{\\KPsi}}{{\\ensuremath{{{k_psi:.2f}\\times}}}}")
     w(f"\\newcommand{{\\PRBandHecc}}{{{100 * cn.HECC_PR_BAND_REL:.2f}\\%}}")
     w("")
-    w("% ---------- 🛑 THE COVERAGE FACTORS. THEY ARE NOT THE SAME KIND OF OBJECT, AND THE")
-    w("%  PAPER'S CONCLUSION DEPENDS ON ECKARDT'S -- WHICH THE SOURCE NEVER STATES.")
-    w("%")
-    w("%  HECC  (Braunscheidel 2014, Table 5) -- an EXPLICIT 95 % confidence interval.")
-    w("%  ECKARDT (TM-75232, Table 5.1 / S5.6) -- 'an ESTIMATED, MEAN RELATIVE MEASUREMENT")
-    w("%     ERROR'. *** THE SOURCE NEVER SAYS WHETHER IT IS 1-sigma, 2-sigma, OR A BOUND. ***")
-    w("%     If it is a bound or 2-sigma, \\PREck lies outside its instrument at \\KPREck and")
-    w("%     the sign split stands. IF IT IS 1-sigma, THE DOUBLED INTERVAL SWALLOWS \\PREck,")
-    w("%     ECKARDT IS INSIDE ITS INSTRUMENT, AND THE PAPER'S CENTRAL CLAIM DIES.")
-    w("%     We do not know. WE DO NOT GUESS. This is the paper's own Aungier-splitters")
-    w("%     finding -- 'he never published the information that would tell you' -- turned")
-    w("%     on our own anchor, and it is stated in S6 and S7 as such.")
-    w("\\newcommand{\\PRBandHeccCoverage}{95\\%}  % STATED by Braunscheidel 2014, Table 5")
+    # ---- 🛑 THE COVERAGE FACTORS. *** NEITHER SOURCE STATES ONE ON ITS PROPAGATED
+    #      PRESSURE-RATIO BAND. *** This block used to emit
+    #          \newcommand{\PRBandHeccCoverage}{95\%}  % STATED by Braunscheidel Table 5
+    #      and the paper leaned on it NINE TIMES to draw a contrast -- "Eckardt's coverage
+    #      is unstated; HECC's is an explicit 95 % CI". HALF OF THAT CONTRAST WAS FALSE,
+    #      AND THE FALSE HALF WAS THE ONE THAT FLATTERED US.
+    #
+    #      VERIFIED FROM 300-dpi PAGE RENDERS, NOT FROM THE OCR LAYER (OCR corruption has
+    #      already caused three errors in this project):
+    #
+    #      HECC -- Braunscheidel 2014 (GRC_10457_TN16045-1), Table 5, PAGE 11. The final
+    #        column header reads, in full: "Measured p_0,0 = 11 psia (+/-Uncertainty)".
+    #        The cells are 4.68 +/- 0.0074 (PR), 10.85 +/- 0.1 (mdot), 0.822 +/- 0.011
+    #        (eta_tt). NO sigma. NO confidence level. NO coverage factor -- not in the
+    #        header, not in the caption, not in the cells.
+    #        The sentence "Uncertainties were based on 2-sigma, 95% confidence level"
+    #        occurs ONCE in the whole report, on PAGE 6, in S III.B, closing a paragraph
+    #        about the SCANNING-PRESSURE SYSTEM (+/- 0.07 % of transducer full scale) and
+    #        the ISOTHERMAL REFERENCE BLOCK (+/- 2.3 R inlet, +/- 2.5 R exit). It is an
+    #        INSTRUMENT-LEVEL statement. The report NEVER says the PROPAGATED Table-5
+    #        quantities inherit it.
+    #        THE VALUE IS FINE: 0.0074 / 4.68 = 0.158 % -> \PRBandHecc is right.
+    #        ONLY THE COVERAGE CLAIM WAS UNEARNED.
+    #
+    #      ECKARDT -- TM-75232, Table 5.1 / S5.6: "an ESTIMATED, MEAN RELATIVE MEASUREMENT
+    #        ERROR". Never says whether it is 1-sigma, 2-sigma, or a bound.
+    #
+    #      SO THE CAVEAT IS SYMMETRIC. We were holding Eckardt to a standard we had not
+    #      applied to our own anchor. What separates the two machines is NOT provenance --
+    #      it is MAGNITUDE, and that is the honest argument:
+    #        HECC    -- the miss is \KPRHecc of the stated band. DOUBLE the band (the most
+    #                   hostile 1-sigma reading) and it is STILL \KPRHeccDoubled. The
+    #                   coverage question is MOOT for HECC. The falsification survives it.
+    #        ECKARDT -- the miss is \KPREck. DOUBLE the band and it is \KPREckDoubled --
+    #                   INSIDE its own instrument. The coverage question is DECISIVE for
+    #                   Eckardt, we cannot close it, and the paper says so.
+    k_pr_eck = abs(rows["Eckardt Rotor O"]["err"]) / (100.0 * cn.ECK_PR_BAND_REL)
+    w("% ---------- 🛑 THE COVERAGE FACTORS. NEITHER SOURCE STATES ONE ON ITS PROPAGATED")
+    w("%  PR BAND. Braunscheidel Table 5 (p. 11) carries only a '(+/-Uncertainty)' column")
+    w("%  header; the '2-sigma, 95 % confidence' sentence (p. 6, S III.B) is attached to the")
+    w("%  SCANNING-PRESSURE SYSTEM and the ISOTHERMAL REFERENCE BLOCK -- instrument level --")
+    w("%  and never to the propagated PR/mdot/eta of Table 5. Eckardt's is 'an estimated,")
+    w("%  mean relative measurement error', also uncovered. THE CAVEAT IS SYMMETRIC.")
+    w("%  What breaks the symmetry is MAGNITUDE, not provenance: double either band and")
+    w("%  HECC's miss survives while Eckardt's does not. THOSE ARE THE MACROS BELOW.")
+    w("%  *** \\PRBandHeccCoverage IS DELETED ON PURPOSE. DO NOT REINSTATE IT. ***")
+    w("\\newcommand{\\HeccBandCoverage}{NOT STATED BY THE SOURCE}")
     w("\\newcommand{\\EckBandCoverage}{NOT STATED BY THE SOURCE}")
+    w(f"\\newcommand{{\\KPRHeccDoubled}}{{\\ensuremath{{{k_pr / 2.0:.2f}\\times}}}}")
+    w(f"\\newcommand{{\\KPREckDoubled}}{{\\ensuremath{{{k_pr_eck / 2.0:.2f}\\times}}}}")
     w("")
+
+    # ------------------------------------------------------------------ E-R12: THE SLIP
+    #      EXPERIMENT. VERDICT: H_null. docs/centrifugal/46-r12-result.md.
+    #
+    #      Argument (b) said: "every repair we can think of is a MISSING INTERNAL LOSS,
+    #      which is non-negative and can only push pressure DOWN, so nothing lifts the low
+    #      machine." THAT IS FALSE AS WRITTEN, and the counterexample is the largest term
+    #      in the model: SLIP IS NOT A LOSS, IT IS A WORK TERM, and a work term is SIGNED.
+    #
+    #      So we inverted the slip factor from the MEASURED work on each machine, with the
+    #      parasitic work HONESTLY SUBTRACTED (pre-committed in 44-...md S6a, before the
+    #      cost was known -- and it cost us):
+    #
+    #        F3 does NOT fire: the machine-class SIGN FLIP Harrison reports IS in our data,
+    #            3 for 3, predicted before it was computed (+ / - / -).
+    #        F4 FIRES:  on ECKARDT -- the ONLY machine whose sign can refute (b) -- the
+    #            effect is 0.37x its OWN inversion band. UNRESOLVABLE. And 21-prereg.md
+    #            S12's hand-computed sigma ~ 0.90-0.91, the number that motivated the whole
+    #            slip hypothesis, IS THE UN-SUBTRACTED COLUMN (\SigmaInvNoParEck): IT WAS
+    #            READING THE PARASITIC BUDGET, NOT THE SLIP.
+    #        F1 FIRES:  no implemented slip model improves on the shipped one. The best
+    #            admissible spread IS THE CONTROL'S OWN.
+    #
+    #      Every number below is RE-SOLVED here through the probe's own entry points
+    #      (my_scripts/slip_experiment.py) -- nothing is transcribed from its output file.
+    import tempfile  # noqa: PLC0415
+
+    import slip_experiment as se  # noqa: PLC0415
+    from turbodesign.centrifugal.slip import QiuSlip, StanitzSlip, WiesnerSlip  # noqa: PLC0415
+
+    SLIP_SUFFIX = {"Eckardt O": "Eck", "NASA HECC": "Hecc", "NASA CC3": "Cthree"}
+    with tempfile.TemporaryDirectory() as _tmp:
+        machines = se.build_machines(Path(_tmp))
+
+        w("% ---------- E-R12, THE SLIP EXPERIMENT (46-r12-result.md). VERDICT: H_null.")
+        w("%  \\SigmaInv* is SEMI-MEASURED: it needs dh_par and Cm2/U2 FROM THE MODEL, and it")
+        w("%  is PINNED to the CONTROL (Wiesner) converged state. It is NOT 'the truth'.")
+        w(
+            "%  \\SigmaInvNoParEck IS 21-prereg S12's OWN NUMBER -- the parasitic budget, unsubtracted."
+        )
+        control_err = {}
+        for m in machines:
+            s = SLIP_SUFFIX[m.name]
+            cp = m.stage.fluid.cp
+            c = se._solve(m, "Wiesner", WiesnerSlip())
+            band = se.inversion_band(m, c.op, cp)
+            d = c.sigma_inv - c.sigma
+            control_err[m.name] = c.err_pct
+            # the probe and the audit must be solving the SAME machine at the SAME point.
+            # (slip_experiment.py names the machines a THIRD way -- "Eckardt O". A wrong
+            # KeyError is the good case; a wrong MAPPING is a false claim, so this asserts.)
+            audit_key = {"Eckardt O": "Eckardt Rotor O"}.get(m.name, m.name)
+            assert abs(c.err_pct - rows[audit_key]["err"]) < 0.02, (
+                f"{m.name}: the slip probe and correlation_audit disagree on the signed PR error"
+            )
+            w(f"\\newcommand{{\\SigmaWiesner{s}}}{{{c.sigma:.4f}}}")
+            w(f"\\newcommand{{\\SigmaInv{s}}}{{{c.sigma_inv:.4f}}}")
+            w(
+                f"\\newcommand{{\\SigmaInvNoPar{s}}}{{{se.invert_sigma(m, c.op, cp, par_scale=0.0):.4f}}}"
+            )
+            w(f"\\newcommand{{\\SigmaBand{s}}}{{{band:.4f}}}")
+            w(f"\\newcommand{{\\DSigma{s}}}{{{d:+.4f}}}")
+            w(f"\\newcommand{{\\KSigma{s}}}{{\\ensuremath{{{abs(d) / band:.2f}\\times}}}}")
+            w(
+                f"\\newcommand{{\\ParFrac{s}}}{{{100.0 * c.op.losses.parasitic_total / (cp * m.dT0_measured):.2f}\\%}}"
+            )
+        w("")
+
+        # the sweep. THE CONTROL'S OWN SPREAD IS THE BEST ADMISSIBLE ONE -- F1 fires.
+        spread_control = max(control_err.values()) - min(control_err.values())
+        qiu_err = [se._solve(m, "Qiu", QiuSlip()).err_pct for m in machines]
+        eck = [m for m in machines if m.name == "Eckardt O"][0]
+        stanitz_eck = se._solve(eck, "Stanitz", StanitzSlip())
+        cthree = [m for m in machines if m.name == "NASA CC3"][0]
+        # ⛔ STANITZ IS NOT CARRIED TO CC3. beta2b = -50 deg against its own stated |beta| <= 45.
+        #    The cell is NOT COMPUTED -- not computed-then-hidden. A three-machine spread cannot
+        #    be formed from two machines, so STANITZ CANNOT CLEAR X AT ALL: not because it fails,
+        #    but because it may not legally be carried to the machine that would test it. That is
+        #    a finding about the EXPERIMENT'S REACH, and it was written down before the run.
+        assert not se._solve(cthree, "Stanitz", StanitzSlip()).admissible, (
+            "Stanitz on CC3 became admissible -- the out-of-range guard has been removed."
+        )
+        w("% ---------- the sweep. F1 FIRES: THE BEST ADMISSIBLE SPREAD IS THE CONTROL'S OWN.")
+        w(f"\\newcommand{{\\SlipSpreadControl}}{{{spread_control:.2f}}}")
+        w(f"\\newcommand{{\\SlipSpreadQiu}}{{{max(qiu_err) - min(qiu_err):.2f}}}")
+        w(f"\\newcommand{{\\SlipXBar}}{{{se.X_SPREAD_PP:.2f}}}")
+        w(f"\\newcommand{{\\StanitzErrEck}}{{{_pct(stanitz_eck.err_pct)}}}")
+        w(f"\\newcommand{{\\SigmaStanitzEck}}{{{stanitz_eck.sigma:.4f}}}")
+        w(f"\\newcommand{{\\StanitzBetaLimit}}{{{se.STANITZ_BETA2B_LIMIT_DEG:.0f}\\degree}}")
+        w("")
 
     # ---- choke
     flows = []
@@ -445,7 +655,22 @@ def build() -> str:
     # flow. The vaned-diffuser caveat the paper spends a paragraph on DOES NOT CARRY IT.
     # ==================================================================================
     er9 = r9.result()
-    assert er9["all_positive"], "E-R9: the impeller-only error is no longer positive at every flow."
+    # 🛑 THIS ASSERT USED TO READ:
+    #        assert er9["all_positive"], "E-R9: ... no longer positive at every flow."
+    #    IT NOW FIRES, AND IT IS RIGHT TO. The skin-friction W-bar fix
+    #    (docs/centrifugal/45-jansen-skinfriction-fix.md) cut HECC's PR by ~3.5 points, and
+    #    the LOWEST measured flow's impeller-only error crossed zero: it is now
+    #    \ImpOnlyErrLowestHecc, with \ImpOnlyNPositive of \ImpOnlyNFlows flows still positive.
+    #    The claim "positive at EVERY measured flow" is RETRACTED from the paper and replaced
+    #    by the COUNTED macros below. It was NOT weakened to make the build pass: what is
+    #    still asserted is the load-bearing claim -- the error at the COMPARED GRID POINT is
+    #    positive and of the same order as the stage error -- and if THAT dies, so does this
+    #    build.
+    assert er9["err"] > 0.0, (
+        "E-R9: the impeller-only error at the COMPARED GRID POINT is no longer positive. "
+        "The paper's 'whatever is wrong is wrong in the impeller' argument rests on this "
+        "sign; it cannot be quietly re-worded."
+    )
     w("% ---------- ⭐ E-R9: HECC IMPELLER-ONLY. The diffusion system is NOT load-bearing.")
     w("%  Rating plane = vaneless exit = vaned-diffuser inlet = NASA's own diffuser LE.")
     w("%  ASSERTED like-for-like in hecc_impeller_only.py, not assumed.")
@@ -461,6 +686,11 @@ def build() -> str:
     w(f"\\newcommand{{\\ImpOnlyErrHecc}}{{{_pct(er9['err'])}}}")
     w(f"\\newcommand{{\\ImpOnlyStageErrHecc}}{{{_pct(er9['stage_err'])}}}")
     w(f"\\newcommand{{\\ImpOnlyNFlows}}{{{len(er9['rows'])}}}")
+    # 🛑 THE "POSITIVE AT EVERY MEASURED FLOW" CLAIM IS RETRACTED. Post-skin-friction-fix it
+    #    is positive at \ImpOnlyNPositive of \ImpOnlyNFlows; the LOWEST measured flow reads
+    #    \ImpOnlyErrLowestHecc. Quote the COUNT, never "every".
+    w(f"\\newcommand{{\\ImpOnlyNPositive}}{{{er9['n_positive']}}}")
+    w(f"\\newcommand{{\\ImpOnlyErrLowestHecc}}{{{_pct(er9['err_lowest_flow'])}}}")
     w("")
 
     # ---- the measuring stations. IMPORTED from each driver, never re-typed.
@@ -596,9 +826,19 @@ def build() -> str:
     w("%  \\AdoptNWorse of the three make the model WORSE. THEY WERE ADOPTED ANYWAY.")
     w("%  Re-solved via my_scripts/preadoption_control.py (the closures recovered from git),")
     w("%  and guarded cell-for-cell against the published table by a test. NOT transcribed.")
+    # 🛑 A None CELL IS A DECISIVE POINT THAT CHOKES, NOT A MISSING NUMBER. Post-skin-friction-fix
+    #    (docs/centrifugal/45-jansen-skinfriction-fix.md), CC3's decisive point has NO SOLUTION
+    #    under `C3 f_c` -- f_c's extra internal loss lowers rho2 far enough to choke the impeller
+    #    EXIT there. preadoption_control.solve_cc3 REFUSES to score a neighbouring flow under the
+    #    decisive point's name, so the cell is None. The macro is emitted as a visible CHOKED
+    #    marker: a LaTeX macro that silently expanded to nothing (or, worse, to a stale number)
+    #    is exactly the failure this file exists to prevent. If the paper cites \AdoptFcCthree it
+    #    will now typeset "CHOKED", which is the truth and is impossible to misread.
     for label, macro in ADOPT_MACRO.items():
         for name, s in SUFFIX.items():
-            w(f"\\newcommand{{\\{macro}{s}}}{{{_pct(adopt[label][name])}}}")
+            cell = adopt[label][name]
+            body = _pct(cell) if cell is not None else r"\textsc{choked}"
+            w(f"\\newcommand{{\\{macro}{s}}}{{{body}}}")
     w("")
 
     # How much of the error does f_c alone recover? (|control| - |C3 alone|, in pp.)
@@ -606,8 +846,16 @@ def build() -> str:
     # it is a DIFFERENCE AGAINST THE CONTROL, so it could not be re-solved until now.
     w("% ---------- what Aungier's f_c ALONE recovers, in percentage points of |error|.")
     w("%  It is the ONLY one of the three that helps -- and IT DOES NOT SAVE THE MODEL.")
+    # CC3's `C3 f_c` cell is None (its decisive point CHOKES under f_c alone -- see above), so the
+    # recovery it would have measured DOES NOT EXIST. Emitted as CHOKED, never as 0.00: a zero
+    # here would read as "f_c recovers nothing on CC3", which is a claim about the physics. The
+    # truth is that the counterfactual has no value at that operating point at all.
     for name, s in SUFFIX.items():
-        rec = abs(adopt["FROZEN (control)"][name]) - abs(adopt["C3 f_c"][name])
+        ctrl_c, fc_c = adopt["FROZEN (control)"][name], adopt["C3 f_c"][name]
+        if ctrl_c is None or fc_c is None:
+            w(f"\\newcommand{{\\FcRecovery{s}}}{{\\textsc{{choked}}}}")
+            continue
+        rec = abs(ctrl_c) - abs(fc_c)
         w(f"\\newcommand{{\\FcRecovery{s}}}{{{rec:+.2f}}}")
     # ==================================================================================
     # 🛑 "TWO OF THE THREE CORRECTIONS MAKE THE MODEL WORSE" WAS RESTING ON A ROUNDING MOVE.
@@ -636,7 +884,24 @@ def build() -> str:
     NUMWORD = ["zero", "one", "two", "three"]
 
     def _improves(lab: str, machine: str) -> bool:
-        return abs(adopt[lab][machine]) < abs(adopt["FROZEN (control)"][machine])
+        """Did this correction, ALONE, move this machine's |error| toward zero?
+
+        A None cell (the decisive point CHOKES under that variant -- CC3 under `C3 f_c`
+        post-W-bar-fix) is NOT an improvement and is NOT a regression: THERE IS NO NUMBER.
+        Returning False is the conservative reading for the ONE consumer below --
+        n_improve_all, which asks "does this correction improve ALL THREE?" -- because a
+        correction whose effect on a machine cannot even be evaluated has certainly not been
+        shown to improve it.
+
+        NOTE this used to be a bare `abs(adopt[lab][machine]) < ...`, which would raise
+        TypeError on a None cell and only avoided it by the LUCK of `all()` short-circuiting
+        on Eckardt before reaching CC3. A guard that depends on evaluation order is not a
+        guard.
+        """
+        cell = adopt[lab][machine]
+        if cell is None:
+            return False
+        return abs(cell) < abs(adopt["FROZEN (control)"][machine])
 
     n_improve_all = sum(all(_improves(lab, m) for m in SUFFIX) for lab in CORRECTIONS)
     assert n_improve_all == 0, (
@@ -715,15 +980,45 @@ def build() -> str:
             out[nm] = 100.0 * (op.stage_PR / pr_meas - 1.0)
         return out
 
+    def _coppage_swept_hecc(k: float) -> float:
+        """HECC ONLY. The bisection brackets on HECC -- that is what defines k*.
+
+        🛑 IT USED TO CALL _coppage_swept (ALL THREE MACHINES) AT EVERY BISECTION PROBE, AND
+        AFTER THE SKIN-FRICTION FIX THAT CRASHES. The probes start at k = 0.15, and post-fix
+        CC3's impeller EXIT CHOKES for k >~ 0.12 -- every measured CC3 point drops out and
+        cc3_stage.solve_all returns an EMPTY list. That is a real, reportable narrowing (the
+        extra skin-friction loss lowers rho2, raises Cm2, and walks the exit toward Mm = 1),
+        not a numerical nuisance -- but it has NO bearing on k*, which lands at ~0.074, far
+        below the choke-out. So the bisection now probes only the machine it is bracketing
+        on, and the fleet is scored ONCE, at k*, where all three still solve. Nothing is
+        weakened: the sign-disagreement assert below still runs on all three machines.
+        """
+        base = OhLossSet()
+        ls = LossSet(
+            models=tuple(
+                ImpellerBladeLoadingCoppage_(k=k)
+                if isinstance(m, ImpellerBladeLoadingCoppage_)
+                else m
+                for m in base.models
+            ),
+            apply_head_loss_correction=base.apply_head_loss_correction,
+        )
+        op, pr_meas, *_ = ca.SOLVERS["NASA HECC"](ls)
+        return 100.0 * (op.stage_PR / pr_meas - 1.0)
+
+    from turbodesign.centrifugal.losses import (  # noqa: PLC0415
+        ImpellerBladeLoadingCoppage as ImpellerBladeLoadingCoppage_,
+    )
+
     lo, hi = 0.05, 0.25
     for _ in range(40):  # bisect for the k that zeroes HECC
         mid = 0.5 * (lo + hi)
-        if _coppage_swept(mid)["NASA HECC"] > 0.0:
+        if _coppage_swept_hecc(mid) > 0.0:
             lo = mid
         else:
             hi = mid
     k_star = 0.5 * (lo + hi)
-    at_star = _coppage_swept(k_star)
+    at_star = _coppage_swept(k_star)  # the FLEET, once, at k* -- all three solve here
     assert abs(at_star["NASA HECC"]) < 0.02, "the bisection did not zero HECC"
     signs = {n: (1 if v > 0 else -1) for n, v in at_star.items()}
     assert len(set(signs.values())) > 1, (
