@@ -1,0 +1,86 @@
+# LUT University hydrogen-compressor rig — Design point, SI units.
+# Primary source: Abd-El-Hussein, I. et al. (2023), "Reduction of Mechanical Stresses in
+#   Centrifugal Compressor Impellers for Hydrogen Applications", ETC15 paper ETC2023-109
+#   (research/papers/abd-el-hussein_2023_ETC2023-109_impeller-stress-hydrogen.pdf / abd-el-hussein_2023_ETC2023-109_impeller-stress-hydrogen.txt), Table 1 (p.3) + body text.
+#   Verified against both the text-layer extraction and a direct `pdftotext -layout` re-extract
+#   2026-07-11. See research/notes/08-lut.md for full traceability (page/line for every number).
+#
+# IMPORTANT — working fluid: this design point is measured with AIR, not hydrogen.
+#   p.3: "The closed-loop test stand ... is used to measure the standard impeller design operated
+#   with air." Table 1 caption: "Parameters of the baseline centrifugal compressor measured at
+#   LUT with air." The paper's H2 content (rotational speed ~106,000 rpm, mechanical-stress
+#   Pareto front) is a separate Mach-number-similarity CFD/FEM study on the SAME baseline
+#   geometry, not a physical H2 test — do not use those numbers as "the design point."
+working_fluid: air
+
+rpm: 27660   # DERIVED: n = 461 Hz (Table 1) x 60 = 27660 rpm. Table 1 gives 461 Hz directly.
+frequency_hz: 461   # Table 1, "Rotational speed", n = 461 Hz (source unit, kept alongside rpm).
+
+mdot_kgs: 1.8   # Table 1, "Mass flow rate", ṁ = 1.8 kg/s.
+
+PR_ts_stage: 2.34   # Table 1, "Total-to-static pressure ratio at the compressor stage outlet",
+  # π(t1-s5) = 2.34. Station 1 = stage inlet (total), station 5 = stage outlet (static),
+  # i.e. STAGE (not impeller-only), TOTAL-TO-STATIC (not total-to-total).
+  # NOTE: a different, CFD-only "total pressure ratio" of 2.55 for this same baseline geometry
+  # appears later in the paper (p.8-9) at the Mach-similarity-scaled H2 rotational speed
+  # (~106,000 rpm) — that is NOT this design point; see research/notes/08-lut.md §2.
+PR_tt_stage: null   # NOT given as a design-point number for the air baseline. The paper reports
+  # a total-to-total PR *uncertainty* (±0.70%, see uncertainty block below) but never a
+  # total-to-total PR point value for the measured air baseline itself.
+
+eta_poly_ts_stage: 0.794   # Table 1, "Total-to-static polytropic efficiency at the compressor
+  # stage outlet", ηp(t1-s5) = 79.4%. Definition given as Eq. 1 (p.4): ηts = (∫vdp - c_in^2/2) /
+  # Δht, "kinetic energy at the diffuser outlet is neglected" (static measurements more reliable
+  # at that location).
+eta_poly_tt_stage: null   # NOT given as a design-point number for the air baseline. Total-to-
+  # total polytropic efficiency is used only as the CFD/FEM OPTIMISATION OBJECTIVE for the H2
+  # geometry study (p.6), evaluated over a truncated diffuser CFD domain (25% of d2, not the
+  # full physical diffuser) — not a measured baseline value, and not comparable 1:1 to
+  # eta_poly_ts_stage above. See research/notes/08-lut.md §2 for the three-different-PR-
+  # definitions discussion.
+
+MaU_tip: 1.15   # Table 1, "Tip speed Mach number", MaU = u2/a1 = 1.15. Defined against inlet
+  # (station 1) speed of sound a1, NOT a downstream value.
+
+specific_speed_Ns: 0.70   # Table 1, "Specific speed", Ns = ω*sqrt(qv1)/Δh_s^0.75 = 0.70
+  # (dimensionless, isentropic-head form; qv1 = inlet volume flow rate).
+
+work_coefficient: null   # UNKNOWN — NOT IN A HELD SOURCE. No work coefficient (psi = dh0/U2^2
+  # or similar) numeric value is given anywhere in the paper.
+
+inlet:
+  # Table 1 does NOT list inlet total P/T. The only P0/T0 numbers in the paper are stated as a
+  # CFD INLET BOUNDARY CONDITION (Flow field computation section, p.3-4), not explicitly labelled
+  # as the measured experimental inlet condition of the air rig. Recorded here with that caveat;
+  # see research/notes/08-lut.md §3 for the full ambiguity discussion (same 20 bar/300 K pair is
+  # later re-stated, relabelled, as the "selected hydrogen inlet boundary conditions").
+  P0_Pa: 2.0e6    # 20 bar. "Total pressure of 20 bar, total temperature of 300 K and 5%
+    # turbulence intensity are specified at the inlet of the computational domain" (p.3-4).
+    # CFD BOUNDARY CONDITION, not confirmed identical to the Table-1-measured rig condition.
+  T0_K: 300       # 300 K, same source sentence as above. Same caveat: CFD BC, not confirmed
+    # as the Table-1-measured value.
+  P0_T0_source_caveat: "CFD inlet boundary condition (Flow field computation section, p.3-4), used to reproduce the baseline air experiment in CFD -- NOT explicitly labelled in Table 1 as the measured experimental inlet condition. See research/notes/08-lut.md section 3."
+
+uncertainty:
+  # Verbatim, p.3 (`.txt` lines 127-130): "The measurement uncertainties of total-to-static and
+  # total pressure ratios are 0.07% and 0.70% due to the higher calibration error of the Kiel
+  # probe used for the total pressure measurement at the impeller outlet. The measurement
+  # uncertainties of the total-to-static and total-to-total polytropic efficiencies are 0.62%
+  # and 0.75%."
+  # CAUTION: the ±0.70%/±0.75% pair is for TOTAL-TO-TOTAL PR/eta. The Table-1 design-point values
+  # actually recorded above (PR_ts_stage, eta_poly_ts_stage) are TOTAL-TO-STATIC, whose own
+  # uncertainties are the OTHER pair (±0.07% / ±0.62%). Do not attach ±0.70%/±0.75% to the
+  # 2.34/0.794 numbers above -- see research/notes/08-lut.md §4.
+  PR_ts_pct: 0.07     # total-to-static pressure ratio uncertainty
+  PR_tt_pct: 0.70     # total (= total-to-total) pressure ratio uncertainty
+  eta_ts_pct: 0.62    # total-to-static polytropic efficiency uncertainty
+  eta_tt_pct: 0.75    # total-to-total polytropic efficiency uncertainty
+  measurement_standard: "ISO 5389"   # p.3, line 122: "The performance measurement setup
+    # complies with ISO 5389".
+
+blade_count:
+  n_main: 9        # p.3 prose: "nine full and nine splitter blades" (NOT in Table 1 -- body text).
+  n_splitter: 9
+  n_total: 18       # DERIVED: 9 + 9.
+
+diffuser_type: vaneless   # p.3: "a parallel wall vaneless diffuser".

@@ -1,0 +1,92 @@
+# LUT University hydrogen-compressor rig — Meanline geometry, SI units.
+# Primary source: Abd-El-Hussein, I. et al. (2023), "Reduction of Mechanical Stresses in
+#   Centrifugal Compressor Impellers for Hydrogen Applications", ETC15 paper ETC2023-109
+#   (research/papers/abd-el-hussein_2023_ETC2023-109_impeller-stress-hydrogen.pdf / abd-el-hussein_2023_ETC2023-109_impeller-stress-hydrogen.txt), Table 1 (p.3) + body text.
+#   Verified against both the text-layer extraction and a direct `pdftotext -layout` re-extract
+#   2026-07-11. See research/notes/08-lut.md for full traceability (page/line for every number).
+# Measured with AIR (see design_point.yaml header) -- this geometry is the physical baseline
+# impeller/diffuser as tested, not one of the H2-study Pareto-optimised variants.
+
+impeller:
+  unshrouded: true       # p.3 prose: "an unshrouded impeller".
+
+  n_blades: 9             # main blades. p.3 prose: "nine full and nine splitter blades"
+                           # (body text, not Table 1).
+  n_splitters: 9           # splitter blades. Same source.
+
+  backsweep_deg: 40        # Table 1, "Blade backsweep at the impeller outlet", β2 = 40°.
+                            # Signed convention confirmed elsewhere (p.6): "the blade angle at
+                            # the trailing is allowed to vary from the baseline value of -40°
+                            # (back swept) up to 20° (forward swept)" -- i.e. β2b = -40° in the
+                            # paper's own signed convention. Recorded here as the unsigned
+                            # magnitude per Table 1; sign/direction = backswept.
+
+  r1h_m: 0.02025    # DERIVED: r1h = d1,h/2 = 40.5mm/2. Table 1 gives diameter d1,h = 40.5 mm
+                     # ("Impeller inlet hub diameter"), not radius.
+  r1s_m: 0.06745    # DERIVED: r1s = d1,s/2 = 134.9mm/2. Table 1 gives diameter d1,s = 134.9 mm
+                     # ("Impeller inlet shroud diameter").
+  r2_m: 0.13545      # DERIVED: r2 = d2/2 = 270.9mm/2. Table 1 gives diameter d2 = 270.9 mm
+                      # ("Impeller outlet diameter").
+
+  b2_m: 0.0117        # 11.7 mm. Table 1, "Blade height at the impeller outlet", b2 -- direct
+                       # (not derived).
+
+  axial_length_m: null   # UNKNOWN -- NOT IN A HELD SOURCE. No axial-length row in Table 1, no
+                          # other numeric axial length stated in the prose.
+
+  inducer_le_blade_angle_hub_deg: null     # UNKNOWN -- NOT IN A HELD SOURCE. Figure 3 (p.5)
+    # shows beta1/beta2 as schematic labels on the optimisation parameterisation diagram, not
+    # numeric values. Text describes LE/TE blade angles as OPTIMISATION PARAMETERS but never
+    # states the baseline beta1 value(s) in degrees.
+  inducer_le_blade_angle_shroud_deg: null   # UNKNOWN -- NOT IN A HELD SOURCE. Same as above.
+  inducer_le_blade_angle_rms_deg: null      # UNKNOWN -- NOT IN A HELD SOURCE. Same as above.
+
+  tip_clearance_m: 0.000468   # DERIVED: t = (t/b2) x b2 = 0.04 x 11.7 mm = 0.468 mm. Table 1
+    # gives the RATIO "Relative tip clearance, t/b2 = 0.04" directly; the absolute value is
+    # computed here from that ratio and b2.
+  tip_clearance_ratio_t_over_b2: 0.04   # Table 1, "Relative tip clearance", t/b2 = 0.04 --
+                                          # direct (this is the actual tabulated quantity).
+
+  work_coefficient: null   # UNKNOWN -- NOT IN A HELD SOURCE (see design_point.yaml).
+
+  blade_thickness_distribution_note: >
+    UNKNOWN (values) -- NOT IN A HELD SOURCE. Paper states qualitatively (p.6) that thickness
+    delta is "imposed at the hub layer following a Gaussian distribution while a linear variation
+    is implemented at the shroud" for the OPTIMISATION parameterisation, but gives no numeric
+    thickness values for the baseline geometry.
+
+diffuser:
+  type: vaneless          # p.3: "a parallel wall vaneless diffuser".
+  wall_type: parallel_wall
+
+  b3_m: 0.0127     # 12.7 mm. Table 1, "Diffuser height", b3 -- direct. Presumed constant along
+                    # the diffuser (consistent with "parallel wall") but the paper does not
+                    # separately label this as inlet or exit height.
+
+  r3_m: null                  # UNKNOWN -- NOT IN A HELD SOURCE.
+  radius_ratio_r3_over_r2: null   # UNKNOWN -- NOT IN A HELD SOURCE.
+  pinch: null                  # UNKNOWN -- NOT IN A HELD SOURCE.
+
+  cfd_domain_truncation_note: >
+    NOT a physical geometry parameter -- recorded only to prevent misuse. p.4: "Only a portion
+    of the vaneless diffuser equal to 25 per cent of the impeller diameter is considered during
+    the optimisation" (i.e. the genetic-algorithm CFD loop uses a domain radius of roughly
+    r2 + 0.25*d2), while "Validation of the CFD results and the mesh independence study are
+    conducted against the experimental data using the full extent of the vaneless diffuser."
+    The physical diffuser's actual (larger) extent is unquantified in the source. Do NOT use
+    r2 + 0.25*d2 as r3_m above.
+
+flowpath_coordinates:
+  available: false
+  note: >
+    Meridional contour (r,z) coordinates are NOT tabulated. Figure 3 (p.5) shows only a
+    schematic Bezier-curve control-point parameterisation (labelled delta1, deltaMid, delta2,
+    beta1, beta2, r/theta/z axes) used for the optimisation's CAD model -- not a coordinate
+    table. Per task instructions: figure-only, not digitized.
+
+station_map_note: >
+  design_point.yaml's PR/eta use station labels "1" (stage inlet) and "5" (stage outlet). The
+  measurement-setup description (p.3) implies intermediate stations exist (impeller outlet,
+  diffuser outlet) consistent with a 5-station scheme, but the paper never tabulates the
+  station numbering/locations explicitly. UNKNOWN -- NOT IN A HELD SOURCE: exact physical
+  meaning of stations 2/3/4.

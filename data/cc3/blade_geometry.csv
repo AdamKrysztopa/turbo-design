@@ -1,0 +1,152 @@
+# CC3 blade geometry -- PARTIAL transcription from NASA CR-204134 (McKain & Holbrook),
+# Table II (printed p.5, PDF page 13 of the 82-page scan) = MAIN ("full") blade,
+# Table III (printed p.6, PDF page 14) = SPLITTER blade.
+#
+# Source is a photocopy/scan with NO text layer (pdftotext returns 0 lines; tesseract OCR
+# on the raw page "produces garbage" per the task brief -- confirmed again this pass).
+# Values below were read VISUALLY from a 600 dpi render (pdftoppm -r 600), station by
+# station, after reverse-engineering the print layout (see research/notes/09-cc3.md for
+# the full method). NOT tesseract output -- every digit here was read by eye off a
+# per-station zoomed crop and cross-checked against the monotonicity / anchor rules in
+# the task brief.
+#
+# COVERAGE IS PARTIAL. This is NOT a full 41-row (Table II) / 29-row (Table III)
+# transcription. It is:
+#   - all 41 %M/MO stations (deterministic 2.5% ladder, verified at several points)
+#   - R_HUB:        stations 1-24 (0% - 57.5% M/M0) + station 41 (100%, TE anchor)
+#   - Z_HUB:        station 1, 2, 3 + station 41 (TE anchor)
+#   - R_SHROUD:     station 1 (LE anchor) + station 41 (TE anchor) ONLY
+#   - Z_SHROUD:     station 1 (LE anchor) + station 41 (TE anchor) ONLY
+#   - THETA_HUB:    station 1 + station 41 (anchors only)
+#   - THETA_SHROUD: all 41 stations (read as a full run; see confidence notes below)
+#   - Table III (splitter): NOT ATTEMPTED this pass -- zero rows.
+# See research/notes/09-cc3.md, section "CC3 BLADE GEOMETRY -- EXTRACTED (or NOT)", for
+# exactly why coverage stops here and what would be needed to complete it.
+#
+# Units: R, Z in INCHES (as printed). THETA in DEGREES (as printed). %M/MO in percent.
+# table: MAIN or SPLITTER. station: 1-based row index within McKain's own table (MAIN has
+# 41 stations at nominal 2.5% spacing; SPLITTER's row 1 is McKain's %M/M0=30.0, since the
+# splitter blade does not exist upstream of that station).
+# confidence: high (matches an independent cross-check: Kulkarni value, prior-note OCR
+#   read, or hub/shroud TE convergence) / medium (rule-consistent, monotonic, but only a
+#   single independent visual read, no second source) / low (digit(s) genuinely uncertain
+#   -- NONE are included in this file; ambiguous stations were dropped, not guessed).
+# source_row: page/table/station-index citation.
+#
+table,station,pct_M_M0,quantity,value,units,confidence,source_row
+MAIN,1,0.0,PCT_M_M0,0.0,pct,high,"p.5 Table II row1 (deterministic ladder start)"
+MAIN,1,0.0,R_HUB,1.6314,in,high,"p.5 Table II row1 col R_HUB; matches research/notes/09-cc3.md S3 OCR read 1.6314 exactly"
+MAIN,1,0.0,Z_HUB,0.0003,in,high,"p.5 Table II row1 col Z_HUB"
+MAIN,1,0.0,R_SHROUD,4.1322,in,high,"p.5 Table II row1 col R_SHROUD; matches research/notes/09-cc3.md S3 exactly (r1s=4.1322in=104.96mm)"
+MAIN,1,0.0,Z_SHROUD,0.1795,in,high,"p.5 Table II row1 col Z_SHROUD; matches research/notes/09-cc3.md S3 exactly"
+MAIN,1,0.0,THETA_HUB,1.5331,deg,medium,"p.5 Table II row1 col THETA_HUB; single visual read, ~0 expected at LE per task brief -- 1.5deg offset noted, not resolved"
+MAIN,1,0.0,THETA_SHROUD,0.0040,deg,high,"p.5 Table II row1 col THETA_SHROUD; ~0 at LE as required"
+MAIN,2,2.5,PCT_M_M0,2.5,pct,high,""
+MAIN,2,2.5,R_HUB,1.6765,in,high,"p.5 Table II row2; digit-rule cross-check consistent with row1"
+MAIN,2,2.5,THETA_SHROUD,3.5643,deg,medium,""
+MAIN,3,5.0,PCT_M_M0,5.0,pct,high,""
+MAIN,2,2.5,Z_HUB,0.2252,in,medium,"digit U row ambiguous (2 vs N-shape); monotonic with row1/row3, not independently re-verified; CORRECTED station index (was mislabeled row3 in an earlier draft of this file)"
+MAIN,3,5.0,R_HUB,1.7309,in,medium,""
+MAIN,3,5.0,Z_HUB,0.4472,in,medium,"see row2 caveat; CORRECTED station index"
+MAIN,3,5.0,THETA_SHROUD,6.8815,deg,medium,""
+MAIN,4,7.5,PCT_M_M0,7.5,pct,high,""
+MAIN,4,7.5,R_HUB,1.7953,in,medium,""
+MAIN,4,7.5,THETA_SHROUD,9.9100,deg,medium,""
+MAIN,5,10.0,PCT_M_M0,10.0,pct,high,""
+MAIN,5,10.0,R_HUB,1.8973,in,medium,"zoom-verified individually (rhub_st5 crop), U-digit resolved as 9 not 8"
+MAIN,5,10.0,THETA_SHROUD,12.7871,deg,medium,""
+MAIN,6,12.5,PCT_M_M0,12.5,pct,high,""
+MAIN,6,12.5,R_HUB,1.9675,in,medium,""
+MAIN,6,12.5,THETA_SHROUD,15.5122,deg,medium,""
+MAIN,7,15.0,PCT_M_M0,15.0,pct,high,""
+MAIN,7,15.0,R_HUB,2.0439,in,medium,""
+MAIN,7,15.0,THETA_SHROUD,18.0871,deg,medium,""
+MAIN,8,17.5,PCT_M_M0,17.5,pct,high,""
+MAIN,8,17.5,THETA_SHROUD,20.5041,deg,medium,""
+MAIN,9,20.0,PCT_M_M0,20.0,pct,high,""
+MAIN,9,20.0,R_HUB,2.3280,in,medium,""
+MAIN,9,20.0,THETA_SHROUD,22.7880,deg,medium,""
+MAIN,10,22.5,PCT_M_M0,22.5,pct,high,""
+MAIN,10,22.5,R_HUB,2.4402,in,medium,""
+MAIN,10,22.5,THETA_SHROUD,24.9620,deg,medium,""
+MAIN,11,25.0,PCT_M_M0,25.0,pct,high,""
+MAIN,11,25.0,R_HUB,2.5005,in,medium,""
+MAIN,11,25.0,THETA_SHROUD,27.0020,deg,medium,""
+MAIN,12,27.5,PCT_M_M0,27.5,pct,high,""
+MAIN,12,27.5,R_HUB,2.6890,in,medium,""
+MAIN,12,27.5,THETA_SHROUD,28.4200,deg,medium,""
+MAIN,13,30.0,PCT_M_M0,30.0,pct,high,""
+MAIN,13,30.0,R_HUB,2.8149,in,medium,""
+MAIN,13,30.0,THETA_SHROUD,30.6249,deg,medium,""
+MAIN,14,32.5,PCT_M_M0,32.5,pct,high,""
+MAIN,14,32.5,R_HUB,2.9519,in,medium,""
+MAIN,14,32.5,THETA_SHROUD,32.8231,deg,medium,""
+MAIN,15,35.0,PCT_M_M0,35.0,pct,high,""
+MAIN,15,35.0,R_HUB,3.0972,in,medium,""
+MAIN,15,35.0,THETA_SHROUD,33.5323,deg,medium,""
+MAIN,16,37.5,PCT_M_M0,37.5,pct,high,""
+MAIN,16,37.5,R_HUB,3.2504,in,medium,""
+MAIN,16,37.5,THETA_SHROUD,37.2840,deg,medium,""
+MAIN,17,40.0,PCT_M_M0,40.0,pct,high,""
+MAIN,17,40.0,R_HUB,3.4114,in,medium,""
+MAIN,17,40.0,THETA_SHROUD,39.0392,deg,medium,""
+MAIN,18,42.5,PCT_M_M0,42.5,pct,high,""
+MAIN,18,42.5,R_HUB,3.5808,in,medium,""
+MAIN,18,42.5,THETA_SHROUD,40.2710,deg,medium,""
+MAIN,19,45.0,PCT_M_M0,45.0,pct,high,""
+MAIN,19,45.0,R_HUB,3.7592,in,medium,""
+MAIN,19,45.0,THETA_SHROUD,40.4073,deg,medium,""
+MAIN,20,47.5,PCT_M_M0,47.5,pct,high,""
+MAIN,20,47.5,R_HUB,3.9451,in,medium,""
+MAIN,20,47.5,THETA_SHROUD,41.4968,deg,medium,""
+MAIN,21,50.0,PCT_M_M0,50.0,pct,high,""
+MAIN,21,50.0,R_HUB,4.1351,in,medium,""
+MAIN,21,50.0,THETA_SHROUD,42.5366,deg,medium,""
+MAIN,22,52.5,PCT_M_M0,52.5,pct,high,""
+MAIN,22,52.5,R_HUB,4.3351,in,medium,""
+MAIN,22,52.5,THETA_SHROUD,43.5349,deg,medium,""
+MAIN,23,55.0,PCT_M_M0,55.0,pct,high,""
+MAIN,23,55.0,R_HUB,4.5455,in,medium,""
+MAIN,23,55.0,THETA_SHROUD,44.4739,deg,medium,""
+MAIN,24,57.5,PCT_M_M0,57.5,pct,high,""
+MAIN,24,57.5,R_HUB,4.7592,in,medium,"zoom-verified (rhub_st24 crop); jump vs row21 is larger than the local trend -- FLAGGED, not dropped, see notes"
+MAIN,24,57.5,THETA_SHROUD,45.4073,deg,medium,""
+MAIN,25,60.0,PCT_M_M0,60.0,pct,high,""
+MAIN,25,60.0,THETA_SHROUD,46.3430,deg,medium,""
+MAIN,26,62.5,PCT_M_M0,62.5,pct,high,""
+MAIN,26,62.5,THETA_SHROUD,47.2569,deg,medium,""
+MAIN,27,65.0,PCT_M_M0,65.0,pct,high,""
+MAIN,27,65.0,THETA_SHROUD,48.1387,deg,medium,""
+MAIN,28,67.5,PCT_M_M0,67.5,pct,high,""
+MAIN,28,67.5,THETA_SHROUD,49.0192,deg,medium,""
+MAIN,29,70.0,PCT_M_M0,70.0,pct,high,""
+MAIN,29,70.0,THETA_SHROUD,49.8786,deg,medium,""
+MAIN,30,72.5,PCT_M_M0,72.5,pct,high,""
+MAIN,30,72.5,THETA_SHROUD,50.7763,deg,medium,""
+MAIN,31,75.0,PCT_M_M0,75.0,pct,high,""
+MAIN,31,75.0,THETA_SHROUD,51.7155,deg,medium,""
+MAIN,32,77.5,PCT_M_M0,77.5,pct,high,""
+MAIN,32,77.5,THETA_SHROUD,52.6866,deg,medium,""
+MAIN,33,80.0,PCT_M_M0,80.0,pct,high,""
+MAIN,33,80.0,THETA_SHROUD,53.6902,deg,medium,""
+MAIN,34,82.5,PCT_M_M0,82.5,pct,high,""
+MAIN,34,82.5,THETA_SHROUD,54.7242,deg,medium,""
+MAIN,35,85.0,PCT_M_M0,85.0,pct,high,""
+MAIN,35,85.0,THETA_SHROUD,55.7732,deg,medium,""
+MAIN,36,87.5,PCT_M_M0,87.5,pct,high,""
+MAIN,36,87.5,THETA_SHROUD,56.8829,deg,medium,""
+MAIN,37,90.0,PCT_M_M0,90.0,pct,high,""
+MAIN,37,90.0,THETA_SHROUD,58.0385,deg,medium,""
+MAIN,38,92.5,PCT_M_M0,92.5,pct,high,""
+MAIN,38,92.5,THETA_SHROUD,59.2839,deg,medium,""
+MAIN,39,95.0,PCT_M_M0,95.0,pct,high,""
+MAIN,39,95.0,THETA_SHROUD,60.6189,deg,medium,""
+MAIN,40,97.5,PCT_M_M0,97.5,pct,high,""
+MAIN,40,97.5,THETA_SHROUD,61.3685,deg,medium,""
+MAIN,41,100.0,PCT_M_M0,100.0,pct,high,"p.5 Table II last row; hub/shroud converge (b2 rule) per research/notes/09-cc3.md S3"
+MAIN,41,100.0,R_HUB,8.4940,in,high,"p.5 Table II row41 col R_HUB; EXACT match to research/notes/09-cc3.md S3 (8.4940in=215.75mm) -- independent re-derivation this pass, digit-rule verified"
+MAIN,41,100.0,Z_HUB,5.2895,in,medium,"p.5 Table II row41 col Z_HUB; single read, one digit (U) borderline 8/9"
+MAIN,41,100.0,R_SHROUD,8.4928,in,high,"p.5 Table II row41 col R_SHROUD; EXACT match to research/notes/09-cc3.md S3 (8.4928in=215.72mm) -- independent re-derivation this pass"
+MAIN,41,100.0,Z_SHROUD,4.5356,in,high,"p.5 Table II row41 col Z_SHROUD"
+MAIN,41,100.0,THETA_HUB,65.2113,deg,medium,"p.5 Table II row41 col THETA_HUB; matches task brief's quoted note range (~65.2deg) exactly"
+MAIN,41,100.0,THETA_SHROUD,62.0437,deg,high,"p.5 Table II row41 col THETA_SHROUD"

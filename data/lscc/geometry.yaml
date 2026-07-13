@@ -1,0 +1,124 @@
+# NASA LSCC (Low-Speed Centrifugal Compressor) -- meanline geometry, SI units.
+# Primary source: Hathaway, M.D., Wood, J.R., Wasserbauer, C.A. (1991), "NASA Low-Speed
+#   Centrifugal Compressor for 3-D Viscous Code Assessment and Fundamental Flow Physics
+#   Research", NASA TM-103710 / AVSCOM TR 91-C-003 (research/papers/
+#   hathaway_1991_NASA-TM-103710_lscc-facility.txt), Table 1 ("design parameters")
+#   and Table 2 ("comparison of LSCC to typical centrifugal compressors").
+# Secondary/cross-check source: Hathaway, M.D., Chriss, R.M., Wood, J.R., Strazisar, A.J.
+#   (1993), NASA TM-4481 (research/papers/
+#   hathaway_1993_NASA-TM-4481_lscc-flowfield.txt), "Test Compressor" prose
+#   paragraph. TM-106421 (1994 AGARD paper, same rig) restates TM-4481's numbers verbatim, not
+#   cited separately.
+# TM-4481/TM-106421 give SEVERAL dimensions with values that differ from TM-103710 Table 1 by
+#   1-3% (inlet diameter, inlet span, exit blade height) -- both are recorded below, neither is
+#   preferred. Full discrepancy table + arithmetic: research/notes/06-lscc.md.
+#
+# All values SI (meters, degrees, dimensionless) unless noted. Original units in comments.
+
+impeller:
+  n_blades: 20            # TM-103710 Table 1, "Number of blades" = 20. CONFIRMED no splitters
+  n_splitters: 0           # by explicit prose, TM-103710 "TEST COMPRESSOR" section: "...and
+                            # with no splitter blades (although an even number of blades was
+                            # selected for the impeller)." Independently restated in TM-4481/
+                            # TM-106421 "Test Compressor" prose: "The impeller has 20 full
+                            # blades with a backsweep of 55 deg." Three independent statements
+                            # agree exactly.
+
+  backsweep_deg: 55        # Blade angle at exit, from radial (i.e. exducer TE metal angle).
+                            # TM-103710 Table 2, "Low speed" column, row "Blade angle at exit,
+                            # deg" = 55. Independently confirmed by TM-4481/TM-106421 prose:
+                            # "a backsweep of 55 deg." CONFIRMED, exact agreement, two
+                            # independent statements.
+
+  inducer_tip_blade_angle_deg: 56.3   # TM-103710 Table 2, "Low speed" column, row "Blade angle
+                                       # at inlet tip, deg" = 56.3. This is the ONLY inducer LE
+                                       # metal angle that is numerically tabulated (tip only).
+  inducer_hub_blade_angle_deg: null   # UNKNOWN -- NOT IN A HELD SOURCE (numerically). Only
+                                       # shown as an undigitized figure: TM-103710 Fig. 2(b),
+                                       # "BLADE MEAN CAMBER LINE DISTRIBUTION FOR HUB, MIDSPAN,
+                                       # AND TIP." Not a table; not digitized here per
+                                       # instructions.
+  inducer_midspan_blade_angle_deg: null   # Same as above -- figure only, not tabulated.
+
+  # --- TM-103710 Table 1 values (primary geometry table) ---
+  r1_hub_tip_ratio: 0.5        # TM-103710 Table 1, "Inlet hub - tip radius ratio" = 0.5.
+                                 # NOTE: internally inconsistent with the tabulated inlet span
+                                 # and tip radius below -- see r1_hub_m derivation note.
+  r1_shroud_m: 0.42939          # 42.939 cm. TM-103710 Table 1, "Inlet tip radius, cm" = 42.939.
+  inlet_span_m: 0.22042         # 22.042 cm. TM-103710 Table 1, "Inlet span, cm" = 22.042.
+
+  r1_hub_m: null   # UNKNOWN -- unresolved internal inconsistency in TM-103710 Table 1 itself.
+    # DERIVED route A (ratio x tip radius): 0.5 * 0.42939 m = 0.214695 m.
+    # DERIVED route B (tip radius - span): 0.42939 m - 0.22042 m = 0.20897 m.
+    # These disagree by 0.005725 m (2.7%) -- coincidentally (or not) numerically identical to
+    # the initial axial tip clearance value below. Neither route is asserted as correct; left
+    # null. See research/notes/06-lscc.md "Internal inconsistency" section for full discussion.
+  r1_hub_m_derived_route_a: 0.214695   # DERIVED, see above. NOT asserted as ground truth.
+  r1_hub_m_derived_route_b: 0.20897    # DERIVED, see above. NOT asserted as ground truth.
+
+  r2_m: 0.7620              # 76.200 cm. TM-103710 Table 1, "Exit radius, cm" = 76.200.
+                             # Cross-checked EXACTLY by TM-4481/TM-106421 prose: "exit diameter
+                             # is 1.524 m" -> r2 = 0.762 m. Exact agreement, two sources.
+  b2_m: 0.13740              # 13.740 cm. TM-103710 Table 1, "Exit blade height, cm" = 13.740.
+                             # DISCREPANCY: TM-4481/TM-106421 prose states "exit blade height
+                             # is 0.141 m" instead (+2.6%). Both reported; TM-103710 Table 1
+                             # preferred as the primary design table (see file header).
+
+  tip_clearance_axial_m:
+    # A TWO-POINT SCHEDULE across the test campaign, not a single design value.
+    initial_m: 0.005725     # 0.5725 cm. TM-103710 Table 1, "Axial clearance, cm" = 0.5725,
+                             # footnote (b). As fraction of TM-103710's own b2 (0.1374 m):
+                             # 4.166% -- matches TM-103710 Fig. 8 caption's "4% tip clearance."
+    reduced_m: 0.00254       # 0.254 cm = 2.54 mm. TM-103710 Table 1 footnote (b): "later
+                             # reduced to 0.254 cm." Cross-checked EXACTLY by TM-4481/TM-106421
+                             # prose: "tip clearance ... is 2.54 mm ... constant from the
+                             # impeller inlet to the impeller exit. This tip clearance is
+                             # 1.8 percent of the blade height at the exit" (2.54/141=1.80%
+                             # using their own b2; 2.54/137.4=1.85% using TM-103710's b2).
+                             # Exact agreement on the clearance value itself across all sources.
+    constant_axially: true   # TM-4481/TM-106421: "constant from the impeller inlet to the
+                              # impeller exit" (stated for the reduced/2.54 mm value).
+
+  # --- TM-4481 / TM-106421 "Test Compressor" prose values (secondary, for cross-check only) ---
+  tm4481_r1_shroud_m: 0.435    # 0.870 m inlet diameter / 2. TM-4481/TM-106421 prose: "The
+                                # inlet diameter is 0.870 m." DISCREPANCY vs. TM-103710's
+                                # 0.42939 m (+1.3%). Both reported; not reconciled.
+  tm4481_inlet_span_m: 0.218   # TM-4481/TM-106421 prose: "the inlet blade height is 0.218 m."
+                                # DISCREPANCY vs. TM-103710's 0.22042 m (-1.1%). Both reported.
+  tm4481_b2_m: 0.141           # TM-4481/TM-106421 prose: "the exit blade height is 0.141 m."
+                                # DISCREPANCY vs. TM-103710's 0.1374 m (+2.6%). Both reported.
+
+  blade_construction: ruled_hub_to_tip   # TM-4481/TM-106421 prose: "The blade surfaces are
+    # composed of straight-line elements from hub to tip, a feature that enabled the
+    # fabrication of the impeller by a flank-milling process on a five-axis milling machine."
+    # I.e. a ruled (developable) blade surface -- geometric constraint, not a scalar.
+
+  Reynolds_U2D2_over_nu: 16.0e6   # TM-103710 Table 1, "Reynolds number, U2*D2/nu" (OCR:
+                                   # "U,D,/vn") = 16x10^6.
+
+  meridional_flowpath: null   # UNKNOWN -- FIGURE ONLY, NOT TABULATED. TM-103710: "Meridional
+    # hub and shroud contours for the rotor ... are shown in figure 2" (Fig. 2(a), "MERIDIONAL
+    # AND PLAN VIEW"). No (x, r) coordinate table exists in any of the three held sources
+    # (confirmed by grep for "Appendix"/"coordinate"/"Table" across all three .txt files -- the
+    # only Appendix found, in TM-4481, is a velocity-vector math derivation, not geometry).
+    # Do NOT digitize this figure -- out of scope per task instructions.
+
+diffuser:
+  # See design_point.yaml for the full vaned/vaneless configuration split and sourcing.
+  vaned:
+    type: wedge                # TM-103710 Table 2, "Diffuser: Type" row, "Low speed" column.
+    n_vanes: 23                 # TM-103710 Table 1.
+    r_le_over_r2: 1.08          # TM-103710 Table 1, "Rotor exit/vane inlet radius ratio".
+    r_le_m: 0.82296              # DERIVED: 1.08 * 0.762 m = 0.82296 m.
+  vaneless:
+    note: >
+      Used for the TM-4481/TM-106421 LDV/CFD flow-field campaign, not the Table 1 full-stage
+      design. Survey stations at r/r2 = 1.010, 1.019, 1.037, 1.065 (TM-4481, "Instrumentation
+      and Measurement Technique" section). No vane geometry applicable (vaneless).
+
+facility_note: >
+  NASA Lewis Research Center. TM-103710 abstract: "will accommodate rotational speeds to
+  2400 rpm and is rated at pressures to 1.25 atm" (operating envelope, not a design condition).
+  Body text separately notes a physical speed limit of 1950 rpm for this specific impeller
+  during the research campaign (TM-103710, "RESULTS AND DISCUSSION" section) -- distinct from
+  the 1920 rpm AERODYNAMIC design speed in Table 1.

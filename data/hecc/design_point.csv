@@ -1,0 +1,2 @@
+speed_pct,rpm,mdot_corr_inlet_kgs,mdot_corr_exit_kgs,PR_tt,eta_tt,eta_poly,work_factor,M_exit,alpha_exit_deg,stall_margin_pct
+100,21789,4.92692,1.36078,4.6847,0.821689,0.855290,0.81,0.18,34.3,7.5

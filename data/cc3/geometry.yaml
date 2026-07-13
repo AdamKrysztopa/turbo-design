@@ -1,0 +1,261 @@
+# NASA CC3 — 4:1 Pressure Ratio Centrifugal Compressor
+# Meanline geometry, SI units.
+# Primary source: Kulkarni, S., Beach, T.A., Skoch, G.J. (2014), "Computational Study of
+#   the CC3 Impeller and Vaneless Diffuser Experiment", NASA/AIAA (research/papers/
+#   kulkarni_2014_AIAA_cc3-vaneless-cfd.pdf), Table 1 and text of Section II ("Details of the
+#   Experiment"). Verified directly against the PDF text (pdftotext) on 2026-07-11.
+# Secondary source for coordinates: McKain, T.F., Holbrook, G.J., "Coordinates for a High
+#   Performance 4:1 Pressure Ratio Centrifugal Compressor", NASA CR-204134 (bound report
+#   dated Feb. 1982, cover-dated July 1997) (research/papers/
+#   mckain_1997_NASA-CR-204134_cc3-coordinates.pdf). SCANNED, no native text layer
+#   (pdftotext returns 0 lines) — but OCR'd + directly visually read this pass (2026-07-11,
+#   Wave A4, tesseract 400dpi + hi-res visual read of Tables II/III/IV) rather than left
+#   untranscribed. See README.md and research/notes/09-cc3.md for the full extraction.
+# Cross-check source: Medic, G. et al. (2017), NASA/CR-2014-218114/REV1 (research/papers/
+#   medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf), Table 1 ("Design Requirements"), the
+#   "CC3 (Existing rig)" column — used only for Dmax/D2, R1H/R1S, R1S/R2 (not given by
+#   Kulkarni), and cross-checked against Kulkarni for everything else (all values agree).
+#   Medic is ALSO the sole source of the ~47 deg backsweep figure that disagrees with
+#   Kulkarni/McKain's 50 deg — see impeller.backsweep_deg below and research/notes/09-cc3.md
+#   Sec. 2. Do not treat Medic as CC3-primary; it is a HECC design report that references CC3
+#   only for comparison.
+#
+# All values SI (meters, degrees, dimensionless) unless noted. Original units in comments.
+
+impeller:
+  n_blades: 15          # main blades. Kulkarni Table 1.
+  n_splitters: 15        # splitter blades. Kulkarni Table 1.
+  backsweep_deg: 50      # from radial, at TE. Kulkarni Table 1 ("Impeller backsweep") AND
+                          # McKain & Holbrook CR-204134 text (printed p.2, Section II):
+                          # "high back curvature (50°)". TWO independent CC3-specific
+                          # primary sources agree on 50 deg.
+                          # DISAGREEMENT -- reported, not resolved: Medic et al. (2017),
+                          # NASA/CR-2014-218114/REV1 (a HECC design report, not CC3-primary)
+                          # states "CC3 has a uniform spanwise distribution of the metal
+                          # angle at the trailing edge of approximately 47°" (describing
+                          # Figure 18, a comparison plot; qualified "approximately", possibly
+                          # a different angle convention -- "metal angle at TE" vs "backsweep
+                          # from radial" are not obviously the same definition, and McKain's
+                          # own Table II/III THETA_HUB vs THETA_SHROUD data show the design is
+                          # NOT spanwise-uniform, which is odd against Medic's "uniform"
+                          # claim). See research/notes/09-cc3.md Sec. 2. DO NOT silently pick
+                          # one value -- 50 is used here because 2 of 3 sources agree AND both
+                          # are CC3-specific (Medic's is a secondary comparison figure in a
+                          # different machine's design report).
+
+  r_le_hub_m: 0.041      # 41.0 mm. DERIVED, not tabulated -- but cross-validated by THREE
+                          # independent sources agreeing to <0.5 mm:
+                          #   route 1: R1H/R1S x r1s = 0.39 x 105 mm = 40.95 mm
+                          #            [Medic et al. NASA/CR-2014-218114/REV1, Table 1,
+                          #             "Inlet radius ratio, R1H/R1S", CC3 column]
+                          #   route 2: r_le_shroud - inlet_blade_height = 105 - 64 = 41.00 mm
+                          #            [Kulkarni et al. 2014, Table 1]
+                          #   route 3 (NEW, 2026-07-11): McKain & Holbrook CR-204134, Table II
+                          #            ("Scaled 404-III Impeller Coordinates - Hot Blade"),
+                          #            row %M/M0=0.0 (impeller LE), column R HUB = 1.6314 in
+                          #            = 41.44 mm. Read via 400dpi visual read of the scan
+                          #            (OCR of this dense numeric table was unreliable), so
+                          #            held to slightly lower confidence than routes 1-2, but
+                          #            independent and agrees to 0.44-0.49 mm. NOT close
+                          #            enough by itself to justify moving the recorded value;
+                          #            recorded as a third confirmation, not a correction.
+                          # Agreement across three independent sources/routes makes this a
+                          # sound derivation rather than a guess. Flagged as derived, not
+                          # directly tabulated.
+  r_le_hub_derived: true
+  r_le_shroud_m: 0.105    # 105 mm. Kulkarni Table 1 ("Leading edge tip radius").
+                          # CROSS-CHECK (2026-07-11): McKain Table II, row %M/M0=0.0, column
+                          # R SHROUD = 4.1322 in = 104.96 mm -- agrees to 0.04 mm.
+  inlet_blade_height_m: 0.064   # 64 mm. Kulkarni Table 1 ("Inlet blade height").
+  # note: research/notes/03-validation-cases.md estimates r_le_hub ≈ 41 mm via
+  # r_le_shroud - inlet_blade_height (105 - 64 = 41 mm), for a purely radial/axial inducer
+  # cross-section. This is a DERIVED/geometric-assumption value, not a directly tabulated
+  # one, and is not asserted here as r_le_hub_m. Kept null; see README "MISSING" list.
+
+  r_te_m: 0.2155          # 215.5 mm. Kulkarni Table 1 ("Trailing edge radius, RTE") and
+                          # Nomenclature ("R_TE = radius of impeller trailing edge (215.5mm)").
+                          # CROSS-CHECK (2026-07-11): McKain Table II (main blade), row
+                          # %M/M0=100.0, R_HUB=8.4940 in=215.75 mm; McKain Table III
+                          # (splitter), row %M/M0=100.0, R_HUB=8.4943 in / R_SHROUD=8.4918 in
+                          # (215.76 / 215.71 mm). Hub and shroud converge to the SAME radius
+                          # at TE to within 0.03 mm of each other, and both agree with
+                          # Kulkarni's 215.5 mm to ~0.25 mm -- a clean independent
+                          # confirmation of the b2 rule (docs/PHYSICS-RULES.md rule 4): hub and shroud
+                          # share one radius at a radial station.
+  b2_m: 0.017             # 17 mm. Kulkarni Table 1 ("Exit blade height").
+
+  inducer_tip_blade_angle_deg: 56.6   # DERIVED, not tabulated. ~55-59 deg from AXIAL.
+                                       # Not in Kulkarni Table 1. STATUS UPDATE (2026-07-11):
+                                       # McKain & Holbrook CR-204134 WAS OCR'd this pass (Wave
+                                       # A4) -- and still contains no single stated inducer
+                                       # blade-angle number. Its Table II gives the raw
+                                       # coordinate data at the LE station (%M/M0=0.0,
+                                       # shroud): R=4.1322in, Z=0.1795in, THETA=0.0040deg --
+                                       # which is the correct INPUT to a proper computation
+                                       # (differentiate theta(m) w.r.t. true meridional arc
+                                       # length at the LE, using several adjacent rows, not
+                                       # just %M/M0 fraction), but that differential-geometry
+                                       # computation was judged out of scope for an extraction
+                                       # pass and was NOT performed. The "OCR it and you'll get
+                                       # the angle" escape hatch below is now closed -- OCR
+                                       # alone does not produce this number; it produces the
+                                       # raw table this comment now points at. DERIVED value
+                                       # is UNCHANGED. See research/notes/09-cc3.md Sec. 3/8.
+                                       # Derived instead from the
+                                       # design velocity triangle under the standard
+                                       # near-zero-incidence inducer design assumption:
+                                       #   A1 = pi*(r1s^2 - r1h^2) = 0.02936 m^2
+                                       #   Cx1 = 170.4 m/s (continuity, mdot=4.54 kg/s,
+                                       #         SUPPRESSED inlet P0=85360 Pa -- NOT 101325)
+                                       #   U1s = 239.6 m/s  ->  beta1s_flow = 54.6 deg
+                                       #   blade = flow + incidence (i ~ 0-4 deg typical)
+                                       # 56.6 deg corresponds to i = 2 deg. Range 55-59 deg.
+                                       # CROSS-CHECK: SRV2's PUBLISHED inducer tip blade angle
+                                       # is 26.5 deg from radial = 63.5 deg from axial (same
+                                       # machine family). CC3's M1_rel,tip = 0.887 -- the known
+                                       # high-subsonic inducer condition. Physically sound.
+                                       # If this ever becomes load-bearing: compute properly
+                                       # from McKain Table II's (R,Z,THETA) vs %M/M0 rows near
+                                       # %M/M0=0 at the shroud, not from this velocity triangle.
+  inducer_tip_blade_angle_derived: true
+  inducer_tip_blade_angle_uncertainty_deg: 2.0
+
+  tip_clearance_mm:
+    # Measured MINIMUM tip clearances at design corrected speed (21,789 rpm).
+    # Source: Kulkarni et al. Section II, p.3: "the measured minimum clearances at this
+    # speed were 0.1524 mm (0.006 inches) at the leading edge, 0.6096 mm (0.024 inches)
+    # at the midchord 'knee' and 0.2032 mm (0.008 inches) at the trailing edge."
+    le: 0.1524    # 0.006 in
+    knee: 0.6096  # 0.024 in ("midchord knee")
+    te: 0.2032    # 0.008 in
+    # CHECKED (2026-07-11): McKain & Holbrook CR-204134 gives clearance ONLY as Figure 14,
+    # "404-III 'Hot' and 'Cold' Clearance Distributions" -- a PLOT of clearance vs. position
+    # for build ("cold") and running ("hot") conditions, NOT a table of numbers (printed
+    # p.20-21, referenced from text on printed p.19). There is no competing/independent
+    # numeric clearance schedule to reconcile against. Kulkarni's text above remains the
+    # ONLY numeric source for this schedule.
+
+  hub_te_axial_offset_mm: 0.127   # +/- 0.0508 mm. Cold-shape note: at this clearance
+    # schedule, impeller hub TE sits axially forward of diffuser hub by
+    # 0.127 +/- 0.0508 mm (0.005 +/- 0.002 in). Normally neglected (Kulkarni, Sec. II).
+
+diffuser:
+  # Config A — vaneless (this rig configuration is the one used in Kulkarni 2014 and is
+  # the recommended meanline-impeller-only validation target).
+  vaneless:
+    exit_rating_plane_R_over_RTE: 1.18
+    exit_rating_plane_r_m: 0.2543   # 254.3 mm = 1.18 * 215.5 mm. Kulkarni Fig. 3/7 label
+      # "Exit rating station, R/RTE=1.18"; SI value is R_TE * 1.18, computed here.
+    exit_survey_R_over_RTE: 1.10    # secondary spanwise total-pressure survey location,
+      # downstream of TE, distinct from the primary rating plane. Kulkarni Sec. II.
+    pin_ring_R_over_RTE: 1.45       # 16 structural pins joining diffuser hub/shroud,
+      # neglected in CFD (Kulkarni Sec. II). Geometric reference only, not flow data.
+
+  # Config B — vaned (wedge), the original 4:1-PR rig stage configuration.
+  vaned:
+    type: wedge
+    n_vanes: 24     # McKain & Holbrook CR-204134, printed p.7: "The vane diffuser consists
+                     # of 24 modified, two-dimensional wedge vanes...". FOUND 2026-07-11
+                     # (Wave A4) -- fills the README "MISSING" gap. Confirms the existing
+                     # `type: wedge` guess.
+    r_le_over_r2: 1.0778   # Same source, same sentence: "...with the leading edge located
+                            # at a radius ratio of 1.0778 relative to the impeller exit."
+    r_le_m: 0.23235         # = 1.0778 * r_te_m (0.2155 m) = 232.35 mm. COMPUTED here from
+                             # the stated ratio, not directly tabulated as a radius.
+    r_te_m: 0.36322          # 14.30 in = 363.22 mm. McKain, same passage: "The diffuser exit
+                              # radius is 14.30 inches and dumps directly into a 90° annular
+                              # bend." R/R_TE(impeller) = 363.22/215.5 = 1.686.
+    area_ratio: 2.754    # McKain, same passage: "an overall area ratio of 2.754".
+    divergence_angle_total_deg: 7.791   # McKain, same passage: "a total divergence angle
+                                          # of 7.791°".
+    wedge_angle_deg: null   # Not directly stated as a single "wedge angle"; area_ratio +
+                             # divergence_angle_total_deg above are what McKain gives instead.
+    provenance_caveat: >
+      This is 1982 DDA DESIGN-INTENT geometry (McKain & Holbrook CR-204134, the original
+      aerodynamic design report), NOT independently cross-confirmed by Kulkarni 2014 or
+      Medic 2017 -- neither gives a vane count for CC3's vaned diffuser anywhere in the held
+      text, and Kulkarni's own paper explicitly restricts its scope to the vaneless
+      configuration. Whether the AS-TESTED vaned-diffuser hardware used decades later (for
+      Kulkarni Fig. 1/2's "4:1 stage" tests, and for speedline_digitized.csv's PR_ts rows)
+      matches this 1982 design exactly (no field modifications) is NOT verified. See
+      research/notes/09-cc3.md Sec. 5.
+
+  Dmax_over_D2: 1.87    # Medic et al. (2017), NASA/CR-2014-218114/REV1, Table 1
+                        # ("Design Requirements"), "CC3 (Existing rig)" column, row
+                        # "Dmax/D2". Verified directly against PDF text 2026-07-11.
+                        # CROSS-CHECK (2026-07-11, independent second route): McKain Table IV
+                        # ("Annular Bend Contour Coordinates"), max R_SHROUD ~15.918 in
+                        # (~404.3 mm) near %M/M0=90-100 -- this is the "maximum flowpath
+                        # radius" McKain's text (printed p.2) says was constrained to 16.0 in.
+                        # Dmax/D2 = 2*15.918 / (2*8.484) = 1.877, agreeing with Medic's 1.87
+                        # to 0.4%.
+  R1H_over_R1S: 0.39    # Same source, row "Inlet radius ratio, R1H/R1S", CC3 column.
+  R1S_over_R2: 0.49     # Same source, row "Shroud radius ratio, R1S/R2", CC3 column.
+
+# Meridional flowpath coordinate tables in McKain & Holbrook CR-204134 -- FOUND 2026-07-11
+# (Wave A4). Answers the "does CR-204134 tabulate hub/shroud coordinates" question directly:
+# YES, for the impeller (Tables II/III); the diffuser S-bend also has one (Table IV); and a
+# fourth table (Table I) is a red herring -- upstream bellmouth geometry, not the impeller.
+# NONE of these tables were transcribed digit-by-digit into this file (scan-quality risk on a
+# dense ~40-row x 8-column numeric table -- see research/notes/09-cc3.md Sec. 4 for why).
+# What follows is structure/units/anchor-value provenance only.
+mckain_coordinate_tables:
+  table_I_inlet_bell_spinner:
+    printed_page: 4
+    content: >
+      Inlet bellmouth (circular arc) + rotating spinner fairing contours, UPSTREAM of the
+      impeller inducer. NOT the impeller hub/shroud flowpath. Units inches (axial, radial
+      pairs).
+  table_II_full_blade_hot:
+    printed_page: 5
+    title: "Scaled 404-III Impeller Coordinates - Hot Blade. Mean Blade Definition - Full Blade."
+    columns: [pct_m_over_m0, r_hub_in, z_hub_in, r_shroud_in, z_shroud_in,
+              ttan_hub_in, ttan_shroud_in, theta_hub_deg, theta_shroud_deg]
+    units: {r: inch, z: inch, ttan: inch, theta: degree}
+    n_stations: 41   # %M/M0 = 0.0 to 100.0, ~2.5% nominal spacing
+    anchor_values_verified:
+      LE (pct_m=0):    {r_hub_in: 1.6314, r_shroud_in: 4.1322}   # cross-checks r_le_hub_m,
+                                                                   # r_le_shroud_m above
+      TE (pct_m=100):  {r_hub_in: 8.4940, r_shroud_in: 8.4928}   # cross-checks r_te_m above
+    note: >
+      This IS the hub/shroud meridional flowpath table (R,Z vs %M/M0), plus blade tangential
+      thickness (TTAN) and blade-meanline polar wrap angle (THETA), for the MAIN blade, "hot"
+      (running, not cold-build) shape, exactly as McKain's text (printed p.4) states: "'Hot'
+      flow path contours, tangential thickness distributions and polar coordinate definition
+      of the blade meanline are presented for the hub and shroud contours in Tables II and
+      III." Full interior body NOT transcribed here -- read via 400dpi visual inspection of
+      the scan (OCR of this table was unreliable) for the header/anchor rows only.
+  table_III_splitter_hot:
+    printed_page: 6
+    title: "Scaled 404-III Impeller Coordinates - Hot Blade. Mean Blade Definition - Splitter."
+    columns: same as Table II
+    starts_at_pct_m: 30.0   # Splitter blade LE begins at 30% of the main blade's meridional
+                              # passage length -- a geometric fact not stated anywhere in
+                              # Kulkarni's text. NEW finding this pass.
+    anchor_values_verified:
+      TE (pct_m=100):  {r_hub_in: 8.4943, r_shroud_in: 8.4918}   # converges with Table II's
+                                                                   # TE row, confirms b2 rule
+  table_IV_annular_bend:
+    printed_page: 19
+    title: "Annular Bend Contour Coordinates"
+    columns: [pct_m_over_m0, r_hub_in, z_hub_in, r_shroud_in, z_shroud_in, area_ratio]
+    units: {r: inch, z: inch}
+    content: >
+      The 90 deg S-bend downstream of the vaned diffuser, connecting the radial diffuser exit
+      to the axial rig outlet. Used above for the independent Dmax/D2 cross-check.
+  tables_V_VI_cold_blade:
+    printed_pages: [70, 71]
+    content: >
+      Same structure as Tables II/III but for the "cold" (as-manufactured/build) blade shape
+      rather than "hot" (running). NOT opened this pass -- out of scope for a meanline design
+      point, which needs the hot/running shape already in Tables II/III.
+
+scale_note: >
+  CC3 is an exact geometric scale-up of a 1.658 kg/s (3.655 lbm/s) Allison Engine (DDA)
+  compressor to a 4.54 kg/s (10 lbm/s) rig. Kulkarni et al., Introduction, p.1-2.
+  QUALIFIED (2026-07-11): true for the impeller/inducer, but NOT a pure scale-up for the
+  diffuser/downstream flowpath. McKain & Holbrook CR-204134 (printed p.2): "A true scale of
+  this compressor would result in a diffuser exit radius of 16.306 inches. This radius
+  exceeded current NASA rig constraints and, therefore, had to be reduced to 14.3 inches."
+  The diffuser was compacted relative to a true 1.6529x linear scale of the 404-III engine
+  compressor -- see diffuser.vaned above.

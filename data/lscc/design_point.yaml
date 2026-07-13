@@ -1,0 +1,142 @@
+# NASA LSCC (Low-Speed Centrifugal Compressor) — Design point, SI units.
+# Primary source: Hathaway, M.D., Wood, J.R., Wasserbauer, C.A. (1991), "NASA Low-Speed
+#   Centrifugal Compressor for 3-D Viscous Code Assessment and Fundamental Flow Physics
+#   Research", NASA TM-103710 / AVSCOM TR 91-C-003 (research/papers/
+#   hathaway_1991_NASA-TM-103710_lscc-facility.txt), Table 1 + Table 2 + Table 4.
+# Cross-check source: Hathaway, M.D., Chriss, R.M., Wood, J.R., Strazisar, A.J. (1993),
+#   "Experimental and Computational Investigation of the NASA Low-Speed Centrifugal Compressor
+#   Flow Field", NASA TM-4481 (research/papers/
+#   hathaway_1993_NASA-TM-4481_lscc-flowfield.txt), "Test Compressor" section.
+# TM-106421 (1994, AGARD conference paper, same rig) restates TM-4481's numbers verbatim and
+#   adds nothing new -- not cited separately below except where noted.
+# Full sourcing/derivation detail: research/notes/06-lscc.md
+
+mdot_design_kgs: 30.0     # TM-103710 Table 1, "Stage:", "Flow rate, kg/sec" = 30. Cross-checked
+                          # by TM-4481 prose: "standard-day-corrected conditions of 30 kg/sec".
+
+rpm_design: 1920          # TM-103710 Table 1, "Rotor:", "Rotor speed" = 1920' (footnote a).
+rpm_research: 1862.4      # TM-103710 Table 1 footnote (a): "all testing was conducted at
+                          # 1862.4 rpm (97% design speed)". TM-4481 prose rounds this to
+                          # "1862 rpm" for its stated research operating point.
+
+PR_tt_stage: 1.166        # TM-103710 Table 1, "Stage:", "Total pressure ratio" = 1.166.
+                          # ESTIMATED/design value, NOT measured -- see eta below.
+PR_tt_rotor: 1.173        # TM-103710 Table 1, "Rotor:", "Total pressure ratio" = 1.173.
+                          # ESTIMATED/design value, NOT measured.
+
+eta_stage: 0.90           # TM-103710 Table 1, "Stage:", "Estimated efficiency" = 0.90.
+                          # Explicitly labeled "Estimated" in the source -- design/predicted,
+                          # not a measured value. No measured stage efficiency is stated
+                          # anywhere in the three held sources (see research/notes/06-lscc.md,
+                          # GAPS item 4).
+eta_rotor: 0.934          # TM-103710 Table 1, "Rotor:", "Estimated efficiency" = 0.934.
+                          # Also explicitly "Estimated," not measured.
+
+U2_ms: 153.2              # Rotor exit tip speed. TM-103710 Table 2, "Low speed" column, row
+                          # "Rotor exit tip speed, m/sec" = 153.2. Cross-checked by TM-4481
+                          # prose ("a design tip speed of 153 m/sec") and independently DERIVED
+                          # from Table 1's own r2 and rpm_design:
+                          #   U2 = (1920 rpm * 2*pi/60) * 0.762 m = 201.062 rad/s * 0.762 m
+                          #      = 153.2 m/s -- exact agreement, three independent routes.
+
+M_rel_inlet_tip: 0.31     # TM-103710 Table 1, "Rotor:", "Inlet tip relative Mach number" = 0.31.
+                          # Also Table 2, "Low speed" column, "Rotor inlet tip relative Mach
+                          # number" = 0.31. Matches the ~0.3 expectation exactly.
+M_abs_exit: 0.29           # TM-103710 Table 1, "Rotor:", "Exit absolute Mach number" = 0.29.
+
+Reynolds_U2D2_over_nu: 16.0e6   # TM-103710 Table 1, "Rotor:", "Reynolds number, U2*D2/nu"
+                                 # (OCR: "U,D,/vn") = "16x10^6" (OCR: "16x10\"").
+
+inlet:
+  P0_Pa: 101325   # NOT explicitly labeled "design inlet total pressure" in any held source.
+    # Best available number: TM-103710 Table 4 ("Measurement uncertainties"), "Primary
+    # measurement / Nominal value" row for Pressure = 101325 N/m^2. Consistent with facility
+    # description (ambient roof-vent room air, TM-103710 "FACILITY" section) and with TM-4481's
+    # "standard-day-corrected conditions" language, but not itself a prose-stated design P0.
+    # See research/notes/06-lscc.md, "Inlet total conditions" and GAPS item 6.
+  T0_K: 288       # Same caveat. TM-103710 Table 4, nominal value for Temperature = 288 K.
+    # TM-103710 "FACILITY" section: air temperature controlled to within +/-1 F of this
+    # reference for mass flows up to 45 kg/s.
+
+diffuser:
+  # Two DIFFERENT diffuser configurations are used across the three sources -- see
+  # research/notes/06-lscc.md "Geometry -- diffuser" for the full explanation. Do not conflate.
+  vaned:
+    # Full-stage design configuration, TM-103710 Table 1 "Diffuser:" block. Type = "Wedge"
+    # per Table 2 "Diffuser: Type" row.
+    type: wedge
+    n_vanes: 23                        # TM-103710 Table 1, "Number of vanes" = 23.
+    r_le_over_r2: 1.08                 # TM-103710 Table 1, "Rotor exit/vane inlet radius
+                                        # ratio" = 1.08.
+    r_le_m: 0.82296                    # DERIVED: 1.08 * r2 (0.762 m, see geometry.yaml) =
+                                        # 0.82296 m. Not itself tabulated.
+    le_circle_radius_m: 0.00409        # 0.409 cm. TM-103710 Table 1, "Leading-edge circle
+                                        # radius" -- vane LE fillet/nose radius, not a station
+                                        # radius.
+    pressure_surface_angle_deg: 72     # TM-103710 Table 1.
+    suction_surface_angle_deg: 80      # TM-103710 Table 1.
+    channel_divergence_deg: 7.65       # TM-103710 Table 1.
+    area_ratio: 2.9                    # TM-103710 Table 1.
+    throat_blockage_pct: 2             # TM-103710 Table 1.
+    throat_mach: 0.263                 # TM-103710 Table 1.
+    exit_mach: 0.08                    # TM-103710 Table 1.
+    inlet_reynolds_number: null        # UNKNOWN -- NOT IN A HELD SOURCE (legibly). TM-103710
+      # Table 1 cell is OCR-garbled ("6,V,1vt ... 1o\""); order of magnitude ~1e6 inferable
+      # from context only, not a legible precise value.
+
+  vaneless:
+    # Configuration actually used for the LDV/CFD flow-field campaign in TM-4481/TM-106421,
+    # explicitly stated to generate "an axisymmetric outflow boundary condition ... desirable
+    # for a CFD analysis of an isolated blade row" (TM-4481, "Test Compressor" section).
+    survey_station_r_over_r2: [1.010, 1.019, 1.037, 1.065]   # TM-4481, "Instrumentation and
+      # Measurement Technique" section: measurement stations 172, 173, 175, 178 at impeller
+      # tip-radius ratios 1.010, 1.019, 1.037, 1.065 respectively.
+
+uncertainty_95pct_CI:
+  # TM-103710, "Table 4 Measurement uncertainties (95 % confidence interval)." VERBATIM.
+  # See research/notes/06-lscc.md for full quote and the primary/calculated table split.
+  pressure_pct: 0.034        # nominal 101325 N/m^2
+  temperature_pct: 0.4       # nominal 288 K
+  swirl_angle_pct: 1.4       # nominal 70 deg
+  pitch_angle_pct: 3.0       # nominal 5 deg
+  position_pct: 0.05         # nominal 13 cm
+  velocity_pct: 0.25         # nominal 100 m/sec. OCR rendered "025"; read as 0.25 by pattern
+                              # match with the other calculated-quantity entries (all < 1%).
+  mdot_pct: 0.3               # nominal 30 kg/sec -- matches task brief expectation exactly.
+  PR_pct: 0.042                # nominal PR = 1.13 (NOTE: this nominal PR does NOT match the
+    # design-point PR of 1.166 stage / 1.173 rotor above -- reported as-is from Table 4,
+    # not reconciled with the design point). Matches task brief expectation exactly.
+
+research_flow_points_kgs: [23.64, 30.0, 36.36]   # TM-103710, "RESULTS AND DISCUSSION" section:
+  # "chosen to reflect design flow conditions (30 kg/sec) as well as high (36.36 kg/sec) and
+  # low (23.64 kg/sec) flow conditions," all at the fixed 97%-design (1862.4 rpm) speed.
+  # NOTE: no PR or efficiency number is tabulated at the high/low points in any held source --
+  # only internal flow-field survey data. Do not treat this as a performance map. See
+  # research/notes/06-lscc.md GAPS item 4/9.
+
+measured_PR_or_eta_at_design_or_offdesign: null   # UNKNOWN -- NOT IN A HELD SOURCE. All three
+  # sources report only internal flow-field survey quantities (velocity, pitch angle, LDA
+  # profiles) at the tested flow points; no measured overall stage/rotor PR or efficiency
+  # number is stated anywhere.
+
+# ---------------------------------------------------------------------------
+# READ THIS BEFORE WRITING AN LSCC VALIDATION DRIVER.
+# ---------------------------------------------------------------------------
+# LSCC publishes NO measured integral performance quantity of ANY kind, and NO tabulated
+# flow-field data of any kind. TM-4481 and TM-106421 contain ZERO numbered tables; every
+# measured result in all three reports is a figure (contour / wire-frame / vector plot).
+# Specifically ABSENT from all held sources:
+#   - measured stage or rotor PR / efficiency   (Table 1's values are labeled "Estimated")
+#   - torque or shaft power    (a torque meter EXISTS and is described -- no value is printed)
+#   - any measured total-temperature or temperature rise  (rakes exist -- no value is printed)
+#   - the impeller-exit ABSOLUTE SWIRL ANGLE as a number (probes measure it at r/r2 = 1.067 and
+#     Table 4 assigns it a +-1.4% uncertainty -- but its VALUES are never plotted or tabulated)
+#   - Cu2 / Vtheta2, hence any measured slip factor or measured Euler work
+# TM-4481 Figure 11 is the only figure showing absolute flow angle, and it plots the DIFFERENCE
+#   (beta - beta_min) against an unstated datum -- digitizing it CANNOT recover absolute beta.
+# CONCLUSION: a meanline model has nothing in LSCC to compare against. LSCC is a CFD-assessment
+#   flow-field source (Vqm/Ut distributions), not a meanline validation case.
+# Full analysis, station list, and the slip-factor uncertainty propagation that WOULD have
+#   applied (sigma = 0.900 +- 0.011 at 95% CI, swirl-angle-dominated) if the numbers had been
+#   published: research/notes/06-lscc.md, section "WHAT LSCC CAN ACTUALLY VALIDATE".
+meanline_validation_targets: null   # NONE. See block above.

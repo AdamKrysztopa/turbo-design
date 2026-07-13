@@ -1,0 +1,30 @@
+# Krain/SRV2 — Design point, SI units.
+# Source: Zangeneh, M., Amarel, N., Daneshkhah, K., Krain, H. (2011), ASME GT2011-46505
+#   (research/papers/zangeneh_2011_GT2011-46505_srv2-inverse-design.pdf), Table 1 ("Rotor Design
+#   Parameters"). Verified directly against PDF text 2026-07-11.
+
+rpm: 50000                 # Table 1, "Shaft speed" (n = 50000 rpm). 100% design speed.
+mdot_kgs: 2.55              # Table 1, "Design Mass flow rate" (m = 2.55 kg/s). Also
+                             # confirmed in body text: "L2F measurements were made at
+                             # 50,000 rpm and design flow rate of 2.55 kg/s".
+U2_ms: 586                  # Table 1, "Rotor Tip speed" (u2 = 586 m/s).
+PR_tt: 6.2                  # Table 1, "Rotor pressure ratio" (Pt1-2 = 6.2:1).
+
+eta: null                   # NOT given as a numeric design-point value anywhere in
+  # GT2011-46505. The paper compares the inverse-designed impeller's efficiency GAIN
+  # over the original SRV2AB baseline in relative terms only ("stage efficiency that is
+  # higher by 2.5 points at 100% speed", body text near Figs. 14-15) and shows absolute
+  # efficiency vs. mass-flow maps only as PLOTS (Figs. 14-15), not tabulated numbers.
+  # Left null; do not infer an absolute baseline efficiency from a relative delta.
+
+inlet:
+  P0_Pa: null    # NOT stated in GT2011-46505. No inlet total pressure/temperature test
+  T0_K: null     # condition is given in this paper (it is a CFD/design paper referencing
+                 # the L2F test campaign, not itself an experimental report of ambient
+                 # conditions). Would need Krain & Hofmann (1998) or Eisenlohr et al.
+                 # (2002) — both paywalled, not in research/papers/.
+
+speedlines_available: [50000, 40000, 30000]   # rpm; = 100/80/60% Nc. GT2011-46505 body
+  # text: "Figure 4 shows a comparison of predicted pressure ratio versus mass flow
+  # characteristics of the stage ... at 50,000, 40,000 and 30,000 rpm, corresponding to
+  # 100%, 80% and 60% of design speed." PLOT ONLY — see speedline.csv.MISSING.
