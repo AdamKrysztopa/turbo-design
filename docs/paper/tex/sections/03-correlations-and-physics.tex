@@ -215,7 +215,8 @@ could be asked.
 correlation & physics or fit? & source experiment & published range & verdict \\
 \midrule
 Diffusion \emph{and} blade loading (Coppage), coefficient \CoppageK{} & fit &
-  \citet{coppage1956}; the coefficient is ``based on AiResearch experience'' & none: no
+  \citet{coppage1956} --- \textbf{primary not readable}; value taken from
+  \citet{galvas1973} and \citet{oh1997} & none in any held source: no
   data, no figure, no range, no uncertainty & UNKNOWN --- and it is the largest
   internal loss on every machine \\
 Skin friction (Jansen), with $C_f=\JansenCf$ from \citet{galvas1973} & physics (pipe friction)
@@ -303,7 +304,7 @@ Where the signs fall then matters. The model's stage-pressure-ratio error is \PR
 one machine carrying the negative sign.
 
 % =====================================================================
-\subsection{The largest internal loss is an expression its author declined to call a result}
+\subsection{The largest internal loss rests on a primary source we cannot open}
 \label{sec:03:coppage}
 
 Once the corrections described later in this paper are in place, Coppage's
@@ -315,36 +316,30 @@ J\,kg$^{-1}$), \CoppageShareHecc{} on HECC (\DhCoppageHecc{} of \InternalTotalHe
 it, \texttt{BladeLoading}, drops half the physics: Coppage calls it the \emph{diffusion and blade
 loading} loss, and the diffusion half is not decoration.
 
-What did its author say about it? \citet{coppage1956}, p.~11, verbatim:
+What did its author say about it? \textbf{We do not know, and we are no longer willing to say we do.}
+Earlier drafts of this paper closed this subsection on a verbatim quotation attributed to
+\citet{coppage1956}, p.~11, in which the author was said to disown the expression as a hypothesis
+fitted to data too meagre to help. \textbf{That quotation is withdrawn}, along with the page number
+attached to it, the ``based on AiResearch experience'' provenance attached to the coefficient, and the
+companion claim that he defended disk friction and skin friction in the same passage.
 
-\begin{quote}
-``In the cases of the diffusion and blade loading loss, and the recirculation loss,
-experimental results were \emph{too meager to be of much assistance}. The expressions for these
-losses \emph{can only be regarded as hypotheses}.''
-\end{quote}
+The reason is a defect in our own provenance, and it is worse than the one we disclosed before. The
+copy of WADC~TR~55-257 on our shelf is a \emph{truncated download}: an image-only scan with no text
+layer, whose cross-reference table is corrupt and which renders \textbf{zero} pages under
+\texttt{pdftoppm} and \texttt{pdftocairo} alike. It cannot be OCR'd, because it cannot be rasterised.
+This paper's rule for every other source is that a quotation is checked against the rendered page image
+before it ships; there is no rendered page image here, and so nothing from this source ships. The guard
+that once told us this document was ``in hand'' checked only that a file existed. Obtaining a clean copy
+is registered as outstanding work.
 
-We must disclose a defect in our own provenance here. The copy of WADC~TR~55-257 on our shelf is
-truncated: the file is present, it does not open, and a text extraction from it returns nothing at
-all. The quotation above, the page number attached to it, and the equation number attached to the
-coefficient below were transcribed before we discovered that. They are pending re-verification
-against a clean copy, and we take no further quotation from this source until one is in hand. The
-number is not in doubt: the coefficient \CoppageK{} is readable in a source we hold and have
-opened --- \citet{galvas1973} restates it verbatim --- and again in \citet{oh1997}, Table~6. The
-value is safe; the wording is on notice. We report this because the alternative is that someone
-else reports it, and because the guard that once told us this document was in hand checked only
-that a file existed.
-
-The scope of Coppage's disavowal must be quoted precisely, because a loose reading of it would be
-both wrong and, ironically, weaker. Coppage disowns the expressions for two named losses ---
-diffusion-and-blade-loading, and recirculation. He does not disown his coefficients as a class: in
-the same report he defends disk friction and skin friction as ``already well-established.'' But the
-blade-loading loss is one of the two he names. So the claim stands, in this form and no other: the
-most load-bearing number in our internal budget rests on an expression its own author called a
-hypothesis, fitted to data he called ``too meager to be of much assistance.''
-
-The coefficient itself is introduced as being ``based on AiResearch experience,'' and arrives with
-no data, no figure, no range and no uncertainty. It cannot be shown to be out of range, because
-there is no range. It equally cannot be shown to be in one.
+What we can still defend is a weaker claim, and it is the one that carries the argument anyway. The
+coefficient \CoppageK{} \emph{is} readable in sources we hold and have opened: \citet{galvas1973}
+restates it verbatim, and \citet{oh1997} tabulates it again in his Table~6. So the \emph{number} is not
+in doubt. But no held source --- not Galvas, not Oh, not any other in the corpus --- attaches to it a
+supporting figure, a fitted dataset, an uncertainty or a validity range. \textbf{The most load-bearing
+number in our internal budget is a coefficient with no published range, transcribed at second hand from
+a primary we have never read.} It cannot be shown to be out of range, because no source we can open
+publishes one. It equally cannot be shown to be in one.
 
 % =====================================================================
 \subsection{Terms out of range, and terms that cannot fire}
@@ -548,7 +543,8 @@ cannot know they are extrapolating on the rest; that on the six that do carry a 
 of our three machines are outside it, while flow coefficient --- the other axis Aungier publishes
 --- places all three inside and separates nothing; that the only machine inside the only published
 range is the only machine whose error carries the negative sign; that the largest internal loss on
-every machine is an expression its author called a hypothesis; and that several terms in the canon
+every machine rests on a coefficient no source we can open publishes a range for, taken at second hand
+from a primary that will not render; and that several terms in the canon
 are structurally incapable of firing at all.
 
 It does not claim that the pressure mechanism is identified. It is not: \NMechanismsProposed{}

@@ -72,9 +72,15 @@ We assembled a meanline centrifugal loss set from the standard canon --- Coppage
 Oh, Wiesner, Daily \& Nece, Lieblein, Carter --- froze every coefficient at its published value, and
 ran it with no per-machine retuning on Eckardt Rotor~O, NASA HECC and NASA CC3. The signed
 stage-pressure-ratio errors are \PREck{}, \PRHecc{} and \PRCthree{}. They do not share a sign, so no
-rescaling of a coefficient can absorb them; and every repair we could think of is a missing internal
-loss, which is non-negative and can only push predicted pressure down, so no added loss term lifts
-the low machine back up. Inverting each measured pressure for the internal loss it requires gives
+rescaling of a coefficient can absorb them; and every repair \emph{within the loss set} is a missing
+internal loss, which is non-negative and can only push predicted pressure down, so no added loss term
+lifts the low machine back up. A work-input repair is not so constrained, and we tested one: the slip
+factor inverted from the measured work does carry the sign that would lift the low machine
+(\DSigmaEck{} on Eckardt), and its sign flips with machine class on all three rigs, as
+\citet{harrison2020} reports --- but on Eckardt that difference is \KSigmaEck{} the machine's own
+$\pm$\SigmaBandEck{} inversion band and is not separable from an unconstrained parasitic budget, so we
+cannot exclude a non-loss repair of the right sign; what we can report is that no implemented slip
+model supplies one. Inverting each measured pressure for the internal loss it requires gives
 gaps of \GapIntKjEck{}, \GapIntKjHecc{} and \GapIntKjCthree{}~kJ\,kg$^{-1}$ --- but that inversion is
 the pressure error in different units, not a second result, and we do not count it as one. The stage
 pressure ratio is the only channel, on any of the three machines, that carries a stated uncertainty on
@@ -92,8 +98,8 @@ publish (\AdoptNFreeParams{} free parameters; \AdoptNoneImproveAll{} of them imp
 machines, and the one that helps two hurts the third --- adopted anyway). A coefficient sweep, once
 repaired so that it actually varied the largest internal loss in the set, finds a value of Coppage's
 blade-loading constant --- \KloadRatio{} times his published one --- that zeroes HECC's error exactly
-and drives Eckardt to \PREckAtKload{}: it buys one machine by selling another, and Coppage published
-no range within which either value could be called the legitimate one. \NCorrelationsWithRange{} of
+and drives Eckardt to \PREckAtKload{}: it buys one machine by selling another, and no source we can open
+publishes a range within which either value could be called the legitimate one. \NCorrelationsWithRange{} of
 the \NCorrelations{} correlations carry a published validity range at all, all
 \NCorrelationsWithRange{} inherited from a single author, and \NOutOfRangeOnAllSix{}. One caveat we
 cannot close: the sign split needs Eckardt's \PREck{} to lie outside his measured band, which it does

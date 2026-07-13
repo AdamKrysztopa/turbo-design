@@ -73,17 +73,40 @@ Our residual is
 \EtaErrHecc{} percentage points against no scale. An earlier draft of this paper --- and of its
 abstract --- divided the polytropic residual by the adiabatic band and reported that the efficiency was
 ``inside its band.'' That was not a weaker claim than the truth. It was a false one, and the macro that
-produced it has been deleted from our numbers generator. The work coefficient is outside a band we
-derived ourselves, by \KPsi{}, which is reportable and corroborative at best (\S\ref{sec:07:onlypr}).
-If the pressure result fell, nothing in the other two channels would hold the conclusion up.
+produced it has been deleted from our numbers generator.
+
+The work coefficient is a second self-correction, and it runs the other way. An intermediate draft
+reported $\psi$ as having come \emph{inside} its band, at \KPsiConstCp{}. That quotient divided our
+solver's \emph{constant}-$c_p$ $c_p\Delta T_0/U_2^2$ by NASA's \emph{real-gas} $\Delta H_0/U_2^2$ ---
+the definition \citet{braunscheidel2014}'s Table~5 prints in its own design-goal column. \textbf{They
+were never the same quantity, and a ratio of two quantities that are not the same quantity is not a
+measurement.} Scored like for like on the library's own real-gas $\overline{c_p}$, $\psi$ is at
+\KPsi{} its band: \emph{past} it, and in the same direction as the pressure error
+(\S\ref{sec:07:onlypr}). The correction makes the model look worse than the draft it replaces. But it
+buys no falsification, because \textbf{NASA states no uncertainty on the work factor at all} --- the
+band is ours. So the work channel corroborates the pressure result on a ruler we built, the efficiency
+channel cannot be scored at all, and \textbf{the falsification of HECC rests on the pressure ratio}:
+the one channel whose band belongs to the source. If the pressure result fell, nothing in the other
+two channels would hold the conclusion up.
 
 The boundary has a second edge, and it is the one that worries us. Eckardt's band --- the band the
 sign split leans on --- does not declare its coverage factor. His source lists a relative error of
 $\pm$\EckBand{} on the measured total pressure and calls it an estimated, integral measurement error;
 it never says whether that is one standard deviation, two, or a bound (\S\ref{sec:08:eckband}). Our
 exceedance there is \KPREck{}. Read as a bound or as two standard deviations, Eckardt is outside its
-instrument. Read as one, it is not, and the sign split is unsupported. The source does not say, and we
-decline to choose the reading that suits us.
+instrument. Read as one, the doubled interval swallows him at \KPREckDoubled{}, and the sign split is
+unsupported. The source does not say, and we decline to choose the reading that suits us.
+
+And the complaint is not Eckardt's alone, which we discovered late and record here because it changes
+who the complaint is against. \emph{HECC's band does not declare a coverage factor either.} Its source
+tabulates $\pm$\PRBandHecc{} under a bare \emph{uncertainty} heading; the $2\sigma$, 95\% level that
+report does state belongs to its transducers, not to the propagated stage pressure ratio we score
+against (\S\ref{sec:06:eckband}). We had drawn a contrast between a covered anchor and an uncovered
+Eckardt, and half of it was false. The honest version is symmetric --- and it is the magnitude, not the
+paperwork, that saves the anchor: double HECC's band on the most hostile reading and the miss is still
+\KPRHeccDoubled{}. The missing coverage factor is fatal to the Eckardt leg and irrelevant to the HECC
+one. Recovering either coverage factor from either report's own uncertainty analysis is a one-line
+experiment, and it is the single highest-value thing anyone could do to this paper's conclusion.
 
 \paragraph{The two gates that had a real way to fail did not flip a sign.} We built four probes against
 the result, and they are not four trials of equal weight. Two of them --- the parasitic gate and the
@@ -104,8 +127,9 @@ described as a win.
 
 The second is the diffusion system. Stripping it entirely from HECC and scoring the impeller against
 NASA's own measured impeller-exit plane leaves the sign and the order of magnitude intact
-(\ImpOnlyErrHecc{}, at all \ImpOnlyNFlows{} measured flows; \S\ref{sec:07:impeller}). Whatever is
-wrong is wrong in the impeller.
+(\ImpOnlyErrHecc{}, at \ImpOnlyNPositive{} of the \ImpOnlyNFlows{} measured flows ---
+\emph{not} at all of them: the lowest flow reads \ImpOnlyErrLowestHecc{};
+\S\ref{sec:07:impeller}). Whatever is wrong is wrong in the impeller.
 
 Two further checks are worth their space without being gates. Deleting the dominant parasitic loss
 outright moves HECC's pressure by \ParaGateDPRHecc{} against a work-factor move of \ParaGateDPsiHecc{},
@@ -125,8 +149,9 @@ coefficient \emph{can} zero HECC, at \KloadRescue{} --- \KloadRatio{} times the 
 same coefficient Eckardt goes to \PREckAtKload{}, further from its measurement, and CC3 to
 \PRCthreeAtKload{}. The signs still disagree. One coefficient buys HECC and sells Eckardt, which is
 what the sign structure demands of any monotone rescaling --- and we have now paid the price rather
-than predicted it. We do not say that value is ``outside its published range'': \citet{coppage1956}
-published no range, so there is nothing to be outside of, and that is the point.
+than predicted it. We do not say that value is ``outside its published range'': no source we can open
+publishes a range for it --- \citet{coppage1956} itself is a truncated file that renders no pages ---
+so there is nothing to be outside of, and that is the point.
 
 \paragraph{It also survives every correction the sources themselves publish.} \AdoptNCorrections{}
 corrections were taken from the primaries, each adding \AdoptNFreeParams{} free parameters --- so
@@ -134,15 +159,15 @@ adopting them cannot be a fit even in principle (\S\ref{sec:06:adoption}). \Adop
 them improves all three machines; scored on HECC, the anchor, \AdoptNWorse{} of the
 \AdoptNCorrections{} make the model worse. They were adopted anyway. The one that helps ---
 Aungier's compressibility correction $f_c$, written by the author of several of the correlations we
-run, for exactly the failure axis we exhibit --- recovers \FcRecoveryHecc{} and \FcRecoveryCthree{}
-percentage points of $|\text{error}|$ on HECC and CC3, while on Eckardt its recovery is
-\FcRecoveryEck{}: a negative number. It makes the one machine inside the only published range worse.
+run, for exactly the failure axis we exhibit --- recovers \FcRecoveryHecc{} percentage points of
+$|\text{error}|$ on HECC, while on Eckardt its recovery is \FcRecoveryEck{}: a negative number.
+(On CC3 it cannot be scored: acting alone it chokes the impeller exit at the decisive flow.) It makes the one machine inside the only published range worse.
 The split is there in the live pre-adoption control (\AdoptControlEck{}, \AdoptControlHecc{},
 \AdoptControlCthree{}) and there after (\AdoptAllEck{}, \AdoptAllHecc{}, \AdoptAllCthree{}).
 
 A correction of this kind \emph{can} be machine-specific --- $f_c$ is, and that is why its recovery
 changes sign across the set. The obstacle is not bluntness but sign (\S\ref{sec:08:mechanism}). Every
-candidate repair we can construct is a \emph{missing internal loss}; a loss is non-negative; adding one
+repair \emph{within the loss set} is a \emph{missing internal loss}; a loss is non-negative; adding one
 can only take predicted pressure \emph{down}, on every machine, at any coefficient, under any scaling.
 Eckardt's prediction is already below its measurement, so no added internal loss can bring it back up.
 The mirror repair fails in the mirror image: removing loss rescues Eckardt and carries HECC and CC3
@@ -150,6 +175,32 @@ further away. This argument holds only if Eckardt really is outside its instrume
 what the missing coverage factor leaves open. If it holds, what the data demand is not a term the set
 lacks but a term the set \emph{has} whose error reverses across the machine class --- a flow- and
 Mach-dependence that none of the present terms possesses (\S\ref{sec:09:next}).
+
+\paragraph{The loss set is not the space of all repairs, and the number that told us so was our own
+mistake.}
+\label{sec:09:slip}
+Slip is not a loss. It is a \emph{work} term, and a work term is signed: too little slip withholds
+Euler work and pushes predicted pressure \emph{up}, on precisely the machine the paragraph above says
+nothing can lift. So the loss argument closes the loss channel and nothing else, and we tested the
+channel it leaves open. Inverting the slip factor from each machine's measured work, we find that
+\textbf{it does carry the sign the repair would need} on the low machine (\DSigmaEck{} above Wiesner
+on Eckardt), and that \textbf{its sign flips with machine class on all three rigs} --- \DSigmaEck{},
+\DSigmaHecc{}, \DSigmaCthree{} --- as \citet{harrison2020} reports. \textbf{On Eckardt we cannot
+resolve it}: the difference is \KSigmaEck{} that machine's own $\pm$\SigmaBandEck{} inversion band,
+and it is inseparable from an unconstrained parasitic budget. \textbf{We therefore cannot exclude a
+non-loss repair of the right sign, and we no longer claim to.} What we can report is that no
+implemented slip model supplies one: with one frozen coefficient set, no model beats the shipped one,
+the best admissible spread being the control's own \SlipSpreadControl{}~percentage points.
+
+\textbf{And the honest part is what the experiment did to the number that motivated it.} The
+hand-calculation that launched this whole line --- an inverted slip factor of \SigmaInvNoParEck{} on
+Eckardt, far above Wiesner's \SigmaWiesnerEck{}, apparently a large and repairable work deficit ---
+\textbf{had not subtracted the parasitic work.} It was reading the parasitic budget and calling it
+slip. Subtract that work honestly, as we pre-committed to doing before we knew what it would cost,
+and the inverted factor falls to \SigmaInvEck{}: most of the way onto Wiesner. \textbf{We came within
+one arithmetic step of withdrawing a correct argument on the strength of a number that had not had its
+parasitic work taken out}, and the only reason we did not is that the subtraction was written into the
+pre-registration in advance. The result is reported in full in Companion~C3.
 
 \paragraph{Nobody using this canon could have seen it coming.} Of the \NCorrelations{} correlations in
 the frozen set, \NCorrelationsWithRange{} carry a numeric validity range, and all \NCorrelationsWithRange{}

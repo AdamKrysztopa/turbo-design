@@ -13,3 +13,7 @@
 *.pdf
 *.synctex.gz
 *.toc
+
+# build-all.sh emits the deliverables here, named. They are rebuildable from source
+# in one command, so they are not tracked -- but they ARE what you send to a referee.
+dist/

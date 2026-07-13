@@ -168,6 +168,316 @@ ALLOWLIST: dict[float, str] = {
     4.0: "`uv run pytest -q` -- xfailed test count (the reproduce block in 00-INDEX)",
     57.0: "data/coefficients.md + tests/validation/test_frozen_coefficients.py -- named coefficients",
     120.0: "tests/validation/test_frozen_coefficients.py -- assertion count in the freeze guard",
+    # ======================================================================================
+    # COMPANION C1 -- "The Equations". Published correlation constants and the air model.
+    # Every one is an INPUT to the model, transcribed from a primary source; none is an output.
+    # ======================================================================================
+    8.16: "Wiesner (1967), ASME J. Basic Eng. 89(4):558 -- limiting-radius-ratio exponent "
+    "(paywalled, not held; carried as UNVERIFIED in data/coefficients.md)",
+    0.63: "Stanitz (1952), NACA TN 2421 -- slip constant 0.63*pi/Z (cited-only; primary not held)",
+    0.102: "Daily & Nece (1960), ASME J. Basic Eng. 82(1):217 -- turbulent disc-friction "
+    "coefficient, via Kovar et al. 2021 Eqs. 52-53",
+    0.0127: "Daily & Nece (1960) -- lower end of their TESTED axial-gap ratio G (0.0127-0.217); "
+    "see data/coefficients.md 3.4",
+    0.217: "Daily & Nece (1960) -- upper end of their tested axial-gap ratio G",
+    0.816: "Aungier (1995), ASME J. Turbomach. 117(3):360 Eq. (10) -- leakage discharge "
+    "coefficient, = sqrt(2/3); confirmed by Oh et al. 1997 Table 6",
+    0.023: "Gambini & Vellini (2021), Turbomachinery Ch. 6 -- axial-length closure c1 (paywalled; "
+    "UNVERIFIED in data/coefficients.md; fallback path, never reached)",
+    1.58: "Gambini & Vellini (2021), Turbomachinery Ch. 6 -- axial-length closure c2 (as above)",
+    7.0: "Aungier (2000), Centrifugal Compressors -- choke-loss high-power exponent, via "
+    "Kovar et al. 2021 Eqs. 19-21",
+    # ---- The twelve entries below were RESOLVING BY COINCIDENCE against the OLD canonical
+    #      values in CURRENT-NUMBERS.md, and the skin-friction (W-bar) fix moved those values
+    #      out from under them (docs/centrifugal/45-jansen-skinfriction-fix.md). NOT ONE of
+    #      them is a model output -- they are published constants, quoted source text, and in
+    #      two cases a REPORT NUMBER the tokenizer reads as an integer. They are pinned to their
+    #      sources here, which is where they always belonged: a number that only passed because
+    #      an unrelated model output happened to round to it was never actually guarded.
+    10.0: "Aungier (2000), Centrifugal Compressors -- choke-loss onset_scale, via Kovar et al. "
+    "2021 Eqs. 19-21 (FROZEN impeller.choke.onset_scale / diffuser.choke.onset_scale = 10.0)",
+    3.014: "Eckardt, NASA TM-75232 Table 4.1 -- Pi_t,02 = 3.014. A DESIGN table ('DESIGN DATA ... "
+    "ACCORDING TO [4.1]', the 1969 Daimler-Benz design-code report, eight years before the "
+    "machine was measured), NOT a measurement. Explicitly NEVER scored (C2-experiments).",
+    4.96: "NASA CC3 -- Kulkarni, Beach & Skoch 2014, Table A.5(b): PR_tt 4.96-5.23 rated at the "
+    "diffuser leading edge",
+    1.077: "NASA HECC -- Braunscheidel et al. 2014, Table A.5 header radii: r3/r2 = 18.309 in "
+    "over 16.988-16.998 in = 1.077",
+    0.041: "NASA HECC -- r_1h = 0.041 m. DERIVED (not tabulated), but confirmed by three "
+    "independent routes agreeing to <1 %; Braunscheidel et al. 2014 geometry, see "
+    "data/coefficients.md and my_scripts/flowpath_builder.py",
+    0.610: "NASA HECC -- Braunscheidel et al. 2014: running tip-clearance schedule, 0.610 mm at "
+    "the knee (0.152 mm LE / 0.203 mm TE)",
+    23.1: "NASA HECC -- Braunscheidel et al. 2014: rake element span stations, 23.1/55.9/88.9 % span",
+    8.3: "Kulkarni, Beach & Skoch 2014 -- QUOTED: the refined k-epsilon result is '8.3 points "
+    "lower in efficiency and 8 % lower in total pressure ratio'; ALSO the band-area error at 3 "
+    "streamlines (-8.3 %, docs/centrifugal/00-root-cause-analysis.md defect F)",
+    61.0: "docs/centrifugal/00-root-cause-analysis.md -- the Z_le blockage bug: dh_inc 2 -> 61 J/kg",
+    58.0: "Kovar et al. 2021, Energies 14(24):8545 -- the published per-machine coefficient sets "
+    "span 1.8x to 58x (58x on f_rc), genetic-algorithm-fitted per impeller",
+    55.0: "NOT A QUANTITY -- it is the REPORT NUMBER 'WADC TR 55-257' (Coppage et al. 1956), "
+    "which the tokenizer reads as the integer 55. Cited in 4 places; our copy is a truncated "
+    "image-only scan (see C3-limitations S).",
+    287.0: "air.R -- standard dry-air gas constant, J/(kg K); data/coefficients.md 6.1",
+    1.81: "ISA at 288.15 K (ISO 2533:1975) -- dynamic viscosity 1.81e-5 Pa s (air.mu)",
+    288.15: "ISA sea-level standard temperature (ISO 2533:1975); ALSO CC3's assumed inlet T0 "
+    "— Kulkarni, Beach & Skoch 2014 (AIAA 2014-3232) S IV",
+    1.716: "Sutherland (1893); White, Viscous Fluid Flow 3rd ed. Eq. (1-36) -- mu_ref 1.716e-5 Pa s",
+    273.15: "Sutherland (1893); White Eq. (1-36) -- reference temperature T_ref, K",
+    110.4: "Sutherland (1893); White Eq. (1-36) -- Sutherland constant S, K",
+    250.0: "Cengel & Boles (2015), Thermodynamics 8th ed., Table A-2b -- lower bound of the "
+    "tabulated cp(T) range (data/coefficients.md 6.2)",
+    1.9: "docs/centrifugal/00-root-cause-analysis.md (defect A) -- impeller PR the upstream "
+    "assumption produces (1.90, against 6.82 correct); ALSO data/coefficients.md 3.2's stale "
+    "`HECC DP: 1.9 J/kg' for the broken leakage closure, quoted verbatim in C1",
+    936.0: "data/coefficients.md 3.2 -- the LEDGER'S OWN figure for the repaired leakage closure "
+    "at the HECC design point, quoted verbatim in C1 to show the ledger contradicting itself",
+    # ======================================================================================
+    # COMPANION C2 -- "The Experiments". PUBLISHED GEOMETRY AND MEASURED VALUES.
+    # These are what the reports print. They are not ours and may never be re-solved.
+    # ======================================================================================
+    # ---- Eckardt Rotor O. NASA TM-75232 (Eckardt 1978) + Eckardt (1976), DFVLR.
+    1.039: "Eckardt, NASA TM-75232 Fig. 4.1 -- unsteady traverse plane II, R/R2",
+    1.089: "Eckardt, NASA TM-75232 Fig. 4.1 -- unsteady traverse plane III, R/R2",
+    1.151: "Eckardt, NASA TM-75232 Fig. 4.1 -- unsteady traverse plane IV, R/R2",
+    1.687: "Eckardt, NASA TM-75232 Fig. 4.1 -- station 4 (direct T_t measurement), R/R2",
+    1.91: "Eckardt, NASA TM-75232 Fig. 4.1 -- annular throttle ring, R/R2",
+    1.017: "Eckardt, NASA TM-75232 -- the RATING RADIUS of the scored channel, R/R2 (3.4 mm past "
+    "the trailing edge); the station of p_t3, p_3, alpha_3, c_3, w_3",
+    0.43: "Eckardt (1976), DFVLR -- L2F measuring area II, x/s_m",
+    0.87: "Eckardt (1976), DFVLR -- L2F measuring area IV, x/s_m",
+    1.01: "Eckardt (1976), DFVLR -- L2F measuring area V, x/s_m",
+    26.7: "Eckardt, NASA TM-75232 Fig. 4.2 -- b2 as printed, 26.7 mm (conflicts with Kovar et al. "
+    "2021 Table 1's 26 mm; reported, not averaged)",
+    27000.0: "Eckardt, NASA TM-75232 Fig. 4.3 legend -- usable rig speed, rpm",
+    22000.0: "Eckardt, NASA TM-75232 S4.2 -- speed above which the closed circuit is required, rpm",
+    800.0: "Eckardt, NASA TM-75232 S4.2 -- NW 800 intake line nominal width",
+    1.0133: "Eckardt, NASA TM-75232 Table 4.1 footnote -- reference inlet total pressure, bar",
+    288.1: "Eckardt, NASA TM-75232 Table 4.1 footnote -- reference inlet total temperature, K",
+    377.0: "Eckardt, NASA TM-75232 Table 4.1 -- U2 at 18 000 rpm, m/s",
+    293.0: "Eckardt, NASA TM-75232 Table 4.1 -- U2 at 14 000 rpm, m/s (derived from r2)",
+    31.0: "Eckardt, NASA TM-75232 -- Rotor O hub inlet blade angle, 31.7 deg; ALSO the count of "
+    "digitized SRV2 PR_tt points held (Bareiss et al., GT2011-46505 Fig. 4)",
+    0.13: "Eckardt, NASA TM-75232 -- Rotor O axial length, 0.130 m",
+    2.683: "Eckardt, NASA TM-75232 Table 4.1 -- DESIGN (not measured) Pi_t,05",
+    0.91: "Eckardt, NASA TM-75232 Table 4.1 -- DESIGN (not measured) eta_i,02",
+    676.0: "Kovar et al. 2021, Energies 14(24):8545 Table 1 -- D3 = 676 mm (Eckardt's station 4)",
+    # ---- Eckardt Table 6.1, "OPERATING POINTS MEASURED", transcribed verbatim.
+    0.944: "Eckardt, NASA TM-75232 Table 6.1 -- eta_t,s at 10 000 rpm / 3.81 kg/s",
+    0.904: "Eckardt, NASA TM-75232 Table 6.1 -- eta_s at 10 000 rpm / 3.81 kg/s",
+    0.907: "Eckardt, NASA TM-75232 Table 6.1 -- eta_p at 10 000 rpm / 3.81 kg/s",
+    0.552: "Eckardt, NASA TM-75232 Table 6.1 -- M_c3 at 10 000 rpm / 3.81 kg/s",
+    27.6: "Eckardt, NASA TM-75232 Table 6.1 -- alpha_3 [deg] at 10 000 rpm / 3.81 kg/s",
+    0.962: "Eckardt, NASA TM-75232 Table 6.1 -- eta_t,s at 14 000 rpm / 6.07 kg/s",
+    0.926: "Eckardt, NASA TM-75232 Table 6.1 -- eta_s at 14 000 rpm / 6.07 kg/s (also M_c3 at "
+    "18 000 rpm / 7.40 kg/s)",
+    0.931: "Eckardt, NASA TM-75232 Table 6.1 -- eta_p at 14 000 rpm / 6.07 kg/s",
+    0.776: "Eckardt, NASA TM-75232 Table 6.1 -- M_c3 at 14 000 rpm / 6.07 kg/s",
+    29.3: "Eckardt, NASA TM-75232 Table 6.1 -- alpha_3 [deg] at 14 000 rpm / 6.07 kg/s",
+    0.954: "Eckardt, NASA TM-75232 Table 6.1 -- eta_t,s at the SCORED point (14 000 rpm/5.31 kg/s)",
+    0.925: "Eckardt, NASA TM-75232 Table 6.1 -- eta_p at the scored point (also eta_s at 18 000 rpm)",
+    25.3: "Eckardt, NASA TM-75232 Table 6.1 -- alpha_3 [deg] at the scored point",
+    0.936: "Eckardt, NASA TM-75232 Table 6.1 -- eta_t,s at 14 000 rpm / 4.53 kg/s",
+    0.881: "Eckardt, NASA TM-75232 Table 6.1 -- eta_s at 14 000 rpm / 4.53 kg/s",
+    0.888: "Eckardt, NASA TM-75232 Table 6.1 -- eta_p at 14 000 rpm / 4.53 kg/s",
+    0.729: "Eckardt, NASA TM-75232 Table 6.1 -- M_c3 at 14 000 rpm / 4.53 kg/s",
+    21.5: "Eckardt, NASA TM-75232 Table 6.1 -- alpha_3 [deg] at 14 000 rpm / 4.53 kg/s",
+    0.949: "Eckardt, NASA TM-75232 Table 6.1 -- eta_t,s at 18 000 rpm / 7.40 kg/s",
+    0.932: "Eckardt, NASA TM-75232 Table 6.1 -- eta_p at 18 000 rpm / 7.40 kg/s",
+    22.9: "Eckardt, NASA TM-75232 Table 6.1 -- alpha_3 [deg] at 18 000 rpm / 7.40 kg/s",
+    # ---- Eckardt Rotor A (never run; geometry from Kovar's table only).
+    0.06: "Kovar et al. 2021, Energies 14(24):8545 Table 1, Rotor-A column -- r_1h, m",
+    0.1077: "Kovar et al. 2021 Table 1, Rotor-A column -- r_1xi, m; ALSO HECC's r_1s "
+    "(Braunscheidel et al. 2014 Table 2: 8.479 in shroud inlet diameter)",
+    3.78: "Kovar et al. 2021 -- lower end of the Rotor-A speedline he calibrated against, kg/s",
+    6.75: "Kovar et al. 2021 -- upper end of the Rotor-A speedline he calibrated against, kg/s",
+    1.92: "data/eckardt/rotor_A.yaml -- a CONFLICTING secondary PR figure recorded as "
+    "`unverified: true`; ALSO the shroud-side shift of defect A on NASA's axial example "
+    "(docs/centrifugal/00-root-cause-analysis.md: -1.92 % at the shroud)",
+    # ---- NASA HECC. Braunscheidel et al. 2014 (NASA/TM-2014-218114) Tables 2 and 5;
+    #      Medic et al. 2014 (NASA/CR-2014-218114/REV1).
+    3.19: "Braunscheidel et al. 2014, Table 2 -- impeller blade inlet diameter, hub [in]",
+    8.479: "Braunscheidel et al. 2014, Table 2 -- impeller blade inlet diameter, shroud [in]",
+    9.474: "Braunscheidel et al. 2014, Table 2 -- splitter inlet diameter, shroud [in]",
+    16.988: "Braunscheidel et al. 2014, Table 2 -- impeller exit diameter, hub [in]",
+    16.998: "Braunscheidel et al. 2014, Table 2 -- impeller exit diameter, shroud [in]",
+    0.609: "Braunscheidel et al. 2014, Table 2 -- impeller exit blade height b2 [in]",
+    18.309: "Braunscheidel et al. 2014, Table 2 -- diffuser vane inlet diameter [in]",
+    22.398: "Braunscheidel et al. 2014, Table 2 -- diffuser vane exit diameter [in]",
+    0.559: "Braunscheidel et al. 2014, Table 2 -- diffuser channel height [in]",
+    0.012: "Braunscheidel et al. 2014, Table 2 -- HECC tip clearance [in] (TE); the measured "
+    "schedule is flat",
+    0.0125: "Braunscheidel et al. 2014 -- measured HECC tip clearance at the knee [in]",
+    0.0405: "Braunscheidel et al. 2014, Table 2 -- r_1h in SI, converted from 3.19 in [m]",
+    0.21581: "Braunscheidel et al. 2014, Table 2 -- r2 in SI, converted from 16.988/16.998 in [m]",
+    0.2158: "Braunscheidel et al. 2014, Table 2 -- r2 [m], as printed in the cross-machine table",
+    0.01547: "Braunscheidel et al. 2014, Table 2 -- b2 in SI, converted from 0.609 in [m]",
+    0.305: "Braunscheidel et al. 2014, Table 2 -- tip clearance in SI, from 0.012 in [mm]",
+    492.0: "Braunscheidel et al. 2014, Table 2 -- U2 = 1615 ft/s = 492 m/s (HECC and CC3 alike)",
+    60000.0: "Medic et al. 2014, NASA/CR-2014-218114/REV1 Fig. 101 -- CE-18 facility envelope, rpm",
+    60.0: "Medic et al. 2014, Fig. 101 -- CE-18 facility envelope, 60 lbm/s inlet flow; ALSO "
+    "HECC's 60 EGV cascade airfoils (Braunscheidel et al. 2014 Table 2)",
+    75842.0: "Medic et al. 2014, S8.1/S9.2 -- HECC suppressed-inlet p_0,0 at 100 % Nc, Pa (11 psia)",
+    0.95: "Medic et al. 2014, Fig. 106 -- inlet suppression P_01/P_atm at 70 % Nc",
+    14.7: "Medic et al. 2014 / McKain & Holbrook 1997 -- the 14.7 psia DESIGN-TABLE value that is "
+    "NOT the test condition (the trap this section exists to name)",
+    10.85: "Braunscheidel et al. 2014, Table 5 -- inlet corrected mass flow, lbm/s, on which the "
+    "+-0.1 lbm/s orifice band is quoted",
+    10.862: "Medic et al. 2014, Table A.4(a) -- HECC design-point corrected mass flow, lbm/s",
+    4.9269: "Medic et al. 2014, Table A.4(a) -- HECC design-point corrected mass flow, kg/s",
+    0.8217: "Medic et al. 2014, Table 5 -- HECC measured stage eta_tt at the design point",
+    0.18: "Medic et al. 2014, Table 5 -- HECC measured exit Mach number",
+    34.0: "Medic et al. 2014, Table 5 -- HECC measured exit swirl, 34.3 deg",
+    7.5: "Medic et al. 2014, Table 5 -- HECC stall margin, %",
+    4.687: "Medic et al. 2014, Table A.4(a) -- first measured flow of the 100 % Nc speedline, kg/s",
+    5.239: "Medic et al. 2014, Table A.4(a) -- last measured flow of the 100 % Nc speedline, kg/s",
+    5.23: "Medic et al. 2014, Table A.4(a) -- start of the measured choke plateau, kg/s; ALSO the "
+    "top of the measured impeller-only PR_tt range in Table A.5(b)",
+    4.832: "Medic et al. 2014, Table A.4(a) -- highest measured stage PR_tt on the speedline",
+    3.411: "Medic et al. 2014, Table A.4(a) -- lowest measured stage PR_tt (choked)",
+    4.1: "Medic et al. 2014, Table A.4(a) -- PR at the start of the choke collapse",
+    87.3: "Medic et al. 2014, Table A.5(b) -- bottom of the measured impeller-only eta_tt range, %",
+    121.0: "data/hecc/ -- count of measured map points digitized from Braunscheidel et al. 2014 "
+    "Figs. 9-10 (see data/DIGITIZED_README.md)",
+    0.0007: "data/DIGITIZED_README.md -- RMS PR residual of the digitized HECC map against the "
+    "tabulated map (the digitization cross-check)",
+    350.0: "Medic et al. 2014, Table C.1 -- number of hub flow-path coordinate points",
+    310.0: "Medic et al. 2014, Table C.2 -- number of shroud flow-path coordinate points",
+    1.047: "Braunscheidel et al. 2014, S III -- Station 2.2 (impeller exit) rating radius r/r2",
+    1.368: "Braunscheidel et al. 2014, S III -- Station 2.7 (diffuser exit) rating radius r/r2",
+    75.0: "Braunscheidel et al. 2014 -- a measured speedline, % Nc (7 speeds: 70-105)",
+    85.0: "Braunscheidel et al. 2014 -- a measured speedline, % Nc",
+    90.0: "Braunscheidel et al. 2014 -- a measured speedline, % Nc",
+    70.0: "Braunscheidel et al. 2014 -- the lowest measured speedline, % Nc; ALSO "
+    "data/coefficients.md 4.2 -- impeller.recirculation.alpha2_warn_deg (this project's own "
+    "engineering-judgement tripwire, emitted as the macro \\OhAlphaWarn)",
+    105.0: "Braunscheidel et al. 2014 -- the highest measured speedline, % Nc",
+    4.99: "Harrison et al. 2023 -- HECC vaneless build, measured flow 11 lbm/s = 4.990 kg/s",
+    4.55: "Harrison et al. 2023 -- HECC vaneless build, measured PR_tt; ALSO CC3's digitized "
+    "design-point flow (Kulkarni, Beach & Skoch 2014 Fig. 2), 4.55 kg/s",
+    83.8: "Harrison et al. 2023 -- HECC vaneless build, measured eta_is with the metal inlet, %",
+    82.6: "Harrison et al. 2023 -- HECC vaneless build, measured eta_is with the plastic inlet, %",
+    0.78: "Harrison et al. 2023 -- stated mass-flow uncertainty band of the vaneless build, %",
+    4.83: "Medic et al. 2014, Table A.16(d) -- CFD (not measured) stage PR at 100 % Nc",
+    86.3: "Medic et al. 2014, Table A.16(d) -- CFD (not measured) stage eta_tt at 100 % Nc, %",
+    # ---- NASA CC3. Kulkarni, Beach & Skoch 2014 (AIAA 2014-3232) Table 1; McKain & Holbrook
+    #      1997 (NASA CR-204134).
+    1.658: "McKain & Holbrook 1997, printed p. 2 -- the 404-III engine compressor flow CC3 scales "
+    "up from, kg/s",
+    4.54: "Kulkarni, Beach & Skoch 2014, Table 1 -- CC3 design corrected flow, kg/s",
+    16.306: "McKain & Holbrook 1997, printed p. 2 -- true-scale diffuser exit radius, in",
+    14.3: "McKain & Holbrook 1997, printed p. 2 -- the diffuser exit radius as built, in",
+    85360.0: "Kulkarni, Beach & Skoch 2014, S IV -- CC3 plenum pressure the data are normalized "
+    "by, Pa",
+    86000.0: "Kulkarni, Beach & Skoch 2014 -- the same plenum pressure, rounded in the same paper",
+    85500.0: "Kulkarni, Beach & Skoch 2014 -- and rounded a third way in the same paper",
+    101325.0: "Kulkarni, Beach & Skoch 2014 -- the CFD reference pressure (NOT the test "
+    "condition), Pa",
+    0.105: "Kulkarni, Beach & Skoch 2014, Table 1 -- CC3 r_1s, m",
+    0.064: "Kulkarni, Beach & Skoch 2014, Table 1 -- CC3 inlet blade height, m",
+    0.2155: "Kulkarni, Beach & Skoch 2014, Table 1 -- CC3 r2, m",
+    0.017: "Kulkarni, Beach & Skoch 2014, Table 1 -- CC3 b2, m",
+    0.152: "Kulkarni, Beach & Skoch 2014 -- CC3 measured minimum tip clearance at the LE, mm",
+    0.203: "Kulkarni, Beach & Skoch 2014 -- CC3 measured minimum tip clearance at the TE, mm",
+    0.2543: "Kulkarni, Beach & Skoch 2014, Fig. 3 -- CC3 vaneless exit rating radius, m",
+    1.0778: "McKain & Holbrook 1997 -- config-B wedge-vane LE at r/r2 (1982 design intent)",
+    2.54: "Kulkarni, Beach & Skoch 2014 -- inlet total-pressure probe, cm upstream of the LE",
+    19.2: "Kulkarni, Beach & Skoch 2014 -- exit total-pressure rake element, % span",
+    43.4: "Kulkarni, Beach & Skoch 2014 -- exit total-pressure rake element, % span",
+    68.2: "Kulkarni, Beach & Skoch 2014 -- exit total-pressure rake element, % span",
+    93.1: "Kulkarni, Beach & Skoch 2014 -- exit total-pressure rake element, % span",
+    55.9: "Kulkarni, Beach & Skoch 2014 -- exit total-temperature rake element, % span",
+    88.9: "Kulkarni, Beach & Skoch 2014 -- exit total-temperature rake element, % span",
+    0.8664: "Kulkarni, Beach & Skoch 2014, Fig. 8 -- CC3 measured (digitized) eta_tt at the "
+    "near-peak-efficiency point",
+    29.0: "data/cc3/ -- count of digitized CC3 points held (Kulkarni Fig. 8 + Fig. 2; see "
+    "data/DIGITIZED_README.md)",
+    1.18: "Kulkarni, Beach & Skoch 2014, Fig. 3 -- CC3's rating station r/r2, to 2 dp",
+    # ---- NASA LSCC. Hathaway, Wood & Wasserbauer, NASA TM-103710 (1991), Tables 1 and 4.
+    0.762: "NASA LSCC, TM-103710 Table 1 -- r2, m",
+    0.1374: "NASA LSCC, TM-103710 Table 1 -- b2, m",
+    153.2: "NASA LSCC, TM-103710 Table 1 -- U2, m/s",
+    0.31: "NASA LSCC, TM-103710 Table 1 -- inlet tip relative Mach number",
+    1.166: "NASA LSCC, TM-103710 Table 1 -- stage PR, labelled ESTIMATED by the source",
+    1.173: "NASA LSCC, TM-103710 Table 1 -- rotor PR, labelled ESTIMATED by the source",
+    0.9: "NASA LSCC, TM-103710 Table 1 -- stage eta, labelled ESTIMATED; ALSO Eckardt O's work "
+    "factor psi ~0.90, DERIVED by the authors from TM-75232's design point",
+    0.934: "NASA LSCC, TM-103710 Table 1 -- rotor eta, labelled ESTIMATED by the source",
+    1.13: "NASA LSCC, TM-103710 Table 4 -- the NOMINAL PR the +-0.042 % band is quoted against",
+    2.4: "NASA LSCC, TM-103710 Fig. 1 -- the scale dimension of the facility drawing, m",
+    # ---- DLR SRV2. Bareiss et al., ASME GT2011-46505, Table 1.
+    0.112: "DLR SRV2, GT2011-46505 Table 1 -- r2, m",
+    0.0087: "DLR SRV2, GT2011-46505 Table 1 -- b2, m",
+    50000.0: "DLR SRV2, GT2011-46505 Table 1 -- design speed, rpm",
+    2.55: "DLR SRV2, GT2011-46505 Table 1 -- design mass flow, kg/s",
+    586.0: "DLR SRV2, GT2011-46505 Table 1 -- U2, m/s",
+    6.2: "DLR SRV2, GT2011-46505 Table 1 -- ROTOR pressure ratio (6.2:1)",
+    5.7: "DLR SRV2, GT2011-46505 Fig. 4 -- digitized STAGE PR_tt peak at 100 % speed",
+    # ---- Derived by the authors from a published design point, and labelled DERIVED in the
+    #      table itself. No source publishes a specific speed or these work factors.
+    0.68: "C2 Table `tab:cross' -- specific speed Ns of Eckardt O at 14 000 rpm, DERIVED by the "
+    "authors from TM-75232 Table 6.1's measured point (no source publishes an Ns)",
+    0.82: "C2 Table `tab:cross' -- specific speed Ns of NASA LSCC, DERIVED from TM-103710 Table "
+    "1's ESTIMATED PR (and flagged as such in the cell)",
+    0.62: "C2 Table `tab:cross' -- work factor psi of NASA LSCC, DERIVED from TM-103710 Table 1's "
+    "ESTIMATED PR (and flagged as such in the cell)",
+    0.85: "Braunscheidel et al. 2014 / Eckardt TM-75232 -- inducer tip relative Mach numbers "
+    "(HECC ~0.83-0.84 measured; Eckardt O 0.85 design); ALSO the lower end of the published "
+    "slip-factor range sigma ~ 0.85-0.92 (docs/centrifugal/00-root-cause-analysis.md, defect C)",
+    0.83: "Braunscheidel et al. 2014 -- HECC inducer tip relative Mach number",
+    0.84: "Braunscheidel et al. 2014 / Kulkarni 2014 -- CC3 inducer tip relative Mach number",
+    32.0: "Braunscheidel et al. 2014, Table 2 -- HECC backsweep at one end of the span, deg",
+    # ======================================================================================
+    # COMPANION C3 -- "The Limitations". THE UPSTREAM DEFECT MAGNITUDES.
+    #
+    # ⚠️ These describe the UPSTREAM (axial-core) code. They are NOT outputs of the frozen
+    # centrifugal model and cannot be re-solved by it -- the buggy code they measure is the
+    # thing being reported. They are quoted from the project documents that diagnosed them,
+    # and C3's own table caption says so, in the document, where a reader sees it.
+    # ======================================================================================
+    2.87: "docs/centrifugal/00-root-cause-analysis.md (defect A) -- the relative-total-pressure "
+    "factor the upstream solver discards on HECC (1.352^3.5 = 2.873)",
+    6.82: "docs/centrifugal/00-root-cause-analysis.md (defect A) -- impeller PR with the correct "
+    "P0R2,is, against 1.90 with the upstream assumption",
+    54.0: "docs/centrifugal/00-root-cause-analysis.md (defect A) -- the efficiency hole defect A "
+    "opens, in points",
+    1.57: "docs/centrifugal/00-root-cause-analysis.md (defect A, axial-visibility note) -- "
+    "+1.57 % at the hub on examples/mattingly-axial-compressor/example9.2.py",
+    129.0: "docs/centrifugal/00-root-cause-analysis.md (defect B) -- the exit-area error when hub "
+    "and shroud are forced to the same x at a radial station",
+    0.955: "docs/centrifugal/00-root-cause-analysis.md (defect C) -- the work factor the upstream "
+    "code produces with perfect blade guidance (no slip model exists there)",
+    799.0: "docs/centrifugal/00-root-cause-analysis.md (defect D) -- lines of radial loss "
+    "correlation in turbodesign/loss/compressor/otac.py that no code path can reach",
+    16.5: "docs/centrifugal/00-root-cause-analysis.md (defect F) -- band-area bias at 2 "
+    "streamlines, %",
+    450.0: "docs/centrifugal/00-root-cause-analysis.md (defect H) -- one of the two back "
+    "pressures that give BIT-IDENTICAL PR, kPa",
+    1.302: "docs/centrifugal/00-root-cause-analysis.md (defect I) -- first PR of the "
+    "non-idempotent solve() walk",
+    2.009: "docs/centrifugal/00-root-cause-analysis.md (defect I) -- second PR of the walk",
+    2.029: "docs/centrifugal/00-root-cause-analysis.md (defect I) -- third PR of the walk",
+    21.1: "docs/centrifugal/STATUS.md (defect J) -- inlet blockage with the splitter-aware Z_eff",
+    12.3: "docs/centrifugal/STATUS.md (defect J) -- inlet blockage with the blades that exist at "
+    "the LE",
+    3.62: "docs/centrifugal/STATUS.md (defect J) -- design incidence with Z = 15, deg",
+    # ---- What the LITERATURE reports about itself (C3 S7). Published, not ours.
+    144.0: "Oh et al. (1997), IMechE Part A 211:331 -- the size of his internal-loss-set search "
+    "(144 internal x 8 parasitic combinations)",
+    21.2: "Kovar et al. 2021, Energies 14(24):8545, abstract -- his compromise set No. 2137 is "
+    "'21.2 % better in relative error than the recent Zhang set'",
+    0.0143: "Kovar et al. 2021, Fig. 8 -- E_norm of the compromise set 2137 on Eckardt O",
+    0.0104: "Kovar et al. 2021, Fig. 8 -- E_norm of the per-machine winner 1759 on Eckardt O",
+    0.0323: "Kovar et al. 2021, Fig. 8 -- E_norm of the compromise set 2137 on Eckardt A",
+    0.0278: "Kovar et al. 2021, Fig. 8 -- E_norm of the per-machine winner 2042 on Eckardt A",
+    5.6: "Yang, Liu & Zhao (2023), Table 4 -- one of the published per-machine multiplier spreads",
+    40.0: "Yang, Liu & Zhao (2023), Table 4 -- one of the published per-machine multiplier spreads",
+    5.216: "Medic et al. 2014, NASA/CR-2014-218114/REV1 S11.0, p. 143 -- HECC MEASURED choke "
+    "flow, kg/s (11.5 lbm/s)",
+    0.0938: "Yang, Liu & Zhao (2023) -- Eckardt O pressure-ratio error BEFORE their nine-parameter "
+    "per-machine GA fit",
+    0.000254: "Yang, Liu & Zhao (2023) -- Eckardt O pressure-ratio error AFTER the fit (the point "
+    "being that four-decimal agreement from nine free parameters proves nothing)",
 }
 
 # ----------------------------------------------------------------------------------------
@@ -232,15 +542,64 @@ def _decimals(token: str) -> int:
 # Do NOT add a pattern here to silence a real number. That is the one way to defeat this file.
 TEX_NOT_A_QUANTITY = [
     re.compile(r"%.*$"),  # a TeX comment. Not paper text.
-    re.compile(r"\d*\.?\d+\s*\\(?:text|line|column|page|par)width"),  # p{0.38\textwidth}
+    re.compile(r"\d*\.?\d+\s*\\(?:text|line|column|page|par)(?:width|height)"),  # p{0.38\textwidth}
     re.compile(r"\\(?:label|ref|eqref|cite[a-z]*|input|include)\s*\{[^}]*\}"),  # \label{tab:3}
+    re.compile(r"\bHTTP\s*\d{3}\b"),  # "an HTTP 403 archive" -- a status code
+    re.compile(r"\bReport\s+\d+/\d+"),  # "Cost Study Report 314/69" -- a report designation
+    re.compile(r"\b\d+-(?:I{1,3}|IV|V|VI{0,3}|IX|X)\b"),  # "404-III" -- a hardware mark
     # "Eq.~(33)", "Eq.~21", "Eqs. 3-5" -- A SOURCE'S OWN NUMBERING, not a quantity.
     re.compile(r"Eqs?\.?~?\s*\(?\d+[a-z]?(?:\s*[-–]\s*\d+)?\)?", re.I),
     re.compile(r"Table~?\s*\d+|Tab\.~?\s*\d+|p\.~?\s*\d+", re.I),  # Table 6, p.11
+    re.compile(r"Figs?\.?~\s*\d[\w.]*(?:\s*[-–]{1,2}\s*\d+)?", re.I),  # Fig.~4.2, Figs.~9--10
+    re.compile(r"\\S\s*\d[\w.]*"),  # \S8.1 -- a SECTION of a source
+    re.compile(r"\bSta(?:tion)?\.?\\?\s*~?\s*\d[\w.]*"),  # "Sta.\ 2.2" -- a station LABEL
     re.compile(r"\d+\s*(?:\\degree|\^\\circ|\\,\^\\circ)"),  # 90\degree -- a geometric angle
     re.compile(r"\\begin\{[^}]*\}|\\end\{[^}]*\}"),
     re.compile(r"\\[a-zA-Z]+\d+"),  # a macro whose NAME ends in a digit
 ]
+
+
+# LAYOUT DIRECTIVES. `\fontsize{7.5}{8.7}` is not a claim about a compressor, and the guard has
+# no business reading it. Each entry strips ONLY THE ARGUMENTS OF A FORMATTING COMMAND (or a
+# column/colour spec) -- never prose, never maths, never the body of a table cell.
+#
+# ⚠️ THE RULE FOR ADDING TO THIS LIST. A pattern here must be anchored on a command whose
+# arguments are DIMENSIONS OF THE PAGE (a length, a font size, a float counter, a colour, a
+# column width). If a number can reach it while describing a COMPRESSOR, the pattern is wrong.
+# When in doubt, ALLOWLIST the number with its source instead: a wrong allowlist entry is one
+# visible number, a wrong pattern here is a BLIND SPOT of unknown size.
+TEX_LAYOUT_COMMANDS = (
+    r"fontsize|selectfont|vspace|hspace|vskip|hskip|setlength|addtolength|setcounter|geometry|"
+    r"includegraphics|adjustbox|captionsetup|setlist|rule|emergencystretch|columnsep|arraystretch|"
+    r"bibsep|parskip|parindent|baselineskip|linespread|definecolor|scalebox|resizebox|raisebox|"
+    r"@startsection|arrayrulewidth|tabcolsep|extrarowheight|minipage|parbox|fbox"
+)
+TEX_LAYOUT = [
+    # \fontsize{7.5}{8.7}, \setlength{\bibsep}{0.5pt}, \vspace{-3.4em}, \rule{\textwidth}{0.4pt},
+    # \includegraphics[width=0.432\textwidth]{...}, \adjustbox{max width=\linewidth}{%
+    re.compile(rf"\\(?:{TEX_LAYOUT_COMMANDS})\b\*?(?:\s*\[[^\]]*\]|\s*\{{[^{{}}]*\}})*"),
+    # \emergencystretch=2em, \parindent=0pt
+    re.compile(rf"\\(?:{TEX_LAYOUT_COMMANDS})\s*=\s*-?[\d.]+\s*[a-z]*"),
+    # \renewcommand{\topfraction}{0.9} -- a LAYOUT length, not a model constant.
+    re.compile(
+        r"\\renewcommand\s*\{?\s*\\(?:top|bottom|text|floatpage|dbltop|dblfloatpage)fraction\s*\}?"
+        r"\s*\{[^}]*\}"
+    ),
+    # [leftmargin=1.4em,itemsep=1pt], [width=\linewidth], [max width=...] -- option lists.
+    re.compile(
+        r"\[[^\]]*(?:leftmargin|itemsep|topsep|parsep|labelsep|width=|height=|scale=|trim=|clip|"
+        r"skip=|font=|max width|max totalheight)[^\]]*\]"
+    ),
+    # Column specs: L{3.4cm}, p{0.38\textwidth}, C{1.9cm}. A page width, not a passage width.
+    re.compile(r"(?<![A-Za-z])[LCRplbm]\{\s*-?[\d.]+\s*(?:cm|mm|in|pt|em|ex|\\[a-zA-Z]+)\s*\}"),
+    # Colour specs: [HTML]{1B7837}, \color[rgb]{0.1,0.2,0.3}
+    re.compile(r"\[(?:HTML|RGB|rgb|cmyk|gray)\]\s*\{[^}]*\}"),
+]
+
+# A TeX thousands separator: 21{,}789 and 21\,789 are ONE number, not two. Without this the
+# tokenizer reads "21" and "789" -- two numbers that are each meaningless, and neither of which
+# can be sourced. Normalised to the digit-group separator the NUMBER regex already understands.
+TEX_THOUSANDS = re.compile(r"(?<=\d)(?:\{,\}|\\,)(?=\d{3}\b)")
 
 
 def _strip(line: str, *, tex: bool = False) -> str:
@@ -257,6 +616,9 @@ def _strip(line: str, *, tex: bool = False) -> str:
     line = MD_LINK.sub(" ", line)
     line = INLINE_CODE.sub(" ", line)
     if tex:
+        line = TEX_THOUSANDS.sub(" ", line)
+        for pattern in TEX_LAYOUT:
+            line = pattern.sub(" ", line)
         for pattern in TEX_NOT_A_QUANTITY:
             line = pattern.sub(" ", line)
     for pattern in NOT_A_QUANTITY:
@@ -441,7 +803,10 @@ def test_guard_is_not_vacuous() -> None:
 
     canon = canonical_values()
     assert not resolves("1234.5678", canon), "A fabricated number RESOLVED. The guard is inert."
-    assert resolves("4.94", canon), "The canonical HECC stage PR (4.9424) failed to resolve."
+    # 4.78 = the LIVE canonical HECC stage PR (4.780524...). It was 4.94 until the skin-friction
+    # (W-bar) fix -- docs/centrifugal/45-jansen-skinfriction-fix.md. This literal must track the
+    # canonical document; that it had to be updated is the guard proving it is not inert.
+    assert resolves("4.78", canon), "The canonical HECC stage PR (4.7805) failed to resolve."
 
 
 def test_every_number_in_the_paper_resolves_to_a_canonical_source() -> None:

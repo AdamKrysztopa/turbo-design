@@ -27,24 +27,24 @@ inheriting.
 \paragraph{Coppage \citep{coppage1956} --- diffusion and blade loading.}
 The largest internal loss on all three of our machines (\CoppageShareEck{}, \CoppageShareHecc{}
 and \CoppageShareCthree{} of the internal budget on Eckardt Rotor~O, HECC and CC3 respectively)
-descends from a Wright Air Development Center report on supersonic radial compressors. Coppage
-writes that for the diffusion-and-blade-loading loss and the recirculation loss, ``experimental
-results were too meager to be of much assistance,'' and that ``the expressions for these losses can
-only be regarded as hypotheses.'' The coefficient is introduced as ``based on AiResearch
-experience.'' There is no supporting figure, no fitted dataset and no stated range.
+descends from a Wright Air Development Center report on supersonic radial compressors. \textbf{We
+cannot read it.} Earlier drafts of this paper quoted Coppage directly --- to the effect that the
+experimental basis for this loss was too thin to support more than a hypothesis --- and attached page
+and equation numbers to those quotations. \textbf{We withdraw every one of them.} Our copy of WADC
+TR~55-257 is a truncated download: an image-only scan with no text layer and a corrupt cross-reference
+table, which renders \emph{zero} pages under \texttt{pdftoppm} and \texttt{pdftocairo} alike. This
+paper's own rule is that a quotation is verified against the rendered page image or it does not ship,
+and we apply it to ourselves here: no words are put in this author's mouth on the strength of a file we
+have never successfully opened. Obtaining a clean copy is registered as outstanding work
+(\S\ref{sec:02:methodology}).
 
-We take that disavowal at exactly its stated scope and no wider. Coppage disowns \emph{the
-expressions for those two losses}; in the same passage he defends disk friction and skin friction
-as ``already well-established.'' The blade-loading loss is one of the two he names, so the point
-stands --- but only as he made it.\footnote{A disclosure about our own copy. Our PDF of WADC
-TR~55-257 is truncated: the file is on disk, it does not open, and a text extraction yields
-nothing. The quotations above, and the page and equation numbers attached to them elsewhere in this
-paper, were transcribed before we discovered that, and they are therefore pending re-verification
-against a clean copy. We add no new quotation from this source until we have one. The coefficient
-itself, \CoppageK, is not at risk: it is readable in a source we hold and have opened
-\citep{galvas1973}, which restates it verbatim, and again in \citet{oh1997}, Table~6. The value is
-safe; the wording is on notice. Holding a source is not the same as being able to read it; see
-\S\ref{sec:02:methodology}, where the same failure recurs.}
+What survives is what the \emph{held, opened} secondary sources say, and it is enough to make the
+point. The coefficient \CoppageK{} is restated verbatim by \citet{galvas1973} and again by
+\citet{oh1997}, Table~6 --- so the \emph{number} in our model is not at risk. But neither of those
+sources attaches a supporting figure, a fitted dataset, or a validity range to it, and no held source
+anywhere in the corpus supplies one. \textbf{The largest internal loss on all three of our machines is
+therefore a coefficient with no published range, taken on trust from a primary we have never read.}
+That is a weaker claim than the one we made before, and it is the one we can defend.
 
 \paragraph{Jansen \citep{jansen1970} --- skin friction and clearance.}
 Two of the three surviving internal terms trace to an IMechE conference paper that we do not hold,
@@ -194,10 +194,16 @@ which reading is right, we decline to guess, and we carry the consequence openly
 he never published the information that would tell you --- turned on our own anchor machine.
 
 \paragraph{NASA HECC \citep{braunscheidel2014}.} A complete stage --- splittered impeller, vaned
-diffuser --- measured on the NASA Glenn CE-18 rig, and the only machine in the matrix whose
-uncertainty on stage total-pressure ratio comes with a \emph{declared coverage}: \PRBandHecc{} at
-\PRBandHeccCoverage{} confidence, stated by the source, on the exact quantity we score. That is what
-separates it from Eckardt's band, which is stated but uncovered. At \PRmeasHecc{} it is outside
+diffuser --- measured on the NASA Glenn CE-18 rig, and the only machine in the matrix whose source
+propagates a measurement uncertainty onto the stage total-pressure ratio itself: $\pm$\PRBandHecc{},
+on the exact quantity we score. We must immediately deny it the further credit an earlier version of
+this paper gave it. That band comes with \emph{no declared coverage factor} --- the source's table
+prints a $\pm$ under a bare \emph{uncertainty} heading, and the one place the report declares a
+$2\sigma$, 95\% level is in its instrumentation section, about transducers, not about the propagated
+table. So the defect we record against Eckardt's band two paragraphs above is \emph{our own anchor's
+defect as well}, and \S\ref{sec:06:eckband} states it symmetrically. What survives the symmetry is
+magnitude, not provenance: doubling HECC's band leaves our miss at \KPRHeccDoubled{}, and doubling
+Eckardt's puts his inside his instrument. At \PRmeasHecc{} it is outside
 Aungier's stated bound, and outside even his turbocharger bracket. Its work factor and tip-speed
 Mach number (\MuHecc{}) place it in a class no correlation in the set was shown.
 
@@ -251,8 +257,8 @@ could not attempt it at all.
 These correlations are the working vocabulary of preliminary centrifugal design. They are taught,
 they are compiled into ``optimum sets,'' and they are shipped in codes, including the one we set
 out to extend. The audit above says their provenance is thinner than their ubiquity suggests: the
-largest internal loss in the budget rests on an expression its own author called a hypothesis,
-fitted to data he called too meager to be of much assistance; the slip factor is a fit to an
+largest internal loss in the budget rests on a coefficient with no published range, taken at second
+hand from a primary report we cannot open; the slip factor is a fit to an
 inviscid theory that has no place for the splitters two of our three machines carry; two
 stationary-row closures and the stall switch are axial-cascade results moved into a radial machine;
 and two of the three surviving internal terms trace to a paper that is mis-cited in the literature

@@ -99,7 +99,7 @@ therefore NOBODY USING THEM CAN KNOW THEY ARE EXTRAPOLATING.**
 
 ### E1. ⭐ OPEN AUNGIER 1995. **THE PROCEDURE IS BINDING.**
 
-`research/papers/AUNGIER_1995_DO-NOT-OPEN-BEFORE-READING-28-AND-29-PREREG.pdf` **(the filename IS the
+`research/papers/aungier_1995_ASME-JTurbo-117_centrifugal-performance.pdf` **(the filename IS the
 guard).**
 
 > 🛑 **READ `docs/centrifugal/28-prereg-aungier.md` AND `29-prereg-aungier-secondary.md` IN FULL,
@@ -117,7 +117,7 @@ guard).**
 4. **The LEAKAGE loss's missing factor** — `ImpellerLeakageAungier` is **dimensionally broken (m/s, not
    J/kg)** and we refused to guess. **Aungier settles it.**
 
-### E2. MINE OH 1997 — `research/papers/oh_yoon_chung_1997_loss_model_set.pdf`
+### E2. MINE OH 1997 — `research/papers/oh_1997_ImechE-A211_loss-model-set.pdf`
 
 **It is the source of `OhLossSet`. It states its own validation base: three Eckardt impellers (O, A, B)
 + KIMM.** Extract, into E3's document:

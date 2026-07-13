@@ -1,0 +1,860 @@
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+
+\title{\textbf{The Limitations}\\[2pt]\large Companion C3: what we tried, what came out, and where
+\texttt{turbo-design} structurally stops --- set against how other published meanline codes do the
+same things}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\suppressfloats[t]   % a float must never be typeset ABOVE the title. C2 hit exactly this.
+\aftertitle
+
+\section{What we set out to do}\label{sec:aim}
+
+\texttt{turbo-design} is a meanline/throughflow library whose core was written for \emph{axial}
+machines. We set out to extend it to \emph{centrifugal} compressors and to validate the extension
+under one rule: \textbf{one coefficient set, all machines, no per-machine retuning.} The rule is not
+fastidiousness. A meanline code carrying $\sim$\NCorrelations{} correlations, \NCoefficients{} named
+coefficients and a slip model has enough free parameters to hit \emph{any single design point} by
+tuning; hitting one point therefore proves nothing. The coefficient set was frozen before any new
+machine ran, recorded byte-for-byte in a ledger, and guarded in both directions by a test that
+asserts ledger $\equiv$ code. Three machines were run to completion --- Eckardt Rotor~O
+\citep{eckardt1978}, NASA HECC \citep{braunscheidel2014,medic2014} and NASA CC3
+\citep{mckain1997,kulkarni2014} --- across \NExperiments{} registered experiments.
+
+\textbf{The extension failed, and this document is the account of how.} It is written for an engineer
+deciding whether to use this library and what that will cost.
+
+\paragraph{Whose set? Ours --- and that is the first thing a reader is owed.}
+The first question to ask of a failed one-coefficient-set validation is \emph{whose set failed}, and
+the answer is uncomfortable: \textbf{the frozen set is a hybrid that no published paper ever
+validated as a set.} Its spine is \citet{oh1997}'s Table~6 ``optimum set'' of nine correlations ---
+but we \emph{swapped} his mixing loss (Johnston \& Dean) for \citet{aungier1995}'s, and \emph{added}
+Aungier's choke and entrance-diffusion terms, neither of which appears in Oh at all. \textbf{Neither
+the substitution nor the union was ever validated by anybody, including us}
+(\texttt{docs/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{43-oh-primary-result.md}). Every term is primary-sourced and every
+coefficient sits at its published value; the \emph{assembly} is not. A reader may weigh the failure
+of a hybrid differently from the failure of a set its own author defended, and we do not ask them
+not to. What the hybrid does not explain is the \emph{sign split}: substituting and deleting the
+non-Oh terms is precisely what the six adoption variants of \S\ref{sec:result} did, and the signs
+survived all six.
+
+\section{How we ran it: pre-registration, and why that is itself a finding}\label{sec:prereg}
+
+From the second experiment onward, \textbf{every experiment's hypothesis, falsifier and pass
+criterion was committed to git before the code was touched or the number computed}
+(\texttt{docs/centrifugal/*prereg*.md}). Each pre-registration was required to name, in advance, the
+outcome that would kill the project's own central claim, and to commit to reporting that outcome as
+the headline. The result documents score the pre-registration row by row, \emph{including the
+misses}.
+
+We state the discipline as a finding because it repeatedly caught what nothing else caught:
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{It caught a bug in the experiment, not in the library.} A compressibility-correction
+  probe first reported pressure ratio \emph{rising} on all three machines --- which, by a prediction
+  locked before the run (``PR falls on all three; if PR \textsc{rises} anywhere we have
+  mis-implemented it''), read as a mis-implementation rather than a result. It was: the loss
+  aggregator keys its output dictionary by \texttt{type(model).\_\_name\_\_}, and a wrapper class had
+  given eight internal losses the same class name, collapsing them into one. \textbf{The test suite
+  could not see this --- the probe is not the library.}
+  \item \textbf{It forced misses to be recorded as misses}, rather than quietly re-derived into hits,
+  and it exposed predictions that were numerically right \emph{for the wrong reason} --- costing the
+  project claims it liked.
+  \item \textbf{A sweep that only runs one way is a test that cannot fire.} An early experiment swept
+  blade count $Z$ from 25 up to $10^6$ and concluded the blade-count mechanism was dead. Raising $Z$
+  drives the operating point \emph{deeper into the branch where $Z$ drops out by construction}: the
+  extremity was in the safe direction, which is exactly what made the sweep look thorough. Re-run
+  downward, $Z$ moves the PR error by \SI{2.01}{pp} across defensible blade counts ($Z = 15$--$30$)
+  alone --- experiment E-R7, \texttt{docs/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{34-r7-result.md}~\S3, which is an output of the
+  frozen model and is reported here as such.
+\end{itemize}
+
+\textbf{Five times, a quantity this project called ``measured'' was not} --- an estimate, a design
+prediction, a total-to-\emph{static} value taken past a volute, a design \emph{requirement} table.
+Not one was caught by a test, a review or a plan; only by opening the source and reading the caption.
+\textbf{Three candidate machines were consequently never run} --- NASA LSCC (no measured quantity of
+the required kind exists), LUT (total-to-static, taken past a volute) and Eckardt Rotor~A (no
+measured target in any source we hold) --- and that is reported as a result, not hidden as a gap.
+
+\section{What came out}\label{sec:result}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_c3_sign_split.png}
+  \caption{The three signed pressure-ratio errors of the frozen coefficient set, with their
+  measurement bands drawn to scale. \textbf{The errors do not share a sign.} The hatched extensions
+  are the caveat of \S\ref{sec:limits}, and they are drawn on \emph{both} measured machines because
+  \textbf{neither source states a coverage factor on its propagated pressure ratio}. Read as
+  $1\sigma$, HECC's miss survives its doubled band and Eckardt's does not. Sign is encoded by marker
+  shape as well as colour. Every value is parsed from the generated macro file, not typed.}
+  \label{fig:signsplit}
+\end{figure}
+
+With every correction the model's own primary sources publish applied --- and \AdoptNFreeParams{}
+free parameters added --- the frozen set gives:
+
+\begin{center}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrr}
+\toprule
+machine & signed PR error & measurement band & coverage & $|$err$|$\,/\,band \\
+\midrule
+Eckardt Rotor O (impeller) & \PREck  & $\pm$\EckBand    & \emph{\EckBandCoverage} & \KPREck \\
+NASA HECC (stage)          & \PRHecc & $\pm$\PRBandHecc & \emph{\HeccBandCoverage} & \KPRHecc \\
+NASA CC3 (impeller)        & \PRCthree & $\pm$\CthreeBand & digitization floor, \emph{assigned by us} & \KPRCthree \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+Two arguments carry the conclusion, and they are independent of each other. \textbf{Both are
+narrower than an earlier draft of this document claimed, and we mark the narrowing in place:} (a) is
+conditional on a measurement band whose coverage factor its source never states
+(\S\ref{sec:limits}), and (b) is a statement about the repairs we \emph{tested}, not about every
+repair that exists.
+
+\paragraph{(a) The errors do not share a sign, so no rescaling absorbs them
+--- subject to \S\ref{sec:limits}.}
+Any global rescaling of any coefficient --- or of the whole loss sum --- moves all three machines in
+the \emph{same} direction. A set of errors that straddles zero cannot be removed by an operation that
+translates the set. This survived every variant we ran: six adoption variants (mixing station,
+leakage factor, compressibility correction, and their combinations) left the signs intact in all six.
+It survived the geometry gate: every geometric input the solver actually reads, perturbed one at a
+time within its own published band and re-solved, gives intervals that \textbf{never cross zero}. It
+survived the measurand confound: re-scoring CC3 at Eckardt's rating station moves it from \PRCthree{}
+to \StationErrCthreeAtEck{} --- still strongly positive. And it survived \NMechanismsProposed{}
+proposed mechanisms, of which \NMechanismsRefuted{} were refuted outright and the remainder
+disclaimed.
+
+\paragraph{(b) Every repair \emph{within the loss set} is a missing internal loss --- and a loss can
+only push pressure DOWN.}
+Internal loss is non-negative by construction. Adding any internal-loss term, at any coefficient
+value, lowers predicted pressure. HECC and CC3 are \emph{high}: they need more loss. Eckardt is
+\emph{low}: it already has too much. \textbf{No added \emph{loss} term lifts the low machine back
+up.} The same asymmetry blocks the parasitic channel: a parasitic loss adds work and no pressure
+(rule~6, and it is primary-sourced --- \citet{oh1997} Eqs.~(1)--(2) compute pressure ratio from
+internal losses \emph{only}). Measured on HECC: deleting Oh's recirculation term entirely ---
+\ParaGateShareHecc{} of all parasitic work on this machine --- moves $\psi$ by \ParaGateDPsiHecc{}
+and PR by only \ParaGateDPRHecc{}. Parasitics cannot reach the pressure error.
+
+\paragraph{And here is what argument~(b) does \emph{not} cover. We name it ourselves, and then we
+tested it.}
+An earlier draft wrote (b) as ``\emph{every} repair we can think of is a missing internal loss.''
+\textbf{That was false, and the counterexample is not exotic --- it is the largest single term in
+the model. Slip is not a loss; slip is a \emph{work} term}, and a work term is signed:
+$V_{\theta 2} = \sigma U_2 + V_{m2}\tan\beta_{2b}$. A slip factor that is too \emph{low} withholds
+Euler work and pushes predicted pressure \textbf{UP} --- on precisely the machine (b) says nothing
+can lift. \citet{harrison2020} moreover finds Wiesner \emph{under}-predicting slip on splitter-free
+impellers (Eckardt) and \emph{over}-predicting on splittered ones (HECC and CC3 both carry $15+15$):
+\textbf{a work-input error whose sign flips with machine class would reproduce our sign split with no
+structural loss deficit at all.} That is a live threat to (b), it was pre-registered as one, and
+E-R12 (\texttt{docs/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{45a-prereg-slip-restated.md}) ran
+it with both outcomes declared publishable in advance.
+
+\paragraph{E-R12: the sign flip is REAL --- and on the machine that decides, we cannot resolve it.}
+Inverting the slip factor from each machine's \emph{measured} work, with the parasitic work
+subtracted, gives the second sign map in Table~\ref{tab:slip}: \textbf{the machine-class flip is
+there on all three rigs, three for three, against a sign predicted before any of them was computed.}
+And it points the right way --- the inverted $\sigma$ would push Eckardt \emph{up} (it is low) and
+HECC and CC3 \emph{down} (they are high). \textbf{Every machine moves toward its measurement.}
+
+\begin{center}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrrrl}
+\toprule
+machine & class & $\sigma_{\text{Wiesner}}$ & $\sigma_{\text{inv}}$ & difference & $|$diff$|$\,/\,band & what it is worth \\
+\midrule
+Eckardt Rotor O & splitter-free & \SigmaWiesnerEck & \SigmaInvEck & \DSigmaEck & \KSigmaEck & \textbf{UNRESOLVED} (band $\pm$\SigmaBandEck) \\
+NASA HECC & splittered & \SigmaWiesnerHecc & \SigmaInvHecc & \DSigmaHecc & \KSigmaHecc & \textbf{RESOLVED}: Wiesner over-predicts \\
+NASA CC3 & splittered & \SigmaWiesnerCthree & \SigmaInvCthree & \DSigmaCthree & \KSigmaCthree & \textbf{a SIGN, never a magnitude} \\
+\bottomrule
+\end{tabular}}
+\captionof{table}{The inverted slip factor. \textbf{The sign flips with machine class, 3 for 3, as
+pre-registered.} \textbf{But it must not be read as corroborating the pressure sign split of
+Fig.~\ref{fig:signsplit}} --- see below. $\sigma_{\text{inv}}$ is \emph{semi-measured}: it needs
+$\Delta h_{\text{par}}$ and $C_{m2}/U_2$ from the model, and is pinned to the shipped (Wiesner)
+converged state.}
+\label{tab:slip}
+\end{center}
+
+\textbf{And three things kill it as evidence.} \emph{(i)} $\sigma_{\text{inv}}$ is constructed so that
+Euler plus parasitic work reproduces the measured $\Delta T_0$: a model handed it reproduces the
+measured work \emph{by construction}. It is the work error in slip's units, not independent evidence
+that slip is the mechanism. \emph{(ii)} \textbf{On Eckardt --- the only machine whose sign can refute
+(b) --- the effect is inside its own band}, at \KSigmaEck{} of $\pm$\SigmaBandEck{}. That band is not
+a digitisation artefact but Eckardt's $\pm 3.5\,\%$ velocity channel, because \textbf{he never
+measured a temperature}: his $\Delta T_0$ is derived from the equation of moments via his own laser
+traverse. The pre-registration said, before the run, that a band this size \emph{might be incapable of
+resolving the effect}. It was. \emph{(iii)} CC3's \SigmaInvCthree{} \textbf{is not credible as a slip
+factor at all} --- it sits far below \emph{every} published correlation, and CC3's parasitic work is
+\ParFracCthree{} of its total against HECC's \ParFracHecc{}. It is likelier reading CC3's
+unconstrained parasitic budget, or its twice-digitised data, than its slip. \textbf{CC3's sign is
+counted; its magnitude never is.}
+
+\paragraph{The two sign maps are ONE observation, not two.} Presenting them as mutual corroboration
+would be the single most tempting error available here, so we name it. Machine class, Mach number,
+loading \textbf{and Aungier's $PR \le 3.5$ validity range are all confounded} across these three
+machines: \textbf{every one of them separates \{Eckardt\} from \{HECC, CC3\}}, and the in-range
+machine is the one carrying the negative pressure sign (\S\ref{sec:limits}). \textbf{Two channels
+ordered by the same confound are one observation.} The inverted-slip map is reported on its own terms
+--- a pre-registered 3-for-3 sign prediction --- and \textbf{it is not offered as support for
+argument~(a).} Breaking the confound needs a \textbf{fourth machine: splitter-free \emph{and} high-PR,
+or splittered \emph{and} low-PR. We do not hold one.}
+
+\paragraph{And the number that launched the hypothesis was our own parasitic budget.}
+The hand-calculation that motivated E-R12
+(\texttt{docs/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{21-prereg.md}~\S12) put Eckardt's
+inverted slip factor at \SigmaInvNoParEck{}, far above Wiesner's \SigmaWiesnerEck{} --- a large,
+repairable-looking work deficit. \textbf{It had not subtracted the parasitic work. It was reading the
+parasitic budget, not the slip.} The pre-registration required that subtraction in advance, before it
+knew what it would cost; performing it drops $\sigma_{\text{inv}}$ to \SigmaInvEck{}, most of the way
+onto Wiesner, leaving \DSigmaEck{} --- \KSigmaEck{} of Eckardt's own band. \textbf{The effect survives
+in sign and dies in magnitude}, and the slip and parasitic channels are \textbf{not separable on this
+machine}: scaling the parasitic work by four moves $\sigma_{\text{inv}}$ by more than its entire
+measurement band. \textbf{We came one arithmetic step from withdrawing a correct argument on the
+strength of a number that had not had its parasitic work taken out.}
+
+\paragraph{And no implemented slip model fixes anything.} With one frozen set and only the slip seam
+changed, \textbf{not one of the three independent models improves on the shipped one}: Busemann is
+Wiesner bit for bit, Qiu is \emph{worse} (\SlipSpreadQiu{}~pp of spread against the control's
+\SlipSpreadControl{}~pp), and \textbf{the best admissible spread is the control's own} --- nowhere
+near the pre-registered bar of \SlipXBar{}~pp. \textbf{Stanitz is the trap, and we walk into it on
+purpose.} It takes Eckardt from \PREck{} to \StanitzErrEck{}, the largest single-machine improvement
+in the table, on the machine that matters, from a model derived for exactly Eckardt's blade class.
+\textbf{And it is worthless as evidence, twice over.} It is \textbf{right for the wrong reason}: its
+$\sigma = \SigmaStanitzEck{}$ does \emph{not} match Eckardt's honest \SigmaInvEck{} --- it matches the
+\emph{un-subtracted} \SigmaInvNoParEck{}, the number that contains the parasitic budget. And it is
+\textbf{inadmissible on CC3}, whose backsweep lies outside Stanitz's own published
+$|\beta_{2b}| \le \StanitzBetaLimit{}$: out of range is an error, not an extrapolation, so the cell
+\textbf{was not computed}, and a three-machine spread cannot be formed from two. \textbf{The model
+best placed to test the slip hypothesis is the one this experiment is not allowed to run} --- written
+down before the number existed, so it could never be mistaken for an excuse constructed after one.
+\textbf{A model chosen because it fits is not evidence. It is the fit.}
+
+\paragraph{What (b) is, after E-R12.} \textbf{Not withdrawn --- the pre-registered withdrawal criterion
+did not fire --- but narrowed:} \textbf{argument~(b) rules out the loss channel, and only the loss
+channel.} Every repair within the loss set is a missing internal loss and cannot lift the low machine.
+A work-input repair of the right sign \textbf{is present in the inverted data on that machine, and we
+cannot resolve it against Eckardt's own $\pm$\SigmaBandEck{} band}; what we can say is that
+\textbf{no implemented slip model supplies it}. \textbf{We did not show the repair space is closed. We
+showed we cannot see into part of it}, and the word ``every'' is gone from (b) for good.
+
+\paragraph{What the loss inversion is, and is not.}
+Inverting each measured pressure for the internal loss the model would need
+(\GapIntKjEck, \GapIntKjHecc{} and \GapIntKjCthree{} \si{\kilo\joule\per\kilogram} on Eckardt, HECC
+and CC3 respectively, against a total internal budget of \InternalTotalHecc{}~\si{\joule\per\kilogram}
+on HECC) is \textbf{the pressure error expressed in different units. It is not a second, independent
+result} and we do not present it as one. Its only content is the sign, which is argument~(a).
+
+\paragraph{Two things that are NOT extra falsifications.} HECC's choke flow is not an independent
+disagreement: the model chokes at \ChokeModel{}~\si{\kilogram\per\second} against NASA's \ChokeNasa{}
+(\ChokeErr), and since $\dot{m}_{\text{choke}} \propto P_0$ the pressure error maps essentially
+one-to-one onto it. \textbf{One defect, two signatures; we may not count it twice.} Nor is the vaned
+diffuser the culprit: stripping the entire diffusion system and scoring HECC's impeller alone against
+NASA's \emph{measured} impeller-only pressure ratio still gives \ImpOnlyErrHecc{} --- positive at
+\ImpOnlyNPositive{} of the \ImpOnlyNFlows{} measured flows, and growing with flow. (It is
+\emph{not} positive at every flow: the lowest measured flow reads \ImpOnlyErrLowestHecc{}. An
+earlier draft claimed "every", before the skin-friction correction lowered the model's pressure
+ratio; the claim is withdrawn rather than re-rounded.)
+
+\section{The defect register}\label{sec:defects}
+
+These are \textbf{found, diagnosed and reproduced. They are not fixed upstream}: \texttt{git diff
+main...HEAD -- turbodesign/} outside the new centrifugal module is empty. ``Closed'' means closed in
+\texttt{turbodesign/centrifugal/}, not patched in the axial core.
+
+\textbf{Two of them are axial-visible, and that is the whole cost story.} Defect~A vanishes iff
+$r_2 = r_1$ \emph{per streamline}, not iff $\phi = 0$ --- and a real axial compressor contracts its
+annulus, so $U_1 \neq U_2$ off the meanline. Defect~F guards on $\Delta x$, not on $\phi$, so any
+axial station with a sloped endwall takes the buggy branch, and the routine is shared with the
+turbine solvers --- the library's primary use case. \textbf{Any upstream pull request touching A or F
+must ship axial regression baselines.} Neither can be fixed for free.
+
+Table~\ref{tab:defects} is the register of the \emph{upstream} defects; Table~\ref{tab:ourdefects},
+which follows it, is the register of \textbf{our own} --- the two entries that an earlier draft
+filed, wrongly, among the upstream ones. \textbf{We separate them because a defect register that
+quietly attributes the author's own mistakes to somebody else's code is not a defect register.}
+
+\begin{table}[htbp]
+\centering
+\caption{The \emph{upstream} defect register --- defects in the inherited axial core, on
+\texttt{main} today. Magnitudes are quoted from
+\texttt{docs/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{00-root-cause-analysis.md} and
+\texttt{docs/}\allowbreak\texttt{PHYSICS-RULES.md}; they describe the \emph{upstream} code and are
+not outputs of the frozen centrifugal model. \textbf{Our own two errors are not in this table} ---
+they are in Table~\ref{tab:ourdefects}.}
+\label{tab:defects}
+\scriptsize
+\adjustbox{max width=\textwidth,max totalheight=0.80\textheight}{%
+\begin{tabular}{@{}cL{3.4cm}L{4.1cm}L{4.4cm}C{1.9cm}@{}}
+\toprule
+ & \textbf{file:line} & \textbf{wrong} & \textbf{right, and what it costs} & \textbf{axial-visible?} \\
+\midrule
+\textbf{A} & \texttt{compressor\_}\allowbreak\texttt{math.py:246}\\(and \texttt{:363})
+  & $P_{0R,2}^{\text{ideal}} = P_{0R,1}$. True iff $U_1 = U_2$.
+  & $P_{0R,2,is}/P_{0R,1} = (T_{0R,2}/T_{0R,1})^{\gamma/(\gamma-1)}$. On HECC the solver discards a
+    $2.87\times$ relative-total-pressure term: impeller PR 1.90 instead of 6.82 at identical work.
+    \textbf{This is the entire $\sim$54-point efficiency hole.}
+  & \textbf{\Unreachable{} YES} $+1.57\%$ hub, $-1.92\%$ shroud on NASA's own axial example \\
+\addlinespace
+\textbf{C} & absent
+  & \textbf{No slip model exists anywhere in the library.}
+  & Slip is the centrifugal analogue of deviation and is the dominant work-input modifier
+    ($\sigma \approx 0.85$--$0.92$). Without it the code assumes perfect blade guidance:
+    $\psi = 0.955$ against NASA's measured \PsiMeasHeccPrinted{}.
+  & no \\
+\addlinespace
+\textbf{D} & \texttt{otac.py} +\\\texttt{compressor\_}\allowbreak\texttt{math.py:43--57}
+  & 16 loss models declare \texttt{LossType.Enthalpy}; the solver has no branch for it, so they fall
+    through to \texttt{Yp = 0}.
+  & Classify, do not uniformly wire: \textbf{4 of the 16 are parasitic.} Today, attaching them yields a
+    \textbf{loss-free, isentropic impeller --- no error, no warning}; the radial loss library of
+    \texttt{otac.py} (799 lines) is dead code.
+  & no (but fixing D \emph{arms} J) \\
+\addlinespace
+\textbf{E} & \texttt{compressor\_}\allowbreak\texttt{math.py:261}
+  & $V_r = W\sin\phi$ --- the relative-speed magnitude, which contains the tangential component.
+  & $V_r = V_m \sin\phi$. At $\phi = 90\degree$ it degenerates to $V_r = W$. The adjacent branch and
+    \texttt{stator\_calc} are already correct: a bug, not a convention.
+  & no ($\sin 0 = 0$) \\
+\addlinespace
+\textbf{F} & \texttt{flow\_math.py:37--40} (+3 copies)
+  & $2\pi C(\tfrac{S}{2}\Delta x^2 + r\,\Delta x)$ adds \si{\cubic\meter} to \si{\square\meter}.
+  & $S$ must be the \emph{slope}. Area biased low at any slanted station: $-16.5\%$ at 2 streamlines,
+    $-8.3\%$ at 3, $-4.2\%$ at 5; \textbf{negative} on a decreasing-$x$ cut.
+  & \textbf{\Unreachable{} YES} shared with \texttt{turbine\_math} / \texttt{turbine\_spool} \\
+\addlinespace
+\textbf{G} & \texttt{compressor\_}\allowbreak\texttt{math.py:329}
+  & \texttt{bounds=[0.01, 1]}: the free variable of \texttt{calculate\_vm\_func} --- declared at
+    \texttt{:234--238} as the \emph{relative} Mach at rotor exit --- is hard-capped at~1.
+  & A hard bound is not a choke model. The solver cannot represent a rotor-exit relative Mach above
+    unity \emph{and does not say so}: it returns the bound. (We do \emph{not} claim the library tests
+    choke on the absolute Mach --- \textbf{it does not test choke at all}; see
+    \S\ref{sec:lacks}.)
+  & no \\
+\addlinespace
+\textbf{H} & \texttt{compressor\_}\allowbreak\texttt{spool.py:480}
+  & \texttt{Outlet.init\_total(P0=\ldots)} never enters a residual; it is overwritten by the last row.
+  & \textbf{There is no exit boundary condition anywhere in the library.} 450 vs \SI{480}{\kilo\pascal}
+    back pressure give \emph{bit-identical} PR. In the centrifugal module, deleting the entire
+    downstream path leaves the impeller bit-identical.
+  & \textbf{YES} (the evidence is an axial run) \\
+\addlinespace
+\textbf{I} & \texttt{flow\_math.py:132} $\to$\\\texttt{compressor\_}\allowbreak\texttt{spool.py:327}
+  & \texttt{row.P0\_ratio} is written as an output and read back as an input.
+  & \texttt{solve()} is not idempotent: \textbf{a spool object cannot be re-solved.} Pre-mitigation
+    (\mbox{2026-07-11}) PR walked $1.302 \to 2.009 \to 2.029$ on successive calls. \textbf{On HEAD,
+    re-measured \mbox{2026-07-13}}, a partial mitigation (\texttt{P0\_ratio\_target},
+    \texttt{flow\_math.py:125--128}) freezes a \emph{configured} ratio --- but the output write-back
+    remains, and the second solve of NASA's own axial example now \textbf{raises} in
+    \texttt{radeq.py:99} rather than drifting.
+  & \textbf{YES} (every caller) \\
+\addlinespace
+\textbf{\texttt{radeq}} & \texttt{radeq.py}
+  & \texttt{ode\_radeq\_streamtube(r, y)} integrates over the \emph{radius}.
+  & At a radial station hub and shroud share the radius: the integration span collapses,
+    \texttt{solve\_ivp} drives its step to zero, and the solver hangs. \textbf{The whole formulation is
+    parameterised on a coordinate that is not spanwise at a radial station.}
+  & no \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Our own errors --- found, and fixed.} Neither of these is an upstream defect, and an
+earlier draft of this document listed both as though they were. \textbf{B is a rule this project
+wrote down and then inverted}; \textbf{J was a bug in the frozen centrifugal model itself}, so its
+magnitudes \emph{are} outputs of that model --- exactly what the caption of
+Table~\ref{tab:defects} disclaims --- and it is \textbf{closed} in
+\texttt{turbodesign/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{solver.py}.}
+\label{tab:ourdefects}
+\scriptsize
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}cL{3.4cm}L{4.1cm}L{4.4cm}C{1.9cm}@{}}
+\toprule
+ & \textbf{where} & \textbf{wrong} & \textbf{right, and what it cost us} & \textbf{status} \\
+\midrule
+\textbf{B} & \textbf{our own documentation}: \texttt{my\_scripts/}\allowbreak\texttt{GEOMETRY\_}\allowbreak\texttt{ISSUES\_}\allowbreak\texttt{SUMMARY.md}
+  & Hub and shroud forced to the same $x$ at a radial exit --- \textbf{the inverse of the b$_2$ rule
+    this project had already written down.}
+  & At a radial station they share the \emph{radius} and are separated in $x$ by $b_2$. Forcing them
+    together sets $b_2=0$: exit area $129\times$ too small, required
+    $C_{m2} = \SI{11042}{\meter\per\second}$. Use $A = 2\pi r b (1-\text{blockage})$ at any $\phi$.
+  & \textbf{fixed} (rule restored; \S\ref{sec:punchline}) \\
+\addlinespace
+\textbf{J} & \texttt{turbodesign/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{solver.py} $\to$ \texttt{ImpellerIncidence}\allowbreak\texttt{Conrad}
+  & Splitter-aware $Z_{\text{eff}}$ used to block the \emph{inlet}, where the splitters do not exist.
+  & Inlet blockage $21.1 \to 12.3\%$; design incidence $+0.64\degree \to +3.62\degree$;
+    $\dh_{\text{inc}}$ \SI{2}{} $\to$ \SI{61}{\joule\per\kilogram}. \textbf{The bug manufactured its
+    own validation}, making the impeller look shockless at design.
+  & \textbf{fixed}\\(\texttt{solver.py:425},\\\texttt{:605}) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{What the library structurally lacks}\label{sec:lacks}
+
+These are not bugs. They are \emph{absences}, and a centrifugal user must supply every one of them.
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{A slip model --- none, anywhere.} \texttt{turbodesign/deviation/} holds
+  \texttt{FixedDeviation} and \texttt{CarterDeviation}, an axial-cascade correlation
+  \citep{carter1950}. Slip is 10--15\,\% of Euler work and is a velocity deficit, not an additive
+  angle. Its absence \emph{is} the work over-prediction.
+  \item \textbf{A currency for parasitic work --- none.} The axial core has one lumped $Y_p$, a
+  \emph{pressure}-loss coefficient. A parasitic loss adds work and no pressure; a single $Y_p$ cannot
+  express it. This is why 16 \texttt{LossType.Enthalpy} models silently contribute $Y_p = 0$
+  (defect~D): \textbf{a loss-free impeller that looks converged.} The correct form is
+  $\eta = (\dhE - \dhint - \dh_{\text{stat}})/(\dhE + \dhpar)$ --- parasitic in the \emph{denominator}
+  \citep{oh1997,kovar2021}. Lumped, the efficiency rollover is unreproducible at \emph{any} coefficient
+  value, and \S\ref{sec:punchline} explains why that failure is silent rather than loud.
+  \item \textbf{An exit boundary condition --- none, anywhere} (defect~H). Mass flow is the independent
+  variable; the model is configuration-blind. \textbf{And here the model's blindness is the field's
+  blindness:} by our own Tables~\ref{tab:codes-split} and~\ref{tab:codes-nosplit}, \textbf{not one
+  meanline code in the corpus carries a back-pressure exit boundary condition off-design.}
+  \citet{du2018} alone imposes one, and he is not a meanline code --- he time-marches a quasi-1D
+  Euler solver. \citet{meroni2018} specifies $p_5$ in \emph{design} mode only; off-design his outlet
+  constraint is a choking mass-flow limit, a flow limit and not a back pressure. \textbf{This absence
+  is a property of the method, not of this library, and we will not present it as ours alone.}
+  \item \textbf{A choke test --- none at all in the axial core.} It does not test choke on the wrong
+  Mach number; it does not test choke. What it has is a hard bound of unity on the rotor-exit
+  \emph{relative} Mach (defect~G), which silently truncates rather than diagnoses. \textbf{A throat
+  continuity constraint --- none}, in the core or in our centrifugal module:
+  \texttt{Impeller.}\allowbreak\texttt{throat\_area} and
+  \texttt{VanedDiffuser.}\allowbreak\texttt{throat\_area} sit populated and are read \emph{only by
+  loss models}; continuity reads neither, and the model chokes on the vaned diffuser's geometric
+  \emph{exit annulus}. \textbf{Here we are not alone, and Table~\ref{tab:codes-nosplit} says so:} of
+  the rotor codes held, only \citet{meroni2018} and \citet{galvas1973} impose a throat condition on
+  continuity; the rest treat choke as a \emph{loss} \citep{aungier1995,kovar2021}, delete the choked
+  points \citep{harrison2020}, or never mention it \citep{oh1997,yang2023}.
+  \item \textbf{A shock path, a volute, an inducer-stall criterion, a sourced blockage model --- none.}
+  On the last, our earlier claim that ``none exists in the open literature'' was false, and we withdraw it.
+  \textbf{Two do.} \citet{harrison2020}, p.~30: ``\emph{Pampreen's (1981) and Aungier and Cassin's (2003)
+  blockage models are the only approaches known to the author, and both have received minimal attention
+  and validation since publication.}'' He then runs \textbf{zero} blockage --- p.~75, ``\emph{blockage was
+  not considered unless explicitly stated otherwise}'' --- which is a judgement about validation, not about
+  existence. \textbf{And we hold Pampreen (1981)}
+  (\texttt{pampreen\_1981\_ASME-JEngPower-103\_impeller-blockage-model.pdf}) and have not implemented it.
+  The gap is ours, not the literature's.
+\end{itemize}
+
+\FloatBarrier
+
+\section{How other codes do the same things}\label{sec:others}
+
+Only sources held in \texttt{research/papers/} appear below, and every cell is traceable to a page,
+section or equation in the held PDF. Where a paper does not state something, the cell says so ---
+no field knowledge has been used to fill a gap.
+
+\textbf{The corpus divides on exactly one question, so the comparison is two tables and not one.}
+Table~\ref{tab:codes-split} holds the codes that \textbf{split} internal from parasitic work;
+Table~\ref{tab:codes-nosplit} holds those that \textbf{do not}, plus the one that cannot be placed
+from what it prints. \emph{(An earlier version set all eleven rows in a single landscape table. It
+did not fit, and four rows --- Du, Yang, Galvas, Agromayor --- were sheared off the bottom of the PDF
+without warning while the prose went on asking the reader to count them.)} Three findings come out
+of the two tables that no single row carries.
+
+
+\paragraph{The literature is split on where parasitic work goes, and the split is load-bearing.}
+Aungier (Eq.~1, as work-input coefficients), \citet{oh1997} (Eq.~2), \citet{kovar2021} (Eq.~6) and
+\citet{harrison2020} (p.~26) all put parasitic work where it belongs --- \emph{added work, no
+pressure}. \citet{meroni2018}, \citet{galvas1973} and \citet{yang2023} do not. \citet{du2018} cannot be
+placed on either side from what he prints (below).
+\textbf{Kovář's Eq.~(6) is, character-for-character, the rule this project wrote down independently as
+rule~6.}
+
+\paragraph{And the exact bug is in peer-reviewed print --- once, provably.}
+\citet{meroni2018} imports Oh's recirculation correlation ---
+$\dh_{rc} = 8\times10^{-5}\sinh(3.5\,\alpha_2^3)\,D_f^2 U_2^2$, a formula \citet{oh1997}
+\emph{derived and fitted as a parasitic work term for the efficiency denominator} --- and uses it as an
+internal \emph{total-pressure} loss. The channel is not a matter of inference in his case: his Eq.~(7)
+fixes $h_{02}$ by \emph{Euler alone}, with no parasitic work term anywhere in it, and his Table~4 lists
+disc friction and recirculation among the impeller \emph{losses} summed into the total-pressure residual
+of Eq.~(8). \textbf{Same formula, same coefficient, opposite side of the equation.} This is not our
+mistake alone.
+
+\paragraph{On \citet{du2018} we overstated, and we withdraw it.}
+Du imports the same Oh correlation (his Eq.~18) and lists it among the contributions to a quantity he
+\emph{calls} a total-pressure loss coefficient (his Eq.~4:
+$\varpi_{tot} = \varpi_{inc} + \varpi_{bl} + \varpi_{sf} + \varpi_{df} + \varpi_{lk} + \varpi_{rc} +
+\varpi_{cl}$). \textbf{But every individual term he prints is a $\Delta H$}, he never prints the mapping
+$\Delta H \to \varpi$, and he never prints how the sum enters the source terms of his time-marching Euler
+solver. The accusation therefore rested on his \emph{nomenclature}, not on any equation he printed, and
+\textbf{naming a researcher's error requires the error to be printed.} The correct statement is that the
+loss channel cannot be determined from Du's text.
+
+\paragraph{The non-idempotent solve matches nothing anybody \emph{describes}.}
+We cannot establish a code property from a paper, and we will not pretend to: \textbf{not one of the
+nine sources publishes its code}, so ``no other code does this'' is not a claim we are in a position
+to make. What we can say is fully supported by the printed text. \textbf{No source \emph{describes} a
+solver of this form.} Every one describes either a residual or fixed-point convergence to a stated
+tolerance (Aungier on $C_{m2}$; Oh, Kovář and Yang on $\rho_2$; Meroni a root-find; Harrison an NPSS
+independent/dependent solve) or a marching scheme (Agromayor, Du). \textbf{Writing
+\texttt{P0\_ratio} as an output and reading it back as an input on the next call (defect~I) is not a
+variant of any published practice}, and no described method would tolerate it --- a fixed-point
+iteration whose operator changes between calls is not a fixed-point iteration.
+
+
+\begin{landscape}
+\begin{table}[htbp]
+\centering
+\caption{\textbf{The codes that SPLIT} internal from parasitic work. \textbf{NS} = not stated by the
+source.}
+\label{tab:codes-split}
+\scriptsize
+\adjustbox{max width=\linewidth,max totalheight=0.86\textwidth}{%
+\begin{tabular}{@{}L{2.2cm}L{5.4cm}L{3.2cm}L{3.6cm}L{3.4cm}L{4.4cm}@{}}
+\toprule
+\textbf{code} & \textbf{internal/parasitic --- where does parasitic work enter?} & \textbf{slip} &
+\textbf{choke; exit BC} & \textbf{solver iterates on} & \textbf{calibration} \\
+\midrule
+\textbf{turbo-design} \texttt{centrifugal/} \emph{(ours)}
+ & YES. PR from internal only; $\dhpar$ \emph{adds work} in the $\eta$ denominator (rule~6)
+ & Wiesner \citep{wiesner1967}, frozen default; Stanitz, Busemann, Qiu available
+ & meridional Mach; \textbf{no throat continuity}; \textbf{no exit BC}
+ & impeller-exit state (continuity)
+ & \textbf{one frozen set, forbidden to retune --- and it reports that the set fails} \\
+\addlinespace
+\textbf{Aungier 1995} \citep{aungier1995}
+ & \textbf{SPLIT --- and it is a WORK split, not a loss split.} Eq.~(1): $\Delta H/U_2^2 = I_B + I_{DF}
+   + I_L + I_R$ --- disc friction, leakage and recirculation are \emph{work-input coefficients}.
+   Internal losses are separate head losses, Eq.~(33) $\mu_{2T} = I_B - f_c\sum \Delta q$ --- note it is
+   $I_B$, the \emph{blade} work of Eq.~(2), not the total $I$ of Eq.~(1). They never mix.
+   \emph{$\eta$ equation not printed.}
+ & Wiesner + limiting-radius-ratio, splitters checked independently. Rotor only
+ & throat area ratio, \emph{relative} frame (Eqs.~20--21); separate supercritical-Mach loss. Exit BC: \textbf{NS}
+ & impeller tip mass flow; $C_{m2}$ updated until $(\rho C_m A)_2$ matches $\dot m$
+ & \textbf{``This performance analysis does not permit any `user adjustments' to the performance
+   models.''} \textbf{The only frozen-set author in the corpus} \\
+\addlinespace
+\textbf{Oh 1997} \citep{oh1997}
+ & \textbf{SPLIT --- the canonical one.} PR (Eq.~1) uses internal only. $\eta$ (Eq.~2):
+   $\eta_s = (\dhE - \sum\dhint)/\dh_{\text{act}}$, ``the denominator \ldots{} including the parasitic
+   works''; parasitics ``give rise to an increase in \ldots{} stagnation enthalpy \emph{without any
+   corresponding increase in pressure}''
+ & Wiesner ``without any modification''; rotor only
+ & \textbf{NS --- ``choke'' and ``Mach'' appear zero times.} No exit BC
+ & impeller-exit density $\rho_2$
+ & no retuning; searches $144 \times 8$ combinations. \emph{Prints the machine-dependence}: set I-3
+   wins on Eckardt~O, I-2 on Eckardt~B \\
+\addlinespace
+\textbf{Kovář 2021} \citep{kovar2021}
+ & \textbf{SPLIT, and the equation is printed.} Internal losses inside the $\rho_2$ loop; parasitics
+   applied \emph{after} the pressure solve. Eq.~(6):
+   $\eta = (\dh_R - \dhint - \dh_{vld})/(\dh_R + \dhpar)$ --- \textbf{character-for-character our rule~6}
+ & Wiesner + blade-solidity limit; rotor only
+ & choke is a \emph{loss}, not a boundary (Aungier's contraction ratio). No choking-$\dot m$ limit, no exit BC
+ & exit density
+ & no retuning; \textbf{brute-forces 4608 loss-model combinations} \\
+\addlinespace
+\textbf{Harrison 2020} \citep{harrison2020}
+ & \textbf{SPLIT, best-defined:} external losses ``consume shaft work but do not contribute to the
+   total pressure rise.'' \textbf{And he shows slip and parasitic are NOT SEPARATELY IDENTIFIABLE}
+   (\S\ref{sec:punchline})
+ & \emph{the subject}: Wiesner vs von Backström vs Qiu, on five impellers --- \textbf{all three fail}
+ & \textbf{not modelled --- choked points are deleted.} No exit BC
+ & NPSS: independents perturbed to drive dependents' residual below tolerance
+ & \textbf{``loss models must always be tuned''} --- and calls out Oh for not disclosing his \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{The codes that do NOT split} --- and the one that cannot be placed from what it
+prints. \textbf{\Unreachable{} marks the error rule~6 names: parasitic work routed into a pressure
+loss or an efficiency decrement.} \textbf{NS} = not stated by the source.}
+\label{tab:codes-nosplit}
+\scriptsize
+\adjustbox{max width=\linewidth,max totalheight=0.86\textwidth}{%
+\begin{tabular}{@{}L{2.2cm}L{5.4cm}L{3.2cm}L{3.6cm}L{3.4cm}L{4.4cm}@{}}
+\toprule
+\textbf{code} & \textbf{internal/parasitic --- where does parasitic work enter?} & \textbf{slip} &
+\textbf{choke; exit BC} & \textbf{solver iterates on} & \textbf{calibration} \\
+\midrule
+\textbf{turbo-design} \emph{legacy core} \emph{(ours; the axial paths)}
+ & \textbf{\Unreachable{} NO SPLIT, NO PARASITIC CONCEPT.} One scalar $Y_p$; only
+   \texttt{LossType.Pressure} is consumed. All 16 \texttt{otac.py} models declare \texttt{Enthalpy}
+   $\Rightarrow$ \textbf{a loss-free impeller, silently.} The 4 parasitic ones \textbf{have no
+   work-adding channel to exist in, even in principle.}
+ & \textbf{none}
+ & none; \textbf{no exit BC}
+ & \textbf{\Unreachable{} \texttt{solve()} is NOT IDEMPOTENT} --- an output is read back as an input
+ & no frozen set; \textbf{no test suite} --- which is why the defects survived years \\
+\addlinespace
+\textbf{Meroni 2018} \citep{meroni2018}
+ & \textbf{\Unreachable{} NO SPLIT.} ``Parasitic'' and ``leakage'' appear \emph{zero} times. Eq.~(7)
+   fixes $h_{02}$ by \emph{Euler alone}; Eq.~(8) sums \emph{every} loss --- disc friction and
+   recirculation included --- into the $p_{02}$ residual. \textbf{Parasitics destroy pressure and add
+   no work.} \emph{$\eta$ equation not printed}
+ & Wiesner + Aungier's limit. Vaned diffuser: ``negligible exit flow deviation'' --- slip not applied
+ & \textbf{the most developed choke treatment held: a BOUNDARY.} Throat, relative frame; ``the Mach
+   number at the throat is unity.'' Exit BC: \textbf{yes in DESIGN mode} --- $p_5$ is specified. In
+   \emph{off-design} $p_5$ is unknown and the only outlet constraint is the choking $\dot m$, which is
+   a flow limit, not a back pressure
+ & residual root-find $F(x) = 0$; real-gas EOS
+ & discloses the fit: diffuser $C_f$ constant $k$ chosen for ``best match with the experimental data.''
+   \textbf{Signed errors, and failures reported} \\
+\addlinespace
+\textbf{Du 2018} \citep{du2018}
+ & \textbf{INDETERMINATE.} Eq.~(4) sums disc friction, leakage \emph{and} recirculation into a quantity
+   \emph{called} a total-pressure loss coefficient $\varpi_{tot}$ --- but every term he prints is a
+   $\Delta H$, and the mapping $\Delta H \to \varpi$ and its entry into the source terms are
+   \textbf{never printed}. The channel cannot be determined from the text. \emph{$\eta$ not printed}
+ & Qiu-type unified correlation. \textbf{Vaned diffuser gets axial-cascade deviation} --- rule~7,
+   printed
+ & \textbf{NS.} But: \textbf{an imposed back-pressure exit BC, and the only one in the corpus that
+   survives OFF-DESIGN}
+ & quasi-1D finite-volume Euler, time-marched to steady state
+ & \textbf{\Unreachable{} per-machine tuning is an advertised FEATURE}; tunes slip \emph{and} loss to
+   one CC3-family speedline, \textbf{never publishes the values} \\
+\addlinespace
+\textbf{Yang, Liu \& Zhao 2023} \citep{yang2023}
+ & split \emph{declared} as a taxonomy; \textbf{where parasitics enter is NOT PRINTED} --- no $\eta$
+   equation, no PR equation
+ & \textbf{none --- ``slip'' appears zero times.} Perfect flow guidance
+ & \textbf{none --- ``chok'' appears zero times.} No exit BC
+ & $\rho_2$ fixed point, tol.\ $10^{-3}$
+ & \textbf{\Unreachable{} NINE per-machine multipliers on $(0,10)$, GA-fitted to that impeller's own
+   data} --- including the external ones. No held-out machine \\
+\addlinespace
+\textbf{Galvas 1973} \citep{galvas1973}
+ & \textbf{\Unreachable{} NO SPLIT, and no leakage at all.} Disc friction and recirculation are
+   $\Delta h$ losses converted to additive \emph{efficiency decrements}, in the same channel as the
+   internal ones --- though his own text calls recirculation ``work done on the working fluid.''
+   \textbf{The efficiency assembly is NOT LEGIBLE: a scanned OCR whose display equations and FORTRAN
+   listing are garbled. We do not guess it.}
+ & \textbf{NS} --- no slip factor in the legible text
+ & \textbf{two criteria, both area/throat based, and choke IS a flow boundary} (inducer; vaned
+   diffuser). Exit BC: \textbf{NS}
+ & sweeps inlet critical velocity ratio; two passes
+ & \textbf{NS.} One compressor --- but \textbf{errors printed and failures named}: choke flow in
+   error by 25\,\%; no shock loss, so PR and $\eta$ come out ``greater than that attainable
+   experimentally'' \\
+\addlinespace
+\textbf{Agromayor 2019} \citep{agromayor2019} \emph{(annular diffuser --- no rotor)}
+ & n/a --- losses are wall-shear source terms
+ & n/a
+ & \textbf{$\Ma_m = 1$, DERIVED, not asserted:} Eq.~(16), $\det(\mathbf{A}) = \rho^3 v_m^2 a^2
+   (\Ma_m^2 - 1)$ --- choke is the \emph{singularity of the governing matrix} and depends on the
+   meridional Mach alone
+ & marching IVP; idempotent by construction
+ & \textbf{states outright that the correlation it needs does not exist}, and bounds it from the
+   literature rather than inventing one. \textbf{Prints every signed error, worst point included} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\end{landscape}
+
+\section{The finding that matters most, and it is not ours}\label{sec:punchline}
+
+\paragraph{Slip factor and parasitic loss are not independently identifiable --- so a code with
+parasitic work in the wrong channel does not fail loudly. It absorbs the error.}
+This is \citet{harrison2020}, \S3, pp.~77--78, and it is the most important passage in the held
+literature. His Eq.~(3.2):
+\[
+  \dh_{0,\text{blades}} \;=\; \dh_{0,\text{overall}} \;-\; \dh_{0,\text{ext}}
+\]
+Perfect-flow-guidance work is fixed by \emph{geometry}. Therefore \textbf{every unit of work you
+assign to parasitic loss is a unit you must take away from the blades --- which forces the inferred
+slip factor down.} The two cannot be recovered separately from overall performance data. Harrison,
+unable to recover the true split from anything published, is reduced to \emph{assuming} that 20\,\% of
+the loss is external at all operating points. And then he states the consequence outright (p.~63): a
+\textbf{large} slip-factor error produced only a \textbf{small} total-temperature error ``\emph{because
+the external losses have been tuned to match the experimental data.}'' Whose tuning matters, and we name
+it: on that page Harrison is \emph{reproducing Oh's procedure} on Eckardt's impeller with Oh's own loss
+collection (his Table~2.14), and states on the same page that ``\emph{the loss models were tuned to match
+the results published by Oh et al.\ (1997)}.'' The sentence is a diagnosis of the replicated Oh model,
+not a confession about Harrison's own.
+
+\textbf{That is our own bug signature, explained.} A model whose parasitic work has nowhere correct to
+go does not raise an error --- it pushes the residual into whichever free parameter is nearest and
+returns a plausible number. It is why the efficiency rollover is unreproducible at \emph{any}
+coefficient value. (The other insensitivity signature this project chased --- pressure ratio moving by
+0.001 across a 3\degree{} change of backsweep --- belongs to a \emph{different} defect: the $b_2 = 0$
+exit area, 129$\times$ too small, which dominated the exit velocity triangle outright. We attributed it
+to the parasitic channel in an earlier draft; that was wrong.) And
+\texttt{turbo-design}'s legacy core is worse than wrong here: with a single scalar $Y_p$ of type
+\texttt{Pressure}, \textbf{the four parasitic models among the 16 have nowhere to exist even in
+principle.}
+
+\paragraph{Our one-frozen-set failure is not a discovery. It is a confirmation.}
+The loss-model literature has been reporting this about itself --- and then calibrating it away.
+
+\begin{itemize}[leftmargin=1.3em,itemsep=3pt,topsep=3pt]
+  \item \textbf{\citet{kovar2021} ran a 4608-combination error-minimising search over loss-model sets, and
+  the single-objective winner is machine-dependent} --- not across machine classes, but across \emph{two
+  impellers from the same rig at the same speed}. Set No.~1759 is best on Eckardt~O; set No.~2042 is
+  best on Eckardt~A but ``\emph{is however quite inaccurate for O-geometry, where it is ranked far
+  behind the best sets.}'' \textbf{We must state his conclusion too, because it cuts the other way}: on
+  his own ranking he then \emph{selects a compromise} (p.~16) --- ``\emph{The most successful set according
+  to described ranking method is No.~2137. As Figure 7 shows, this set ranks among the best on both
+  geometries}'' --- and his abstract reports it beating the published alternatives (``\emph{a 21.2\% better
+  in relative error than the recent Zhang set}''). So a set that works acceptably on both machines
+  \emph{does} exist. It is bought at a price in per-machine accuracy, and his Figure~8 prints the price:
+  set 2137 scores $E_{norm,O} = 0.0143$ against 1759's 0.0104, and $E_{norm,A} = 0.0323$ against 2042's
+  0.0278. \textbf{That, and not ``no common set exists,'' is the honest form of the finding} --- and it is
+  still the shape of our result: one frozen set is a compromise, and the compromise costs you the machine.
+  \citet{oh1997} printed the same tension in 1997 and did not dwell on it: his set I-3 wins on Eckardt~O,
+  but I-2 wins on Eckardt~B.
+  \item \textbf{\citet{yang2023} define nine per-machine multipliers} (Eqs.~29--37, each bounded on
+  $(0,10)$) \textbf{and publish eight} --- Table~4 has no $f_{lk}$ column at all, and gives $f_{oz}$ for
+  only two of its five machines. The eight that are published span \textbf{1.8$\times$ to 58$\times$}
+  across those machines (1.8$\times$ on $f_{oz}$, rising through 2.5, 2.6, 5.6, 13, 20 and 40$\times$ to
+  58$\times$ on $f_{rc}$), fitted by a genetic algorithm to \emph{that impeller's own} data --- including
+  the external losses. Eckardt~O's pressure-ratio error falls from 0.0938 to 0.000254. \textbf{A
+  nine-parameter fit reproducing one machine's curve to four decimal places proves nothing}, and their own
+  introduction concedes it: ``\emph{the existing loss models lack generality.}''
+  \item \textbf{\citet{du2018} advertise per-hardware tuning as a feature}, tune the slip factor
+  \emph{and} the loss coefficients to satisfy the experimental results, and \textbf{never publish the
+  values}.
+  \item \textbf{\citet{harrison2020} says it plainly}: ``\emph{loss models must always be tuned for
+  accuracy}'' --- and calls out \citet{oh1997} for not disclosing his.
+\end{itemize}
+
+\textbf{The retuning is the finding.} In this corpus, ``one coefficient set, all machines'' is a
+minority position held by exactly one author --- Aungier, who states that his analysis ``\emph{does not
+permit any `user adjustments' to the performance models}.'' That makes the doctrine a real claim worth
+testing rather than a platitude. We tested it, with the parameters nailed down, and the structural
+residual appeared where it had always been --- absorbed, in everyone else's results, into a free
+parameter.
+
+\section{What we would tell a user of this library, today}\label{sec:advice}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Axial turbines: use it. That is what it is for}, and it is the library's validated
+  path. But be aware that defects~F, H and I touch that path. \textbf{A spool object is not reusable
+  across solves} (defect~I): \texttt{P0\_ratio} is still written as an output and read back as an
+  input, and \texttt{solve\_massflow\_for\_pressure\_ratio} re-solves from inside an optimiser.
+  Before the partial mitigation now on HEAD, pressure ratio walked $1.302 \to 2.009 \to 2.029$ over
+  three successive solves of the same spool; re-measured on HEAD (\mbox{2026-07-13}) the same case
+  now \emph{raises} on the second solve instead of drifting. \textbf{Build a fresh spool for every
+  solve.} If your endwalls are sloped, your band areas are biased low (defect~F). If you believe you
+  have set a back pressure, you have not (defect~H).
+  \item \textbf{Axial compressors: check defect~A before you trust an off-meanline result.} A
+  contracting annulus means $U_1 \neq U_2$ off the meanline, and the ideal exit relative total
+  pressure is then wrong by up to $\pm 2\,\%$ across the span.
+  \item \textbf{Centrifugal: the upstream library will not do it, and it will not tell you so.} It
+  will return plausible numbers. You must supply, yourself: a slip model; a parasitic-work currency
+  separate from $Y_p$; a rothalpy-consistent ideal relative total pressure; a radial-station area
+  rule; a meridional-Mach choke test with throat continuity; and an exit boundary condition. That is
+  the entire content of \texttt{turbodesign/centrifugal/} --- which is why it is a separate module,
+  and why the axial paths were not ``fixed'' to accommodate it. \textbf{On the last two of those we
+  must be fair to the library, because the corpus does no better}: no meanline code we hold carries
+  an off-design back-pressure boundary condition, and only two impose a throat condition on
+  continuity (\S\ref{sec:lacks}). \textbf{Those two gaps are the field's, and we say so rather than
+  let the reader think they are peculiar to this code.}
+  \item \textbf{And with all of that supplied, from one frozen set of published coefficients, the
+  answer is still wrong by \PREck{} / \PRHecc{} / \PRCthree{} --- three machines, two directions.}
+  This class of model will not give you a number you can build to without per-machine calibration; and
+  if you calibrate per machine, you have a curve fit, not a prediction.
+\end{itemize}
+
+\section{Honest limits of this work}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=3pt,topsep=3pt]
+  \item \textbf{The load-bearing claim may not be statistically significant, and the reason is a
+  missing coverage factor.} Eckardt's stated uncertainty on total pressure is $\pm$\EckBand{} ---
+  \textbf{\EckBandCoverage}. If it is a bound or $2\sigma$, our \PREck{} lies outside the instrument at
+  \KPREck{} and the sign split stands. \textbf{If it is $1\sigma$, the doubled interval swallows our
+  Eckardt error} (the hatched bar in Fig.~\ref{fig:signsplit}), and argument~(a) of
+  \S\ref{sec:result} --- the load-bearing one --- is not significant. We cannot resolve this from the
+  source we hold. It is the single largest threat to this document's central claim, and it is not
+  ours to fix.
+
+  \textbf{And we must say what becomes true if it falls, not stop at ``not significant''.} If Eckardt
+  is inside its instrument, the two errors that remain significant --- \PRHecc{} and \PRCthree{} ---
+  are \textbf{both positive}, and the live reading is no longer \emph{scatter} but \textbf{a positive
+  bias}: the pre-registered \texttt{H\_bias}, ``a usable design tool, calibrate the offset out.''
+  \textbf{That is a materially better verdict for this library than the one we report, and we are the
+  ones raising it.} But it does not survive its own criterion: \texttt{H\_bias} was pre-registered
+  (\texttt{docs/}\allowbreak\texttt{centrifugal/}\allowbreak\texttt{21-prereg.md}~\S4) as requiring \emph{same sign} \emph{and} a spread of
+  $\le\SI{2.0}{pp}$ between largest and smallest error, and \PRHecc{} and \PRCthree{} are more than
+  \emph{six times} that apart. \textbf{A fallen Eckardt therefore buys not \texttt{H\_bias} but a
+  two-machine positive scatter} --- still a failure, and a weaker result than the one we report, not
+  a stronger one.
+
+  \textbf{And the caveat is symmetric, which we say because it would be convenient to pretend
+  otherwise.} An earlier draft of this very paragraph held that HECC's band was the well-behaved one,
+  carrying an explicit 95\,\% coverage factor. \textbf{It does not.}
+  \citet{braunscheidel2014}'s ``\emph{Uncertainties were based on 2-sigma, 95\% confidence level}''
+  (\S III.B, p.~6) is attached to the \emph{instruments} --- the scanning-pressure system, the
+  isothermal reference block --- and \textbf{never to the propagated pressure ratio of Table~5},
+  whose column header reads only ``$\pm$Uncertainty''. On the quantity we actually score, HECC's band
+  is \HeccBandCoverage{} either. \textbf{Neither anchor publishes a coverage factor for the number we
+  use}, so Eckardt's caveat is not special pleading against our own inconvenient machine --- it is
+  the same gap, stated where it bites. \textbf{What breaks the symmetry is magnitude, not
+  provenance:} double \emph{both} bands and HECC's miss survives at \KPRHeccDoubled{}, while
+  Eckardt's falls to \KPREckDoubled{} --- inside. \textbf{The sign split does not survive a uniform
+  $1\sigma$ reading, and we report it as conditional on a coverage factor neither source states.}
+  \item \textbf{Two of the three machines are OUTSIDE the correlations' published validity range, and
+  the one INSIDE carries the negative sign.} This is a benign alternative explanation for the sign
+  split, it has nothing to do with the one-coefficient-set doctrine, and it must be met head on.
+  \citet{aungier1995} is the only author in the corpus who publishes a range at all: detailed
+  validation over stage flow coefficients \textbf{$\phi = 0.009$--$0.15$ and pressure ratios up to
+  about 3.5}, extending to 4.2 on turbocharger stages ``\emph{but with test uncertainty much greater
+  than for the data used in the detailed validation studies}'', closing with the warning in terms ---
+  ``\emph{Application of this analysis significantly beyond this range of experience would require
+  additional validation studies}'' (p.~40). \citet{oh1997}, whose nine correlations are the spine of
+  our hybrid, \textbf{publishes no range whatsoever}. \textbf{Eckardt Rotor~O runs at PR 2.22 ---
+  inside. CC3 at 4.17 and HECC at 4.68 are beyond the range Aungier validated in detail}, HECC beyond
+  even his turbocharger extension. Our own rule (\texttt{CLAUDE.md}) holds that a correlation outside
+  its fitted range is an error, not an extrapolation. \textbf{By that rule two of our three machines
+  should not have been scored against these correlations at all, and the only in-range machine being
+  the only negative one is not a coincidence a referee should be asked to overlook.}
+
+  \textbf{The rebuttal is quantitative, and it is partial.} An out-of-range explanation predicts that
+  the error grows with distance outside the range. \textbf{It does not.} HECC sits furthest outside
+  (PR 4.68) and carries the \emph{smallest} error, \PRHecc{}; CC3, nearer the range at 4.17, carries
+  the largest, \PRCthree{}. \textbf{The ordering of the errors is not the ordering of the
+  extrapolation}, so ``out of range'' does not on its own generate what we see. \textbf{But we will
+  not overstate it:} with $n=3$ and one in-range machine the confound cannot be eliminated, only
+  shown not to order the data. \textbf{Falsifying the doctrine cleanly needs a second in-range
+  machine, and we do not have one.} That is registered as outstanding work, and it is the
+  second-largest threat to this document after the coverage factor above.
+
+  \item \textbf{The three machines do not measure the same object.} Eckardt is impeller-only at
+  $r/r_2 = \RthreeRtwoEck$; CC3 is impeller-only at $r/r_2 = \RthreeRtwoCthree$; HECC is a full stage.
+  The confound is real --- re-scoring CC3 at Eckardt's station moves it by several points --- but it is
+  far too small to bridge the gap between \PREck{} and \PRCthree.
+  \item \textbf{HECC and CC3 are not two independent samples.} They share a test cell and much
+  hardware. Two positive signs from a shared facility are weaker evidence than two positive signs from
+  two facilities, and we do not claim otherwise.
+  \item \textbf{$n = 3$.} Our own pre-registration requires $\ge 4$ machines before any \emph{shape}
+  verdict (bias / slope / scatter) may be declared. \textbf{No shape verdict is declared here.} The
+  sign disagreement needs only two machines, and it has three.
+  \item \textbf{Our own choke rule is corroborated --- but by a source with no rotor in it.} We state
+  that choke is at $\Ma_m = 1$. \citet{agromayor2019} \emph{derives} exactly that
+  ($\det(\mathbf{A}) \propto \Ma_m^2 - 1$; choke is the singularity of the governing matrix), which is
+  far stronger than an assertion --- \textbf{but he derives it for a stationary annular diffuser.} No
+  \emph{rotor} code we hold states the rule in its positive form: those that model choke at all
+  (Aungier, Meroni, Galvas) test it at the throat, in the row's own frame, on an area/sonic-flow
+  criterion. Equally, \textbf{not one source in the corpus commits the \texttt{if M\_absolute > 1:
+  choked} error either.} The prohibition is well supported. The positive claim, \emph{as applied to a
+  rotor}, remains an extrapolation of Agromayor's result and we mark it as one.
+  \item \textbf{The single most load-bearing term in our internal loss budget rests on a source we cannot
+  open.} With the mixing loss corrected to the station its primary source implies, the largest internal
+  loss on all three machines is Coppage's blade-loading term (\CoppageShareHecc{} of the internal budget
+  on HECC). Earlier drafts of this work closed on a verbatim quotation from \citet{coppage1956}, p.~11, in
+  which the author was said to disown the expression. \textbf{We withdraw that quotation.} The copy of
+  WADC~TR~55-257 we hold is a truncated download: it is an image-only scan with no text layer, its
+  cross-reference table is corrupt, and it renders \textbf{zero} pages under both \texttt{pdftoppm} and
+  \texttt{pdftocairo}. We therefore cannot verify a single word of it against a page image, and on this
+  project's own rule --- a quotation that cannot be checked against the rendered page does not ship --- it
+  does not ship. What survives without it is the fact, and the fact is bad enough: \textbf{the largest
+  internal loss in our model is a coefficient (\CoppageK{}) we can read only in a secondary transcription
+  (\citet{galvas1973}), carrying no published validity range, from a primary source we have never
+  successfully opened.} Obtaining a clean copy of WADC~TR~55-257 is registered as outstanding work.
+\end{itemize}
+
+{\small
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{../../refs}
+}
+
+\end{document}

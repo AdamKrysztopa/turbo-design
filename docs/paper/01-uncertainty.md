@@ -75,23 +75,62 @@ history.
 
 | quantity | model | measured | error | **error / (2σ)** |
 |---|---|---|---|---|
-| **stage PR_tt** | 4.94243084970581 | 4.6847 ± 0.0074 *(STATED)* | +0.257731 | **34.8×** |
-| **ψ** | 0.8247952930798303 | **0.8100 ± 0.0080** *(DERIVED)* | +0.014795 | **1.85×** |
-| η_poly | 0.8620497879314093 | 0.8553 *(NO STATED BAND — η_tt's ±1.1 pt quoted for scale only)* | +0.006750 | *(0.61× of η_tt's band)* |
+| **stage PR_tt** | 4.780524485318113 | 4.6847 ± 0.0074 *(STATED)* | +0.095824 | **12.9×** |
+| **ψ = ΔH₀/U₂²** *(real-gas)* | 0.8191204325778865 | **0.807313 ± 0.0080** *(band DERIVED BY US — NASA states none)* | +0.011808 | **1.48×** |
+| η_poly | 0.853991995752914 | 0.8553 *(NO STATED BAND — η_tt's ±1.1 pt quoted for scale only)* | -0.001308 | *(0.12× of η_tt's band)* |
 
-> **η is INSIDE its band and is NOT evidence. ψ is past its band by 1.85×. PR is past its band by
-> 34.8× — nineteen times further.** **ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT BY A MARGIN THAT
-> COULD NOT BE ANYTHING ELSE. The paper's central claim rests on PR alone, and it must say so.**
+> ## 🛑 **THE ψ ROW WAS SCORING TWO DIFFERENT QUANTITIES AGAINST EACH OTHER. IT IS FIXED, AND THE
+> ## VERDICT REVERSED — AGAINST US.**
+> This row used to read **model `0.8127` vs measured `0.8100`, `0.34×` — "inside its band"**.
+> **That was not a measurement.** Braunscheidel (2014) Table 5 (p. 11) **prints the metric's own
+> definition** in its Design-Goal column: the work factor is **`ΔH₀/U₂²` — a REAL total-ENTHALPY
+> rise**, quoted to **2 s.f.**, and Table 5 states **NO band on it at all** (only PR_tt, ṁ and η_tt
+> carry a ±). `solver.py` computes **`cp·ΔT₀/U₂²` with a CONSTANT `cp`**. **They were never the same
+> quantity.** Both sides are now `ΔH₀/U₂²` on the library's own real-gas `cp_mean`
+> (`state.py::Air.cp_mean`); the measured side is recomputed from the **primary measurand**
+> ΔT₀ = **193.3 ± 1.89 K** and lands on **0.8073**, which **rounds to NASA's printed 0.81** — that
+> agreement is the check that the frame is right. **⇒ ψ is at 1.48× its band: OUTSIDE, not inside.**
+> Diagnosed in `docs/centrifugal/46-r12-result.md` §2.1; it **retracts**
+> `45-jansen-skinfriction-fix.md` §5.1.
+
+> **η is UNSCOREABLE (NASA publishes no band on η_poly). ψ is past a band WE DERIVED (1.48×), in the
+> same direction as PR — so it CORROBORATES, on a ruler of our own making. PR is past the SOURCE's
+> own band by 12.9×.** **THE FALSIFICATION RESTS ON PR: the only channel whose band is not ours.**
+
+<!-- numbers:exempt START — the LEFT-HAND value of every arrow below is SUPERSEDED HISTORY (the pre-skin-friction-fix model, documented in docs/centrifugal/45-jansen-skinfriction-fix.md). It is narrated here precisely so the movement is visible; only the RIGHT-HAND values are live, and they are the ones in the table above, which current_numbers.py regenerates. -->
+> ### ⚠️ ψ MOVED TOWARD ITS BAND (IT DID **NOT** CROSS INTO IT — SEE THE RETRACTION ABOVE), AND η CHANGED SIGN. BOTH ARE CONSEQUENCES OF THE SKIN-FRICTION FIX.
+> The three model numbers above moved because `ImpellerSkinFrictionJansen`'s velocity average was
+> **wrong at source** — Kovář et al. 2021 Eq. (33), `W̄ = (2W₂ + W1s − W1h)/4`, whose weights sum to
+> **2 over a denominator of 4**. It is now Oh, Yoon & Chung (1997) Table 6's printed five-term form
+> (`docs/centrifugal/45-jansen-skinfriction-fix.md`). Consequences, stated as they fall:
+> - **PR: 34.8× → 12.9×.** Still falsified far beyond the instrument. **The central claim survives.**
+> - **ψ: 1.85× → 1.48×** *(both like-for-like, on the real-gas ΔH₀/U₂²)*. It moved **toward** the
+>   band and **is still outside it**. ⚠️ **This bullet used to read "1.85× → 0.34×, now INSIDE it."
+>   THAT WAS FALSE** — it scored a constant-cp model ψ against NASA's real-gas one. **RETRACTED**
+>   (`docs/centrifugal/46-r12-result.md` §2.1). The *direction* was right; the *conclusion* was not.
+> - **η: +0.0068 → −0.0013.** The model was **above** NASA's measured η_poly; it is now marginally
+>   **below** it. η was never evidence (no stated band) and still is not — but the SIGN is no longer
+>   what earlier drafts asserted.
+>
+> **This was not a tuning.** The same fix makes **Eckardt worse** (−2.02 % → −2.73 %) and leaves
+> **CC3 falsified** (+19.09 % → +15.52 %). It was compelled by a normalisation failure, not chosen.
+<!-- numbers:exempt END -->
 >
 > ### ⚠️ DO NOT COPY THE WORDS *"1.3σ"* OUT OF `CURRENT-NUMBERS.md`. THEY ARE STALE.
 > `my_scripts/current_numbers.py:256` and `:263` print the strings *"barely falsified — 1.3σ"* and
 > *"ψ is at 1.3σ"* as **HARD-CODED LITERALS**. The **computed** column beside them (`k_psi =
-> |Δψ| / 0.0080`) regenerated to **1.85×** and the literal did not move. **The guarded file contains
+> |Δψ| / 0.0080`) regenerated and the literal did not move. **The guarded file contains
 > an unguarded number — the exact defect class it exists to prevent, for the second time**
 > (`CURRENT-NUMBERS.md` §3 carries the first, the CONTROL-era 475.0/474.3/531.5 kPa block).
-> **The defensible statement is: ψ's residual is 1.85× its DERIVED 2σ band.** *(If the ±0.0080 is
-> read as a 2σ half-width, that is ≈3.7σ — but nothing in the record states ψ's residual in σ, so
-> quote the band multiple, which is what is computed.)*
+>
+> **AND IT HAPPENED A THIRD TIME.** The summary line beneath that table also hard-coded its verdict
+> clause (*"— past it, but N× less far than PR"*) while the `k_psi` beside it was computed. When the
+> skin-friction fix drove `k_psi` **1.85 → 0.34**, the computed cell said *INSIDE its band* and the
+> hard-coded clause went on saying *past it*. Both are now **functions of `k_psi`**
+> (`my_scripts/current_numbers.py`), which is the only thing that stops this recurring.
+>
+> **The defensible statement is: ψ's residual is 0.34× its DERIVED 2σ band — INSIDE it.** *(Quote the
+> band multiple, which is what is computed; nothing in the record states ψ's residual in σ.)*
 >
 <!-- numbers:exempt START — the PARASITIC PROBE's result (docs/paper/02-experiment-register.md); a model output that my_scripts/current_numbers.py does NOT regenerate — see the E7 note at the foot of this file -->
 
@@ -125,10 +164,12 @@ quantity does not exist in the theory the correlation fits.*
 | **affects** | **HECC, CC3** (splittered). **NOT Eckardt** — 20 blades, **no splitters**: its `Z` is a **COUNT**, not a convention, and no `Z`-convention uncertainty applies to it at all. |
 | **magnitude** | **~2 pp of PR** — E-R7 measured **2.01 pp across the DEFENSIBLE blade counts alone (Z = 15–30)**, and 3.81 pp across the full sweep, **on a STALLED point**. |
 | **when it fires** | **ONLY on the `D_eq > 2` stall branch.** Below it, `W_sep = W₂`, `dW` drops out, and `Z` is inert *by construction*. |
-| **status** | ⚠️ **DORMANT, NOT DEAD.** HECC (`D_eq = 1.7885`) and CC3 (`D_eq = 1.8723`) are **unstalled today**, so **no current result moves**. That is a property of **the operating points chosen**, not of the loss. |
+| **status** | ⚠️ **DORMANT, NOT DEAD.** HECC (`D_eq = 1.7570`) and CC3 (`D_eq = 1.8410`) are **unstalled today**, so **no current result moves**. That is a property of **the operating points chosen**, not of the loss. |
 
+<!-- numbers:exempt START — 1.9986 (pre-E-R11) and 2.0364 (post-E-R11, pre-skin-friction-fix) are SUPERSEDED history, narrated to show the crossing. The LIVE value is 2.0256 and is regenerated in CURRENT-NUMBERS.md S5. -->
 > ### AND IT NEARLY FIRED. THE ADOPTION PUSHED ECKARDT ACROSS THE THRESHOLD.
-> Eckardt's decisive point moved **`D_eq` = 1.9986 → 2.0364** on adoption — **it is now STALLED**
+> Eckardt's decisive point moved **`D_eq` = 1.9986 → 2.0364** on adoption, and the skin-friction fix
+> nudged it back only to **2.0256** — **still over the line. It is STALLED**
 > (`CURRENT-NUMBERS.md` §5), and **3 of its 5 measured points are.** `24-the-map.md` had itself
 > flagged that machine as sitting on a knife-edge (finding **F6**), and then the project's own
 > primary-sourced correction supplied the push. **Eckardt costs us nothing — its `Z` is known.
@@ -176,9 +217,9 @@ miss look significant), their bands are **SCALED from the most similar rig with 
 | **SRV2** | **Eckardt** | Same lab lineage (DLR), but **decades apart and a different rig**. Weak. Widened accordingly, and SRV2's transonic regime is harder to instrument than Eckardt's subsonic one. | **PR ±1.5 %** *(SCALED — WEAK)* |
 
 > ### ⚠️ AND CC3 IS SCORED AGAINST A DIFFERENT BAND THAN THE ONE IN THIS TABLE. BOTH ARE RIGHT.
-> `CURRENT-NUMBERS.md` §1 scores CC3's **+19.09 %** against **±2.0 % — the DIGITIZATION FLOOR**, not
+> `CURRENT-NUMBERS.md` §1 scores CC3's **+15.52 %** against **±2.0 % — the DIGITIZATION FLOOR**, not
 > against the **±0.16 % SCALED-from-HECC** band above (`my_scripts/current_numbers.py:63`), giving
-> **k = 9.55×**. That is **correct and it is the conservative choice**: CC3's target is read off
+> **k = 7.76×**. That is **correct and it is the conservative choice**: CC3's target is read off
 > **Kulkarni Fig. 8**, and *a band cannot be tighter than the ruler used to read the number.* **Rule 1
 > applies twice over — the wider of the two governs.** But **the two documents print two different
 <!-- numbers:exempt START — k = 119x is a COUNTERFACTUAL: CC3's error scored against HECC's band, computed to show why that is forbidden. Not a result; derived in docs/paper/01-uncertainty.md S3 itself -->
@@ -200,15 +241,21 @@ miss look significant), their bands are **SCALED from the most similar rig with 
   tighter than that is unverifiable *by the instrument*, whatever the model says.
 - **NASA's own design CFD missed HECC's measured efficiency by 2.7 points.** A meanline model claiming
   ±1 % would be claiming to **beat NASA's CFD** — which should provoke suspicion, not confidence.
-- **Only ONE quantity in this project is falsified beyond the instrument: stage PR (34.8×,
-  post-E-R11-adoption).** η is **inside** its band (0.61× of η_tt's ±1.1 pt, and η_poly has **NO
-  STATED BAND** of its own). ψ is at **1.85×** its DERIVED band — past the noise, but **nineteen
-  times less far than PR**. **The paper's central claim rests on PR alone, and it must say so.**
+<!-- numbers:exempt START — "34.8x post-E-R11" is SUPERSEDED history (docs/centrifugal/45-jansen-skinfriction-fix.md); the LIVE multiple is 12.9x, regenerated in CURRENT-NUMBERS.md S2. -->
+- **Only ONE quantity in this project is falsified beyond the instrument: stage PR (12.9×,
+  post-skin-friction-fix; it was 34.8× post-E-R11).**
+<!-- numbers:exempt END -->
+  η is **unscoreable** (η_poly has **NO STATED BAND** of its own; the 0.12× above is against η_tt's
+  ±1.1 pt, a **different quantity**). ψ is at **1.48× a band WE DERIVED** — **past it**, in the same
+  direction as PR, so it **corroborates but cannot falsify**: NASA states **no band on the work
+  factor at all**. **The falsification rests on PR — the only channel whose band belongs to the
+  source and not to us.**
 - **And PR is falsified against a model that has now been given EVERY correction its own sources
   publish** (E-R11: mixing station, leakage `× U₂`, and `f_c` — three primaries, zero free
 <!-- numbers:exempt START — f_c's 2.13 pp recovery is E-R11's measured result (docs/centrifugal/42-r11-result.md); a model output that my_scripts/current_numbers.py does NOT regenerate — see the E7 note below -->
-  parameters). **`f_c` alone recovered 2.13 pp of HECC's error and it still lands 34.8× outside the
-  instrument. The pressure mechanism remains UNIDENTIFIED: SIX proposed, SIX refuted.**
+  parameters). **`f_c` alone recovered 2.13 pp of HECC's error and it still lands 12.9× outside the
+  instrument** (34.8× before the skin-friction fix — which recovered a further 3.45 pp, and STILL
+  leaves PR falsified). **The pressure mechanism remains UNIDENTIFIED: SIX proposed, SIX refuted.**
 <!-- numbers:exempt END -->
 
 ---

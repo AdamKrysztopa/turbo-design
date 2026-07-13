@@ -41,10 +41,11 @@ Table~\ref{tab:07:signs} is the argument in one row per machine.
 \caption{Stage pressure ratio, one frozen coefficient set, three machines. Eckardt~Rotor~O
 and CC3 are scored impeller-only against impeller-only measurements; HECC is scored as a
 complete stage. The signs do not agree. The three bands in the last two columns are not the same
-kind of object, and the multiples should not be compared as though they were. HECC's band is an
-explicit \PRBandHeccCoverage{} confidence interval. Eckardt's is stated by his source as an \emph{estimated mean
-relative measurement error}, and its coverage factor is never stated --- see the discussion below,
-which is the largest threat to our conclusion. CC3's is a digitisation floor that we imposed, so
+kind of object, and the multiples should not be compared as though they were. Neither Eckardt's band
+nor HECC's declares a coverage factor: Eckardt's source calls its figure an \emph{estimated mean
+relative measurement error}, and HECC's tabulates its band under a bare \emph{uncertainty} column
+heading. What separates those two rows is therefore not the provenance of the band but the size of
+the miss --- see the discussion below. CC3's is a digitisation floor that we imposed, so
 \KPRCthree{} bounds our own confidence in our own reading of a figure; it is not a measurement of
 CC3, and a scaled band cannot buy a pass.}
 \label{tab:07:signs}
@@ -54,11 +55,11 @@ CC3, and a scaled band cannot buy a pass.}
 machine & model $PR_{tt}$ & measured $PR_{tt}$ & signed error & band & err/band \\
 \hline
 Eckardt Rotor~O \citep{eckardt1978} & \PRmodelEck{} & \PRmeasEck{} & \PREck{} & $\pm$\EckBand{} \emph{(stated; coverage factor not stated)}$^{\ddagger}$ & \KPREck{} \\
-NASA HECC \citep{braunscheidel2014} & \PRmodelHecc{} & \PRmeasHecc{} & \PRHecc{} & $\pm$\PRBandHecc{} \emph{(stated, \PRBandHeccCoverage{} CI)} & \KPRHecc{} \\
+NASA HECC \citep{braunscheidel2014} & \PRmodelHecc{} & \PRmeasHecc{} & \PRHecc{} & $\pm$\PRBandHecc{} \emph{(stated; coverage factor not stated)}$^{\ddagger}$ & \KPRHecc{} \\
 NASA CC3 \citep{kulkarni2014} & \PRmodelCthree{} & \PRmeasCthree{} & \PRCthree{} & $\pm$\CthreeBand{} \emph{(ours: digitisation floor)} & \KPRCthree{}$^{\dagger}$ \\
 \hline
 \multicolumn{6}{l}{\footnotesize $^{\dagger}$ a bound on \emph{our} confidence, not a measurement of CC3. See the caption.} \\
-\multicolumn{6}{l}{\footnotesize $^{\ddagger}$ not a \PRBandHeccCoverage{} interval, and not stated to be one. See ``Eckardt's coverage factor is unstated'' below.} \\
+\multicolumn{6}{l}{\footnotesize $^{\ddagger}$ the band's \emph{value} is stated; its coverage factor is not --- on \emph{either} machine. See ``Neither band declares a coverage factor'' below.} \\
 \end{tabular}}
 \end{table}
 
@@ -80,11 +81,27 @@ wrong. A multiple built on a band of our own construction can establish that a m
 be our reading error; it cannot adjudicate the machine, and it cannot buy a pass. CC3 is here for
 its sign, and the sign is what it contributes.
 
-\paragraph{Eckardt's coverage factor is unstated, and the sign split depends on it.}
+\paragraph{Neither band declares a coverage factor --- including our own anchor's.}
+\label{sec:07:coverage}
 This is the most serious objection we know of to our own conclusion, and we would rather print it
-than have it found. The sign split is carried by the Eckardt$\leftrightarrow$HECC pair, and its
-Eckardt leg rests entirely on \PREck{} lying \KPREck{} outside $\pm$\EckBand{}. Two things about
-that band, one reassuring and one not.
+than have it found. It is also an objection we made worse, for a while, by aiming it in only one
+direction. An earlier version of this paper drew a contrast: Eckardt's coverage factor is unstated,
+HECC's is an explicit confidence interval on the scored quantity. \textbf{Half of that contrast was
+false, and it was the half that flattered us.} HECC's source tabulates its measured design point
+under a column headed simply \emph{uncertainty} --- a pressure ratio, a mass flow and an adiabatic
+efficiency, each with a $\pm$ and nothing else~\citep{braunscheidel2014}. The one sentence in that
+report which does declare a coverage --- ``uncertainties were based on $2\sigma$, 95\% confidence
+level'' --- sits in the instrumentation section, closing a paragraph about the scanning-pressure
+measurement system and the isothermal reference block. It covers the transducers. It does not cover
+the propagated stage quantities that the table reports. The report never says that the tabulated $\pm$ on the pressure ratio inherits it. So we do
+not say so either. \emph{Neither} source states a coverage factor on the propagated pressure-ratio
+band we score it against, and the caveat we raised against Eckardt was one we had failed to raise
+against ourselves.
+
+Saying so costs us less than it appears to, and the reason is worth stating precisely, because it is
+what makes the coverage question decidable on one machine and not on the other. The sign split is
+carried by the Eckardt$\leftrightarrow$HECC pair, and its Eckardt leg rests entirely on \PREck{}
+lying \KPREck{} outside $\pm$\EckBand{}. Two things about that band, one reassuring and one not.
 
 The reassuring one, which answers the obvious attack. Eckardt's pressure ratio $\Pi$ is referenced
 not to a measured inlet total pressure but to the standard-atmosphere constant $p_{t0,N}$, an exact
@@ -96,16 +113,26 @@ therefore applies to the pressure \emph{ratio}, which is the quantity we score.
 The unreassuring one. The source never states the band's coverage factor. It calls $\pm$\EckBand{}
 an estimated, mean relative measurement error. It does not say whether that is a bound, a $2\sigma$
 interval, or a $1\sigma$ standard uncertainty, and the phrasing invites the last reading as readily
-as the first. HECC's band, by contrast, is an explicit \PRBandHeccCoverage{} confidence interval; printing the two
-as though they were the same kind of object would be exactly the fault this paper charges elsewhere.
-So we state the dependence explicitly. If Eckardt's $\pm$\EckBand{} is a bound or a $2\sigma$
-interval, the falsification stands as reported (\KPREck{}). If it is a $1\sigma$ standard
-uncertainty, the corresponding \PRBandHeccCoverage{} interval is the stated band doubled, \PREck{} falls inside
-Eckardt's instrument, and the sign split --- as a claim about two machines each beyond its own band
---- dies with it. The source does not say which, and we do not guess. What survives under every
-reading is the HECC falsification itself (\KPR{}, against a stated \PRBandHeccCoverage{} band); what is contingent
-on the reading is the cross-machine sign argument, and a reader who resolves Eckardt's coverage
-factor differently from us is entitled to a different verdict on that argument alone.
+as the first. So we state the dependence explicitly, and --- since HECC's coverage is equally
+unstated --- we apply the same hostile reading to both machines and report what each one does under
+it. That is the test the contrast we withdrew was standing in for, and it is the one that actually
+discriminates.
+
+If Eckardt's $\pm$\EckBand{} is a bound or a $2\sigma$ interval, the falsification stands as reported
+(\KPREck{}). If it is a $1\sigma$ standard uncertainty, the interval a reader should compare against
+is the stated band \emph{doubled}, the miss falls to \KPREckDoubled{} --- \emph{inside} Eckardt's own
+instrument --- and the sign split, as a claim about two machines each beyond its own band, dies with
+it. The source does not say which, and we do not guess.
+
+HECC is different, and it is different for a reason that has nothing to do with which report is
+better written. Double HECC's band on the same $1\sigma$ reading and the miss is still
+\KPRHeccDoubled{}. There is no coverage factor a reader can supply, short of inflating NASA's
+transducers by an order of magnitude, that brings \PRHecc{} inside \PRBandHecc{}. \textbf{The coverage
+question is moot for HECC and decisive for Eckardt}, and that asymmetry is a fact about the size of
+the two misses, not about the candour of the two sources. What survives under every reading is the
+HECC falsification itself; what is contingent on the reading is the cross-machine sign argument, and a
+reader who resolves Eckardt's coverage factor differently from us is entitled to a different verdict
+on that argument alone.
 
 The three machines are not exotic outliers chosen to embarrass the model. Eckardt~Rotor~O is the
 machine on which several of the correlations in the set were themselves calibrated~\citep{oh1997};
@@ -129,10 +156,10 @@ are after. The corrections moved the magnitudes; they did not create the sign sp
 of them removes it. It is worth recording that \AdoptNoneImproveAll{} of the \AdoptNCorrections{}
 improves all three machines, and that on HECC --- the anchor --- \AdoptNWorse{} of them made the
 model worse and were adopted anyway --- and that the one which helps, Aungier's compressibility
-correction $f_c$, recovers \FcRecoveryHecc{} and \FcRecoveryCthree{} percentage points of error on
-HECC and CC3 while moving Eckardt by \FcRecoveryEck{}~percentage points, the wrong way. A correction
-that pulls two machines toward the measurement and pushes the third away from it is the sign split
-in miniature.
+correction $f_c$, recovers \FcRecoveryHecc{} percentage points of error on HECC while moving
+Eckardt by \FcRecoveryEck{}~percentage points, the wrong way. (On CC3, $f_c$ alone chokes the
+impeller exit at the decisive flow and cannot be scored --- \S\ref{sec:06}.) A correction that pulls
+one machine toward the measurement and pushes another away from it is the sign split in miniature.
 
 The flow coefficients do not discriminate: \PhiflowEck{}, \PhiflowHecc{} and \PhiflowCthree{} all
 sit inside Aungier's $\phi$ window. It is the pressure axis that separates them, and it separates
@@ -153,7 +180,7 @@ This subsection exists to prevent an over-read of the previous one, and we place
 evidence rather than after it.
 
 On HECC --- the only machine in the matrix whose test report publishes an uncertainty analysis, as
-an explicit \PRBandHeccCoverage{} interval, on the exact quantity we score~\citep{braunscheidel2014} --- the
+a stated $\pm$ on the exact quantity we score~\citep{braunscheidel2014} --- the
 model's stage pressure ratio misses by \PRHecc{}, which is \KPR{} the stated $\pm$\PRBandHecc{}
 band. That is the falsification. It is not close to the band, and it is not marginally outside it;
 it is a multiple of it that no plausible instrument error can reach.
@@ -178,14 +205,15 @@ the model computes. The efficiency row deliberately carries no multiple.}
 \hline
 quantity & model & measured & err/band & verdict \\
 \hline
-stage $PR_{tt}$ & \PRmodelHecc{} & \PRmeasHecc{} $\pm$\PRBandHecc{} \emph{(stated, \PRBandHeccCoverage{})} & \KPR{} & falsified beyond the instrument \\
-$\psi$ & \PsiHecc{} & \PsiMeasHecc{} \emph{(band derived by us)} & \KPsi{} & past its band --- but only just \\
+stage $PR_{tt}$ & \PRmodelHecc{} & \PRmeasHecc{} $\pm$\PRBandHecc{} \emph{(stated; coverage not stated)} & \KPR{} & falsified beyond the instrument \\
+$\psi = \Delta H_0/U_2^2$ & \PsiHecc{} & \PsiMeasHecc{} \emph{(band $\pm$\PsiBandHecc{}, derived by \emph{us})} & \KPsi{} & \textbf{past} its band --- but the band is ours, not NASA's \\
 $\eta_\mathrm{poly}$ & \EtaHecc{} & \EtaMeasHecc{} \emph{(band: \EtaBandHecc{})} & --- & \emph{unscoreable}: residual \EtaErrHecc{}~pp \\
 \hline
 \end{tabular}}
 \end{table}
 
-The other two channels do not corroborate it, and we will not pretend otherwise.
+Of the other two channels, one corroborates it on a band we built ourselves and one cannot be scored
+at all. We take each in turn, and we are careful about what each is worth.
 
 \paragraph{Efficiency cannot be scored at all, and an earlier draft of this paper said it could.}
 The efficiency the model computes is polytropic. HECC's source publishes a polytropic efficiency,
@@ -203,29 +231,68 @@ score nothing with it. This is the same finding this paper makes about Aungier's
 Eckardt's coverage factor, turned on the one machine we call our anchor: the source did not publish
 the information that would let a user tell whether the model agrees with it or not.
 
-It is nevertheless worth one sentence on the direction, because it is coherent and a reader will
-notice it. On HECC the model is simultaneously higher in pressure (\PRmodelHecc{} against
-\PRmeasHecc{}), higher in work (\PsiHecc{} against \PsiMeasHecc{}) and higher in efficiency
-(\EtaHecc{} against \EtaMeasHecc{}). Too little internal loss produces exactly that triple: it
-raises pressure directly, and it raises efficiency because the same work buys more of it. The
-signature is consistent with a deficit of internal loss, which is what Section~\ref{sec:07:gap}
-then prices. It is not evidence for it. An unscoreable residual is consistent with a great many
-things, and that is precisely why it is unscoreable.
+It is nevertheless worth a sentence on the direction, because an earlier draft of this paragraph read
+that direction as corroboration and it can no longer be read that way. That draft observed that the
+model was simultaneously higher in pressure, higher in work \emph{and} higher in efficiency, and
+called the triple the signature of a deficit of internal loss. \textbf{The third leg has died, and one
+dead leg is enough.} The model is still higher in pressure (\PRmodelHecc{} against \PRmeasHecc{}) and
+it \emph{is} still higher in work --- \PsiHecc{} against a measured \PsiMeasHecc{}, at \KPsi{} the
+band we derived for it. But it is now \emph{lower} in efficiency: \EtaHecc{} against a measured
+\EtaMeasHecc{}, a residual of \EtaErrHecc{}~percentage points. \textbf{The triple is gone and stays
+gone}, and we do not reinstate it now that the work leg has come back: a model that is high in
+pressure, high in work and \emph{low} in efficiency is not the tidy signature of a pure internal-loss
+deficit, and calling it one would be reading two legs and ignoring the third. What is left is a
+pattern we can price (\S\ref{sec:07:gap}) and cannot explain. An unscoreable residual is consistent
+with a great many things, and that is precisely why it is unscoreable.
 
-\paragraph{The work coefficient is outside its band, by a small multiple --- and the band is ours.}
-$\psi$ has no stated band on any machine in the matrix. It is derivable from quantities HECC does
-state (the inlet and exit total temperatures, and the shaft speed), and the propagation is given in
-the uncertainty budget --- but the resulting band is one we constructed, not one the source published,
-and it should be read with the same suspicion we ask readers to apply to CC3's digitisation floor.
-Against that derived band, the model's \PsiHecc{} against a measured \PsiMeasHecc{} lands at \KPsi{}
---- past the noise, and reportable, but a different order of departure from the pressure ratio's
-\KPR{}. A reader is entitled to regard a \KPsi{} miss as a model that is slightly too energetic.
-Nobody is entitled to regard a \KPR{} miss as anything but a broken prediction.
+\paragraph{The work coefficient: we had been comparing two quantities that are not the same quantity,
+and getting it right reversed the verdict.}
+This is the error this paper is about, committed by us, on our own anchor, and we report it as such.
+A draft of this section written hours before this one said $\psi$ had come \emph{inside} its band, at
+\KPsiConstCp{}, and withdrew the earlier verdict that it was outside. \textbf{That withdrawal was
+itself wrong, and it is now withdrawn.} The reason is not a new measurement or a new model. It is that
+\textbf{the two numbers being divided were never the same physical quantity.}
 
-Our central claim therefore rests on the stage pressure ratio alone. Efficiency is not scoreable and
-is not evidence; the work-coefficient channel is scored against a band of our own construction and is
-corroborative at best. If the pressure result fell, nothing in the other two channels would hold the
-conclusion up.
+\citet{braunscheidel2014}'s Table~5 \emph{prints} the definition of the metric it reports, in its
+design-goal column: the work factor is $\Delta H_0/U_2^2$ --- a \textbf{real total-enthalpy} rise over
+the square of the tip speed, quoted to two significant figures as \PsiMeasHeccPrinted{}. What our
+solver computes and calls $\psi$ is $c_p \Delta T_0 / U_2^2$ with a \textbf{constant} $c_p$:
+\PsiHeccConstCp{}. Divided against each other, those two give \KPsiConstCp{} --- comfortably inside
+the band, and completely meaningless, because the numerator and the denominator of that ratio come
+from different thermodynamics. Recomputing \emph{both} sides on the library's own real-gas
+$\overline{c_p}$ (the same table the solver uses; no new constant is introduced) gives a model
+\PsiHecc{} against a measured \PsiMeasHecc{}, and the verdict inverts: \textbf{\KPsi{} the band ---
+\emph{past} it, not inside it.} The check that the frame is now right is that the measured side,
+recomputed from the primary measurand ($\Delta T_0 = \DTZeroMeasHecc{} \pm \DTZeroBandHecc{}$~K, a
+thermocouple reading), reproduces NASA's printed \PsiMeasHeccPrinted{} at the two significant figures
+NASA prints it to. Read on the measurand directly, the model does \DTZeroModelHecc{}~K of work where
+the rig did \DTZeroMeasHecc{}: an over-prediction of \WorkErrHecc{}.
+
+\textbf{This is the same class of error as the frame and dimensional defects catalogued in
+\S\ref{sec:04}, and it is worth more than the verdict it changes.} A comparison between two quantities
+that are not the same quantity is not a measurement. It does not announce itself: both numbers were
+plausible, both were near $0.81$, and the ratio of their difference to a band produced a tidy verdict
+that we published. What caught it was reading the source's own printed definition off a rendered page
+image rather than trusting a number we had transcribed from it. The correction makes the model look
+\emph{worse} than the draft it replaces, and we make it anyway.
+
+\textbf{And the band $\psi$ is scored against is one \emph{we} derived, not one NASA states.} Table~5
+carries an uncertainty column, and that column puts a band on the pressure ratio, on the corrected
+mass flow and on the total-to-total efficiency --- and on nothing else. \textbf{There is no stated
+uncertainty on the work factor at all.} Ours ($\pm$\PsiBandHecc{}) is propagated from the total
+temperatures in the uncertainty budget, and it should be read with exactly the suspicion we ask
+readers to apply to CC3's digitisation floor. So the work channel now \emph{corroborates} the pressure
+result --- both are high, both past their bands --- but it corroborates it on a ruler of our own
+making, and a ruler of our own making cannot carry a falsification. \textbf{The falsification still
+rests on the pressure ratio: the one channel, on any machine in this matrix, whose band belongs to the
+source and not to us.}
+
+What the work channel does buy is a localisation, and it is not the one the earlier draft claimed. A
+model that were right about the work and wrong about the pressure would point squarely at the loss
+accounting. \textbf{Ours is wrong about both, in the same direction}, and that is a harder thing to
+explain with loss alone: an internal-loss deficit changes the pressure and leaves the Euler work
+untouched. A work over-prediction of \WorkErrHecc{} on the anchor is a defect in the \emph{work input}
+--- and \S\ref{sec:08:mechanism} takes that seriously enough to have tested it.
 
 That the pressure and work channels depart to such different degrees is what our modelling framework
 predicts, and we put it that way round deliberately. In that framework --- the internal/parasitic
@@ -659,12 +726,19 @@ measurement, at every measured flow.
 
 At the compared grid point the model's impeller-only pressure ratio is \ImpOnlyPRmodelHecc{} against
 a measured \ImpOnlyPRmeasHecc{}: an error of \ImpOnlyErrHecc{}. The sign is unchanged, and the
-magnitude is of the same order as the stage error. It holds at all \ImpOnlyNFlows{} measured flows,
-not at one convenient point.
+magnitude is of the same order as the stage error. It holds at \ImpOnlyNPositive{} of the
+\ImpOnlyNFlows{} measured flows, not at one convenient point.
+
+We state plainly what it does \emph{not} do. An earlier version of this paragraph claimed the error was
+positive at \emph{every} measured flow. That claim is withdrawn. Correcting the skin-friction velocity
+average to its primary's printed form (\S\ref{sec:06}) lowered the model's pressure ratio, and the
+\emph{lowest} measured flow crossed zero: it now reads \ImpOnlyErrLowestHecc{}. \ImpOnlyNPositive{} of
+the \ImpOnlyNFlows{} remain positive and the error still grows with flow, so the argument below stands
+--- but it stands on \ImpOnlyNPositive{} points, not \ImpOnlyNFlows{}, and we will not round that away.
 
 So the vaned-diffuser caveat does not carry the result. Strip out every stationary closure in the
 model --- every one of the correlations an impeller-only machine cannot test --- and the positive sign
-is still there, at every flow NASA measured. Whatever is wrong, it is wrong in the impeller.
+is still there across the flow range NASA measured. Whatever is wrong, it is wrong in the impeller.
 
 One point of arithmetic hygiene, stated because a reader with a calculator will otherwise find it and
 mis-read it. The like-for-like stage comparator in this experiment, \ImpOnlyStageErrHecc{}, is scored
@@ -778,13 +852,15 @@ exists to prevent.
 \paragraph{Claimed.} One frozen coefficient set, given every correction its own primary sources
 publish and with zero free parameters added, misses three centrifugal compressors by \PREck{},
 \PRHecc{} and \PRCthree{} --- in two different directions. On the one machine whose instrument can
-adjudicate the question with a stated \PRBandHeccCoverage{} band, the miss is \KPR{} that band --- a
-multiple that says as much about the quality of NASA's transducers as about the size of the miss. The
-result survives the two confounds that had a real way to fail: perturbation of every published
+adjudicate the question with a stated $\pm$\PRBandHecc{} band, the miss is \KPR{} that band --- a
+multiple that says as much about the quality of NASA's transducers as about the size of the miss, and
+one that survives even if that band is read as a $1\sigma$ uncertainty and doubled (\KPRHeccDoubled{}).
+The result survives the two confounds that had a real way to fail: perturbation of every published
 geometric tolerance (no machine's sign can be flipped inside its own published geometry, even after
 that band is folded in quadrature with the measurement band, where HECC lands exactly on our own
 \GeomGateBar{} bar at \KCombHecc{} and Eckardt falls below it at \KCombEck{}), and stripping the
-entire diffusion system at every measured flow (HECC's sign and magnitude survive impeller-only). It is also not an
+entire diffusion system, where HECC's sign and magnitude survive impeller-only at \ImpOnlyNPositive{}
+of \ImpOnlyNFlows{} measured flows --- not at all of them. It is also not an
 artefact of the corrections: before any of them, the errors were \AdoptControlEck{},
 \AdoptControlHecc{} and \AdoptControlCthree{} --- already in two directions. Inverting each measurement
 for the internal loss it requires prices the failure at \GapIntKjEck{}, \GapIntKjHecc{} and
@@ -794,10 +870,13 @@ result.
 
 \paragraph{Claimed, with its dependence stated: the Eckardt leg.} The cross-machine sign argument
 requires \PREck{} to lie outside Eckardt's own instrument, at \KPREck{} its stated $\pm$\EckBand{}.
-The source never states that band's coverage factor. The conclusion holds under every reading of it
-except one: if $\pm$\EckBand{} is a $1\sigma$ standard uncertainty, Eckardt falls inside its instrument
-at \PRBandHeccCoverage{} and the sign argument does not stand. We do not know which reading is correct and we do not
-guess. The HECC falsification (\KPR{}, against a stated \PRBandHeccCoverage{} band) is unaffected either way.
+The source never states that band's coverage factor --- and neither, we have to add, does HECC's, on
+the propagated pressure ratio. The conclusion holds under every reading of Eckardt's band except one:
+if $\pm$\EckBand{} is a $1\sigma$ standard uncertainty, the doubled interval puts Eckardt inside its
+instrument at \KPREckDoubled{} and the sign argument does not stand. We do not know which reading is
+correct and we do not guess. The HECC falsification is unaffected either way, because doubling
+\emph{its} band still leaves the miss at \KPRHeccDoubled{} --- which is why the missing coverage factor
+is fatal to one leg of this paper and irrelevant to the other.
 
 \paragraph{Not claimed: the mechanism.} \NMechanismsProposed{} mechanisms were proposed for the
 pressure error in the course of this work. \NMechanismsRefuted{} were refuted --- two of them by the
@@ -848,7 +927,10 @@ to the model can change that --- it is a property of the measurement, not of the
 \paragraph{Not claimed: that efficiency or work coefficient falsify anything.} Efficiency is not
 scoreable on any machine in this matrix: HECC publishes a polytropic efficiency with \EtaBandHecc{},
 and the band it does publish belongs to a different quantity. The residual is \EtaErrHecc{}
-percentage points and it is not evidence for or against anything. $\psi$ is outside a band we derived
-ourselves, at \KPsi{}. The central claim rests on the pressure ratio alone --- and it is the only
-quantity, on any of the three machines, for which a source states an uncertainty on the thing the
-model computes.
+percentage points and it is not evidence for or against anything. $\psi$ \emph{does} sit past its band,
+at \KPsi{}, and in the same direction as the pressure --- but \textbf{that band is one we derived, and
+NASA states none} (\S\ref{sec:07:onlypr}). It corroborates; it cannot falsify. \textbf{The
+falsification rests on the pressure ratio} --- the only quantity, on any of the three machines, for
+which a source states an uncertainty on the thing the model computes. (An intermediate draft claimed
+$\psi$ had come \emph{inside} its band, at \KPsiConstCp{}. That number divided a constant-$c_p$ model
+$\psi$ by a real-gas measured one; the two are not the same quantity, and the claim is withdrawn.)

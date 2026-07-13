@@ -70,7 +70,7 @@ had to be made.
 
 ## 3. 🛑 A FABRICATED AUTHOR ON ~111 CITATIONS — INCLUDING THE BIBLIOGRAPHY
 
-`research/papers/zhang-2021-energies-loss-model-set.pdf` **is not by Zhang.** Verified by opening the
+`research/papers/kovar_2021_energies-14-8545_loss-model-set.pdf` **is not by Zhang.** Verified by opening the
 title page:
 
 > **Kovář, P.; Tater, A.; Mačák, P.; Vampola, T.**, *Energies* **2021, 14(24) 8545**,

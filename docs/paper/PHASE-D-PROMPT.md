@@ -136,7 +136,7 @@ counterfactual was run, so no pre-registration was owed. **Re-verify every one o
 > ### KNOWN (10.6 %). THAT IS NOT AN EXPERIMENT. IT IS A FIT WEARING AN EXPERIMENT'S CLOTHES.
 >
 > **The experiment is VALID ONLY IF the blockage comes from an INDEPENDENT, SOURCED value** — NASA's
-> own CR (`hecc_medic_2017_CR-2014-218114-REV1.pdf`, `hecc_braunscheidel_2014.pdf`), or a *published*
+> own CR (`medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`, `braunscheidel_2014_AIAA_hecc-stage-performance.pdf`), or a *published*
 > inducer-throat-blockage correlation, cited and held.
 >
 > **IF NO INDEPENDENT SOURCE EXISTS: DO NOT FIT IT.** The honest outcome is then a **REPORTED FINDING**
@@ -205,10 +205,10 @@ work for you — USE IT** (`29-prereg` §1, `30-r5-result` §2):
 **Author lists VERIFIED FROM TITLE PAGES this session — do not re-invent them:**
 | the file | the ACTUAL authors |
 |---|---|
-| `zhang-2021-energies-loss-model-set.pdf` | **Kovář, P.; Tater, A.; Mačák, P.; Vampola, T.** — *not Zhang* |
-| `li-2023-machines-loss-models-splitter.pdf` | **Yang, X.; Liu, Y.; Zhao, G.** — *not "Li, Zheng"* |
-| `ccsenet-total-pressure-loss-mechanism-centrifugal.pdf` | **Gong, X. & Chen, R. (2014)** — verified for the FIRST time |
-| `harrison-2020-purdue-dissertation-slip-work-input.pdf` | **Harrison, H.M. III (2020)**, PhD Purdue |
+| `kovar_2021_energies-14-8545_loss-model-set.pdf` | **Kovář, P.; Tater, A.; Mačák, P.; Vampola, T.** — *not Zhang* |
+| `yang_2023_machines-11-118_loss-models-splitter.pdf` | **Yang, X.; Liu, Y.; Zhao, G.** — *not "Li, Zheng"* |
+| `gong_2014_MER-4-2_total-pressure-loss-mechanism.pdf` | **Gong, X. & Chen, R. (2014)** — verified for the FIRST time |
+| `harrison_2020_purdue-phd_slip-work-input.pdf` | **Harrison, H.M. III (2020)**, PhD Purdue |
 
 **NEW sources, found online, NOT HELD locally — mark them so:** Güllü, E. (2015) MSc METU;
 Sanz Solaesa, S. (2016) MSc KTH.

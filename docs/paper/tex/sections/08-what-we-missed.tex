@@ -154,34 +154,32 @@ Section~\ref{sec:03} audits the correlations one by one. What follows is the par
 bears on this result: the quantity each term actually keys on, set beside the experiment it was fitted
 to. Read in one place, the pattern is hard to unsee.
 
-\paragraph{The largest internal loss on all three machines is an expression its author declined to call
-a result.} With the mixing loss annihilated at its own station (\S\ref{sec:06:adoption}), Coppage's
+\paragraph{The largest internal loss on all three machines rests on a source we have never opened.}
+With the mixing loss annihilated at its own station (\S\ref{sec:06:adoption}), Coppage's
 diffusion-and-blade-loading term is now \CoppageShareEck{}, \CoppageShareHecc{} and
 \CoppageShareCthree{} of internal budgets of \InternalTotalEck{}, \InternalTotalHecc{} and
 \InternalTotalCthree{}~J\,kg$^{-1}$ --- that is \DhCoppageEck{}, \DhCoppageHecc{} and
-\DhCoppageCthree{}~J\,kg$^{-1}$ on Eckardt, HECC and CC3. What \citet{coppage1956} says about it, at
-p.~11, verbatim:
+\DhCoppageCthree{}~J\,kg$^{-1}$ on Eckardt, HECC and CC3.
 
-\begin{quote}
-``In the cases of the diffusion and blade loading loss, and the recirculation loss, experimental
-results were \emph{too meager to be of much assistance}. The expressions for these losses \emph{can
-only be regarded as hypotheses}.''
-\end{quote}
+What does \citet{coppage1956} say about it? \textbf{We cannot tell you, and the previous draft of this
+paper claimed it could.} It printed a verbatim quotation from p.~11 in which the author disowned the
+expression as a hypothesis fitted to data too meagre to help, alongside a companion claim that he
+defended disk friction and skin friction in the same passage as already well-established. \textbf{Both
+are withdrawn.} Our copy of WADC~TR~55-257 is a truncated download --- an image-only scan with a corrupt
+cross-reference table --- and it renders \textbf{zero} pages under \texttt{pdftoppm} and
+\texttt{pdftocairo} alike. It cannot even be OCR'd, because it cannot be rasterised. Every other
+quotation in this paper was checked against a rendered page image before it shipped; this one never
+could be, and it does not ship. This is the section about instruments that cannot register what they
+were pointed at, so we will say the ugly version plainly: \textbf{we quoted, at length and in our own
+most self-critical passage, a document we had never been able to open.} A clean copy is registered as
+outstanding work.
 
-\emph{(Coppage's PDF is not machine-readable to us; these quotations are pending re-verification
-against a clean copy, and we mark them as such.)}
-
-That quotation must be scoped precisely, and we scope it in both directions. Coppage disowns the
-expressions for two named losses --- diffusion-and-blade-loading, and recirculation. He does not disown
-his coefficients as a class: in the same report he defends disk friction and skin friction as
-``already well-established.'' Over-quoting him would be a misattribution, and this project has shipped
-enough citation defects of its own to know what one costs. But blade loading is one of the two he
-names. So the claim stands, and in this form and no other: the single most load-bearing number in the
-model's internal budget rests on an expression its own author called a hypothesis, fitted to data he
-called too meager to be of much assistance.
-
-The coefficient itself, \CoppageK{}, is introduced as ``based on AiResearch experience,'' and arrives
-with no data, no figure, no range and no uncertainty. It cannot be shown to be out of range. It equally
+What survives is weaker and still sufficient. The coefficient \CoppageK{} is legible in two sources we
+hold \emph{and} have opened --- \citet{galvas1973} restates it verbatim, \citet{oh1997} tabulates it in
+Table~6 --- so the number in the model is sound. But neither attaches to it a dataset, a figure, an
+uncertainty or a validity range, and no other held source does either. \textbf{The single most
+load-bearing number in the model's internal budget is a second-hand coefficient with no published
+range.} It cannot be shown to be out of range. It equally
 cannot be shown to be in one. And note how it got to be load-bearing: not by an assumption we started
 from, but as a consequence of correcting the model against its own primaries. Removing a term we had
 been computing at the wrong station promoted this one to two-thirds of the budget.
@@ -364,8 +362,9 @@ of the correlations we run; it was absent from our code; it carries \AdoptNFreeP
 parameters; it moves the model in the direction and with the scaling he says it should; and it was
 written for exactly the failure axis we exhibit. Against a live pre-adoption control ---
 \AdoptControlEck{}, \AdoptControlHecc{} and \AdoptControlCthree{} --- $f_c$ acting alone takes HECC to
-\AdoptFcHecc{} and CC3 to \AdoptFcCthree{}: it recovers \FcRecoveryHecc{} and \FcRecoveryCthree{}
-percentage points of their errors. And on Eckardt its recovery is \FcRecoveryEck{} --- a negative
+\AdoptFcHecc{}: it recovers \FcRecoveryHecc{} percentage points of that error. On CC3 it cannot be
+scored --- acting alone it chokes the impeller exit at the decisive flow, and we leave the cell empty
+rather than score a neighbouring one. And on Eckardt its recovery is \FcRecoveryEck{} --- a negative
 number. It carries Eckardt from \AdoptControlEck{} to \AdoptFcEck{}: further from the measurement, not
 closer. That direction was pre-registered as a prediction before it was computed, on the reasoning that
 Eckardt already sits low, so a correction which can only reduce pressure ratio can only push it further
@@ -378,18 +377,48 @@ $f_c$ is the only one that helps HECC and CC3 at all --- and it is the one that 
 to make.} It would be easy, and wrong, to write that a correction is a blunt instrument which slides all
 three errors rigidly along one axis. It is not. Aungier's $f_c$ scales with rotational Mach number and
 pressure ratio, so it acts on each machine in proportion to its own conditions --- \FcEck{}, \FcHecc{},
-\FcCthree{} --- and it recovers \FcRecoveryHecc{} and \FcRecoveryCthree{} percentage points on HECC and
-CC3 while its recovery on Eckardt, \FcRecoveryEck{}, is negative. A correction can be as
-machine-specific as its scaling makes it.
+\FcCthree{} --- and it recovers \FcRecoveryHecc{} percentage points on HECC while its recovery on
+Eckardt, \FcRecoveryEck{}, is negative. (On CC3, $f_c$ alone chokes the impeller exit at the decisive
+flow, so its recovery there is not a number we have.) A correction can be as machine-specific as its
+scaling makes it.
 
-The real obstacle is narrower, and it needs nothing but a sign. Every candidate repair on the table is
-a missing internal loss, and a loss is non-negative. Adding one can only take predicted pressure ratio
-down --- on every machine, at every coefficient value, under any Mach or pressure-ratio scaling one
-cares to give it. And Eckardt's predicted pressure is already below its measurement (\PREck{}, against
-a model value of \PRmodelEck{} and a measured \PRmeasEck{}). So no added internal loss, of any magnitude
-and any functional form, can bring Eckardt back inside its band. The mirror repair fails in the mirror
-image: removing internal loss raises all three, rescuing Eckardt and carrying HECC and CC3 --- already
-high by \PRHecc{} and \PRCthree{} --- further away.
+The real obstacle is narrower, and it needs nothing but a sign. \textbf{Every repair \emph{within the
+loss set}} is a missing internal loss, and a loss is non-negative. Adding one can only take predicted
+pressure ratio down --- on every machine, at every coefficient value, under any Mach or
+pressure-ratio scaling one cares to give it. And Eckardt's predicted pressure is already below its
+measurement (\PREck{}, against a model value of \PRmodelEck{} and a measured \PRmeasEck{}). So no
+added internal loss, of any magnitude and any functional form, can bring Eckardt back inside its band.
+The mirror repair fails in the mirror image: removing internal loss raises all three, rescuing Eckardt
+and carrying HECC and CC3 --- already high by \PRHecc{} and \PRCthree{} --- further away.
+
+\textbf{A work-input repair is not so constrained, and we tested one.} Slip is not a loss; it is a
+\emph{work} term, and a work term is signed: a slip factor that is too low withholds Euler work and
+pushes predicted pressure \emph{up}, on precisely the machine the loss argument says nothing can lift.
+So we inverted the slip factor from each machine's \emph{measured} work, with the parasitic work
+subtracted, and asked whether it carries the sign the repair would need. \textbf{It does.} On Eckardt
+the inverted slip factor exceeds Wiesner's by \DSigmaEck{} --- the direction that lifts the low
+machine --- and \textbf{its sign flips with machine class on all three rigs} (\DSigmaEck{} on
+splitter-free Eckardt, \DSigmaHecc{} on splittered HECC, \DSigmaCthree{} on splittered CC3), exactly
+as \citet{harrison2020} reports and exactly as we predicted before computing any of them.
+
+\textbf{But on Eckardt --- the only machine whose sign can settle this --- we cannot resolve it.} That
+\DSigmaEck{} is \KSigmaEck{} the machine's own $\pm$\SigmaBandEck{} inversion band, and it is not
+separable from the impeller's unconstrained parasitic budget: subtracting the parasitic work honestly
+moves the inverted slip factor from \SigmaInvNoParEck{} to \SigmaInvEck{}, most of the way onto
+Wiesner's \SigmaWiesnerEck{}. \textbf{We therefore cannot exclude a non-loss repair of the right sign
+on the low machine.} What we can report is that \textbf{no implemented slip model supplies one}: on a
+single frozen coefficient set, Wiesner, Busemann (which is Wiesner, bit for bit) and Qiu leave the
+spread of the three signed errors at or above the control's own \SlipSpreadControl{}~percentage
+points, and Stanitz --- the one model derived for Eckardt's blade class --- may not legally be carried
+to CC3 (its backsweep exceeds Stanitz's own stated $|\beta_{2b}| \le \StanitzBetaLimit{}$) and so
+cannot be scored at all. \textbf{Argument~(b) is a statement about the loss set. It is not a statement
+about the space of all repairs, and an earlier draft of it was} (\S\ref{sec:09:slip}).
+
+\textbf{And on the anchor the work-input error is not hypothetical --- it is measured.} On HECC, the
+only directly-measured total-temperature rise in the matrix, the inverted slip factor sits
+\DSigmaHecc{} below Wiesner's, which is \KSigmaHecc{} \emph{its} band: resolved, and outside.
+\textbf{Wiesner demonstrably over-predicts the slip factor on HECC.} A work-input defect in this model
+exists. It simply does not point where the loss argument needs it not to.
 
 That argument rests on exactly one premise: that Eckardt's error is real, i.e.\ outside its instrument.
 That premise is the paper's single point of failure, and its band's coverage factor is not stated by its
@@ -476,8 +505,8 @@ sweep over the box formed by the correlations' own published ranges (\S\ref{sec:
 That sweep sampled Coppage's blade-loading coefficient and never passed the sampled value into the
 loss model. It constructed the model with no argument, so every one of its samples ran at the ledger
 value. The coefficient it failed to vary is the one carrying \CoppageShareHecc{} of HECC's internal
-loss budget --- the largest single internal term in the anchor machine, and the one its own author
-called a hypothesis. Our headline instrument was blind along precisely the axis its headline was about.
+loss budget --- the largest single internal term in the anchor machine, and the one whose primary source
+we cannot open. Our headline instrument was blind along precisely the axis its headline was about.
 We found this while auditing the probe for this paper; the code is fixed, and the sweep is now live in
 that dimension.
 
@@ -494,8 +523,9 @@ that carries the most internal loss in the set, rather than inferring it.
 
 One thing we must not say about that coefficient, and did say in an earlier draft: that
 $k = \KloadRescue{}$ is ``outside its published range.'' It is not, because there is no published
-range. \citet{coppage1956} introduces \CoppageK{} as ``based on AiResearch experience,'' with no data,
-no figure, no uncertainty and no bound, and disowns the expression it sits in. You cannot be outside
+range. \CoppageK{} reaches us through \citet{galvas1973} and \citet{oh1997} with no data, no figure, no
+uncertainty and no bound attached, and its primary, \citet{coppage1956}, is a file we cannot open and
+therefore cannot mine for one. You cannot be outside
 the published range of a coefficient that was never published with one --- and that sentence is this
 section's own thesis, which we are obliged to apply to our own headline before we apply it to anybody
 else's paper. The honest statement is narrower and it is enough: a value \KloadRatio{} times the
@@ -569,11 +599,20 @@ cannot see, not a place we have looked and found something.
       sign. We cannot resolve that, and we are not going to dress it up as a mechanism. It is, however,
       the lead we would pursue first.
 
-\item \textbf{There is no aerodynamic tip-blockage model.} We carry geometric metal blockage only ---
+\item \textbf{Our model has no aerodynamic tip-blockage model --- and that is our gap, not the
+      literature's.} We carry geometric metal blockage only ---
       \BlockageEck{}, \BlockageHecc{} and \BlockageCthree{} on the three machines. \citet{aungier1995}
       models aerodynamic blockage explicitly, calling it the product of many years of development over
       more than a hundred impellers. And it is exactly what the corrected mixing loss now depends on
       entirely: a term whose only surviving physical driver we do not model at all.
+      \textbf{We must be exact about why we have not closed this, because an earlier draft blamed the
+      field.} \citet{harrison2020}, p.~30, names \emph{two} blockage models --- ``\emph{Pampreen's (1981)
+      and Aungier and Cassin's (2003) blockage models are the only approaches known to the author, and
+      both have received minimal attention and validation since publication}'' --- and, judging them
+      unvalidated, runs \emph{zero} blockage himself (p.~75: ``\emph{blockage was not considered unless
+      explicitly stated otherwise}''). That is a verdict on validation, not on existence. \textbf{We hold
+      \citet{pampreen1981} and have not implemented it.} Saying ``no blockage model exists'' would have
+      been false, and would have laundered our own omission into a property of the literature.
 
 \item \textbf{We are single-streamline.} \citet{aungier1995} evaluates incidence and shock at hub,
       shroud and mean, weighted ten to one to one. We evaluate one. A machine with strong hub--shroud
@@ -636,9 +675,9 @@ model \citep{srv2gt2011}.
       refused.
 
 \item \textbf{Not} that Coppage's blade-loading coefficient is out of range at the value that zeroes
-      HECC. It cannot be: he published no range. What we claim is that a value \KloadRatio{} times his
-      published one zeroes the anchor and drives Eckardt to \PREckAtKload{} --- and that nothing in the
-      source distinguishes the two values.
+      HECC. It cannot be: no source we can open publishes a range for it. What we claim is that a value
+      \KloadRatio{} times the transcribed one zeroes the anchor and drives Eckardt to \PREckAtKload{} ---
+      and that nothing in any source we can read distinguishes the two values.
 
 \item \textbf{Not} that a missing inducer shock loss explains the two high machines. All three relative
       inlet Mach numbers are subsonic; \citet{galvas1973}'s own caveat is conditioned on a relative Mach
