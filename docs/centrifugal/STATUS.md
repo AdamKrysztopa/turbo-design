@@ -2,23 +2,46 @@
 
 **Date:** 2026-07-11
 **Branch:** `feat/nasa-hecc`
-**Tests:** **155 passed, 3 xfailed** (every xfail is a real, documented defect; `strict=True`)
+**Tests:** **415 passed, 2 skipped, 6 xfailed** (every xfail is a real, documented defect; `strict=True`)
 **Upstream `turbodesign/`:** **untouched — zero lines changed** (verified)
 
 ---
 
 ## The headline, without euphemism
 
-**The model is falsified on the HECC map, and that is the result.**
+**This is a THREE-MACHINE FALSIFICATION, on one frozen coefficient set, and the errors do not
+share a sign** (`docs/paper/CURRENT-NUMBERS.md` §1):
 
-A 400-sample Monte-Carlo over the physically-admissible parameter box — every bound a *published*
-range, none widened — finds **no point that reproduces NASA's measured speedline**. The best
-sample still misses PR by **14.4 % RMS**, η by **9.8 %**, and choke flow by **+6.5 %**, against a
-2 % tolerance.
+| machine | signed PR error |
+|---|---|
+| **Eckardt Rotor O** (decisive point) | **-2.73 %** |
+| **NASA HECC** (design point) | **+2.05 %** |
+| **NASA CC3** (ṁ_corr = 4.563 kg/s) | **+15.52 %** |
 
-**The residual is STRUCTURAL.** No coefficient anywhere in its legal range can rescue this model.
-That is a falsification, and it is a far stronger, far more useful result than a fit would have
-been. `my_scripts/hecc_identifiability.py`.
+**There is no bias to calibrate out.** The single splitter-free machine (Eckardt) is low; both
+splittered machines (HECC, CC3) are high. That sign split is the spine of the current paper.
+
+On HECC specifically, a 400-sample Monte-Carlo over the physically-admissible parameter box —
+every bound a *published* range, none widened — finds **no point that reproduces NASA's measured
+speedline**. The best sample still misses PR by **15.4 % RMS**, η by **9.8 %**, and choke flow by
+**+7.6 %**, against a 2 % tolerance. **The residual is STRUCTURAL: no coefficient anywhere in its
+published range can rescue this model — it is missing physics, not a better number.**
+Re-run post-adoption on 2026-07-13: `uv run python my_scripts/hecc_identifiability.py`.
+
+> ⚠️ The pre-adoption figures were **14.4 % / 9.8 % / +6.5 %**. Two of the three had drifted; the
+> verdict did not. **This is why the number is re-run and never recalled.**
+
+**R12 tested the obvious counter-hypothesis — that the sign split is a slip-factor artefact — and
+refuted it** (`docs/centrifugal/46-r12-result.md`, outcome **O2 / H_null**). The slip-inversion
+sign flip predicted by Harrison, Lou & Key IS present in the data, on all three machines, 3 for 3
+(Eckardt **+0.0117**, HECC **−0.0116**, CC3 **−0.1118**) — but on Eckardt, the only machine that
+could confirm a repair, the effect is **0.37×** its own **±0.0316** measurement band, and **no
+implemented slip model closes the spread**: the best admissible spread across Wiesner/Busemann/Qiu
+is the control's own **18.25 pp**, and Stanitz — the one model that helps most on Eckardt — is
+inadmissible on CC3 and cannot legally be scored. **The residual is STRUCTURAL.** Breaking the
+confound (machine class / Mach number / loading / validity range all separate {Eckardt} from
+{HECC, CC3} together) needs a **fourth machine — splitter-free-and-high-PR, or
+splittered-and-low-PR — that is not held.**
 
 **What "done" means here.** It cannot mean "the model matches" — it does not. It means: the physics
 is implemented correctly and completely enough that **the disagreement is trustworthy**; every free
@@ -29,45 +52,46 @@ parameter is closed or named; and every remaining gap is localised, bounded, and
 
 ## 1. Design point — on the one geometry NASA published a plot of
 
-`backsweep = −36.0°` (NASA Fig 18). No coefficient tuned. η is **real-gas**.
+This section is the HECC design point in detail; see the three-machine table in the headline above
+for Eckardt and CC3. `backsweep = −36.0°` (NASA Fig 18 — the killed, unsourced `−37.5°` alternative
+is tracked in §4 item 3). No coefficient tuned. η is **real-gas**.
 
-| | model | NASA measured | error |
-|---|---|---|---|
-| work factor ψ | 0.8235 | 0.8100 | **+1.7 %** |
-| stage PR_tt | 4.9222 | 4.6847 | **+5.1 %** |
-| stage η_poly | 0.8609 | 0.8553 | **+0.7 %** |
-| choke flow | 5.72 kg/s | 5.24 | **+9 %** |
-
-### ⚠️ Correcting the geometry made the agreement WORSE. That is the finding.
-
-| backsweep | ψ | PR | η | provenance |
+| quantity | model | measured | error | verdict |
 |---|---|---|---|---|
-| −32.95 | 0.8427 (+4.0 %) | 5.0012 (+6.8 %) | 0.8538 (−0.2 %) | our extraction — **fillet-corrupted** |
-| **−36.00** | **0.8235 (+1.7 %)** | **4.9222 (+5.1 %)** | **0.8609 (+0.7 %)** | **NASA Fig 18 — in use** |
-| −37.50 | 0.8125 (+0.3 %) | 4.8653 (+3.9 %) | 0.8638 (+1.0 %) | **unsourced** prose midpoint |
+| stage PR_tt | 4.780524485318113 | 4.6847 ± 0.0074 | **+2.05 %** (12.9× the 2σ band) | **FALSIFIED beyond the instrument** |
+| ψ = ΔH₀/U₂² (work factor, real-gas) | 0.8191204325778865 | 0.807313 ± 0.008 (band derived by us; NASA prints 0.81 to 2 s.f.) | 1.48× the band | **outside** its band, but 9× less far than PR |
+| stage η_poly (real-gas) | 0.853991995752914 | 0.8553 | 0.12× the band | INSIDE its band — not evidence |
+| choke flow (100 % speedline) | 5.60 kg/s | 5.24 kg/s | **+6.9 %** | — |
 
-The unsourced −37.5 still gives the best ψ *and* the best PR. That is not an argument for −37.5 —
-it is the **signature of a compensating error**. −37.5 bought agreement on ψ by cancelling a
-structural error elsewhere. With the angle pinned to a plot NASA published, that error has nowhere
-left to hide.
+(`docs/paper/CURRENT-NUMBERS.md` §2–§3.)
 
-The ψ gate (0.81 ± 0.03) now **passes**. **It is not a validation.** ψ is precisely the scalar the
-old unsourced angle was implicitly tuned to.
+> ### 🛑 The ψ gate does NOT pass. An earlier version of this document said it did — that was wrong.
+> `docs/centrifugal/46-r12-result.md` §2.1 retracts the "ψ crossed into its band" claim: it compared
+> a constant-cp model ψ against NASA's real-gas `ΔH₀/U₂²`, which understated the work error.
+> Scored like-for-like (model ΔT₀ = 196.09 K vs measured ΔT₀ = 193.30 ± 1.89 K), the **work error is
+> +1.44 % against a ±0.98 % (2σ) band — 1.48× it, i.e. OUTSIDE.** ψ is not evidence in either
+> direction for the falsification (PR carries it — it is the only channel with a source-stated
+> band), but it is not a passing gate either.
 
 ---
 
 ## 2. What the speedline shows (`my_scripts/outputs/hecc_speedline.png`)
 
 The model **does** roll over and choke — neither was reproducible at *any* coefficient value before
-the throat station existed. Incidence gives the surge side; the throat gives the choke side. But:
+the throat station existed. Incidence gives the surge side; the throat gives the choke side.
 
-- **PR is high everywhere, and the line is too FLAT.** NASA falls 4.83 → 4.20 across 4.7 → 5.2
-  kg/s; the model droops only 4.98 → 4.87. A **shape** error, not merely a displacement.
-- **The rollover and choke are LATE**, at 5.5–5.7 where NASA does it at 5.0–5.24.
-- **The +9 % capacity error is the cleanest indictment.** Choke flow depends only on throat area,
-  `P02/√T02` and γ — **no loss coefficient appears in it.** It cannot be tuned away. Roughly 5 of
-  the 9 points follow from the model's own PR being 5 % high (an inflated `P02` inflates the
-  diffuser's choke capacity); the remainder is the throat itself. **OPEN — see §6.**
+- **The choke-flow (capacity) error is +6.9 %** (model 5.60 kg/s vs NASA 5.24 kg/s;
+  `docs/paper/CURRENT-NUMBERS.md` §3). Choke flow depends only on throat area, `P02/√T02` and γ —
+  **no loss coefficient appears in it.** It cannot be tuned away.
+- **E-R6 (pre-adoption, CONTROL set) found the choke error and the design-point pressure error were
+  the SAME number, not two independent ones**: the diffuser throat needed 475.0 kPa to pass NASA's
+  measured choke flow; NASA's own measured choke-onset PR independently implied 474.3 kPa
+  (agreeing to 0.14 %, by a different route); the model delivered 531.5 kPa — **+11.9 % too high** —
+  which mapped ~1:1 onto the choke-flow error. `docs/paper/CURRENT-NUMBERS.md` §3 is explicit that
+  **these three pressure figures are CONTROL-era (pre-C1/C2/C3) and have not been re-measured
+  against the adopted set** — re-verifying the identity is a pre-registered follow-up (E-R6b), not
+  a regeneration. **Cite 475.0/474.3/531.5 kPa and +11.9 % as CONTROL-era only; do not present them
+  beside the live +6.9 % choke-flow number as though measured together. OPEN — see §6.**
 
 ---
 
@@ -108,7 +132,7 @@ term could fire.
 | 2 | `Z_eff` — 22.5 would land ψ *exactly* on the measured 0.81 | **Cited model used** (25.405, from true camberline lengths) |
 | 3 | `backsweep = −37.5` — **unsourced**; the ONLY value at which the ψ gate passed | **Killed → −36.0, from NASA Fig 18** |
 | 4 | `le_blade_thickness` — NASA's blade tapers to a POINT at the LE, so t₁ is a **station choice**, not a measurement; 4.3× lever on the incidence loss, invisible in ψ (0.0008) and PR (0.1 %) | **Pinned to the inducer throat** — re-derivable |
-| 5 | Oh recirculation — **90.1 % of all parasitic work** | ⚠️ **LIVE RISK.** Guard exists and **FAILS** (strict xfail, debt D7) |
+| 5 | Oh recirculation — dominant parasitic term on all three machines: **0.560 % (Eckardt) / 3.661 % (HECC) / 6.265 % (CC3)** of ΔH_Euler, against parasitic totals of **1.35 % / 4.56 % / 7.10 %** (`docs/paper/CURRENT-NUMBERS.md` §7) | ⚠️ **LIVE RISK.** Guard exists and **FAILS** (strict xfail, debt D7) |
 
 **D7 has NO known resolution in hand.** An earlier note claimed the Japikse two-zone model (item 5c)
 would resolve it. **That is physically wrong** and has been corrected: two-zone mixing is
@@ -142,9 +166,9 @@ measurement you compare against didn't make it.**
 
 | | Gap | Bounded? | Can tuning hide it? |
 |---|---|---|---|
-| **A** | **The model over-delivers PRESSURE: PR +5.1 %, and choke +9 % follows from it** | ✅ **now localised — see below** | **NO** |
-| B | Work is +1.7 % high (ψ). **A SEPARATE error from A** — see below | ✅ bounded | ⚠️ it is the parasitic budget |
-| C | Oh recirculation = 90.1 % of parasitic work (debt D7) | ✅ named | ⚠️ it *is* the ψ result |
+| **A** | **The model over-delivers PRESSURE: PR +2.05 %, and choke +6.9 % follows from it** | ✅ **now localised — see below** | **NO** |
+| B | Work (ψ) is outside its band — 1.48× it, work error +1.44 %. **A SEPARATE error from A** — see below | ✅ bounded | ⚠️ it is the parasitic budget |
+| C | Oh recirculation dominates the parasitic budget on all three machines (0.560 % / 3.661 % / 6.265 % of ΔH_Euler for Eckardt/HECC/CC3, vs parasitic totals 1.35 % / 4.56 % / 7.10 %; `CURRENT-NUMBERS.md` §7) (debt D7) | ✅ named | ⚠️ it *is* the ψ result |
 | D | Incidence minimum still **+10.6 %** above design | ✅ bounded | unexplained |
 | E | `Air` uses constant cp in the internal solve (~1.5 K on T₀₂). Reported η **is** real-gas corrected | ✅ bounded | — |
 
@@ -153,35 +177,28 @@ measurement you compare against didn't make it.**
 **The diffuser throat is CORRECT.** Verified from NASA's coordinates: the splitter vane LE sits at
 r = 0.2488 m, *downstream* of the main-to-main throat cut at r = 0.2416 m, with 0.54 in of
 clearance and **zero** crossings of the minimum-distance segment. The splitters do **not** block it;
-`throat_area = 0.005983` (20 passages) stands. And at the *correct* choke-onset `P02` (474 kPa)
-that throat passes **5.18 kg/s — 1 % BELOW NASA's 5.24.** The geometry chokes right.
+`throat_area = 0.005983` (20 passages) stands.
 
-**⇒ The model chokes 9 % high only because the model's own `P02` is 9 % high.** Choke flow ∝
-`A_th·P02/√T02`, so **the capacity error is the PRESSURE error, observed downstream.** It is not a
-fifth independent failure.
+⚠️ **The quantitative throat-choke identity below is CONTROL-era (pre-C1/C2/C3) and has not been
+re-measured against the adopted set** (`docs/paper/CURRENT-NUMBERS.md` §3, which forbids citing it
+beside the live +6.9 % choke number as though measured together — re-verifying it is pre-registered
+as E-R6b, not a regeneration). Pre-adoption, at the CONTROL choke-onset `P02` (474 kPa) the throat
+passed 5.18 kg/s — 1 % below NASA's 5.24 — and the model chokes high only because its own `P02` is
+high (choke flow ∝ `A_th·P02/√T02`). **The live version of that pressure/choke identity is: the
+diffuser throat needed 475.0 kPa to pass NASA's measured choke flow; NASA's own measured
+choke-onset PR independently implies 474.3 kPa; the model delivers 531.5 kPa (+11.9 %,
+CONTROL-era) — see §2.** The mechanism (capacity error is the pressure error, observed downstream)
+is not a fifth independent failure; it is CONTROL-era pending E-R6b's re-run on the adopted set.
 
-**And the pressure error is NOT parasitic.** Scaling Oh's recirculation — 90.1 % of all parasitic
-work — moves ψ six points and leaves PR and choke *untouched*
-(`my_scripts/hecc_which_loss_is_missing.py`):
+**And the pressure error is not expected to be parasitic, by construction (rule 6):** parasitic
+losses add work and destroy no P₀, so no amount of recirculation-coefficient scaling can move PR.
 
-| recirc scale | ψ | PR | η | choke |
-|---|---|---|---|---|
-| **1.00** (published) | 0.8235 (+1.7 %) | 4.9222 (+5.1 %) | 0.8609 (+0.7 %) | 5.72 (+9.2 %) |
-| 0.75 | 0.8117 (**+0.2 %**) | 4.9198 (+5.0 %) | 0.8706 (+1.8 %) | 5.74 (+9.5 %) |
-| 0.00 (deleted) | 0.7763 (−4.2 %) | 4.9126 (**+4.9 %**) | 0.9012 (+5.4 %) | 5.74 (**+9.5 %**) |
-
-**Deleting the entire dominant parasitic term moves PR by 0.2 %.** That is `docs/PHYSICS-RULES.md`
-**rule 6** doing precisely what it says: *parasitic losses add work, not pressure.* They raise T₀₂
-(ψ moves) and destroy no P₀ (PR cannot move).
-
-> **Therefore ψ and PR have DIFFERENT causes. They are not one error seen twice.**
-> - **PR (+5.1 %) ⇒ missing INTERNAL loss, or excess Euler work.** Not parasitic — proven above.
-> - **ψ (+1.7 %) ⇒ the parasitic budget**, which is 90 % one exponential correlation (D7).
-> - **Choke (+9 %) ⇒ inherits the PR cause.** Not independent.
->
-> **No parasitic scaling can satisfy all three simultaneously:** at scale 0.75, where ψ lands on
-> NASA, η goes 1.8 % high and PR stays 5 % high. This is a **second, independent falsification** —
-> and a sharper one than the Monte-Carlo, because it identifies *which KIND* of loss is missing.
+⚠️ **The specific sensitivity sweep that used to be quoted here (recirc scale × ψ/PR/η/choke,
+`my_scripts/hecc_which_loss_is_missing.py`) was run pre-adoption, on the CONTROL coefficient set,
+and has not been regenerated against the current C1+C2+C3 set. Its numbers are STALE and have been
+removed rather than carried forward uncorrected.** The qualitative argument still holds
+structurally — rule 6 says parasitic scaling moves work, not pressure — but the specific
+ψ/PR/η/choke movement per recirc-scale value needs a regenerated experiment before it is re-quoted.
 
 **This result exists only because internal and parasitic losses are kept separate.** Lumped into a
 single `Yp` — as upstream does — it would have been undiagnosable. Rule 6 is not bookkeeping.
@@ -189,9 +206,10 @@ single `Yp` — as upstream does — it would have been undiagnosable. Rule 6 is
 ⚠️ **A caveat on the Monte-Carlo, stated against our own interest.** Its box contains no
 recirculation coefficient — Oh (1997) publishes a single value with **no range**, so there was
 nothing legitimate to sample. The falsification therefore holds over *the parameters that have
-published ranges*. It does **not** prove that no value of the un-ranged dominant term could fit —
-though the table above shows that even a free recirculation scale cannot, because **it cannot move
-PR at all.**
+published ranges*. It does **not** prove that no value of the un-ranged dominant term could fit.
+*(The recirc-scale sensitivity that used to support "it cannot move PR at all" here has been
+removed as stale, per the note above — rule 6 predicts the same qualitative conclusion, but the
+specific sweep needs to be rerun against the current coefficient set before it is re-quoted.)*
 
 ---
 
