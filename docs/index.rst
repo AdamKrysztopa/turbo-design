@@ -30,6 +30,12 @@ Turbo Design Documentation
    modules/turbine_math
    modules/turbinespool
 
+.. toctree::
+   :maxdepth: 2
+   :caption: validation
+
+   hecc_validation
+
 
 Indices and tables
 =====================
