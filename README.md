@@ -20,6 +20,7 @@ This tool is a streamline turbomachinery design tool solving the radial equilibr
   - [Angle Matching Mode](#2-angle-matching-mode)
 - [Typical Workflow](#typical-workflow)
 - [Tutorials](#tutorials)
+- [NASA HECC Reference & Validation](#nasa-hecc-reference--validation)
 - [Technical Notes](#technical-notes)
 - [Understanding Velocity Triangles](#understanding-velocity-triangles)
 - [Documentation](#documentation)
@@ -290,6 +291,33 @@ print(f"Total power: {spool.total_power()} W")
 [Turbine optimization with scipy](https://colab.research.google.com/github/nasa/turbo-design/blob/main/examples/optturb-turbine/optturb.ipynb)
 
 [Multi-stage turbine optimization](https://colab.research.google.com/github/nasa/turbo-design/blob/main/examples/optturb-multistage/optturb-multistage.ipynb)
+
+## NASA HECC Reference & Validation
+
+The HECC validation script in [my_scripts/nasa-hecc.py](my_scripts/nasa-hecc.py) is documented against publicly available NASA sources and writes both solver outputs and comparison summaries:
+
+- [NASA_HECC_validation_results.json](NASA_HECC_validation_results.json) — full solver export
+- [NASA_HECC_validation_summary.json](NASA_HECC_validation_summary.json) — reference vs calculated metrics and speed-line sweep output
+
+Primary NASA sources used for HECC context and validation targets:
+
+- **NASA/CR-2014-218114/REV1** (Medic et al., definitive HECC design report)
+  - [PDF](https://ntrs.nasa.gov/api/citations/20180001471/downloads/20180001471.pdf)
+  - [Citation page](https://ntrs.nasa.gov/citations/20180001471)
+- **NASA/TM-20240003692/REV1** (Harrison, User’s Guide + archive description)
+  - [PDF](https://ntrs.nasa.gov/api/citations/20250000831/downloads/TM-20240003692REV1_Harrison.pdf)
+  - [Citation page](https://ntrs.nasa.gov/citations/20250000831)
+  - [Data archive ZIP](https://storage.googleapis.com/hecc-data/NASA-HECC-Data-Archive.zip)
+- **NASA/TM-2015-218455** (Braunscheidel et al., stage/subcomponent performance)
+  - [PDF](https://ntrs.nasa.gov/api/citations/20150019738/downloads/20150019738.pdf)
+
+Recommended usage in this repository:
+
+- Use **Design-Intent** coordinates for pre-test design/CFD-style comparisons.
+- Use **As-Manufactured (Hot)** coordinates for closest experimental hardware matching.
+- Start with [my_scripts/nasa-hecc.py](my_scripts/nasa-hecc.py), tune row losses, then compare speed lines (70/85/100/105%).
+
+See [docs/hecc_validation.rst](docs/hecc_validation.rst) for a dedicated reference/validation checklist.
 
 ## Technical Notes
 

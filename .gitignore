@@ -69,6 +69,10 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+docs/build/
+
+# HECC validation generated outputs
+my_scripts/outputs/
 
 # PyBuilder
 .pybuilder/
@@ -160,3 +164,6 @@ python.td3/references/~$TD2 Solution Procedure.pptx
 ~$*.xlsx
 examples/EEE-HPT/convergence.png
 /examples/EEE-HPT/csv
+# Local research scratch (ignored)
+research/
+docs/centrifugal/NEXT-SESSION-PROMPT.md
