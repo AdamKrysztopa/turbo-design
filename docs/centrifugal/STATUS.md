@@ -195,19 +195,19 @@ PR at all.**
 
 ---
 
-## 7. Upstream: diagnosed, demonstrated, proposed — **NOT fixed**
+## 7. Scope of this branch: **the centrifugal extension, and nothing else**
 
-**Zero lines of NASA's `turbodesign/` have been modified.** `compressor_math.py:246` still reads the
-defect, exactly as written. We *avoid* the defects by construction in a separate
-`turbodesign/centrifugal/` module.
+**Zero lines of NASA's existing `turbodesign/` have been modified on this branch.** The centrifugal
+work lives entirely in `turbodesign/centrifugal/`, which imports nothing from the existing core. We
+*avoid* the core's modelling assumptions by construction rather than by patching them.
 
-> **Never tell NASA these are "fixed."** They can open the file and see otherwise. The correct claim
-> is: **diagnosed, demonstrated by a working module, fixes proposed.**
+> The defects in NASA's **existing compressor path** were a separate piece of work. They were split
+> out onto their own branch (`fix/axial-compressor-core`), **shipped upstream, and are out of scope
+> here.** They are not discussed in this tree. See `record/axial-upstream` for that record.
 
-Defects **A–J** (see `docs/axial-upstream/`). **A, F and I are NOT axial-invisible** — any upstream
-PR touching them must ship **axial regression baselines**. **Defect J** (the `Z_le` class) is
-*latent*: every `otac.py` model declares `LossType.Enthalpy` → `Yp = 0`, so it is dead code today.
-**Fixing defect D ARMS defect J.** The two are coupled, and the PR must say so.
+The one consequence that still touches *us*: every `otac.py` model declares `LossType.Enthalpy`, so
+upstream's centrifugal loss suite contributes `Yp = 0` and is **dead code** in the library as it
+stands today. That is the gap `turbodesign/centrifugal/` fills.
 
 ---
 

@@ -265,7 +265,7 @@ machines of this class.** That kills the hypothesis that a Re-blind Cf is hiding
   Neither 0.26 nor any published constant I can find matches; **# UNVERIFIED, probably wrong.**
 
 Both live in the `LossType.Enthalpy` dead path (they compute nothing today). Flagged, not fixed —
-they belong to the upstream-PR list (`05-upstream-pr-plan.md`), not to this item.
+they are defects in upstream's own loss suite, out of scope for this item and for this branch.
 
 ---
 
@@ -498,7 +498,7 @@ so the choice remains immaterial here."
 
     NOTE the /4: Swamee-Jain returns the DARCY f; Jansen's dh needs the FANNING Cf = f/4.
     (turbodesign/loss/compressor/otac.py:735 omits it -- 4x too much friction. Dead code
-    today; see 05-upstream-pr-plan.md.)
+    today, and an upstream defect: out of scope for this branch.)
 
     So a Re-dependent Cf changes essentially nothing HERE: re-solving at the true rig
     condition with Cf(Re_rig) moves stage eta_poly by 0.04-0.13 pt and moves psi AWAY from
@@ -570,4 +570,4 @@ speed_pct,rpm,mdot_corr_inlet_kgs,mdot_corr_exit_kgs,PR_tt,eta_tt,eta_poly,work_
 | 1 | **The diffusion system carries 85 % of the stage ΔP0 and has no Reynolds number at all.** This is where the model's missing 8× Re-sensitivity lives, and probably where the 1.7 pts live. | `turbodesign/centrifugal/diffusion.py` |
 | 2 | `VanelessSpace.Cf = 0.005` is `# UNVERIFIED` (diffusion.py:184–197) and Re-blind — same defect as the impeller's, without the Galvas anchor to defend it. | `diffusion.py:197` |
 | 3 | The suppression is **speed-dependent** (Figure 106: 0.95 → 0.70 across 70–105 % Nc). When slices 9–11 run the multi-speed map, each speedline sits at a **different Re**. A Re-blind model cannot get the *shape* of the map right across speeds even if it gets each point's corrected flow right. | `03-validation-matrix.md` |
-| 4 | `otac.py:735` Darcy-vs-Fanning (4×); `otac.py:702` `Cf = 0.26/Re^0.25` unciteable. | `05-upstream-pr-plan.md` |
+| 4 | `otac.py:735` Darcy-vs-Fanning (4×); `otac.py:702` `Cf = 0.26/Re^0.25` unciteable. | upstream's own loss suite — out of scope here |
