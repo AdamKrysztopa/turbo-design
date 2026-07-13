@@ -2,10 +2,15 @@
 
 **Date:** 2026-07-13
 **Status:** approved in shape; Phase 0 authorised
-**Target:** `nasa/turbo-design` (`upstream`), one PR, plus a message to the author
-**Supersedes the strategy in:** `docs/axial-upstream/04-pr-strategy.md` (two PRs → one)
+**Target:** `nasa/turbo-design` (`upstream`), **two PRs**, plus a message to the author
+**Supersedes the strategy in:** `docs/axial-upstream/04-pr-strategy.md`
 **Baseline:** `upstream/main` = `4018a6c`. **Not** `2b5fe8d`, which the axial plan names and which was
 already 19 commits stale on the day it was written.
+
+> **The split is NOT the one the old plan drew.** It is not safe-vs-unsafe. It is
+> **"code his validated cases never run"** vs **"code they do."** See §1 and §A — that distinction is
+> a fact about *his* repo, established by reading his paper and his merge history, not a guess about
+> his temperament.
 
 ---
 
@@ -42,14 +47,129 @@ machinery to the axial work is Phase 0, and it comes before any fix.
 
 ---
 
+## A. What upstream has actually published — read this before writing a line
+
+Read on 2026-07-13: `radial-equilibrium-derivation.md` (new), the GT2026-175147 paper
+(`TurboDesign3_Final_v20`), the `compressor-efficiency-fixes` branch, and every open/merged PR.
+**Nothing contradicts our defect claims. Three are corroborated by NASA's own new material.** But
+four things change how we write them up, and one changes the plan.
+
+### A.1 — Someone already filed our area fix. It has been open for 3.5 months.
+
+**PR #27** (`QU01`, 2026-03-26, **still open**): *"Fix two critical bugs in centrifugal compressor
+solver (radial area + massflow sign)"*. It proposes **Pappus, identical to ours**:
+
+```python
+dl = np.sqrt(dx**2 + dr**2)
+streamline_area[j] = sign * np.pi * (row.r[j] + row.r[j - 1]) * dl
+```
+
+His reported symptom — *"unrealistically low pressure ratios (~2.2–2.4 instead of the physically
+expected ~4–5)"* — is **the same signature as our HECC low-PR finding.** The maintainer replied once,
+2026-04-15: *"i need to carefully review this."* Nothing since.
+
+**We do not claim novelty on F, and we cite #27.** A second, fully independent party deriving the same
+formula from the same bug is the strongest corroboration our credibility anchor could have. Filing a
+duplicate without acknowledging it would look careless.
+
+### A.2 — Defect A is a PUBLISHED ASSUMPTION, not a slip
+
+The paper, Appendix A **Eq 29c**, states it outright: in the relative frame *"the relative total
+temperature is also conserved"*, and in the Loss section, *"in the rotor (in the relative frame), no
+work is done, so **T02R = T03R**."* `compressor_math.py:246` is a **faithful implementation of Eq 29c.**
+
+Calling it "a bug" reads as not having read the paper. **The report is:**
+
+> **Eq 29c contradicts the paper's own Eq 21.** Two paragraphs earlier the paper states
+> `I = H₀ᵣ − U²/2` and *"Conservation of Rothalpy is assumed across all blade rows."* Rothalpy
+> conservation **implies** `T0R` changes when `U` changes. Both cannot hold. And the code says so
+> itself — `compressor_math.py:246` assumes `T0R₂ = T0R₁`, while `:249`, **three lines later**,
+> computes `T0R` *from rothalpy, with the local `U`.*
+
+`T0R` constant is true **iff U₁ = U₂** — which is exactly the assumption that fails on the radial
+machines the paper's own entropy-efficiency section (Eq 27a/b/c) was written to serve.
+
+### A.3 — Defect D's framing invites a one-line rebuttal. Fix the wording.
+
+The paper describes a **deliberate** design: *"A single-objective optimization loop then adjusts the
+pressure loss to match the efficiency predicted by the enthalpy-based loss model."* So an
+Enthalpy-typed loss is *supposed* to be consumed through that loop.
+
+Our current wording ("the enum is wrong", CLAUDE.md) earns the reply *"that's not a bug, read
+§Loss Models."* **The true claim is narrower and survives intact:**
+
+> **The compressor spool never implements the enthalpy→pressure optimisation loop that the turbine
+> spool implements.** `turbine_spool.py:626-645` has it. `compressor_math.py:200-213` has no
+> `Enthalpy` branch at all, so the loss function is never called and `Yp` is silently `0`.
+
+**Action: correct CLAUDE.md and `docs/centrifugal/00-root-cause-analysis.md` before the PR.**
+
+### A.4 — Defect E is now indefensible for them, and that is a gift
+
+Upstream's **brand-new** `radial-equilibrium-derivation.md` (§11 Closure, and the §13 code-mapping
+table) states `Vr = Vm·sin φ`. Their own new derivation doc agrees with us **against their own
+`compressor_math.py:261`** — which still says `W_local * np.sin(row.phi)`, while line `:85` of the
+same file already says `Vm_local`. Report it flatly; no argument is needed.
+
+### A.5 — Not one validated case exercises the compressor path
+
+The paper validates **two cases, both turbines** (EEE 2-stage HPT; an internal radial turbine), and
+**both with the loss coefficient prescribed from CFD, not predicted** — `Yp = 0.136`, marked
+"prescribed". The paper's own words: *"Turbo-Design currently does not implement accurate loss models
+so to compare; we calculate the Total Pressure Loss in CFD … and apply it for each row."*
+
+And the **conclusion**, verbatim:
+
+> *"While the current Turbo Design tool offers a solid foundation, it lacks integrated loss models
+> tailored to specific turbomachinery stages, and **currently does not support compressor design —
+> both axial and radial** — which is a key area for future development."*
+
+The title is **"PART I. TURBINES"**. A Part II on compressors is clearly intended.
+
+**This is the single most useful fact we have.** We are not reporting *"your validated feature is
+broken."* We are reporting *"the path you have already flagged as unsupported has specific, locatable
+defects — here they are, with tests."* That is a friendly contribution to their Part II, and it should
+be pitched that way.
+
+### A.6 — How the maintainer actually behaves
+
+Sole maintainer: **Paht Juangphanich** (`@pjuangph`, NASA Glenn). The paper closes: *"If you find any
+issues or want any features, please submit a GitHub issue and your comments will be addressed."*
+
+| Observation | Evidence | Consequence for us |
+|---|---|---|
+| **He merges outside fixes fast.** | All four `lucas-nicol` PRs (#30–#33) merged 2026-07-06, 12 days after filing. | The room is warm. The old plan's "quiet since February, expect slow review" is **false**. |
+| **He merges them with ZERO review.** | No review comments on any of the four. And **PR #28 was merged unread**: `otac.py` on that branch **does not parse** (`np.as.array`, `np.Flange`). | **There is no reviewer backstop. A wrong PR from us WILL land.** The burden of correctness is entirely ours. |
+| **He stalls on anything that could move his validated numbers.** | The four merged PRs are all *local* loss-correlation fixes. **PR #27 — which touches the shared `flow_math.py` — has sat for 3.5 months.** | **This is the discriminator, and it dictates the split.** |
+| **The pattern that gets merged:** narrow, single-defect, **primary-source citation**, honest about missing regression data. | #30 cites SP-290 p.62 and `td2-2.f` line 2771; #31 cites Craig–Cox Fig 5's axis label. | **Copy that structure.** It is 4-for-4 with this maintainer. |
+
+---
+
 ## 1. What we are shipping
 
-**One PR** to `nasa/turbo-design`, patching all seven defects, behind a regression net that does not
-currently exist. **Plus a message to the author.**
+**Two PRs**, plus a message to the author. **The split is drawn at: does his validated code run this
+line?**
 
-The single-PR decision is the user's, made with the cost stated: Defect H alone is 120–200 lines of
-solver architecture, and three of the fixes change numbers. The PR is therefore large, and its
-credibility has to be carried by proof and validation rather than by smallness.
+| | **PR 1 — the compressor path** | **PR 2 — the shared flow path** |
+|---|---|---|
+| Contents | harness + CI + **A, E, G, D+J** | **F** + the minors + non-idempotence + **H**, and a supporting review of **#27** |
+| Touches | `compressor_math.py` only | `flow_math.py`, `passage.py`, `inlet.py`, `outlet.py`, `compressor_spool.py` |
+| Regression risk to his **validated** cases | **ZERO** — both validated cases are turbines, and neither runs `compressor_math.py` (§A.5) | **Real** — `compute_streamline_areas` is shared with `turbine_math.py:306` and reached by `turbine_spool.py` via `compute_massflow` |
+| Corroboration | **his own new derivation doc** (E), **his own Eq 21** (A) | **PR #27**, independently derived |
+| What it needs to merge | a reviewer to read two adjacent lines | **axial-turbine regression baselines** — or it sits next to #27 forever |
+
+**Why not one PR (the earlier decision, revised on evidence):** bundling A/E/G/D — which are provable,
+corroborated by NASA's own documents, and cannot regress a single validated case — behind the shared
+area change means the easy wins get parked behind **the exact thing he has demonstrably stalled on
+since March**. Do not let the unarguable wait on the arguable.
+
+**PR 2 is not "later, maybe".** It carries F, which is the defect that matters most and the one an
+independent party already found. It ships with the EEE-HPT regression baselines built from the
+boundary conditions in **his own paper (Table 1)**, so that the question he stalled on for 3.5
+months — *"what does this do to my turbines?"* — is answered in the PR body before he asks it.
+
+**Cost of PR 2, stated plainly:** Defect H alone is 120–200 lines of solver architecture, and three of
+its fixes change numbers. That is why it is second, not first.
 
 ### The three constraints (user, verbatim in spirit)
 
@@ -242,9 +362,12 @@ deterministic and nothing downstream is trustworthy. Stop and report.
 
 ### Phase 2 — the fixes, in strictly increasing risk
 
-`turtle` (×2) → Oh's radians → `Inlet` isentropic → **E** → **G** → **D + J + parasitic guard** →
-**F** → **A** → `DiffusionLoss` → `Outlet` identity → non-idempotence → **H** (7a refactor / 7b total-P
-/ 7c static-P).
+**PR 1 (compressor path only — cannot regress a validated case):**
+`turtle` (×2) → Oh's radians → **E** → **G** → **D + J + parasitic guard** → **A**.
+
+**PR 2 (shared flow path — ships with the EEE-HPT baselines):**
+`Inlet` isentropic → **F** → `DiffusionLoss` → `Outlet` identity → non-idempotence → **H**
+(7a refactor / 7b total-P / 7c static-P).
 
 Each behaviour-changing commit **updates the goldens it moves, in the same commit, with the delta in
 the message.** Never a silent re-baseline.
@@ -261,28 +384,44 @@ Before each behaviour-changing fix: the **predicted delta** and its **falsifier*
 the run. Then run. **Misses are reported, not re-rounded.** Three of the four claims the centrifugal
 paper had to retract died exactly here — and the retraction is what made the paper credible.
 
-### Phase 4 — the PR, and the message to the author
+### Phase 4 — PR 1, then PR 2, and the message to the author
 
-**Framing (unchanged from the plan, which got this right):**
-- Lead with the dimensional bug. It is verifiable in ten seconds with no centrifugal context.
+**Framing:**
+- **Pitch it as input to their Part II.** The paper's conclusion already says the compressor path is
+  unsupported and is "a key area for future development" (§A.5). We are not attacking a validated
+  feature; we are handing them defects, with tests, in a path they have already flagged. Say so.
+- **Lead each PR with the argument the reviewer can check without trusting us** — for PR 1, that
+  `:246` and `:249` contradict each other; for PR 2, that the formula adds m³ to m².
 - **Never mention centrifugal machines or HECC.** The moment it reads as "we need this for our thing"
-  it becomes a feature request. It is not one. Every defect is a defect *for their axial users*, and
-  we have the numbers.
-- **Lead with what we are giving.** The harness is the first regression net this library has ever had.
+  it becomes a feature request. It is not one. Every defect is a defect *for their own users*.
+- **Cite their own documents back to them.** Their new `radial-equilibrium-derivation.md` for E; their
+  Eq 21 for A. This is the completion of work they started, not an outside critique.
+- **Cite PR #27** in PR 2 and support it explicitly. Do not duplicate it silently.
+- **Copy the structure that is 4-for-4 with this maintainer** (§A.6): narrow, single-defect commits,
+  each with a primary-source citation, and honest about what we could not measure.
 - **Own every delta.** Volunteer "this changes your turbine areas by up to 16 %" before being asked.
 - **Disclose the AI tooling**, unprompted, in one line. There is no policy; there will be one day.
 - **NOSA 1.3.** No CLA bot, no signing mechanism — so volunteer the originality affirmation in the PR
   body rather than wait to be asked.
 - **Do not add ourselves to the Contributors table.** Offer; let the maintainer decide.
 
-**Revised read on the maintainer — the plan is wrong here and it matters.** It says *"the repo has
-been quiet since February; expect slow review."* **False.** Four external PRs merged **2026-07-06**,
-all from one outside contributor, all of them our exact class of defect: *restore dropped exponents in
-TD2 Reynolds and K&O shock-loss corrections*; *warn on out-of-range clamping in LossInterp*; *harden
-`compute_gas_constants`*. The maintainer is actively merging outside bug fixes, **and one of those PRs
-enforces the very doctrine we are arguing for** — a correlation outside its fitted range must warn,
-not silently extrapolate. That is the precedent to cite, and it is a far warmer room than the plan
-assumed.
+**And the thing we must not get wrong (§A.6): there is no reviewer backstop.** He merged a PR whose
+`otac.py` **does not parse**. Whatever we send, lands. Every claim in Phase 3 must be pre-registered
+and every number generated, not because a reviewer will catch us, but because **nobody will.**
+
+### Phase 5 — the message to the author
+
+One message, to `@pjuangph`. It is not a PR description. Its content:
+1. Thanks — and the specific thing we used (the entropy-efficiency note; the new radeq derivation).
+2. The two PRs, one sentence each, in his terms: *"neither touches a line your EEE or radial-turbine
+   cases execute"* (PR 1) / *"this one does, and here are the baselines"* (PR 2).
+3. **PR #27 is correct and has been open since March.** Say so plainly; it costs us nothing and it is
+   true.
+4. **`otac.py` on `compressor-efficiency-fixes` does not parse** — PR #28 introduced `np.as.array`,
+   `np.Flange`, `def __init__(Flange)`. That is almost certainly why the branch never merged.
+   **Tell him privately and gently.** It is the single most useful thing we can give him today and it
+   costs us nothing.
+5. Offer the harness as a standing contribution, whatever he does with the fixes.
 
 ---
 
@@ -317,6 +456,12 @@ git diff --name-only upstream/main...HEAD | grep -E 'centrifugal|my_scripts|rese
 
 ## 9. Open items
 
+- **Correct our own documents first.** CLAUDE.md and `docs/centrifugal/00-root-cause-analysis.md`
+  state Defect D in a form the paper rebuts (§A.3). Fix the wording **before** the PR, not after.
+  While there: RCA §D says "14 loss models" — it is **16**; and its area error of "−2.2 %" understates
+  the defect **~8×** (that figure corresponds to n ≈ 9 streamlines; at n = 2 it is −16.5 %).
+- **Read PR #27 in full and verify it against our Pappus oracle** before PR 2 is written. If his fix
+  is right, we support it. If his sign convention differs from ours, we reconcile it in the open.
 - **Mattingly is not on the shelf.** Acquisition would upgrade the PR from "defects removed" to
   "validated end-to-end". Not a blocker.
 - **`turbine_math.py:232` carries the same Defect-A closure.** Explicitly out of scope, zero test
