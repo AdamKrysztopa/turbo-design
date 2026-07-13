@@ -1,0 +1,314 @@
+% Bibliography. HELD/NOT-HELD status is tracked in docs/SOURCES.md (GENERATED + GUARDED).
+% *** NEVER CITE AN EQUATION NUMBER TO A PAPER THAT HAS NOT BEEN OPENED. *** (It happened -- R8.)
+
+@article{aungier1995,
+  author  = {Aungier, R. H.},
+  title   = {Mean Streamline Aerodynamic Performance Analysis of Centrifugal Compressors},
+  journal = {Journal of Turbomachinery},
+  volume  = {117}, number = {3}, pages = {360--366}, year = {1995},
+  doi     = {10.1115/1.2835669},
+  note    = {HELD. The ONLY source in the frozen set that publishes a numeric validity range:
+             stage flow coefficients 0.009--0.15 and pressure ratios up to about 3.5.}
+}
+
+@book{aungier2000,
+  author    = {Aungier, R. H.},
+  title     = {Centrifugal Compressors: A Strategy for Aerodynamic Design and Analysis},
+  publisher = {ASME Press}, year = {2000}, isbn = {0-7918-0093-8},
+  note      = {NOT HELD. Sole author -- Harrison (2020) mis-cites this as
+               ``Aungier and Cassin (2003)''; there is no such co-author and the year is wrong.}
+}
+
+@article{oh1997,
+  author  = {Oh, H. W. and Yoon, E. S. and Chung, M. K.},
+  title   = {An optimum set of loss models for performance prediction of centrifugal compressors},
+  journal = {Proceedings of the Institution of Mechanical Engineers, Part A},
+  volume  = {211}, number = {4}, pages = {331--338}, year = {1997},
+  doi     = {10.1243/0957650971537231},
+  note    = {HELD. Validation base: four impellers (three Eckardt + KIMM), PR <= ~2.5, vaneless.
+             States NO validity range of any kind, and NO bound on alpha\_2.}
+}
+
+@techreport{coppage1956,
+  author      = {Coppage, J. E. and others},
+  title       = {Study of Supersonic Radial Compressors for Refrigeration and Pressurization Systems},
+  institution = {Wright Air Development Center}, number = {WADC TR 55-257}, year = {1956},
+  note        = {*** NOT READABLE. *** The file on disk is a TRUNCATED download: image-only, no text
+                 layer, corrupt xref, and it renders ZERO pages under both pdftoppm and pdftocairo.
+                 All quotations previously attributed to p.11 are WITHDRAWN -- they could never be
+                 checked against a rendered page image. The coefficient k = 0.05 is taken from
+                 galvas1973 and oh1997 (both held and opened). Re-download from DTIC.}
+}
+
+@article{pampreen1981,
+  author  = {Pampreen, R. C.},
+  title   = {A Blockage Model for Centrifugal Compressor Impellers},
+  journal = {Journal of Engineering for Power},
+  volume  = {103}, pages = {698--707}, year = {1981},
+  note    = {HELD, and NOT IMPLEMENTED. One of the two blockage models harrison2020 (p.30) names as
+             ``the only approaches known to the author''. Our lack of an aerodynamic blockage model
+             is our omission, not a gap in the literature.}
+}
+
+@article{wiesner1967,
+  author  = {Wiesner, F. J.},
+  title   = {A Review of Slip Factors for Centrifugal Impellers},
+  journal = {Journal of Engineering for Power},
+  volume  = {89}, pages = {558--572}, year = {1967},
+  note    = {HELD. A curve fit to Busemann's 1928 INVISCID, 2-D, NO-SPLITTER solution.}
+}
+
+@article{lieblein1959,
+  author  = {Lieblein, S.},
+  title   = {Loss and Stall Analysis of Compressor Cascades},
+  journal = {Journal of Basic Engineering},
+  volume  = {81}, pages = {387--400}, year = {1959},
+  note    = {*** NOT HELD. *** The JOURNAL PAPER is not on our shelf, and this note used to
+             say ``HELD (via RM E57A28)'' -- which launders a source we do not have as one we
+             do. We hold and read RM E57A28 (lieblein1957rm); the quoted words are verbatim
+             THERE. CITE lieblein1957rm FOR EVERY QUOTATION. This key is the correlation's
+             canonical reference ONLY. Stall was ``TAKEN'' to occur at D\_eq = 2.0;
+             ``considerably larger values'' occur. Low-speed 2-D AXIAL cascade.}
+}
+
+@article{dailynece1960,
+  author  = {Daily, J. W. and Nece, R. E.},
+  title   = {Chamber Dimension Effects on Induced Flow and Frictional Resistance of Enclosed Rotating Disks},
+  journal = {Journal of Basic Engineering}, volume = {82}, pages = {217--232}, year = {1960},
+  note    = {HELD. ENCLOSED rotating disks.}
+}
+
+@inproceedings{jansen1970,
+  author    = {Jansen, W.},
+  title     = {A Method for Calculating the Flow in a Centrifugal Impeller when Entropy Gradients are Present},
+  booktitle = {Internal Aerodynamics (Turbomachinery)},
+  publisher = {Institution of Mechanical Engineers}, pages = {133--146}, year = {1970},
+  note      = {NOT HELD. LCCN 72180515, no DOI. It is NOT in NASA SP-304 -- SP-304's only Jansen
+               paper is a blade-design method. The universally-cited year ``1967'' may be wrong.}
+}
+
+@techreport{carter1950,
+  author      = {Carter, A. D. S.},
+  title       = {The Low Speed Performance of Related Aerofoils in Cascade},
+  institution = {Aeronautical Research Council}, number = {CP-29}, year = {1950},
+  note        = {HELD. A low-speed AXIAL cascade.}
+}
+
+@article{kosuge1982,
+  author  = {Kosuge, H. and Ito, T. and Nakanishi, K.},
+  title   = {A Consideration Concerning Stall and Surge Limitations Within Centrifugal Compressors},
+  journal = {Journal of Engineering for Power}, volume = {104}, pages = {782--787}, year = {1982},
+  note    = {HELD.}
+}
+
+@techreport{galvas1973,
+  author      = {Galvas, M. R.},
+  title       = {Fortran Program for Predicting Off-Design Performance of Centrifugal Compressors},
+  institution = {NASA}, number = {TN D-7487}, year = {1973},
+  note        = {HELD. His shock caveat is conditioned on relative Mach numbers ``appreciably in
+                 excess of unity''. Ours are all subsonic -- the condition is NOT met.}
+}
+
+@phdthesis{harrison2020,
+  author = {Harrison, H. M.},
+  title  = {Slip and Work Input in Centrifugal Compressors},
+  school = {Purdue University}, year = {2020},
+  note   = {HELD. His bibliography prints ``Aungier, R. H., \& Cassin, I. (2003)'' -- a co-author
+            who does not exist and a wrong year. DO NOT PROPAGATE.}
+}
+
+@article{kovar2021,
+  author  = {Kov\'{a}\v{r}, P. and Tater, A. and Ma\v{c}\'{a}k, P. and Vampola, T.},
+  title   = {Loss Model Set for Centrifugal Compressors},
+  journal = {Energies}, volume = {14}, number = {24}, pages = {8545}, year = {2021},
+  note    = {HELD (research/papers/kovar\_2021\_energies-14-8545\_loss-model-set.pdf).
+             *** THERE IS NO AUTHOR NAMED ZHANG. *** The file used to be called ``zhang-2021-...'';
+             ``Zhang'' is a RIVAL LOSS SET this paper beats, not its author. Renamed; evidence in
+             research/papers/RENAME-MAP.md.
+             His Eq. (45) prints ``W\_\{u1xi\}'' -- a station subscript that is NOT IN AUNGIER.
+             It is an ADDITION, not a transcription. Cite him as a datapoint about transcription,
+             NOT as an authority for Aungier's equation.}
+}
+
+@techreport{braunscheidel2014,
+  author      = {Braunscheidel, E. P. and others},
+  title       = {NASA High Efficiency Centrifugal Compressor (HECC)},
+  institution = {NASA}, year = {2014},
+  note        = {HELD. The measured stage PR\_tt and its STATED band.}
+}
+
+@techreport{eckardt1978,
+  author      = {Eckardt, D.},
+  title       = {Investigation of the Jet-Wake Flow of a Highly-Loaded Centrifugal Compressor Impeller},
+  institution = {NASA}, number = {TM-75232}, year = {1978},
+  note        = {HELD. Rotor O measured impeller-only PR (Table 6.1). Its throttle ring was
+                 CHOKED BY DESIGN so that ``downstream disturbances cannot react on the
+                 bladeless diffuser''.}
+}
+
+@inproceedings{kulkarni2014,
+  author    = {Kulkarni, S. and Beach, T. A. and Skoch, G. J.},
+  title     = {Computational Study of the CC3 Impeller and Vaneless Diffuser Experiment},
+  booktitle = {50th AIAA/ASME/SAE/ASEE Joint Propulsion Conference},
+  year      = {2014},
+  note      = {HELD. CC3's ONLY measured performance -- Fig. 8, p.6, DIGITIZED by us.
+               CC3 publishes NO measurement uncertainty; its band is a DIGITIZATION FLOOR,
+               so CC3 can only FAIL or be INCONCLUSIVE -- IT CAN NEVER PASS.}
+}
+
+@techreport{mckain1997,
+  author      = {McKain, T. F. and Holbrook, G. J.},
+  title       = {Coordinates for a High Performance 4:1 Pressure Ratio Centrifugal Compressor},
+  institution = {NASA}, number = {CR-204134}, year = {1997},
+  note        = {HELD. CC3 geometry. Its 4.0 / 0.60 / >=86 figures come from a table captioned
+                 ``DESIGN REQUIREMENTS'' -- you cannot MEASURE ``>=86 percent''.}
+}
+
+@techreport{hathaway1991,
+  author      = {Hathaway, M. D. and Wood, J. R. and Wasserbauer, C. A.},
+  title       = {NASA Low-Speed Centrifugal Compressor for Three-Dimensional Viscous Code Assessment},
+  institution = {NASA}, number = {TM-103710}, year = {1991},
+  note        = {HELD. CONSIDERED AND REJECTED as a validation case: low-speed, wrong regime.}
+}
+
+@inproceedings{srv2gt2011,
+  author    = {Zangeneh, M. and Amarel, N. and Daneshkhah, K. and Krain, H.},
+  title     = {Optimization of 6.2:1 Pressure Ratio Centrifugal Compressor Impeller
+               by 3D Inverse Design},
+  booktitle = {Proc. ASME Turbo Expo 2011, Vancouver}, number = {GT2011-46505}, year = {2011},
+  note      = {HELD. CONSIDERED AND REJECTED as a validation case.}
+}
+
+@techreport{lieblein1957rm,
+  author      = {Lieblein, Seymour},
+  title       = {Analysis of Experimental Low-Speed Loss and Stall Characteristics of
+                 Two-Dimensional Compressor Blade Cascades},
+  institution = {NACA}, number = {RM E57A28}, year = {1957},
+  note        = {HELD, OPENED AND READABLE -- and it is THE DOCUMENT WE ACTUALLY READ.
+                 The ``taken'' and ``considerably larger values'' quotations attributed
+                 elsewhere to the 1959 journal paper are verbatim HERE. The journal paper
+                 is NOT on our shelf. We cite the document we opened.}
+}
+
+@inproceedings{lut2023,
+  author    = {Abd-El-Hussein, I. and M{\"a}ki-Iso, M. and Tiainen, J. and
+               Turunen-Saaresti, T. and Schuster, S. and Brillert, D.},
+  title     = {Reduction of Mechanical Stresses in Centrifugal Compressor Impellers
+               for Hydrogen Applications},
+  booktitle = {Proc. 15th European Conf. on Turbomachinery (ETC15), Budapest},
+  number    = {ETC2023-109}, year = {2023},
+  note      = {HELD and OPENED. Title and authors read off the PDF title page 2026-07-13; the
+               previous entry carried an invented title (``Design and Testing of a Centrifugal
+               Compressor Stage'') and no author. CONSIDERED AND REJECTED as a validation case: its published
+               measurand is TOTAL-TO-STATIC, stage inlet to a plane past the VOLUTE, and this
+               code carries no volute model. Its stated bands attach to the TOTAL-TO-TOTAL
+               quantities, WHOSE VALUES THE PAPER NEVER PRINTS -- the bands are real and the
+               numbers they would bound are absent. Cited for its rejection, never as
+               authority for a value.}
+}
+
+@techreport{medic2014,
+  author      = {Medic, G. and Sharma, O. P. and Jongwook, J. and Hardin, L. W. and
+                 McCormick, D. C. and Cousins, W. T. and Lurie, E. A. and Shabbir, A. and
+                 Holley, B. M. and Van Slooten, P. R.},
+  title       = {High Efficiency Centrifugal Compressor for Rotorcraft Applications},
+  institution = {NASA}, number = {CR-2014-218114/REV1}, year = {2014},
+  note        = {HELD and OPENED. HECC geometry, the MEASURED impeller-only table (A.5(b)),
+                 and THE RATING PLANE: the diffuser loss is ``computed from diffuser LE to
+                 EGV LE''. That sentence is what makes E-R9 a like-for-like comparison, and
+                 the plane is ASSERTED in code, not assumed in prose.}
+}
+
+% =====================================================================
+%  ADDED FOR COMPANION C3 (the comparison against other meanline codes).
+%  Every field below was read off the PDF's own title page in
+%  research/papers/ -- not from a citing paper, and not from memory.
+% =====================================================================
+
+@article{meroni2018,
+  author  = {Meroni, Andrea and Z{\"u}hlsdorf, Benjamin and Elmegaard, Brian and Haglind, Fredrik},
+  title   = {Design of Centrifugal Compressors for Heat Pump Systems},
+  journal = {Applied Energy},
+  volume  = {232}, pages = {139--156}, year = {2018},
+  doi     = {10.1016/j.apenergy.2018.09.210},
+  note    = {HELD. The ONLY source of the nine compared in C3 with a genuine throat-continuity
+             choke solve at three stations. Routes disc friction and recirculation into
+             the p02 residual -- i.e. treats parasitic work as a pressure loss.}
+}
+
+@article{yang2023,
+  author  = {Yang, Xiuxin and Liu, Yan and Zhao, Guang},
+  title   = {Modification and Validation of {1D} Loss Models for the Off-Design Performance
+             Prediction of Centrifugal Compressors with Splitter Blades},
+  journal = {Machines},
+  volume  = {11}, number = {1}, pages = {118}, year = {2023},
+  doi     = {10.3390/machines11010118},
+  note    = {HELD (research/papers/yang\_2023\_machines-11-118\_loss-models-splitter.pdf).
+             *** THERE IS NO AUTHOR NAMED LI. *** The file used to be called ``li-2023-...'' and
+             that name was wrong; it is renamed, and the evidence is in research/papers/RENAME-MAP.md.
+             The paper is Yang, Liu and Zhao (Dalian University of Technology). Publishes NINE per-machine
+             loss multipliers (Table 4) spanning 5x to 58x, and concedes that "the existing
+             loss models lack generality".}
+}
+
+@article{du2018,
+  author  = {Du, Wenhai and Li, Yucheng and Li, Longfei and Lorenzini, Giulio},
+  title   = {A Quasi-One-Dimensional Model for the Centrifugal Compressors Performance Simulations},
+  journal = {International Journal of Heat and Technology},
+  volume  = {36}, number = {2}, pages = {391--396}, year = {2018},
+  doi     = {10.18280/ijht.360202},
+  note    = {HELD. Tunes BOTH the loss coefficients and the slip factor to a single NASA CC3
+             speedline, and never publishes the tuned values. The only source of the nine
+             with a genuine outlet static-pressure boundary condition.}
+}
+
+@phdthesis{lou2016,
+  author  = {Lou, Fangyuan},
+  title   = {A Study on Flow Development in an {APU}-Style Inlet and Its Effect on
+             Centrifugal Compressor Performance},
+  school  = {Purdue University},
+  year    = {2016},
+  note    = {HELD. Purely experimental -- no meanline model, no loss models. Included in the C3
+             comparison as the negative control: it is what a measurement, as opposed to a
+             correlation, actually reports.}
+}
+
+@article{agromayor2019,
+  author  = {Agromayor, Roberto and M{\"u}ller, Bernhard and Nord, Lars O.},
+  title   = {One-Dimensional Annular Diffuser Model for Preliminary Turbomachinery Design},
+  journal = {International Journal of Turbomachinery, Propulsion and Power},
+  volume  = {4}, number = {3}, pages = {31}, year = {2019},
+  doi     = {10.3390/ijtpp4030031},
+  note    = {HELD. A STATIONARY annular-diffuser model -- no rotor. It is the ONLY source we hold
+             that states the meridional-choke condition in its POSITIVE form, and it DERIVES it:
+             in Eq. (16) the determinant of the governing matrix is proportional to the meridional
+             Mach number squared minus one, so choking is the singularity of that matrix and depends
+             on the meridional Mach number alone. It is also the only source that separates
+             verification from validation and prints every signed error including its worst point.}
+}
+
+@article{eckardt1976,
+  author  = {Eckardt, D.},
+  title   = {Detailed Flow Investigations Within a High-Speed Centrifugal Compressor Impeller},
+  journal = {Journal of Fluids Engineering},
+  volume  = {98}, number = {3}, pages = {390--399}, year = {1976},
+  note    = {HELD (research/papers/eckardt\_1976\_ASME-JFE-98\_impeller-flow-l2f.pdf). The ASME companion to
+             TM-75232. It is the SOURCE OF THE L2F UNCERTAINTIES -- velocity, flow angle, and the
+             L2F-to-Venturi mass-flow balance -- which TM-75232 does not restate. Verified against
+             the PDF's own running heads: Sept 1976, p. 390 ff. THIRD-PARTY COPYRIGHT: cite it,
+             quote its numbers, but reproduce NONE of its figures.}
+}
+
+@inproceedings{harrison2023,
+  author    = {Harrison, Herbert M. and McNichols, Ezra O. and Blaha, Matthew R.},
+  title     = {{NASA} Small Engine Components Compressor Test Facility: High Efficiency Centrifugal
+               Compressor Vaneless Diffuser and Transition Duct Configurations},
+  booktitle = {Proceedings of ASME Turbo Expo 2023},
+  series    = {GT2023-103128},
+  address   = {Boston, Massachusetts},
+  year      = {2023},
+  note      = {HELD (research/papers/harrison\_2023\_GT2023-103128\_hecc-vaneless.pdf). The HECC VANELESS
+               build -- a DIFFERENT machine from the vaned HECC of braunscheidel2014/medic2014, and
+               rated at a THIRD radius. NOT the same document as harrison2020, which is the Purdue
+               slip-factor dissertation by a different Harrison. Do not conflate the two.}
+}

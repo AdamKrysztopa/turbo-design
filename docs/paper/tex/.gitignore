@@ -1,0 +1,19 @@
+# LaTeX build artifacts. GENERATED -- never committed.
+#
+# `generated/numbers.tex` is the ONE generated file that IS tracked, deliberately: it is
+# the paper's numbers, and a guard (tests/validation/test_paper_numbers_tex.py) fails if the
+# committed copy drifts from a fresh re-solve. Everything below is just build output.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.pdf
+*.synctex.gz
+*.toc
+
+# build-all.sh emits the deliverables here, named. They are rebuildable from source
+# in one command, so they are not tracked -- but they ARE what you send to a referee.
+dist/

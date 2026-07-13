@@ -1,0 +1,125 @@
+% =====================================================================
+%  Extending NASA turbo-design to centrifugal compressors: what we assumed,
+%  what we did, and where it failed.
+%  arXiv: physics.flu-dyn
+%
+%  BUILD:  cd docs/paper/tex && latexmk -pdf main.tex
+%
+%  *** NEVER TYPE A NUMBER IN THIS PAPER. ***
+%  Every derived number is a macro from generated/numbers.tex, which is
+%  RE-SOLVED FROM THE MODEL and guarded by
+%  tests/validation/test_paper_numbers_tex.py.
+%  A literal you type can go stale. A macro cannot.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{gensymb}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+
+% ---- FLOATS STAY WITH THE ARGUMENT THEY BELONG TO.
+% Every table and figure is placed [!htbp] at the point in the prose that argues it, and
+% placeins puts a barrier at each section boundary so nothing can drift out of its own
+% section and pile up at the end of the paper. A figure the reader meets ten pages after
+% the sentence it supports is a figure the reader does not read.
+\usepackage{float}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+% ---- AND TABLES MUST NOT RUN OFF THE PAGE.
+% Four tables were overflowing the right margin -- the correlation audit (five prose columns),
+% the machine table, and the signed-error table. Every wide tabular is now wrapped in
+% \adjustbox{max width=\textwidth}{...}, which shrinks a table ONLY if it would otherwise
+% overflow and leaves narrow ones untouched. A table the reader cannot see the right-hand
+% column of is a table that is not in the paper.
+\usepackage{adjustbox}
+\usepackage{array}
+% Fixed-width, ragged-right paragraph column, for the prose-heavy audit cells: they must
+% WRAP, not extend.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---- THE NUMBERS. GENERATED. DO NOT EDIT.
+\input{generated/numbers}
+
+\title{Extending NASA's \texttt{turbo-design} library to centrifugal
+       compressors: what we assumed, what we did, and where it failed}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% Written LAST, by the collector, after reading all eight sections in full.
+% *** NEVER TYPE A NUMBER HERE EITHER. ***
+We tried to extend NASA's \texttt{turbo-design} library, whose core was written for axial machines,
+to centrifugal compressors. This paper reports what we assumed, what we did, and where it failed.
+We assembled a meanline centrifugal loss set from the standard canon --- Coppage, Jansen, Aungier,
+Oh, Wiesner, Daily \& Nece, Lieblein, Carter --- froze every coefficient at its published value, and
+ran it with no per-machine retuning on Eckardt Rotor~O, NASA HECC and NASA CC3. The signed
+stage-pressure-ratio errors are \PREck{}, \PRHecc{} and \PRCthree{}. They do not share a sign, so no
+rescaling of a coefficient can absorb them; and every repair \emph{within the loss set} is a missing
+internal loss, which is non-negative and can only push predicted pressure down, so no added loss term
+lifts the low machine back up. A work-input repair is not so constrained, and we tested one: the slip
+factor inverted from the measured work does carry the sign that would lift the low machine
+(\DSigmaEck{} on Eckardt), and its sign flips with machine class on all three rigs, as
+\citet{harrison2020} reports --- but on Eckardt that difference is \KSigmaEck{} the machine's own
+$\pm$\SigmaBandEck{} inversion band and is not separable from an unconstrained parasitic budget, so we
+cannot exclude a non-loss repair of the right sign; what we can report is that no implemented slip
+model supplies one. Inverting each measured pressure for the internal loss it requires gives
+gaps of \GapIntKjEck{}, \GapIntKjHecc{} and \GapIntKjCthree{}~kJ\,kg$^{-1}$ --- but that inversion is
+the pressure error in different units, not a second result, and we do not count it as one. The stage
+pressure ratio is the only channel, on any of the three machines, that carries a stated uncertainty on
+the quantity we score, and it is therefore the only channel we can falsify anything with: on HECC the
+miss is \KPR{} the published band. Efficiency is not scoreable here --- the efficiency we compute is
+polytropic, HECC publishes a polytropic value with \EtaBandHecc{}, and our residual against it is
+\EtaErrHecc{}~pp with no scale to read it against --- and the work coefficient, at \KPsi{}, is scored
+against a band we derived ourselves. Two confounds had a real way to fail and did not flip a sign:
+perturbation of every published geometric tolerance, and deletion of the entire diffusion system at
+every measured flow. Folding the geometric and the measurement band together, as one must, HECC ---
+our anchor --- lands exactly on the \GeomGateBar{} bar we set ourselves, at \KCombHecc{}; and two of
+the three flowpaths needed an unpublished internal passage reconstructed, an uncertainty our gates
+cannot bound. The result also survives \AdoptNCorrections{} corrections the primary sources themselves
+publish (\AdoptNFreeParams{} free parameters; \AdoptNoneImproveAll{} of them improves all three
+machines, and the one that helps two hurts the third --- adopted anyway). A coefficient sweep, once
+repaired so that it actually varied the largest internal loss in the set, finds a value of Coppage's
+blade-loading constant --- \KloadRatio{} times his published one --- that zeroes HECC's error exactly
+and drives Eckardt to \PREckAtKload{}: it buys one machine by selling another, and no source we can open
+publishes a range within which either value could be called the legitimate one. \NCorrelationsWithRange{} of
+the \NCorrelations{} correlations carry a published validity range at all, all
+\NCorrelationsWithRange{} inherited from a single author, and \NOutOfRangeOnAllSix{}. One caveat we
+cannot close: the sign split needs Eckardt's \PREck{} to lie outside his measured band, which it does
+by \KPREck{} --- but his source never states whether that band is one standard deviation, two, or a
+bound, and on a one-standard-deviation reading Eckardt falls inside his instrument and the
+cross-machine argument fails. We did not identify the mechanism.
+\end{abstract}
+
+\input{sections/00-introduction}
+\input{sections/01-literature-and-experiments}
+\input{sections/02-experiments-summary}
+\input{sections/03-correlations-and-physics}
+\input{sections/04-geometries-and-boundary-conditions}
+\input{sections/05-aero-model-update}
+\input{sections/06-modelling-and-validation}
+\input{sections/07-results-analysis}
+\input{sections/08-what-we-missed}
+\input{sections/09-summary-and-recommendations}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,296 @@
+% SECTION STUB -- owned by ONE agent. Do not edit another section's file.
+%
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Aero model update: the centrifugal addon}
+\label{sec:05}
+
+The model we evaluate in this paper is a centrifugal meanline module we wrote as an addon to an
+existing open-source axial turbomachinery library (NASA's \texttt{turbo-design}). This section says
+what we had to repair before a radial machine could be solved at all, what we assumed, what we built,
+and what guards it. We report the repairs in as much detail as the model itself, because every defect
+we found was a formula that is correct for an axial machine, is wrong for a radial one, and fails
+silently. None of them raised an error. All of them returned plausible numbers.
+
+\subsection{Why a separate module, and not a patch}
+\label{sec:05:why-separate}
+
+The host library's core --- its compressor meanline closure, its radial-equilibrium integrator and
+its area routines --- was built for axial machines, and it encodes two assumptions everywhere without
+ever stating them: that the blade speed does not change across a blade row ($U_1 = U_2$), and that
+the meridional flow is axial ($\phi = 0$). Both are exactly true in the regime the library was
+written for, and exactly false at an impeller exit, where $\phi = 90\degree$ and the radius --- and
+therefore $U$ --- roughly triples.
+
+The tempting move is to relax those assumptions in place. We did not, for two reasons. The first is
+regression risk, which is real and which we quantify below. The second is that an axial core which
+has been quietly generalised is a core whose axial behaviour nobody has re-validated, and the
+library's primary users are running axial turbines. So the centrifugal work lives in a separate
+package (\texttt{turbodesign/centrifugal/}) with its own geometry, state, slip, loss, diffusion and
+solver modules, and we left the axial paths untouched. We made the repairs described next
+\emph{inside the new module}; where they also implicate the shared core, we say so, and we do not
+claim the fix is free.
+
+\subsection{The upstream defects, and why each one survived}
+\label{sec:05:defects}
+
+Each of the following is a \emph{class} of error, not an incident. The full root-cause analysis, with
+line numbers and numerical reproductions, is in the repository; we summarise the five that matter.
+
+\paragraph{(A) The ideal exit relative total pressure was set equal to the inlet value.}
+The compressor closure computed the zero-loss exit relative total pressure as
+$P_{0R,2}^{\text{is}} = P_{0R,1}$. That identity is true if and only if $U_1 = U_2$. In a rotating
+frame the correct isentropic relation is
+%
+\begin{equation}
+\label{eq:p0r-is}
+\frac{P_{0R,2}^{\text{is}}}{P_{0R,1}}
+  = \left(\frac{T_{0R,2}}{T_{0R,1}}\right)^{\gamma/(\gamma-1)},
+\qquad
+\frac{T_{0R,2}}{T_{0R,1}} = 1 + \frac{U_2^2 - U_1^2}{2\,c_p\,T_{0R,1}} ,
+\end{equation}
+%
+and on a machine of the class studied here the discarded factor is not a correction --- it is most of
+the pressure rise. The work went in; the pressure never came out. The signature was an impeller that
+put in \emph{more} work than the real machine and delivered \emph{less} pressure, which no loss
+coefficient can produce.
+
+\paragraph{(B) $V_r = W\sin\phi$, where the meridional velocity was meant.}
+The radial velocity was built from the relative speed magnitude, which contains a tangential
+component, rather than from the meridional velocity; so $V_m^2 \neq V_x^2 + V_r^2$, and the absolute
+velocity double-counted. Because $\sin 0 = 0$, the defect is identically invisible in an axial
+machine. At an impeller exit it sets the radial velocity equal to the entire relative speed. The
+adjacent branch of the same function --- and the stator routine --- had it right.
+
+\paragraph{(C) A band-area formula that added cubic metres to square metres.}
+The streamline band area contained a term of the form $\tfrac{S}{2}\,\mathrm{d}x^2$, in which $S$ was
+a radius \emph{difference}, in metres, rather than a slope. The expression therefore summed a volume
+with an area. It is dimensionally impossible, and it ran for years. No amount of validation against
+plausible-looking outputs will surface a term that cannot exist; that is why rule~1 below is a rule.
+
+\paragraph{(D) A complete centrifugal loss library that could not fire.}
+The host library already shipped a genuine radial loss suite --- incidence, blade loading, skin
+friction, clearance, leakage, disc friction, recirculation, mixing, vaneless diffusion. Every one of
+them declared an \emph{enthalpy}-type loss; the compressor solver's dispatch handled only pressure-,
+polytropic- and entropy-type losses, and anything else fell through to a branch that set the loss
+coefficient to zero. Attaching the entire suite to a rotor produced a loss-free, isentropic impeller:
+no error, no warning. ``Wire the enthalpy branch through to the pressure-loss coefficient'' would not
+have been the fix. A subset of those models are parasitic, and routing a parasitic loss into a
+pressure-loss coefficient inverts its physics (\S\ref{sec:05:rules}, rule~6). The models had to be
+classified, not uniformly connected.
+
+\paragraph{(E) The solver was not idempotent.}
+Calling \texttt{solve()} twice on the same object with the same inputs returned different answers: a
+pressure-ratio field was written as an \emph{output} and read back as an \emph{input} on the next
+call, so the object accumulated state across solves. This matters beyond reproducibility, because the
+library's mass-flow-for-pressure-ratio routine calls \texttt{solve()} from inside a scalar minimiser.
+The objective function was not a function, and every result from that path was optimised against a
+model that was drifting under the optimiser.
+
+\paragraph{The pattern.} Defects (B) and (D) are invisible on an axial machine and bite only when
+$U_1 \neq U_2$ or $\phi \neq 0$. An assumption that is invisible in the regime you test is not one
+you will find by testing in that regime.
+
+\paragraph{And not all of them are axial-invisible --- which is why the module is separate.}
+An earlier version of our own analysis concluded that every upstream defect was invisible on an axial
+machine, and that fixing them therefore carried no regression risk. That was wrong for two of them.
+Defect (A) vanishes if and only if $r_2 = r_1$ \emph{per streamline}, not if and only if $\phi = 0$
+--- and a real axial compressor \emph{contracts} its annulus, so $U_1 \neq U_2$ away from the
+meanline. On the library's own axial-compressor example, correcting (A) moves the relative total
+pressure at hub and at shroud by more than a percent, in opposite directions. Defect (C) guards on
+the axial step, not on $\phi$, so \emph{any} station with a sloped endwall takes the buggy branch ---
+and the area routine is shared with the turbine solver, so fixing it changes axial turbine results,
+the library's primary use case. Defect (E) affects every caller. There is no free fix: an upstream
+patch touching (A), (C) or (E) must ship with axial regression baselines. That is the argument for a
+separate module.
+
+\subsection{The rules the new module is built on}
+\label{sec:05:rules}
+
+We wrote the module against seven normative rules, each of which exists because a defect above
+violated it.
+
+\begin{enumerate}
+\item \textbf{Dimensional homogeneity.} Every term in a sum carries the same units. This is not
+      pedantry; it is how (C) survived.
+\item \textbf{Frame discipline.} For a rotor, losses live in the \emph{relative} frame. Absolute
+      total pressure is dominated by the frame change in a radial machine and tells you almost
+      nothing about loss. The ideal exit relative total pressure is Eq.~\eqref{eq:p0r-is} --- never
+      $P_{0R,1}$.
+\item \textbf{Rothalpy, not enthalpy.} $I = h + W^2/2 - U^2/2$ is what is conserved across a rotor.
+      The $-U^2/2$ term is identically zero only when $U$ is constant; in a centrifugal it carries
+      most of the work.
+\item \textbf{The $b_2$ rule.} At a radial station the passage height is measured \emph{along $x$},
+      not along $r$: hub and shroud share a radius and are separated in $x$. Getting this backwards
+      collapses $b_2$ to zero and shrinks the exit area by orders of magnitude --- which then makes
+      the impeller insensitive to backsweep and to diffuser loss, because the (vanished) exit area
+      dominates everything else. One formula, $A = 2\pi r\,b\,(1-B)$, valid at any $\phi$; the module
+      never branches on ``does this station look axial''.
+\item \textbf{Choke is on the \emph{meridional} Mach number}, $M_m = 1$. The absolute Mach number
+      routinely exceeds unity at a centrifugal impeller exit without choking, because the supersonic
+      component is tangential. \texttt{if M > 1: choked} is a bug.
+\item \textbf{Internal and parasitic losses are different physics, not bookkeeping.} Internal losses
+      (incidence, friction, clearance, mixing, shock) destroy total pressure and do not change the
+      work. Parasitic losses (disc friction, recirculation, leakage) add work, raising $T_{02}$, and
+      add no pressure. They enter the efficiency on opposite sides of the fraction. This is not our
+      convention: it is primary-sourced. Oh's Eq.~(1) contains internal losses only, and the
+      parasitic works enter his Eq.~(2) alone \citep{oh1997}. Lumping the two into a single
+      pressure-loss coefficient --- which is what a naive repair of defect (D) would have done ---
+      makes the efficiency rollover unreproducible at any coefficient value.
+\item \textbf{Slip is not deviation.} Slip enters as a \emph{velocity} deficit,
+      $V_{\theta 2} = \sigma U_2 + C_{m2}\tan\beta_{2b}$, not as an additive angle; and a slip model
+      is never applied to a stationary row, because with $\omega = 0$ the Coriolis term vanishes and
+      the derivation collapses. The vaned rows use Carter's rule \citep{carter1950} instead.
+\end{enumerate}
+
+\subsection{The module as built}
+\label{sec:05:module}
+
+\paragraph{Impeller losses.} The loss set is split by kind at the type level --- a model that declares
+neither \texttt{internal} nor \texttt{parasitic} raises, because a configured component that silently
+contributes nothing is exactly defect (D). The internal terms are incidence \citep{oh1997},
+diffusion-and-blade-loading \citep{coppage1956}, skin friction and clearance (Jansen; the primary is
+\emph{not} held --- \S\ref{sec:05:apparatus} --- so we name him for provenance and take the one number
+those terms need, the skin-friction coefficient $C_f = \JansenCf$, from Galvas \citep{galvas1973},
+which we do hold), and mixing, choke and entrance diffusion
+\citep{aungier1995}. The parasitic terms are disc friction \citep{dailynece1960}, recirculation
+\citep{oh1997} and leakage \citep{aungier1995}. This is a hybrid that no published paper ever
+validated as a set: Oh's own terms contain no choke loss and no entrance-diffusion loss, and his
+mixing loss is Johnston \& Dean's, not Aungier's. We substituted one term and added two
+\citep{oh1997,aungier1995,kovar2021}. We say so wherever the set is used.
+
+\paragraph{Slip.} Wiesner is the default \citep{wiesner1967}, with Stanitz, Busemann and Qiu
+available. Wiesner's blade count is well defined only on an unsplittered impeller; on the splittered
+machines we feed an effective count ($Z_{\text{eff}} = \ZeffHecc$ and $\ZeffCthree$, against
+$\ZeffEck$ for the unsplittered rotor), and that convention is ours, not Wiesner's.
+
+\paragraph{The diffusion system.} The stationary path is solved in order --- vaneless space, vaned
+diffuser, exit guide vanes --- each as a component with its own continuity solve and loss closure.
+Without it, only the impeller pressure ratio exists, and an impeller pressure ratio is not comparable
+to a measured stage value; the fit is then unidentifiable, with the work factor as the only
+constrained output.
+
+\paragraph{The coupled solve.} At the impeller exit, the internal loss and continuity are solved
+together: the loss depends on the exit meridional velocity, and the exit density depends on the loss.
+The residual is bracketed on $C_{m2}$, and we do not trust the root-finder's own convergence flag on
+its own --- the physical mass-flux residual is re-evaluated at the returned root, and an unconverged
+solve raises rather than returning a number that merely looks converged from the width of a bracket.
+Choke is detected on the meridional sonic condition (rule~5) and raised, not clipped.
+
+\subsection{Three corrections adopted from the primaries --- two of which make the model worse}
+\label{sec:05:adoption}
+
+Opening the primaries, rather than the secondary literature that transcribes them, produced three
+corrections. All three are primary-sourced. All three add \AdoptNFreeParams\ free parameters. Two of
+them move the model \emph{away} from the measurement, and we adopted them anyway.
+
+\begin{enumerate}
+\item \textbf{The mixing-loss station.} Aungier's Eq.~(26) prints a bare tangential velocity with no
+      station subscript, inside an equation whose every other quantity is at the exit
+      \citep{aungier1995}. The widely used secondary transcription carries an \emph{inlet} subscript
+      \citep{kovar2021} --- an addition, not a transcription --- and our code was byte-faithful to it.
+      Moving the station to the exit, where the primary's own algebra puts it, annihilates the term:
+      it falls to $\DhMixEck$, $\DhMixHecc$ and $\DhMixCthree$~J/kg on the three machines. At the
+      station its author's equation implies, Aungier's mixing loss is structurally near-zero for any
+      attached impeller; it can fire only through the stall branch. It is a stall term wearing a
+      mixing term's name --- and correcting it makes the errors worse.
+\item \textbf{The leakage factor.} The leakage work was dimensionally wrong: the code had dropped a
+      $\times\,U_2$ that Aungier's own Eq.~(10) carries \citep{aungier1995}. Oh's Table~6 carries it
+      too \citep{oh1997} --- but Oh is not an independent witness: his reference column for that row
+      reads ``Aungier'', and he adopts Aungier's leakage model and credits it to him. That is one
+      primary, printed twice. An earlier version of this text called it ``two primaries, agreeing
+      independently''. It was wrong, and it was wrong in exactly the way this paper accuses the
+      secondary literature of being wrong: a head-count of transcriptions is not evidence. We say it
+      in our own voice because we committed it. What the correction rests on is a single primary, read
+      twice --- which is sufficient, because the equation is Aungier's and the missing factor is one
+      that dimensional analysis demands anyway. It is a parasitic term, and it moves the pressure
+      ratio by essentially nothing.
+\item \textbf{$f_c$, the head-loss (compressibility) correction} --- absent from our model entirely.
+      Aungier states the problem in his own words: the impeller loss models are adiabatic head losses,
+      ``strictly valid for incompressible flow, only'', imposed at the impeller tip although the
+      losses occur in the blade passage, with the consequence of ``a deterioration in prediction
+      accuracy as rotational Mach number (or pressure ratio) increases'' \citep{aungier1995}. His
+      $f_c$ is computed from thermodynamic state alone, so there is nothing in it to tune and adopting
+      it cannot be a fit. At the decisive operating points it is $\FcEck$, $\FcHecc$ and $\FcCthree$:
+      above unity everywhere, and markedly lowest on the low-Mach machine that is inside Aungier's
+      published range --- which is what a correction scaling with Mach number and pressure ratio should
+      do. (These are design-point values; $f_c$ varies with operating point and must never be quoted
+      as one constant per machine.)
+\end{enumerate}
+
+Two caveats on $f_c$ matter, and we state them where we make them --- in the code, and here.
+
+\paragraph{$f_c$ is not a post-hoc multiplier.} That is how it is applied; it is not how it behaves.
+Raising the internal loss lowers the exit density, so the continuity solve must find a higher
+$C_{m2}$, so the mean relative velocity changes, so the correlations return different \emph{raw}
+numbers before $f_c$ ever multiplies them. We measured this: HECC's raw skin friction moved twice, in
+opposite directions, across the adoption. Anyone reasoning about $f_c$ as ``just a constant on the
+loss sum'' is wrong for every quantity downstream of the exit density. (The entrance-diffusion loss,
+whose closure reads only quantities fixed before the exit trial loop, \emph{is} a clean scaling --- an
+independent confirmation that the other two corrections are correctly localised at the impeller exit
+and leak nowhere.)
+
+\paragraph{Applying $f_c$ to our loss set is an assumption, not a sanction.} Aungier's Eq.~(33)
+scales ``the various loss coefficients \emph{presented in this paper}''. Ours is a hybrid that no
+published paper ever validated as a set. The argument that $f_c$ transfers --- that his critique is of
+the formulation, adiabatic head losses imposed at the tip, and not of his particular correlations, and
+that the other authors' terms share that formulation exactly --- is ours, not Aungier's. It is an
+assumption, and we register it as one.
+
+\paragraph{And it does not save the model.} $f_c$ recovers less than half of the HECC error, and it
+makes the in-range machine worse. After all three corrections, the signed stage pressure-ratio errors
+are $\PREck$, $\PRHecc$ and $\PRCthree$: the signs unchanged, the split intact. A correction that
+improves two machines and degrades the third is a missing term, not a unifying mechanism, and we do
+not present it as one.
+
+\paragraph{What the corrections left behind.} With the mixing loss annihilated, the largest internal
+loss on all three machines is Coppage's diffusion-and-blade-loading term --- $\DhCoppageHecc$~J/kg on
+HECC, or $\CoppageShareHecc$ of an internal budget of $\InternalTotalHecc$~J/kg, with comparable
+shares ($\CoppageShareEck$, $\CoppageShareCthree$) on the other two. Its primary source
+\citep{coppage1956} is a truncated file that renders no pages, so the coefficient reaches us only at
+second hand and with no published validity range. That
+finding belongs to the correlations review, and is developed there; we record here only that it is a
+consequence of correcting the model against its own primaries, and not an assumption we started from.
+
+\subsection{The verification apparatus}
+\label{sec:05:apparatus}
+
+We treat the apparatus as part of the contribution, because in this project every hand-maintained
+piece of derived state eventually went stale --- including the documents written to prevent
+staleness. Three registers are therefore generated and test-guarded, each guarding a different face of
+the model:
+
+\begin{itemize}
+\item a \textbf{coefficient ledger} guards the model's inputs: every coefficient, its published value,
+      its source, and --- if it ever departs from that value --- the justification and the cases it was
+      validated against. One coefficient set, all machines, no per-machine retuning;
+\item the \textbf{canonical-numbers file} guards the model's outputs: it is regenerated by re-solving
+      every machine, and a test fails if it disagrees with the model;
+\item a \textbf{source manifest} guards the model's provenance: it is generated by checking the
+      citation registry against the actual contents of the papers directory, and it fails if the two
+      disagree. It exists because a hand-maintained blocker register once listed as paywalled or
+      unavailable eleven papers that were sitting on the shelf --- including the primary whose table
+      carried a formula we had knowingly shipped broken for months, \emph{pending that primary}.
+      Holding a source is not reading it. Two of the three corrections in \S\ref{sec:05:adoption} came
+      out of reading what the manifest said we already held.
+\end{itemize}
+
+The manifest is also why we can state plainly which primaries we do \emph{not} hold. Jansen's paper
+--- the source of two of the surviving internal loss terms --- is not on the shelf, and its usual
+citation is mis-attributed in the literature \citep{jansen1970}. Aungier's monograph
+\citep{aungier2000} is not held either; where a secondary contradicts the 1995 paper that we do hold,
+we report the contradiction rather than choose between them.
+
+Finally, and with the scope stated exactly: every \emph{derived} number printed in this paper --- every
+model output, every error, every gate result --- is a macro emitted by a live re-solve of the model,
+and a test fails if the macro file disagrees with the code. The \emph{published constants} quoted from
+the primaries are imported from the frozen coefficient ledger, so a typo in the paper would fail the
+same test that guards the model's inputs. The counts are the exception, and we name them as one. The
+tallies this paper prints --- how many correlations, how many experiments, how many mechanisms proposed
+and refuted, how many terms that could not fire --- are hand-maintained, some of them guarded by
+nothing at all. They are the one class of number in this paper that can still rot; they are all floors
+rather than censuses; and we would rather say so than let the apparatus be read as covering more than
+it does. In this project a hand-typed number has gone stale at least \NStaleLiterals{} times ---
+including inside the file built to prevent stale numbers, and inside a blocking gate that re-solved
+every machine and then scored its verdict against three transcribed constants. A literal can rot; a
+macro cannot; and a count that no test regenerates is a literal.

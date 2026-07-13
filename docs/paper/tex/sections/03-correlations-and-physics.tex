@@ -1,0 +1,562 @@
+% SECTION OWNED BY ONE AGENT. Do not edit another section's file.
+%
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+%
+% *** THIS BLOCK WAS STALE AND IT CAUSED TWO DEFECTS. ***
+% An earlier version of this comment listed a dozen quantities as "NO MACRO EXISTS".
+% They DO exist. Believing they did not, the author of the first draft TYPED Oh's
+% recirculation constants into tab:register and replaced the parasitic-gate numbers
+% with the adjective "essentially unmoved". Both are now fixed. Do not re-introduce
+% either. The macros are:
+%   - D_f                     -> \DfEck / \DfHecc / \DfCthree            (used, tab:evidence)
+%   - eps/b2 (clearance)      -> \EpsBtwoEck / \EpsBtwoHecc / \EpsBtwoCthree  (used)
+%   - Re_df (Daily & Nece)    -> \RedfEck / \RedfHecc / \RedfCthree      (used)
+%   - Z_main (physical count) -> \ZmainEck / \ZmainHecc / \ZmainCthree   (used)
+%   - the parasitic gate      -> \ParaGateShare* / \ParaGateDPR* / \ParaGateDPsi* / \ParaGateRatio*
+%   - Oh's recirculation      -> \OhRecircK / \OhRecircSinhCoeff / \OhRecircPower / \OhAlphaWarn
+%   - Carter's exponent m     -> \CarterM                                (used, tab:parasitic)
+%
+% 🛑 TWO TRAPS IN THOSE MACROS -- both are documented in generated/numbers.tex:
+%   1. \ParaGateShare* IS RE-SOLVED PER MACHINE AND IS NOT THE SAME ON ALL THREE:
+%      \ParaGateShareCthree on CC3, \ParaGateShareHecc on HECC, but only
+%      \ParaGateShareEck on Eckardt. NEVER write "nine tenths" or "the overwhelming
+%      majority" as a general fact. Quote the macro for the machine you are discussing.
+%   2. \ParaGateRatioEck IS FLOAT NOISE -- its denominator is essentially zero. Quote
+%      \ParaGateDPREck directly; "the pressure does not move at all" is honest AND stronger.
+%
+% Numbers this section still NEEDS and has NO macro for (reported, NOT typed):
+%   - Dh_entrance-diffusion (HECC), raw and x f_c
+%   - Dh_leakage (HECC)
+%   - the recirculation growth factor between the guard angle and our alpha_2
+%   - the Z_eff slip convention's worth in PR on a stalled point
+%   - Aungier's 10:1:1 incidence weighting (rendered in WORDS here and in section 8)
+%   - the count of Layer-A model assumptions
+%   - the number of loss terms in OH'S OWN SET (A17). This was TYPED as "nine" and is now
+%     REMOVED, not re-typed: the paper already carries TWO distinct nines (\NHonestSourcingAway,
+%     \NStaleLiterals) and a third hand-typed one is a collision waiting to happen.
+%     NEEDED MACRO: \OhNTerms.
+%
+% 🛑 THE PARASITIC GATE IS NOT A MEASUREMENT OF RULE 6.
+%   solver.py:591-594 computes P02 from T02_aero, so impeller P02 is bit-for-bit independent
+%   of every parasitic model BY CONSTRUCTION. That is why \ParaGateDPREck is exactly -0.000%.
+%   The internal/parasitic split is a SOURCED MODELLING CHOICE (Oh Eq. 1 vs Eq. 2); the gate
+%   VERIFIES THE IMPLEMENTATION HONOURS IT. It CANNOT refute a mechanism the model was built
+%   to exclude. Do not re-promote it to "measured physics".
+
+\section{Correlations and physics available and analysed}
+\label{sec:03}
+
+The model we built is a meanline loss-and-slip stack: a slip factor closes the exit velocity
+triangle, a set of \emph{internal} losses destroys total pressure without changing work, and a set
+of \emph{parasitic} losses adds work without adding pressure. That partition is not a bookkeeping
+convenience of ours. It is the algebra of \citet{oh1997}, whose Eq.~(1) contains internal losses
+only and whose parasitic terms enter Eq.~(2) alone. Much of what follows is a consequence of taking
+it seriously.
+
+This section audits the stack in four layers: (A)~the assumptions, which are not correlations at
+all; (B)~the correlation audit --- for each term, is it physics or is it a fit, what experiment
+produced it, what validity range did its author publish, and where do our three machines sit
+relative to it; (C)~the out-of-range register; and (D)~the physics for which we carry no term at
+all.
+
+The frozen set contains \NCorrelations{} correlations. \NCorrelationsWithRange{} of them carry a
+numeric validity range, and the number of \emph{authors} who published one is
+\NWithPublishedRange{}: \citet{aungier1995}. The distinction matters, and we keep it explicit
+throughout. His range --- stage flow coefficients from \AungierPhiMin{} to \AungierPhiMax, and
+pressure ratios up to about \AungierPRMax{} --- is inherited by all six of his correlations in our
+stack: mixing, choke, entrance diffusion, leakage, the compressibility correction $f_c$, and the
+diffuser choke constants. Every other correlation --- Oh's, Coppage's, Jansen's, Wiesner's, Daily
+and Nece's, Carter's --- states no range at all. A user of this stack therefore cannot, from the
+primary literature, determine whether they are extrapolating on those; and on the six where he can,
+\NOutOfRangeOnAllSix{} (\S\ref{sec:03:range}).
+
+We distinguish a \emph{validation base} from a \emph{stated range}. \citet{oh1997} validated
+against \OhNImpellers{} impellers --- three of them Eckardt's --- whose maximum pressure ratio
+anywhere is about \OhPRMax, all vaneless, with no Mach number printed anywhere in the paper. That
+tells us what he was shown. It is not a range, he never states one, and we do not manufacture one
+on his behalf.
+
+% =====================================================================
+\subsection{Layer A --- what the model believes}
+\label{sec:03:assumptions}
+
+Table~\ref{tab:assumptions} lists the model assumptions that are not correlations, each with three
+questions asked of it: is it stated, is it tested, and what would falsify it. Several were stated
+only once this audit forced them into the open, and those rows are marked as such. An assumption a
+code never states is an assumption a user never gets the chance to reject.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Layer A --- model assumptions (not correlations). ``stated: after audit'' means the
+assumption was nowhere documented until this work.}
+\label{tab:assumptions}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}l p{0.38\textwidth} l l p{0.25\textwidth}@{}}
+\toprule
+\# & assumption & stated? & tested? & what would falsify it \\
+\midrule
+A1 & No exit boundary condition exists. The stationary rows solve one-way; nothing
+     downstream can react upstream & after audit & yes & any machine whose impeller
+     responds to its diffuser \\
+A2 & No impeller--diffuser matching iteration & after audit & partly & as A1 \\
+A3 & No transonic / shock path & after audit & yes & a machine with $M_{w1s}\gg1$;
+     ours are subsonic \\
+A4 & Parasitic heat is generated \emph{outside} the passage: it raises $T_{02}$ and adds no
+     pressure & yes & by construction & nothing inside this model. A sourced
+     choice (\citet{oh1997} Eq.~1 vs.\ Eq.~2), enforced in the solver; only an experiment
+     \emph{outside} the model could refute it \\
+A5 & No volute & yes & no & a volute-matched rig \\
+A6 & No prewhirl, $C_{u1}=0$ & yes & n/a & true of all three rigs \\
+A7 & Single streamline. Hub--shroud distortion is never resolved & yes & no &
+     a hub--shroud-distorted machine --- and we could not see it \\
+A8 & The impeller is blind to its own reconstructed flowpath arc & after audit & yes &
+     the reconstruction gate returned a spread of exactly zero: the solver reads endpoints only
+     \\
+A9 & Rothalpy is conserved across the rotor & yes & yes & --- \\
+A10 & Choke is on the \emph{meridional} Mach number & yes & yes & --- \\
+A11 & Choke is taken on the diffuser's geometric exit annulus; two throat areas sit populated
+      and unread by continuity & after audit & yes & wiring the throat in barely moves
+      the choke flow \\
+A12 & Slip is a velocity deficit, never an additive angle; no slip model on a vaned row & yes &
+      yes & --- \\
+A13 & Wiesner's blade count is treated as well-defined on a splittered impeller. It is
+      not & after audit & cannot be & see C3 \\
+A14 & Ideal gas with $c_p(T)$; Sutherland viscosity & yes & yes & --- \\
+A15 & Exit blockage is geometric metal blockage only & yes & partly & Aungier models
+      aerodynamic tip blockage; we do not (D3) \\
+A16 & Losses are adiabatic \emph{head} losses, imposed at the impeller tip & after adoption &
+      yes & Aungier states this is wrong without $f_c$ \\
+A17 & The loss \emph{set} is a hybrid that no published paper ever validated as a set &
+      after audit & cannot be & see C7 \\
+A18 & $\eta=(\Delta h_{\mathrm{Euler}}-\Delta h_{\mathrm{int}})/
+      (\Delta h_{\mathrm{Euler}}+\Delta h_{\mathrm{par}})$ & yes & --- & Oh never prints the
+      actual-work expression; ours is a \emph{reconstruction}, not his equation \\
+A19 & The camberline-length closure is correct & yes, as \texttt{UNVERIFIED} & no & primary
+      paywalled and unopened; it feeds skin friction, mixing \emph{and} leakage \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Four of these carry the weight.
+
+A1. The model has no exit boundary condition, and we did not merely assert this: deleting the
+entire downstream flow path returns a bit-identical impeller solution. The impeller is
+configuration-blind. Eckardt's rig was deliberately built so that a real impeller could be blind
+too --- a throttle ring choked by design, so that ``downstream disturbances cannot react on the
+bladeless diffuser.'' HECC's and CC3's were not. That is a lead. We do not offer it as a mechanism.
+
+A7. We evaluate one streamline. \citet{aungier1995} evaluates incidence and shock at hub, shroud
+and mean, weighted ten to one to one. A machine with strong hub--shroud distortion would break our
+assumption, and we would not be able to see it happen.
+
+A17. The loss set we run is a hybrid. Oh's own set contains no choke loss and no entrance-diffusion
+loss, and his mixing loss is Johnston and Dean's, not Aungier's. We swapped one term and added
+two --- and then applied Aungier's compressibility correction to the result, a correction whose own
+equation is scoped to ``the loss coefficients presented in this paper.'' That extension is our
+assumption, not Aungier's, and we label it as ours. No published paper has ever validated this set
+as a set, and none can.
+
+A18. \citet{oh1997} never writes the actual-work expression explicitly --- only ``including the
+parasitic works,'' in prose. Our efficiency formula is a reconstruction of what he must have meant.
+We do not cite it to him.
+
+% =====================================================================
+\subsection{Layer B --- the correlation audit}
+\label{sec:03:audit}
+
+Table~\ref{tab:evidence} places the three machines on the axes the correlations actually key on.
+Every entry is re-solved from the model, not transcribed.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{The quantities the correlations key on, at each machine's design point.}
+\label{tab:evidence}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+keyed-on quantity & Eckardt O & NASA HECC & NASA CC3 \\
+\midrule
+$\phi$, flow coefficient (Aungier's axis) & \PhiflowEck  & \PhiflowHecc   & \PhiflowCthree \\
+PR, measured (Aungier's axis)             & \PRmeasEck   & \PRmeasHecc    & \PRmeasCthree \\
+$\alpha_2$ (Oh's recirculation)           & \AlphaTwoEck & \AlphaTwoHecc  & \AlphaTwoCthree \\
+$D_f$ (Coppage's blade loading; Oh's recirculation)
+                                          & \DfEck       & \DfHecc        & \DfCthree \\
+$D_{eq}$ (Lieblein's stall threshold)     & \DeqEck      & \DeqHecc       & \DeqCthree \\
+\quad$\rightarrow$ on the stalled branch? & yes          & no             & no \\
+$M_{w1s}$, shroud relative Mach           & \MwisEck     & \MwisHecc      & \MwisCthree \\
+$M_u = U_2/a_{0T}$                        & \MuEck       & \MuHecc        & \MuCthree \\
+$\epsilon/b_2$ (Jansen's clearance)       & \EpsBtwoEck  & \EpsBtwoHecc   & \EpsBtwoCthree \\
+$Re_{df}$ (Daily \& Nece's disc friction) & \RedfEck     & \RedfHecc      & \RedfCthree \\
+$Z_{\mathrm{main}}$, physical full blades & \ZmainEck    & \ZmainHecc     & \ZmainCthree \\
+$Z_{\mathrm{eff}}$ fed to Wiesner         & \ZeffEck     & \ZeffHecc      & \ZeffCthree \\
+splittered?                               & no           & yes            & yes \\
+$f_c$ (Aungier, design point)             & \FcEck       & \FcHecc        & \FcCthree \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Tables~\ref{tab:internal} and~\ref{tab:parasitic} carry the audit itself. Two notes on how to read
+them. First, ``physics or fit'' is not a slur: a Borda--Carnot mixing loss is derived, a
+$\CoppageK\,D_f^2U_2^2$ blade-loading loss is not, and the distinction determines what happens when
+you leave the range the fit was made in. Second, the verdict column reads IN~/~OUT~/~UNKNOWN, and
+UNKNOWN is the modal verdict, because most authors published nothing against which the question
+could be asked.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Layer B.1 --- impeller \emph{internal} losses: they destroy $P_0$ and add no work.}
+\label{tab:internal}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}p{0.20\textwidth} l p{0.20\textwidth} p{0.17\textwidth} p{0.17\textwidth}@{}}
+\toprule
+correlation & physics or fit? & source experiment & published range & verdict \\
+\midrule
+Diffusion \emph{and} blade loading (Coppage), coefficient \CoppageK{} & fit &
+  \citet{coppage1956} --- \textbf{primary not readable}; value taken from
+  \citet{galvas1973} and \citet{oh1997} & none in any held source: no
+  data, no figure, no range, no uncertainty & UNKNOWN --- and it is the largest
+  internal loss on every machine \\
+Skin friction (Jansen), with $C_f=\JansenCf$ from \citet{galvas1973} & physics (pipe friction)
+  + fit ($C_f$) & Jansen --- not held; the canonical citation is mis-attributed & none
+  stated & UNKNOWN \\
+Clearance (Jansen) & fit & Jansen --- not held & none stated &
+  UNKNOWN \\
+Incidence (Conrad) & fit & Conrad et al. & $f_{inc}=\ConradFincLo$--\ConradFincHi: a
+  coefficient \emph{interval}, not a validity range --- and Oh never discloses which value he
+  used & partial \\
+Mixing (Aungier Eq.~26) & physics (Borda--Carnot) & \citet{aungier1995} &
+  $\phi$ \AungierPhiMin--\AungierPhiMax; PR $\le$ \AungierPRMax & OUT (HECC, CC3);
+  and structurally inert \\
+Choke (Aungier Eq.~21) & fit & \citet{aungier1995} & PR $\le$ \AungierPRMax &
+  structurally zero on all three \\
+Entrance diffusion (Aungier Eq.~17) & fit & \citet{aungier1995} & PR $\le$ \AungierPRMax &
+  OUT (HECC); zero on the other two \\
+$f_c$, compressibility (Aungier Eq.~32) & physics; zero free parameters &
+  \citet{aungier1995} & PR $\le$ \AungierPRMax & OUT (HECC, CC3) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Layer B.2--B.4 --- parasitic terms, slip and deviation, and the stationary rows.}
+\label{tab:parasitic}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}p{0.20\textwidth} l p{0.20\textwidth} p{0.17\textwidth} p{0.17\textwidth}@{}}
+\toprule
+correlation & physics or fit? & source experiment & published range & verdict \\
+\midrule
+Disc friction (Daily \& Nece) & physics + fit & \citet{dailynece1960} ---
+  enclosed rotating disks & Reynolds \emph{regimes}, which are not a validity limit &
+  UNKNOWN --- an enclosed-disk law on an open impeller back-face \\
+Recirculation (Oh) & pure fit --- Oh's own, undocumented & \citet{oh1997}: justified
+  in two sentences, with no derivation and no fit statistics & none. No bound on
+  $\alpha_2$ anywhere in the paper & UNKNOWN \\
+Leakage (Aungier Eq.~10) & physics & \citet{aungier1995}. \citet{oh1997} Table~6 prints
+  it too, but credits Aungier in his own reference column: it is one primary, printed
+  twice, not two & PR $\le$ \AungierPRMax & OUT (HECC, CC3) \\
+\addlinespace
+Slip (Wiesner --- the default) & a fit to a \emph{theory}, not to data &
+  \citet{wiesner1967}: a curve-fit to Busemann's 1928 inviscid, 2-D, no-splitter
+  solution & a limiting radius ratio; nothing on blade count &
+  UNDEFINED on a splittered machine \\
+Deviation (Carter, $m=\CarterM$) & fit & \citet{carter1950} --- a low-speed axial
+  cascade & none stated for radial use & UNKNOWN \\
+$D_{eq}=\LiebleinDeqLimit$ stall threshold & a calculation choice & \citet{lieblein1957rm},
+  NACA RM~E57A28 --- a low-speed 2-D axial cascade, the copy we hold and read; his own
+  word is ``\emph{taken}''. The journal paper the correlation literature cites
+  \citep{lieblein1959} is not on our shelf & axial cascade only & asserted into radial
+  use \\
+\addlinespace
+Vaneless-diffuser $C_f$ & fit & Stanitz / Aungier & none stated & UNKNOWN \\
+Vaned-diffuser cascade constants & mixed & mixed & none stated & UNKNOWN \\
+Diffuser choke constants & fit & \citet{aungier1995} & PR $\le$ \AungierPRMax &
+  OUT (HECC, CC3) --- and this is the copy that actually fires \\
+Exit-guide-vane constants & mixed & mixed & none stated & UNKNOWN \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =====================================================================
+\subsection{The one published range --- and what it does, and does not, discriminate}
+\label{sec:03:range}
+
+\citet{aungier1995} publishes two axes: flow coefficient and pressure ratio, inherited by the
+\NCorrelationsWithRange{} correlations of his that we run. We checked both, and the outcome is not
+symmetric.
+
+On flow coefficient his stated range is \AungierPhiMin{} to \AungierPhiMax. Our machines sit at
+\PhiflowEck{} (Eckardt), \PhiflowHecc{} (HECC) and \PhiflowCthree{} (CC3). All three are inside it.
+Flow coefficient separates nothing here; any account of our results that leans on it is wrong.
+
+On pressure ratio his bound is about \AungierPRMax. Eckardt, at \PRmeasEck, is inside it. HECC, at
+\PRmeasHecc, and CC3, at \PRmeasCthree, are outside --- HECC beyond even the turbocharger pressure
+ratio of \AungierPRTurbo{} that Aungier brackets with the remark that test uncertainty there is
+much greater. The violation is on pressure ratio, and on pressure ratio alone --- but it applies to
+every correlation that carries the range: \NOutOfRangeOnAllSix{}. We say that, and no more.
+
+Where the signs fall then matters. The model's stage-pressure-ratio error is \PREck{} on Eckardt,
+\PRHecc{} on HECC and \PRCthree{} on CC3: the one machine inside the only published range is the
+one machine carrying the negative sign.
+
+% =====================================================================
+\subsection{The largest internal loss rests on a primary source we cannot open}
+\label{sec:03:coppage}
+
+Once the corrections described later in this paper are in place, Coppage's
+diffusion-and-blade-loading loss --- $\Delta q_{DBL}=\CoppageK\,\Delta^2$ in his notation,
+$\CoppageK\,D_f^2U_2^2$ in ours --- is the largest internal loss on all three machines:
+\CoppageShareEck{} of the internal budget on Eckardt (\DhCoppageEck{} of \InternalTotalEck{}
+J\,kg$^{-1}$), \CoppageShareHecc{} on HECC (\DhCoppageHecc{} of \InternalTotalHecc) and
+\CoppageShareCthree{} on CC3 (\DhCoppageCthree{} of \InternalTotalCthree). Our own class name for
+it, \texttt{BladeLoading}, drops half the physics: Coppage calls it the \emph{diffusion and blade
+loading} loss, and the diffusion half is not decoration.
+
+What did its author say about it? \textbf{We do not know, and we are no longer willing to say we do.}
+Earlier drafts of this paper closed this subsection on a verbatim quotation attributed to
+\citet{coppage1956}, p.~11, in which the author was said to disown the expression as a hypothesis
+fitted to data too meagre to help. \textbf{That quotation is withdrawn}, along with the page number
+attached to it, the ``based on AiResearch experience'' provenance attached to the coefficient, and the
+companion claim that he defended disk friction and skin friction in the same passage.
+
+The reason is a defect in our own provenance, and it is worse than the one we disclosed before. The
+copy of WADC~TR~55-257 on our shelf is a \emph{truncated download}: an image-only scan with no text
+layer, whose cross-reference table is corrupt and which renders \textbf{zero} pages under
+\texttt{pdftoppm} and \texttt{pdftocairo} alike. It cannot be OCR'd, because it cannot be rasterised.
+This paper's rule for every other source is that a quotation is checked against the rendered page image
+before it ships; there is no rendered page image here, and so nothing from this source ships. The guard
+that once told us this document was ``in hand'' checked only that a file existed. Obtaining a clean copy
+is registered as outstanding work.
+
+What we can still defend is a weaker claim, and it is the one that carries the argument anyway. The
+coefficient \CoppageK{} \emph{is} readable in sources we hold and have opened: \citet{galvas1973}
+restates it verbatim, and \citet{oh1997} tabulates it again in his Table~6. So the \emph{number} is not
+in doubt. But no held source --- not Galvas, not Oh, not any other in the corpus --- attaches to it a
+supporting figure, a fitted dataset, an uncertainty or a validity range. \textbf{The most load-bearing
+number in our internal budget is a coefficient with no published range, transcribed at second hand from
+a primary we have never read.} It cannot be shown to be out of range, because no source we can open
+publishes one. It equally cannot be shown to be in one.
+
+% =====================================================================
+\subsection{Terms out of range, and terms that cannot fire}
+\label{sec:03:cannotfire}
+
+\paragraph{Oh's recirculation loss --- and what it is not.}
+\citet{oh1997} proposes
+$\Delta h_{RC}=\OhRecircK\sinh\!\left(\OhRecircSinhCoeff\,\alpha_2^{\OhRecircPower}\right)D_f^2U_2^2$,
+justified in two sentences --- ``adopting higher power to the flow angle contribution'' and ``a
+hyperbolic functional form'' --- with no derivation and no fit statistics, tuned to sit between
+Coppage's and Aungier's curves on three Eckardt efficiency plots. He states no bound on $\alpha_2$
+anywhere in the paper; we read all eight journal pages looking for one. We run at \AlphaTwoHecc{}
+on HECC and \AlphaTwoCthree{} on CC3 --- far up an unbounded hyperbolic sine of the \emph{cube} of
+the angle, where the term grows by more than an order of magnitude across a few degrees. The guard
+our code applies at \OhAlphaWarn\degree{} is ours: a tripwire, not physics, and not Oh's.
+
+Within this model the term cannot be the pressure mechanism, and that sentence needs its provenance
+attached. The internal/parasitic partition (A4) is a sourced modelling choice: it is Oh's algebra,
+whose Eq.~(1) carries the internal losses alone and whose parasitic terms enter Eq.~(2) only. We
+adopted it, and our solver implements it by construction: the impeller exit total pressure is
+raised from the aerodynamic total temperature, so it is bit-for-bit independent of which parasitic
+models are configured. That is a property of our code, and it is deliberate.
+
+The deletion experiment below therefore does not \emph{discover} that recirculation cannot move
+impeller pressure. It verifies that the implementation honours the partition it was built on, and
+it measures what the term does move. The limit of that is clear to us: a gate cannot refute a
+mechanism the model was constructed to exclude. If Oh's unbounded $\alpha_2$ term corresponds to
+some real physics that \emph{does} destroy total pressure, no experiment run inside this model
+could see it. What we can say is that as this stack is built, and as Oh's own algebra defines it,
+the term is a work term, and we do not offer it as an account of the pressure error.
+
+On HECC, deleting the term removes \ParaGateShareHecc{} of all parasitic work. The work coefficient
+falls by \ParaGateDPsiHecc. The stage pressure ratio moves by \ParaGateDPRHecc{} --- against an
+error of \PRHecc{} it comes nowhere near explaining --- so $\psi$ responds \ParaGateRatioHecc{} as
+strongly as PR does. The deleted share is not the same on the other two machines, and we do not
+generalise it: the same deletion removes \ParaGateShareCthree{} of CC3's parasitic work, moving PR
+by \ParaGateDPRCthree{} while $\psi$ falls \ParaGateDPsiCthree; and on Eckardt it removes only
+\ParaGateShareEck{} --- the smallest fraction of the three --- moving $\psi$ by \ParaGateDPsiEck{}
+and the pressure ratio by \ParaGateDPREck. On Eckardt the pressure does not move at all, which is
+exactly what the construction requires of an impeller-only, vaneless machine; the small residual
+motions on HECC and CC3 are downstream consequences of the parasitic temperature rise, not impeller
+pressure loss. Three machines, three different parasitic shares, and in no case does the term come
+within an order of magnitude of the pressure error while it is worth several percent of the work
+coefficient. The term corrupts $\psi$ and $\eta$. Within this model it is not the pressure
+mechanism, and we do not offer it as one --- while stating, in the same breath, that the model was
+built so that it could not be.
+
+\paragraph{The mixing loss, annihilated at its own station.}
+Aungier's mixing loss is genuine physics --- a Borda--Carnot sudden expansion. Evaluated at the
+station his own equation implies, it is essentially annihilated: \DhMixEck, \DhMixHecc{} and
+\DhMixCthree{} J\,kg$^{-1}$ on Eckardt, HECC and CC3 respectively. On Eckardt it survives at all
+only through the $D_{eq}$ stall branch. A term that is inert except on the stall branch is a stall
+term wearing a mixing term's name, and it is in the canon.
+
+\paragraph{The choke loss, exactly zero.}
+Aungier's impeller choke loss returns \DhChokeEck, \DhChokeHecc{} and \DhChokeCthree{}
+J\,kg$^{-1}$: exactly zero on all three machines. Eckardt and CC3 have no published throat area;
+HECC's is populated but unread by continuity (A11). It joins a register that now runs to
+\NTermsCannotFire{} terms which cannot fire, and a term that cannot fire cannot be caught being
+wrong.
+
+\paragraph{The knife-edge, now crossed.}
+Eckardt's decisive point sits at $D_{eq}=\DeqEck$ --- above Lieblein's threshold of
+$\LiebleinDeqLimit$, where before the corrections adopted in this work it sat marginally below it.
+HECC (\DeqHecc) and CC3 (\DeqCthree) remain below. This matters twice: it switches the mixing loss
+on for Eckardt, and it makes the blade count live on Eckardt's decisive point. Eckardt is
+unsplittered, so its blade count is a count, not a convention --- there is no $Z$-convention
+ambiguity there, and the Mach-matched comparison (Eckardt re-run to $M_{w1s}=\MachGateMwisEck$,
+where its error is \MachGatePREck) is unaffected by it. The knife-edge was real, we have crossed
+it, and we report it rather than smooth it.
+
+\paragraph{$f_c$ --- the correction the source wrote for exactly our problem.}
+\citet{aungier1995} imposes head losses at the impeller tip and states plainly what that costs: the
+treatment is ``strictly valid for incompressible flow, only \ldots{} the losses occur in the blade
+passage, but are imposed at the impeller tip \ldots{} the consequence is a \emph{deterioration in
+prediction accuracy as rotational Mach number (or pressure ratio) increases}.'' His remedy is a
+compressibility factor, $f_c$, carrying zero free parameters. We adopted it: \FcEck{} on Eckardt,
+\FcHecc{} on HECC, \FcCthree{} on CC3. It helps, and it does not save the model. Note also what
+adopting it means: we are applying the compressibility correction itself outside the pressure-ratio
+range in which it was validated.
+
+% =====================================================================
+\subsection{Layer C --- the out-of-range register}
+\label{sec:03:register}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Layer C --- where the model must be extrapolating. This is not a bug list.}
+\label{tab:register}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}l p{0.36\textwidth} p{0.42\textwidth}@{}}
+\toprule
+\# & violation & consequence \\
+\midrule
+C1 & PR beyond \AungierPRMax{} --- Aungier's only published bound. HECC \PRmeasHecc,
+     CC3 \PRmeasCthree; Eckardt, at \PRmeasEck, is inside &
+     every Aungier term extrapolates on HECC and CC3: mixing, choke, entrance
+     diffusion, leakage --- and $f_c$ itself \\
+C2 & $\alpha_2$ at \AlphaTwoHecc{} / \AlphaTwoCthree{} inside an unbounded
+     $\sinh(\OhRecircSinhCoeff\,\alpha_2^{\OhRecircPower})$ & corrupts $\psi$ and $\eta$.
+     By A4 --- a sourced choice the solver enforces --- it cannot move impeller
+     pressure. We do not offer it as the mechanism, and no test inside this model could
+     make it one \\
+C3 & Splittered impellers fed to a no-splitter slip fit.
+     $Z_{\mathrm{eff}}=\ZeffHecc$ / \ZeffCthree{} is our convention & material on a
+     stalled point; the uncertainty budget carries no line for it \\
+C4 & An axial-cascade stall threshold inside a radial impeller & the mixing loss's
+     on/off switch. Eckardt has now crossed it \\
+C5 & An axial-cascade deviation rule setting the exit angle of \emph{both} radial
+     stationary rows & unknown, unquantified \\
+C6 & An enclosed-disk friction law on an open impeller back-face & parasitic, so it
+     cannot move pressure \\
+C7 & A loss set no paper ever validated as a set (A17) & we cannot cite ``Oh's set''
+     for what we run \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Two entries deserve a sentence of their own.
+
+C3. Wiesner's blade count enters a curve-fit to Busemann's inviscid, two-dimensional, no-splitter
+solution. A splittered impeller has no well-defined blade count for that fit. HECC carries
+\ZmainHecc{} full blades and CC3 \ZmainCthree, each with splitters between them; we feed effective
+counts of \ZeffHecc{} and \ZeffCthree{} respectively, and we name them for what they are: a
+convention we chose. Neither is a count of anything --- HECC's is not even an integer. Aungier
+applies a splitter-aware correction to the limiting radius ratio; we do not (D6). What we do not
+claim is that Aungier's calibration set contained no splitters. He never says. The honest statement
+is that he never published the information that would tell you.
+
+C4. Lieblein's own word for his stall threshold is ``\emph{taken}'', and he notes that considerably
+larger values occur --- words we read in NACA RM~E57A28 \citep{lieblein1957rm}, which we hold and
+have opened, and not in the journal paper \citep{lieblein1959} that the correlation literature
+universally cites and that is not on our shelf. \citet{aungier1995} adopted it into radial machines
+explicitly: ``the blade stall limit of Lieblein \ldots{} has been found to be appropriate for
+impellers also.'' An axial-cascade threshold moved into a radial machine, by assertion.
+
+% =====================================================================
+\subsection{Layer D --- what is missing entirely}
+\label{sec:03:missing}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Layer D --- physics for which the model carries no term at all.}
+\label{tab:missing}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}l p{0.34\textwidth} p{0.44\textwidth}@{}}
+\toprule
+\# & missing physics & who has one, and why it matters here \\
+\midrule
+D1 & An exit boundary condition & everyone with a real rig. The impeller is
+     configuration-blind (A1). A lead, not a mechanism \\
+D2 & Inducer shock / supercritical-Mach loss & \citet{aungier1995} has both. Our
+     $M_{w1s}$ are \MwisEck{} / \MwisHecc{} / \MwisCthree{} --- all subsonic --- so the term
+     would not fire. This does \emph{not} rescue a shock hypothesis \\
+D3 & Aerodynamic tip blockage & \citet{aungier1995}, ``the product of many years of
+     development \ldots{} for over a hundred different impellers.'' We carry geometric metal
+     blockage only --- and it is precisely what the corrected mixing loss now depends on \\
+D4 & Discharge profile-distortion loss & \citet{aungier1995}; no counterpart in our stack \\
+D5 & Hub / shroud / mean three-point incidence and shock weighting & \citet{aungier1995}. We
+     are single-streamline (A7) \\
+D6 & Splitter-aware limiting-radius-ratio slip correction & \citet{aungier1995} checks full and
+     splitter blades independently. We have splittered machines and do not. Directly
+     relevant to C3 \\
+D7 & Inducer-stall criterion, $W_{1s}/W_{th}>\AungierInducerStall$ & \citet{aungier1995},
+     citing \citet{kosuge1982}; no counterpart in our stack \\
+D8 & A volute & not required by these three rigs \\
+D9 & Inducer throat blockage / discharge coefficient & no source we opened
+     publishes one (\S\ref{sec:04:missing} states the search). One fitted coefficient would
+     close the choke gap exactly --- and would hide the pressure error behind a plausible
+     number. It is not adopted; $C_d=1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+D9 is the temptation. A single scalar --- an inducer throat discharge coefficient --- would close
+our mass-flow discrepancy exactly, and we found no source that publishes one. That absence is our
+own search result, reported in \S\ref{sec:04:missing} with the search described, and it is not
+attributed to any author: we decline to promote a hedge in somebody else's text into a statement
+about the literature. Fitting the coefficient would make the choke error vanish and leave the
+pressure error intact but invisible. We did not adopt it.
+
+Two provenance gaps belong here rather than in a footnote. Jansen's skin-friction and clearance
+losses --- two of the three surviving internal terms --- rest on a paper we do not hold, and whose
+canonical citation is mis-attributed throughout the secondary literature. We cite \citet{jansen1970}
+only for provenance, to say where the terms came from; we never cite him as the authority for a
+value, because we have not read him. The skin-friction coefficient we actually run, $C_f=\JansenCf$,
+is taken from \citet{galvas1973}, which we hold and have opened. And the camberline-length closure
+(A19), which feeds skin friction, mixing and leakage, is marked \texttt{UNVERIFIED} in the code
+because its primary is paywalled and we have not opened it. Holding a source is not reading it.
+
+% =====================================================================
+\subsection{What this section claims, and what it does not}
+\label{sec:03:claims}
+
+It claims: that of \NCorrelations{} correlations in the frozen set, only \NCorrelationsWithRange{}
+carry a numeric validity range and only \NWithPublishedRange{} author published one, so a user
+cannot know they are extrapolating on the rest; that on the six that do carry a range,
+\NOutOfRangeOnAllSix{}; that on the one axis of that range which discriminates, pressure ratio, two
+of our three machines are outside it, while flow coefficient --- the other axis Aungier publishes
+--- places all three inside and separates nothing; that the only machine inside the only published
+range is the only machine whose error carries the negative sign; that the largest internal loss on
+every machine rests on a coefficient no source we can open publishes a range for, taken at second hand
+from a primary that will not render; and that several terms in the canon
+are structurally incapable of firing at all.
+
+It does not claim that the pressure mechanism is identified. It is not: \NMechanismsProposed{}
+mechanisms were proposed and \NMechanismsRefuted{} were refuted, while \NMechanismsDisclaimed{}
+tests that an earlier draft presented as refutations are disclaimed rather than refuted, because
+they could not have failed. It does not claim that the
+out-of-range parasitic terms explain the pressure error --- and we are equally careful about why:
+the internal/parasitic partition is a sourced modelling choice that the solver enforces by
+construction, so the deletion experiment verifies the implementation and bounds what the term
+moves; it is not, and cannot be, a refutation of a mechanism the model was built to exclude. It
+does not claim that Aungier's calibration set contained no splitters. And it does not propose a
+missing shock loss: our shroud relative Mach numbers are \MwisEck, \MwisHecc{} and \MwisCthree{}
+--- all subsonic --- while \citet{galvas1973}'s own caveat is conditioned on relative Mach numbers
+``appreciably in excess of unity.'' We reject that argument here explicitly, because it is the one
+a reader is most likely to reach for.

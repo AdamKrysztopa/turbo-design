@@ -1,0 +1,628 @@
+% SECTION STUB -- owned by ONE agent. Do not edit another section's file.
+%
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Modelling and validation against test}
+\label{sec:06}
+
+This section says what we validated, against what, and under what rules. It does not give the verdict:
+the signed errors, their robustness and their interpretation belong to \S\ref{sec:07}. What we set out
+here is the protocol --- the three machines and the three different quantities they actually measure,
+the frozen coefficient set that is this experiment's control, the corrections we adopted from the
+primary sources, and the guards that make each of those things checkable by a test rather than by an
+assurance.
+
+\subsection{One coefficient set, all machines, no per-machine retuning}
+\label{sec:06:doctrine}
+
+The model carries \NCorrelations{} correlations --- internal losses, parasitic losses, a slip factor, a
+deviation rule, several friction coefficients --- and a ledger of \NCoefficients{} named constants
+beneath them. A meanline code with that many free parameters can be made to reproduce any single design
+point. Hitting one point is therefore not evidence about the physics; it is evidence about the number of
+knobs. This is not a hypothetical failure mode in this field. It is the ordinary practice: a loss set is
+calibrated on a machine, the calibration is reported as a validation, and the reader is given no way to
+tell how much of the agreement was bought.
+
+So we adopted the rule that leaves the exercise falsifiable: one coefficient set, all machines, no
+per-machine retuning; every coefficient at its published value; every departure from a published value
+logged, justified, and named with the cases it was validated against.
+
+Under that rule the coefficient set is not a starting guess to be improved --- it is the experiment's
+control. We froze it before scoring the machines and did not touch it afterwards, whatever the residuals
+turned out to be. A set that is adjusted after seeing the residual is no longer a control, and the run
+that follows it is no longer a measurement of anything. The three signed errors reported in
+\S\ref{sec:07} are the errors of \emph{one} model, not of three fitted models that happen to share a
+name.
+
+We enforce the rule mechanically, not by intention. The ledger lists every centrifugal coefficient, its
+value and its primary source; a test parses the ledger, imports the code, and fails if the two disagree.
+The test carries no values of its own, so it cannot pass by copying what it guards. That failure mode is
+not hypothetical: an earlier regression guard here copied a driver's configuration rather than importing
+it, and went on passing at machine precision while guarding a machine that no longer existed.
+
+\paragraph{A coefficient ledger only guards the coefficients you thought to name.} We state that
+limitation because we measured it, not because we foresaw it. The ledger stayed entirely green through
+two real defects: both were factors of two hiding in the algebra rather than in a named constant, both
+moved HECC's pressure ratio, and neither moved a coefficient. How far they moved it is not a quantity
+this paper can regenerate --- the defective closures no longer exist to be re-solved --- so we quote no
+magnitude for them. What we take from it is that an inputs register cannot see a defect that lives
+between its entries. That is why the model's outputs are guarded by a second, independent register
+(\S\ref{sec:06:guards}), and why this paper's headline numbers are not read out of the ledger.
+
+\subsection{The three machines --- and three different measurands}
+\label{sec:06:machines}
+
+The three machines do not measure the same thing. They are rated at three different radii, their
+uncertainty bands come from three different tiers of evidence, and one of them cannot in principle be
+passed. All three facts matter, and we state them before quoting any error.
+
+\paragraph{Eckardt Rotor~O \citep{eckardt1978}.} An unsplittered, radial-bladed impeller of \ZmainEck{}
+blades, discharging into a bladeless diffuser that was deliberately isolated from everything behind it:
+the rig's throttle ring reaches a critical state by design, so that downstream disturbances cannot react
+on the diffuser. The measurand is an \textbf{impeller-only} total pressure ratio, tabulated in the
+report's own measured table, at a rating radius of \RthreeRtwoEck{} impeller-exit radii --- essentially
+at the lip. The band is \EckBand{}: stated by the source, but stated \emph{without a coverage factor} ---
+see \S\ref{sec:06:eckband}, where we take the consequence seriously. (Its velocity and flow-angle
+channels are far weaker --- degrees, not tenths of a per cent --- so no claim in this work is ever gated
+on Eckardt's directions.) The decisive point carries a measured pressure ratio of \PRmeasEck{}, at flow
+coefficient \PhiflowEck{}, shroud relative inlet Mach number \MwisEck{} and tip Mach number \MuEck{}. It
+is the only one of the three inside the only validity range anybody published (\S\ref{sec:06:frozen}).
+
+\paragraph{NASA HECC \citep{braunscheidel2014}.} A splittered impeller --- \ZmainHecc{} full blades and
+as many splitters, giving an effective blade count of \ZeffHecc{} under the convention we chose ---
+discharging into a vaned diffuser, a bend and an exit guide vane. The measurand is a \textbf{stage} total
+pressure ratio, \PRmeasHecc{}, spanning the inlet plenum to the EGV-exit rating plane at \RthreeRtwoHecc{}
+impeller-exit radii. Its band is \PRBandHecc{}, and it is stated on the exact quantity we score --- but
+it is \emph{not} stated with a coverage factor, and an earlier version of this paper said it was
+(\S\ref{sec:06:eckband}). What makes HECC the anchor is therefore narrower than we once claimed: it is
+the only machine in the set whose source publishes an uncertainty on the quantity the model computes,
+and the only one whose miss is large enough that the missing coverage factor cannot rescue it. Neither
+of those is the same as a declared confidence interval, and we no longer print it as one. Its design
+point sits at \PhiflowHecc{},
+\MwisHecc{} and \MuHecc{}. HECC also publishes a measured impeller-only rating plane at the diffuser
+leading edge; where that plane is used, we assert in code that the model's rating plane coincides with it
+rather than assuming it in prose.
+
+\paragraph{NASA CC3 \citep{kulkarni2014,mckain1997}.} A splittered impeller of the same configuration
+class as HECC --- \ZmainCthree{} full blades plus splitters, effective count \ZeffCthree{} --- run into a
+vaneless diffuser. The measurand is an \textbf{impeller-only} total pressure ratio at \RthreeRtwoCthree{}
+impeller-exit radii: markedly further out than Eckardt's, past a substantial span of vaneless diffusion.
+Its design point sits at \PhiflowCthree{}, \MwisCthree{} and \MuCthree{}, and its measured pressure
+ratio, \PRmeasCthree{}, is digitized from a figure.
+
+\paragraph{CC3 can never be a pass --- structurally, and permanently.} CC3 publishes no measurement
+uncertainty of any kind. Its band, \CthreeBand{}, is not a stated instrument band and it is not propagated
+from one. It is a digitization floor: an estimate of how finely a number can be read off a printed curve.
+A band cannot be tighter than the ruler used to read the number, and an assumed band can never buy a pass,
+because a pass inside an assumed band is an assumption agreeing with itself. The rule is stated in the
+uncertainty budget and it binds here: CC3 can only FAIL or be INCONCLUSIVE, never PASS --- whatever the
+model does, now or after any future improvement. A scaled or floor-derived band may be used to judge
+whether a \emph{miss} is significant, and for nothing else.
+
+This cuts against our own case as often as for it, and we apply it in both directions. CC3 corroborates a
+sign and nothing more: it is never cited as agreement, it never carries a claim on its own, and we treat
+its magnitude as explicitly contaminated --- three of its inputs are reconstructed rather than measured,
+including blade lengths that fall back to a closure whose primary is paywalled and not held. The matrix
+also records an irony against itself: CC3 shares HECC's rig, which is exactly what makes its uncertainty
+scaling defensible --- and exactly what disqualifies it from testing rig bias. The same fact cuts both
+ways, and we do not use it in one direction while ignoring the other.
+
+\paragraph{The three bands are not three of the same object --- nor even two.} Each machine is scored
+against \emph{its own} band, and \S\ref{sec:07} reports how many band-widths the model misses each one
+by: \KPREck{} on Eckardt, \KPRHecc{} on HECC, \KPRCthree{} on CC3. Those three multiples must not be read
+as a like-for-like ranking. They are three different kinds of denominator:
+
+\begin{itemize}
+  \item HECC's is an instrument band stated on the scored quantity, and propagated to it --- but with
+        \emph{no} declared coverage: the table gives a $\pm$ and nothing more. A multiple of it is still a
+        statement about the machine, and it is the only one of the three that is; but it is not the
+        statement about a confidence interval that we once called it. \S\ref{sec:06:eckband}.
+  \item Eckardt's is an instrument band, also \emph{without} a declared coverage --- stated as an estimated
+        mean relative measurement error, and nothing more. \S\ref{sec:06:eckband}.
+  \item CC3's is not an instrument band at all: it is the digitization floor \emph{we} invented, so
+        \KPRCthree{} bounds our own confidence in reading a printed curve and measures nothing about CC3.
+\end{itemize}
+
+The same number in the same column means three different things depending on the row, and this paper says
+which is which every time it prints one.
+
+\paragraph{Why three, and not more.} We record the machines we considered and set aside rather than
+quietly omitting them; \S\ref{sec:01} gives each rejection in full, and we name them here so that the
+matrix cannot be read as the only one available. \emph{NASA LSCC} \citep{hathaway1991} publishes no
+measured pressure ratio at all --- its headline figures are labelled \emph{estimated}, and the uncertainty
+band it does publish attaches to a nominal value that is never measured. \emph{The LUT stage}
+\citep{lut2023}'s only published performance is total-to-static, taken past a volute this code does not
+model. \emph{SRV2} \citep{srv2gt2011} is transonic, with no stated uncertainty and no shock path in this
+model. \emph{Eckardt Rotor~A} would have opened the backsweep axis of the matrix and has no measured map
+in any source we hold --- so the axis is cancelled with it. \emph{RadiVer} is licence-gated and cannot be
+attempted. We cite neither LSCC nor SRV2 as authority for any value; each is cited for its rejection. We
+found every one of those rejections by opening the source and reading the caption --- never by a test,
+never by a review.
+
+\paragraph{The same reading caught a number inside the matrix.} The pressure ratio, work factor and
+efficiency this project once treated as CC3's measured performance trace to a table captioned \emph{design
+requirements} in the HECC design report \citep{medic2014} --- a table whose efficiency cell is written as a
+lower bound, and a bound is not a measurement. CC3's measured point in this paper is instead digitized from
+Kulkarni's figure \citep{kulkarni2014}, with the consequences for its band set out above. A caption is part
+of a number.
+
+\subsection{Both bands are stated. Neither coverage factor is.}
+\label{sec:06:eckband}
+
+This is the largest single threat to the conclusion of this paper. We found it ourselves, it is not
+resolved, and it belongs here in the protocol rather than in a limitations paragraph at the end.
+
+It also grew a second half after we went back to the sources. This subsection was once titled
+``Eckardt's band is stated; its coverage factor is not,'' and it presented the defect as Eckardt's
+alone: his band was uncovered, ours --- HECC's --- was an explicit confidence interval on the scored
+quantity, and the asymmetry was part of why HECC was the anchor. \textbf{That asymmetry does not
+exist.} HECC's report tabulates its measured design point under a column headed only
+\emph{uncertainty}: a pressure ratio, a mass flow and an adiabatic efficiency, each with a $\pm$ and
+no coverage attached~\citep{braunscheidel2014}. The report does declare a coverage exactly once --- a
+$2\sigma$, 95\% confidence level --- and it declares it in the instrumentation section, about the
+scanning-pressure measurement system and the isothermal reference block. That is a statement about
+transducers. It is not a statement about the propagated stage pressure ratio in the table, and the
+report never makes the propagated quantities inherit it.
+
+We were therefore holding Eckardt to a standard we had not met on our own anchor machine. The caveat
+below is \emph{symmetric}, and stating it symmetrically costs us nothing we are entitled to keep. What
+distinguishes the two machines is not the quality of their uncertainty reporting --- on this axis they
+are the same --- but the size of the miss measured against the band, and \S\ref{sec:07:coverage}
+carries that through: double either band, as the most hostile ($1\sigma$) reading requires, and HECC's
+miss survives at \KPRHeccDoubled{} while Eckardt's does not, falling to \KPREckDoubled{}. The rest of
+this subsection is about Eckardt, because Eckardt is where the consequence bites.
+
+First, the part that defends the result, because it is real. The obvious attack on Eckardt's \EckBand{} is
+that a pressure \emph{ratio} carries the uncertainty of its denominator as well as its numerator, so the
+band ought to be inflated by folding an inlet-pressure uncertainty into it. That attack fails, and it fails
+for a reason internal to the source. Eckardt's pressure ratio is referenced not to a measured inlet total
+pressure but to the standard-atmosphere constant --- an \emph{exact} denominator, carrying no uncertainty at
+all. There is nothing to propagate. Adding a $\sigma(p_{t0})$ in quadrature would not be conservatism; it
+would be a double-count. The band applies to the pressure ratio as published, and we use it as published.
+
+Now the finding, which runs against us. The source calls its \EckBand{} an \emph{``estimated, mean relative
+measurement error''}. It never states a coverage factor. It does not say whether that figure is a bound, one
+standard deviation, or an interval at some confidence --- and we do not know, and we will not guess. An
+earlier version of this paper presented both bands as ``STATED'' and then, correcting itself in the wrong
+direction, presented HECC's as a declared confidence interval and Eckardt's as an unlabelled percentage.
+Both readings were wrong. The bands' \emph{values} are stated by both sources; the coverage factor is
+stated by neither. What follows is what that costs Eckardt:
+
+\begin{quote}
+If Eckardt's band is a bound, or an interval at two standard deviations, the conclusion of this paper stands
+exactly as reported --- its miss, \KPREck{}, lies outside its instrument, and the opposite-signed split
+between the machines is real. If instead the figure is one standard deviation, the interval a reader should
+compare against is twice as wide; Eckardt's miss then falls \emph{inside} its own instrument, Eckardt stops
+being a falsification, and the sign split on which this paper's central claim rests dies with it. The source
+does not say which.
+\end{quote}
+
+We report this rather than resolve it, because resolving it would mean choosing a reading of a source that
+declines to state one, and choosing would be inventing. It is exactly the finding this paper makes about
+Aungier's calibration set --- the information a reader needs in order to know what they are holding was never
+published --- now pointed at our own anchor, and we would rather point it than have it pointed for us. So the
+claim we are entitled to is the conditional one, and it is the one we make: the conclusion holds under every
+reading of Eckardt's band except a one-standard-deviation reading. It is also a clean, small experiment for
+anyone who wants to close it: a coverage factor recovered from TM-75232's own uncertainty analysis
+\citep{eckardt1978} settles the question in one line, in either direction.
+
+\subsection{The frozen set, and what it was never shown}
+\label{sec:06:frozen}
+
+The frozen set is a hybrid. It takes the diffusion-and-blade-loading loss from Coppage \citep{coppage1956};
+skin friction and clearance from Jansen; mixing, choke, entrance diffusion and leakage
+from Aungier \citep{aungier1995}; recirculation from Oh \citep{oh1997}; disc friction from Daily and Nece
+\citep{dailynece1960}; slip from Wiesner \citep{wiesner1967}; a stall threshold from Lieblein
+\citep{lieblein1957rm}; and a deviation rule for the stationary rows from Carter \citep{carter1950}, at his
+exponent \CarterM{} --- a slip model must never be used there, because with $\omega = 0$ the Coriolis term
+the derivation rests on is identically zero. No published paper ever validated this combination as a set, and
+we do not claim one did. Oh's own set contains neither a choke loss nor an entrance-diffusion loss, and his
+mixing loss is not Aungier's.
+
+One entry in that list has to be qualified, and we qualify it wherever it appears. Jansen's paper
+\citep{jansen1970} is \emph{not held}. We name him for provenance --- this is where the skin-friction and
+clearance terms came from --- and we never cite him as authority for a value we did not read. The one
+number those terms need, the skin-friction coefficient $C_f = \JansenCf{}$, is taken from Galvas
+\citep{galvas1973}, which we hold and have opened, and it is Galvas's value that sits in the ledger. A
+citation for where a formula originated and a citation for a value we ran are different acts, and this
+paper keeps them apart.
+
+Two facts about that set govern how any validation of it must be read. Both are established in
+\S\ref{sec:03} and are not re-argued here; we restate them because the protocol depends on them.
+
+\begin{itemize}
+\item Of the authors behind \NCorrelations{} correlations, \NWithPublishedRange{} published a numeric
+      validity range --- and the count that matters is the one on correlations, not on authors:
+      \NCorrelationsWithRange{} of the \NCorrelations{} carry a range, and all \NCorrelationsWithRange{}
+      inherit it from the same author, Aungier. His range is stage flow coefficients from \AungierPhiMin{} to
+      \AungierPhiMax{} and pressure ratios up to about \AungierPRMax{} --- he brackets turbocharger data as far
+      as \AungierPRTurbo{}, with the remark that its test uncertainty is much greater. \NOutOfRangeOnAllSix{}
+      --- so the violation is not on one correlation among many, but on every correlation in the model that
+      has a range at all. Oh's validation base is \OhNImpellers{} impellers, three of them
+      Eckardt's, topping out near \OhPRMax{}, all vaneless --- a base, not a range. Coppage's coefficient reaches
+      us only through \citet{galvas1973} and \citet{oh1997}, with no data, no figure and no range attached, and
+      its primary is a file that will not render; we therefore never write that a machine is
+      ``outside Coppage's published range'', because no source we can open supplies one. Jansen, Wiesner, Daily
+      and Nece, and Carter state no range at all.
+\item Consequently: these correlations were never shown a machine of this class --- and because almost none
+      of them published a range, a user cannot know they are extrapolating. On the one axis that
+      discriminates, pressure ratio, Eckardt is inside and HECC and CC3 are outside. On the other published
+      axis, flow coefficient, all three are inside. The violation is on pressure ratio, and on pressure ratio
+      alone. We say exactly that, and no more.
+\end{itemize}
+
+\paragraph{What we do not claim about Aungier's calibration set.} It would be convenient to say that his
+impellers carried no splitters, and thereby to dispose of the two splittered machines. We cannot say it,
+because he never says it. He discloses no blade configuration for his validation set at all. The honest claim
+is also the stronger one: he never published the information that would tell a user whether they are
+extrapolating. That is a statement about the literature, and it is the one we make.
+
+\subsection{The adoption: \AdoptNCorrections{} corrections, and \AdoptNWorse{} of them make the model worse}
+\label{sec:06:adoption}
+
+Before scoring the frozen set across the three machines, we opened the primaries and corrected the model
+against what they actually say. \S\ref{sec:05:adoption} gives \emph{what} the \AdoptNCorrections{} corrections
+are and how they are implemented. This section is about their adoption --- the decision rule, and what it cost.
+
+The cost is measurable, because the pre-adoption model is a live control, not a memory. It is re-solved from
+the closures as they stood before the corrections, and every cell of Table~\ref{tab:06:adoption} is a
+re-solve, guarded cell-for-cell by a test. We had to rebuild that control: the corrections had been merged
+into the loss classes themselves, so the probe that claimed to print a frozen row had silently become the
+adopted model --- six labels over two distinct models, no error and no warning. A control that has quietly
+become the treatment is the most expensive kind of green.
+
+\begin{table}[!htbp]
+\centering
+\caption{The adoption, re-solved. Signed pressure-ratio error against each machine's own measurand.
+Each correction is applied \emph{alone} to the pre-adoption control; the last row is the adopted
+stack and is the model reported throughout this paper. \textsc{choked} is not a missing entry: applied
+\emph{alone}, $f_c$'s extra internal loss lowers CC3's exit density far enough to choke the impeller
+exit at its decisive flow, so the counterfactual has no value there. We leave the cell empty rather
+than score a neighbouring flow under the decisive point's name; the harness now refuses to do so.}
+\label{tab:06:adoption}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{llll}
+\toprule
+model & Eckardt & HECC & CC3 \\
+\midrule
+pre-adoption control                 & \AdoptControlEck{}  & \AdoptControlHecc{}  & \AdoptControlCthree{} \\
+\quad + mixing station (C1) alone    & \AdoptMixEck{}      & \AdoptMixHecc{}      & \AdoptMixCthree{} \\
+\quad + leakage factor (C2) alone    & \AdoptLeakEck{}     & \AdoptLeakHecc{}     & \AdoptLeakCthree{} \\
+\quad + head-loss $f_c$ (C3) alone   & \AdoptFcEck{}       & \AdoptFcHecc{}       & \AdoptFcCthree{} \\
+\midrule
+\textbf{adopted (C1+C2+C3)}          & \AdoptAllEck{}      & \AdoptAllHecc{}      & \AdoptAllCthree{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+All \AdoptNCorrections{} corrections share three properties.
+
+\begin{enumerate}
+\item \textbf{Each traces to a primary source we actually opened} --- not to a secondary that transcribes one.
+      The mixing-loss station comes from Aungier's own equation, which prints a bare tangential velocity where
+      the widely used secondary transcription \citep{kovar2021} silently supplies an inlet subscript; our code
+      had been byte-faithful to the secondary. The leakage factor restores a $\times\,U_2$ that Aungier's own
+      equation carries \citep{aungier1995}; Oh's Table~6 carries it too \citep{oh1997}, and Oh's table had been
+      sitting on our shelf, cited in the same source file for eight other terms, throughout the months we
+      recorded that term as broken \emph{pending a primary}. But Oh is not a second, independent primary here,
+      and an earlier version of this paper said he was. His reference column for the leakage row credits the
+      model to Aungier: he adopted it and says so. That is one primary printed twice --- and treating it as two
+      was precisely the error this paper charges against the transcription literature. A head-count of sources
+      is not evidence. The correction stands on Aungier's equation, read directly, and on the dimensions; it
+      does not stand on a tally. The head-loss correction $f_c$ is Aungier's, written by him precisely because
+      losses imposed at the impeller tip are, in his words, valid for incompressible flow only, with the
+      consequence of a deterioration in prediction accuracy as pressure ratio rises --- our exact failure axis.
+\item \textbf{Each adds \AdoptNFreeParams{} free parameters.} There is nothing in any of them to tune. $f_c$ is
+      computed from thermodynamic state; the station correction moves a subscript; the leakage factor restores a
+      velocity that dimensional analysis demands. Adopting them cannot be a fit, because there is nothing to fit.
+\item \textbf{Each was pre-registered before it was computed} --- predictions, directions and falsification
+      criteria committed to the repository before any of the resulting numbers existed.
+\end{enumerate}
+
+\paragraph{And \AdoptNWorse{} of the \AdoptNCorrections{} make the model worse.} Read Table~\ref{tab:06:adoption}
+row by row. The mixing-station correction (C1) moves HECC from \AdoptControlHecc{} to \AdoptMixHecc{} and CC3
+from \AdoptControlCthree{} to \AdoptMixCthree{} --- further from both measurements. The head-loss correction (C3)
+moves Eckardt from \AdoptControlEck{} to \AdoptFcEck{} --- further again, and we pre-registered that direction as
+a prediction, on the reasoning that Eckardt already sits low, so a correction which can only reduce pressure
+ratio can only push it lower. The leakage factor (C2) is the one that costs nothing and buys nothing:
+\AdoptLeakEck{}, \AdoptLeakHecc{}, \AdoptLeakCthree{}, against a control of \AdoptControlEck{},
+\AdoptControlHecc{} and \AdoptControlCthree{}. We adopted all \AdoptNCorrections{} anyway. They are what the
+sources say, and each adds \AdoptNFreeParams{} free parameters --- so adopting them cannot be a fit even in
+principle. A correction is not a knob, and it is not adopted or rejected on the strength of which way it moves
+the residual.
+
+\paragraph{And the corrections do not agree with each other.} Not one of the \AdoptNCorrections{} moves all
+three machines the same way. $f_c$ --- the only correction that helps HECC, recovering \FcRecoveryHecc{}~percentage points of
+$|\text{error}|$ --- recovers \FcRecoveryEck{} on Eckardt: it makes the one machine inside the
+published range worse. On CC3 it cannot be scored at all: acting alone, $f_c$'s extra internal loss
+lowers the exit density far enough to \emph{choke the impeller exit} at CC3's decisive flow, so the
+counterfactual has no value there. We report that rather than substitute a neighbouring flow. We are careful about what that does and
+does not license. It does \emph{not} license the claim that a correction cannot move machines in opposite
+directions: $f_c$ demonstrably does, because it scales with Mach number and pressure ratio, and the three
+machines do not share those. An earlier version of this section said a correction ``cannot repair a
+disagreement in sign''. That was too strong, and \S\ref{sec:08} shows why. What the adoption establishes here
+is narrower: none of the \AdoptNCorrections{} corrections the primaries actually supply moves all three
+machines toward their measurements. Whether \emph{any} admissible term could is a question about the shape of
+the residual, and it is \S\ref{sec:08}'s, not ours.
+
+We adopt an input because it is right, not because it helps. In this project, going to a primary source and
+implementing what it actually says has moved the model \emph{away} from the measurement at least
+\NHonestSourcingAway{} times. That is a result about the state of the published correlations, and we report it
+rather than tune it away.
+
+$f_c$ deserves one further paragraph, because it is the correction most likely to be mistaken for a rescue. It
+is real, it is primary-sourced, it is physically motivated, it was written by the author of several of the
+correlations we run, and it was written for exactly the failure axis we exhibit. It is above unity on every
+machine and it is markedly lowest on the low-Mach machine that lies inside the published range --- \FcEck{} on
+Eckardt against \FcHecc{} and \FcCthree{} on the other two --- which is what a correction scaling with Mach
+number and pressure ratio ought to do. And it does not save the model. The reason is not that it is too weak,
+but that it points the wrong way where it matters most. On Eckardt --- the one machine inside the only validity
+range anybody published, and therefore the one machine where the correction's own author would expect it to be
+right --- $f_c$ recovers \FcRecoveryEck{} percentage points of $|\text{error}|$: it is \emph{negative}. Calling
+$f_c$ the strongest candidate the sources offer requires looking away from precisely the machine the sources
+cover. A correction that improves two machines and degrades the third is a missing term, not a unifying
+mechanism, and we do not present it as one. (Nor is it one number per machine: those are design-point values,
+and $f_c$ varies with operating point --- on HECC it ranges over \FcHeccMin{} to \FcHeccMax{} across
+\FcHeccNpts{} of NASA's own measured flows. It must never be quoted as a constant.)
+
+Two consequences of the adoption change what the validation is measuring, and both are corrections to claims
+this project itself had made earlier.
+
+\paragraph{The mixing loss is annihilated at its own station.} At the station Aungier's own equation implies,
+the term falls to \DhMixEck{}, \DhMixHecc{} and \DhMixCthree{}~J/kg on the three machines. It is structurally
+near-zero for any attached impeller, and can fire only through the stall branch: a stall term wearing a mixing
+term's name. What fills the hole is the correction we did \emph{not} make. With mixing gone, the largest
+internal loss on every machine is Coppage's diffusion-and-blade-loading term --- \CoppageShareEck{},
+\CoppageShareHecc{} and \CoppageShareCthree{} of internal budgets of \InternalTotalEck{}, \InternalTotalHecc{}
+and \InternalTotalCthree{}~J/kg, respectively --- a coefficient with no published validity range, whose
+primary \citep{coppage1956} is a file that will not render and which we have therefore never read.
+The most load-bearing number in the model's internal budget arrived there as a consequence
+of correcting the model against its own primaries, not as an assumption we started from.
+
+\paragraph{The adoption pushed Eckardt's decisive point across the stall threshold.} Its equivalent diffusion
+factor is now \DeqEck{}, against Lieblein's threshold of \LiebleinDeqLimit{} --- a threshold his own word for
+which was \emph{taken}, from a low-speed two-dimensional \emph{axial} cascade, and which was
+carried into radial machines by assertion. That word is quoted from the report we hold and have read
+\citep{lieblein1957rm}, where it appears verbatim, and not from the journal paper the value is usually
+credited to, which we do not hold. HECC (\DeqHecc{}) and CC3 (\DeqCthree{}) remain on the unstalled
+side. This matters to the uncertainty budget rather than to the result. On the stalled branch the blade count
+becomes load-bearing --- and blade count is undefined for Wiesner's slip factor on a splittered impeller, his
+fit being to an inviscid, two-dimensional, no-splitter theory \citep{wiesner1967}; the effective counts we feed
+it, \ZeffHecc{} and \ZeffCthree{}, are a convention we chose, not a count anyone measured. Eckardt costs us
+nothing here: its \ZmainEck{} blades are a count, and it carries no splitters. A splittered machine at a stalled
+point carries a pressure-ratio uncertainty from this convention alone that no published band covers --- and
+which we have not quantified, and therefore do not state. That omission is itself a finding: the uncertainty
+budget now carries an explicit line for it, empty, so that the first result which depends on it cannot be
+published without one. We would rather print a gap than a number we cannot regenerate.
+
+\subsection{The protocol, and the four registers that guard it}
+\label{sec:06:guards}
+
+Each machine is solved from its own geometry and its own inlet conditions, at its own decisive operating point,
+with the frozen set and nothing else. The model output is compared with the measured value at \emph{that
+machine's} rating station, and the signed error is divided by \emph{that machine's} band, with the band's tier
+--- STATED, DERIVED or SCALED --- printed beside it. A miss is significant only against a STATED or DERIVED band;
+a scaled or floor band can establish a miss, never a pass. The tier records where a band came from. It does not
+record what kind of interval it is --- STATED covers both a declared confidence interval and an unlabelled
+percentage, and \S\ref{sec:06:eckband} is the price of that.
+
+Around that solve, four registers are generated and test-guarded. Each guards a different face of the model;
+none is hand-maintained, and none may be skipped.
+
+\begin{center}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{ll}
+\toprule
+register & what it guards \\
+\midrule
+the coefficient ledger      & the model's \textbf{INPUTS} \\
+the canonical-numbers file  & the model's \textbf{OUTPUTS} \\
+the source manifest         & the model's \textbf{PROVENANCE} \\
+the generated macro file    & the \textbf{PAPER's} numbers \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+The ledger is described in \S\ref{sec:06:doctrine}. The canonical-numbers file is regenerated by re-solving every
+machine, and a test fails if a single digit of it has drifted; it exists because a ledger cannot see a defect that
+lives in the algebra. The source manifest is generated by checking the citation registry against the actual
+contents of the papers directory, and it fails if the two disagree; it exists because a hand-maintained blocker
+register once listed as unavailable eleven papers that were sitting on the shelf --- among them the primary whose
+table carried the leakage formula we had knowingly shipped broken for months, \emph{pending that primary}. Holding
+a source is not reading it. And the macro file guards this paper: every derived number printed here is emitted by
+a live re-solve of the model. In this project a hand-typed number has gone stale at least \NStaleLiterals{} times
+--- including inside the file built to prevent stale numbers, and inside a blocking gate that re-solved every
+machine and then scored its verdict against three transcribed constants. A literal can rot; a macro cannot.
+
+\paragraph{The two counts are not the same count.} The \NStaleLiterals{} above is about our own process, and it is
+the reason the macro file exists. The \NHonestSourcingAway{} of \S\ref{sec:06:adoption} is a finding about the
+physics of the published correlations. They happen to be the same word. They are not the same thing, and this
+paper never fuses them.
+
+\paragraph{The gates.} Beyond the registers, the protocol runs gates whose purpose is to attack the result rather
+than confirm it. A \textbf{geometry gate} perturbs every geometric input the solver actually reads, one at a time,
+within that input's own published band, re-solves, and combines the resulting pressure-ratio excursions in RSS. An
+error survives the gate if it exceeds that RSS band by a factor of \GeomGateBar{}. That bar is ours. No source sets
+it; no published criterion requires it; it is the threshold this work adopted before scoring, and we state it as
+our choice rather than borrowed authority. A reader who thinks it too lenient has the RSS bands themselves
+(\S\ref{sec:07}) and may set their own --- and should know before doing so that HECC, the anchor of the central
+claim, is the machine with the narrowest margin of the three, sitting at \GeomGateRatioHecc{} against a bar of
+\GeomGateBar{}: on the threshold, not comfortably past it. We say that rather than let it be found.
+
+\paragraph{The combined band, which we owe the reader and which does not flatter us.} An earlier version of this
+section reported the geometric band and the instrument band in separate tables, quoted the larger multiple, and
+declined to print their combination on the ground that no live re-solve emitted one. That was true and it was
+the wrong reason to withhold the most damaging number in the paper. A re-solve emits it now.
+
+Combining each machine's geometric RSS band with its own measurement band in quadrature, as the guide to
+uncertainty prescribes, gives combined bands of \UCombEck{}, \UCombHecc{} and \UCombCthree{} in pressure ratio,
+and combined multiples of \KCombEck{} on Eckardt, \KCombHecc{} on HECC and \KCombCthree{} on CC3. Read them
+against \GeomGateBar{}, the bar this work set itself. HECC --- the anchor of the central claim, and the only
+machine whose source propagates an uncertainty onto the scored quantity --- lands at \KCombHecc{}: exactly
+on our own bar, not above it. Eckardt falls below it. CC3 clears it, and CC3 is the machine that cannot pass.
+
+We state the consequence rather than let it be found. HECC is the machine that neither clearly clears our bar nor
+clearly fails it: \GeomGateRatioHecc{} against the geometric band, \KCombHecc{} against the combined one --- on the
+threshold under either denominator. Two things follow, and one of them corrects us again. The first is that a
+reader who chooses the combined denominator and our
+own bar is entitled to say the anchor did not survive that gate, and we would rather print that sentence ourselves
+than have it printed for us. The second is that our own prediction about this number was wrong in the other
+direction: we had said that folding HECC's measurement band into its geometric band would push the anchor across
+the bar, and it does not, because HECC's stated instrument band (\PRBandHecc{}) is small enough beside its
+geometric band (\GeomGateHecc{}, in the same units) that the quadrature sum barely widens the denominator. The
+anchor lands on the bar, not past it. We had guessed at the sign of a number rather than compute it, which is the
+habit this paper exists to argue against.
+
+None of this decides the result. The geometry gate is one attack among several, and what carries the conclusion is
+the instrument-band multiples of \S\ref{sec:07} and the opposite sign of Eckardt's error. But the gate is ours, the
+bar is ours, and the anchor does not clear it under the denominator a careful reader would build.
+
+A \textbf{Mach gate} re-solves Eckardt at \MachGateRpmEck{}~rpm, where its shroud relative inlet Mach number,
+\MachGateMwisEck{}, matches HECC's, so that the two measured machines can be compared at matched inlet conditions;
+the error there is \MachGatePREck{}. A \textbf{parasitic gate} deletes the dominant parasitic term outright and
+measures what the pressure ratio does. An \textbf{impeller-only gate} strips the entire diffusion system from HECC
+and re-scores the impeller against NASA's own measured impeller-exit plane across \ImpOnlyNFlows{} measured flows,
+with the like-for-like rating plane asserted in code. What the gates found belongs to \S\ref{sec:07}. What belongs
+here is that we built them to fail the result --- and that two earlier gates in this project passed with a spread of
+exactly zero, because the solver never reads what they perturbed. A gate that cannot fail is not a gate, and we
+report that as a finding rather than bank it as a pass.
+
+\paragraph{The identifiability sweep --- and the axis it was not sweeping.} The strongest form of this paper's
+claim is that no coefficient in its legal range rescues the model, and the instrument behind that claim is a
+Monte-Carlo sweep of the coefficient box against HECC's measured speedline (\S\ref{sec:02}). We audited the
+instrument, and it had a dead dimension. Coppage's blade-loading coefficient was drawn from its sampling
+distribution on every iteration and then never passed to the solver: the sweep varied a number that changed
+nothing. It is not a peripheral term. With the mixing loss annihilated at its own station, Coppage's is the
+largest internal loss in the model --- \CoppageShareHecc{} of HECC's internal budget --- so the sweep was blind
+in precisely the direction with the most authority to move the answer.
+
+We fixed it, re-ran it, and report what it showed, including the part that cuts against us. Swept live, Coppage's
+coefficient \emph{can} zero HECC's pressure-ratio error exactly, at \KloadRescue{} --- \KloadRatio{} times its
+ledger value, a coefficient that arrives with no data, no figure and no range in any source we can open, so we
+cannot even say it is out of range. At that value Eckardt goes to \PREckAtKload{} and CC3 to \PRCthreeAtKload{}. The anchor is
+rescued and the fleet is not: the signs still disagree, and the machine driven furthest from its measurement is
+the one machine inside the only published range in the model. So the sweep no longer supports the sentence ``no
+coefficient can fit HECC''. It supports the sentence the result actually needs, which is that no single value of
+this coefficient --- or of any coefficient we sweep --- reconciles the three machines at once. That is a weaker
+claim than the one we held before the audit, and it is the one we make. The strong claim was resting on an axis
+the instrument was not turning.
+
+\paragraph{Rule~6 is a sourced modelling choice --- and the gate checks the code, not nature.} Internal losses
+destroy total pressure and add no work; parasitic losses add work and no pressure; the two are never summed into a
+single loss coefficient. This is not our bookkeeping invention --- it is Oh's algebra, whose first equation carries
+internal losses only and in whose second the parasitic works alone appear \citep{oh1997}. But it is a modelling
+\emph{choice}, adopted from a source, and this paper must not dress it up as a measurement. The solver computes the
+impeller-exit total pressure from the \emph{aerodynamic} total temperature --- the one before any parasitic work is
+added --- so it is bit-for-bit independent of which parasitic models are configured, \emph{by construction}. The
+parasitic gate below therefore verifies that the implementation honours the choice; it does not, and cannot,
+establish that the choice is right. It cannot refute a mechanism the model was built to exclude.
+
+The dominant parasitic term is Oh's recirculation loss, $\Delta h_{RC} = k\,\sinh(c\,\alpha_2^{\,p})
+\, D_f^2 U_2^2$, where $k$~=~\OhRecircK{}, $c$~=~\OhRecircSinhCoeff{} and $p$~=~\OhRecircPower{}
+\citep{oh1997}. It is the term running furthest outside anything its author sanctioned: it is exponential in the
+exit swirl angle $\alpha_2$, and Oh publishes no bound on $\alpha_2$ at all. Our machines run at \AlphaTwoEck{},
+\AlphaTwoHecc{} and \AlphaTwoCthree{}; the code raises a warning past \OhAlphaWarn{}$^\circ$, a threshold we set
+ourselves for want of a published one. That is why we gate the term rather than argue about it. Deleting the
+dominant parasitic term removes \ParaGateShareHecc{} of HECC's parasitic work and moves its pressure ratio by
+\ParaGateDPRHecc{}, while its work factor moves by \ParaGateDPsiHecc{}. On CC3 the same deletion removes
+\ParaGateShareCthree{} of the parasitic work and moves pressure by \ParaGateDPRCthree{}, against a work-factor move
+of \ParaGateDPsiCthree{}. On Eckardt, an impeller-only measurand, the pressure ratio does not move at all:
+\ParaGateDPREck{}, from a term carrying \ParaGateShareEck{} of that machine's parasitic work. The parasitic share is
+different on every machine and must never be quoted as a single general figure.
+
+That zero must be read correctly. It is not a discovery about impellers; it is the solver obeying rule~6, which is
+what the gate was built to check. Eckardt's exact null is the signature of the construction, and the small non-zero
+moves on HECC and CC3 come from downstream: the parasitic work does raise the exit total \emph{temperature}, and
+the diffusion system behind the impeller sees it. So the honest statement is narrow, and we hold it to its width:
+within this model, a parasitic term cannot move impeller pressure at any coefficient value, and the implementation
+is verified to behave that way --- so no pressure-ratio error \emph{in this model} may be blamed on one. What the
+gate does \emph{not} do is refute the physical hypothesis that Oh's recirculation --- exponential in an $\alpha_2$
+he never bounded --- is the mechanism. That hypothesis says the internal/parasitic split is drawn in the wrong
+place, and it cannot be answered by a model that draws the split where Oh drew it. The experiment that would answer
+it is to re-classify some fraction of the recirculation work as an internal loss and re-solve. We have not run it,
+and we do not claim its result. It is the sharpest open experiment this paper leaves behind, and we record it as
+such rather than close it by assertion.
+
+\subsection{The discharge coefficient we did not fit}
+\label{sec:06:cd}
+
+The model chokes at \ChokeModel{}~kg/s against NASA's measured \ChokeNasa{}~kg/s --- an error of \ChokeErr{}. There
+exists an inducer throat blockage, or equivalently a throat discharge coefficient, that would close that gap
+exactly. The model has no term for it, and we found no published value for it in any source we opened. We state that
+as our own finding, and we scope it exactly: it is the result of our search, not a claim on anyone else's authority,
+and we do not promote it into a statement about the whole literature. (An earlier draft did worse than that: it
+attributed the absence to a dissertation whose author never discusses a discharge coefficient at all, and whose only
+relevant assumption --- a constant blockage --- is at the impeller \emph{exit} and is used for the slip factor. We
+had promoted his hedge, on a different quantity at a different station, into a claim about the open literature. That
+is the exact transcription defect this paper was written to expose, committed by us. It is withdrawn, and the absence
+now rests on our own search alone.) Fitting the coefficient would have been trivial. It would have produced a single
+plausible number, and it would have hidden a pressure error behind it. We did not adopt it. We report the gap.
+
+The reason we do not count the choke error as a second falsification needs stating precisely, because the reason we
+used to give was wrong. Sonic capacity is not linear in total pressure: it goes as $\dot m_\mathrm{choke} \propto
+P_0/\sqrt{T_0}$, at whatever section actually goes sonic. And in this model that section is not a throat at all. The
+solver goes sonic on the vaned diffuser's geometric exit annulus; the pre-registered hypothesis that it chokes at
+the diffuser throat was tested and refuted (\S\ref{sec:07}). That annulus sits downstream of the impeller, so it
+inherits the impeller's over-predicted total pressure --- and that inheritance, which is a defect of the model and
+not a fact about compressors, is the only reason the choke error moves with the pressure error. We decline to count
+choke twice, which is the conservative choice; but we decline on a ground that a repair would remove. Wire the
+published inducer throat into the continuity solve --- both throat areas sit populated and unread --- and the
+choking section moves upstream of the pressure error, where it sees only the inlet boundary condition. Choke could
+then be an independent failure. ``One defect, two signatures'' is true only while the model chokes in the wrong
+place, and we say so wherever we use it.
+
+The one discharge coefficient the model does carry is Aungier's published gap value, \LeakageCd{}
+\citep{aungier1995}. It is \emph{parasitic} --- and under the internal/parasitic split the model is built on
+(rule~6), a parasitic coefficient cannot move impeller pressure at any value it takes. That is a property of the
+model, and we do not offer it as a discovery. It feeds a closure that this project records as dimensionally broken
+--- carried as a named debt and as a strict expected-failure test, not as a comment --- and we left the published
+value alone rather than guess the missing factor. Repairing it by inventing a coefficient with no primary source is
+exactly the magic-number anti-pattern this work exists to prevent; the missing factor was eventually settled not by
+guessing but by opening the primary that had been on our shelf all along (\S\ref{sec:06:adoption}) --- one primary,
+read, not a tally of sources that agree.
+
+Not fitting it is the whole point of the doctrine. A meanline code that fits its own discharge coefficients has not
+validated anything. It has drawn a curve through a measurement, and then reported the curve.
+
+\subsection{What this section does not claim}
+\label{sec:06:notclaimed}
+
+\begin{itemize}
+  \item Not that the pressure mechanism is identified. It is not. \NMechanismsProposed{} mechanisms have been
+        proposed for it and \NMechanismsRefuted{} have been refuted --- several of them by the very documents
+        written to catch the previous one. A further \NMechanismsDisclaimed{} were counted as refutations until we
+        found that their probes could not have refuted what they were said to refute; we now call those
+        \emph{disclaimed} rather than refuted, and \S\ref{sec:07} gives both withdrawals. The adoption of
+        \S\ref{sec:06:adoption} supplies a correction, not an explanation.
+  \item Not that Aungier's calibration set contained no splitters. He never says. What we claim is that he never
+        published the information that would tell you.
+  \item Not that CC3 passes, or could ever pass. Its band is a digitization floor and its magnitude is
+        contaminated. It corroborates a sign, and nothing beyond that.
+  \item Not that HECC's efficiency has been scored at all. Efficiency is \emph{not scoreable} on HECC, and this
+        is now settled rather than merely suspected. The measured value we carry, \EtaMeasHecc{}, is the
+        \emph{polytropic} efficiency, and the source publishes it with no uncertainty band: \EtaBandHecc{}. The
+        \(\pm\)-point band in the same table belongs to the \emph{adiabatic} efficiency, a different quantity with
+        a different value. An earlier version of this paper divided the polytropic residual by the adiabatic band
+        and reported the quotient as a band-multiple; that quotient was a ratio of two different quantities and it
+        has been deleted. The residual itself survives --- the model returns \EtaHecc{} against a measured
+        \EtaMeasHecc{}, a gap of \EtaErrHecc{}~points --- but there is nothing to divide it by, so it cannot be
+        called significant or insignificant, and no claim in this paper rests on it. Only the pressure ratio is
+        falsified beyond its instrument.
+  \item Not that any parasitic term --- including the one running furthest outside its fitted range --- explains the
+        pressure error \emph{within this model}. Rule~6 forbids it, and the parasitic gate confirms the code obeys
+        rule~6. And not, either, that the gate refutes the underlying physical hypothesis: rule~6 is a modelling
+        choice taken from Oh, the exit pressure is independent of the parasitic terms \emph{by construction}, and a
+        model cannot refute a mechanism it was built to exclude. Re-classifying part of the recirculation work as an
+        internal loss would test it. We have not done that.
+  \item Not that the choke discrepancy is a second, independent falsification \emph{as the model stands}. The
+        section the model chokes on is downstream of the impeller and inherits its over-predicted total pressure,
+        so we do not count it twice --- but that inheritance is a modelling defect, not a physical necessity, and
+        repairing it could make choke independent. Nor, either, that sonic capacity is linear in $P_0$: it is not.
+  \item Not that the frozen set is the best set obtainable, or that no better set exists. The claim under test is
+        narrower and harder: that \emph{this} set, at its published values, with every correction its own primaries
+        supply, cannot span these three machines.
+  \item Not that the validation is complete. Two of the three geometries required an unpublished internal flow path
+        to be reconstructed; the gates built to test those reconstructions proved vacuous; and \NTermsCannotFire{}
+        terms in this model have at some point been structurally unable to fire at all. Those are findings, reported
+        in \S\ref{sec:08} --- not netted off against the result.
+\end{itemize}
