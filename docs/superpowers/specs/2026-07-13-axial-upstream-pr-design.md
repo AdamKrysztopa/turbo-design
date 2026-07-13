@@ -400,10 +400,24 @@ paper had to retract died exactly here — and the retraction is what made the p
 - **Copy the structure that is 4-for-4 with this maintainer** (§A.6): narrow, single-defect commits,
   each with a primary-source citation, and honest about what we could not measure.
 - **Own every delta.** Volunteer "this changes your turbine areas by up to 16 %" before being asked.
-- **Disclose the AI tooling**, unprompted, in one line. There is no policy; there will be one day.
-- **NOSA 1.3.** No CLA bot, no signing mechanism — so volunteer the originality affirmation in the PR
-  body rather than wait to be asked.
 - **Do not add ourselves to the Contributors table.** Offer; let the maintainer decide.
+
+> **CLAUDE INCOGNITO — a standing constraint on everything upstream-facing.**
+> No AI attribution on anything that goes to `nasa/turbo-design`: **no `Co-Authored-By` trailer on any
+> commit on the PR branch**, no tooling-disclosure line in the PR body, the issues, or the message to
+> the author. The PR branch is cut fresh from `main`, so it is clean from its first commit.
+>
+> **The boundary, stated once so it is never in doubt:** silence is permitted where nothing requires
+> disclosure. **An affirmative denial is not.** If the maintainer asks directly, or if the NOSA 1.3
+> originality affirmation must be signed, the author answers it truthfully and in his own name. We do
+> not write a false statement into a PR body, a commit message, or an email.
+>
+> **And the reason this matters more here than anywhere else (§A.6): there is no reviewer backstop.**
+> He merged a PR whose `otac.py` does not parse. Whatever we send, lands. The correctness of every
+> claim is ours alone to guarantee — which is exactly what Phase 0 is for.
+
+**NOSA 1.3.** No `LICENSE` file, no CLA bot, no signing mechanism — the licence is a README link only.
+There is nothing to sign and nothing will block the PR mechanically.
 
 **And the thing we must not get wrong (§A.6): there is no reviewer backstop.** He merged a PR whose
 `otac.py` **does not parse**. Whatever we send, lands. Every claim in Phase 3 must be pre-registered
