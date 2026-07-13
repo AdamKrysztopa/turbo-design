@@ -2,7 +2,7 @@
 
 **Source, HELD:** Aungier, R.H. (1995), *"Mean Streamline Aerodynamic Performance Analysis of
 Centrifugal Compressors,"* **ASME J. Turbomachinery 117(3):360–366**, doi:10.1115/1.2835669.
-`research/papers/AUNGIER_1995_DO-NOT-OPEN-BEFORE-READING-28-AND-29-PREREG.pdf`. Text layer intact;
+`research/papers/aungier_1995_ASME-JTurbo-117_centrifugal-performance.pdf`. Text layer intact;
 every equation below was additionally **read off the rendered page image**, because the OCR mangles
 subscripts — and subscripts are the entire question.
 

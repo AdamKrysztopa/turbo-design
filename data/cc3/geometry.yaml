@@ -2,17 +2,17 @@
 # Meanline geometry, SI units.
 # Primary source: Kulkarni, S., Beach, T.A., Skoch, G.J. (2014), "Computational Study of
 #   the CC3 Impeller and Vaneless Diffuser Experiment", NASA/AIAA (research/papers/
-#   cc3_skoch_computational_2014.pdf), Table 1 and text of Section II ("Details of the
+#   kulkarni_2014_AIAA_cc3-vaneless-cfd.pdf), Table 1 and text of Section II ("Details of the
 #   Experiment"). Verified directly against the PDF text (pdftotext) on 2026-07-11.
 # Secondary source for coordinates: McKain, T.F., Holbrook, G.J., "Coordinates for a High
 #   Performance 4:1 Pressure Ratio Centrifugal Compressor", NASA CR-204134 (bound report
 #   dated Feb. 1982, cover-dated July 1997) (research/papers/
-#   cc3_mckain_holbrook_CR-204134_coordinates.pdf). SCANNED, no native text layer
+#   mckain_1997_NASA-CR-204134_cc3-coordinates.pdf). SCANNED, no native text layer
 #   (pdftotext returns 0 lines) — but OCR'd + directly visually read this pass (2026-07-11,
 #   Wave A4, tesseract 400dpi + hi-res visual read of Tables II/III/IV) rather than left
 #   untranscribed. See README.md and research/notes/09-cc3.md for the full extraction.
 # Cross-check source: Medic, G. et al. (2017), NASA/CR-2014-218114/REV1 (research/papers/
-#   hecc_medic_2017_CR-2014-218114-REV1.pdf), Table 1 ("Design Requirements"), the
+#   medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf), Table 1 ("Design Requirements"), the
 #   "CC3 (Existing rig)" column — used only for Dmax/D2, R1H/R1S, R1S/R2 (not given by
 #   Kulkarni), and cross-checked against Kulkarni for everything else (all values agree).
 #   Medic is ALSO the sole source of the ~47 deg backsweep figure that disagrees with

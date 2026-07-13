@@ -7,7 +7,7 @@ NOT a chord or a projection), reused per the task brief.
 
 READ THIS FIRST -- THIS SCRIPT DOES NOT PRODUCE A TRUSTWORTHY L_main / L_blade / L_splitter
 =============================================================================================
-The source scan (``research/papers/cc3_mckain_holbrook_CR-204134_coordinates.pdf``) has NO
+The source scan (``research/papers/mckain_1997_NASA-CR-204134_cc3-coordinates.pdf``) has NO
 text layer and tesseract OCR "produces garbage" on it (confirmed again this pass). The table
 layout was reverse-engineered and the digit-encoding decoded (see
 ``research/notes/09-cc3.md``), and dozens of individual stations WERE read correctly and

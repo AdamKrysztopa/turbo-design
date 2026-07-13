@@ -2,7 +2,7 @@
 
 **Source, HELD:** Oh, H.W.; Yoon, E.S.; Chung, M.K. (1997), *"An optimum set of loss models for
 performance prediction of centrifugal compressors,"* **Proc. IMechE Part A: J. Power and Energy
-211(4):331–338**, doi:10.1243/0957650971537231. `research/papers/oh_yoon_chung_1997_loss_model_set.pdf`.
+211(4):331–338**, doi:10.1243/0957650971537231. `research/papers/oh_1997_ImechE-A211_loss-model-set.pdf`.
 
 **Method:** text layer for navigation; **every equation, coefficient and table value below was
 re-read off a 300–400 dpi rendered page image.** The OCR is *actively misleading* here — see §6.

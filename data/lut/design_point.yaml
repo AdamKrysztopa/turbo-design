@@ -1,7 +1,7 @@
 # LUT University hydrogen-compressor rig — Design point, SI units.
 # Primary source: Abd-El-Hussein, I. et al. (2023), "Reduction of Mechanical Stresses in
 #   Centrifugal Compressor Impellers for Hydrogen Applications", ETC15 paper ETC2023-109
-#   (research/papers/euroturbo-ETC2023-109.pdf / etc2023-109.txt), Table 1 (p.3) + body text.
+#   (research/papers/abd-el-hussein_2023_ETC2023-109_impeller-stress-hydrogen.pdf / abd-el-hussein_2023_ETC2023-109_impeller-stress-hydrogen.txt), Table 1 (p.3) + body text.
 #   Verified against both the text-layer extraction and a direct `pdftotext -layout` re-extract
 #   2026-07-11. See research/notes/08-lut.md for full traceability (page/line for every number).
 #

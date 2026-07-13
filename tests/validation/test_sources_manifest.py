@@ -182,7 +182,7 @@ KNOWN_UNREADABLE = {
         "AND CITES p.11 AND Eq. (2.34) FROM IT. *** Every one of those quotations is currently "
         "UNVERIFIABLE. RE-DOWNLOAD FROM DTIC AND RE-VERIFY EACH QUOTE BEFORE SUBMISSION."
     ),
-    "cc3_mckain_holbrook_CR-204134_coordinates.pdf": (
+    "mckain_1997_NASA-CR-204134_cc3-coordinates.pdf": (
         "A SCAN with no text layer. Used for CC3 GEOMETRY ONLY -- no quotation depends on it -- "
         "but nobody can grep it, so any claim about its contents rests on a human having read "
         "the images."

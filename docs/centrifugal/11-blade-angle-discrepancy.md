@@ -173,7 +173,7 @@ blade coordinates. That is now the last open item, and it is a *loss-model* ques
 
 ## 6. Reproducibility
 
-- Figure: `research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf`, **PDF page 36** (printed
+- Figure: `research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`, **PDF page 36** (printed
   page 18). Render: `pdftoppm -r 400 -f 36 -l 36 -png <pdf> fig18`.
 - Appendix A tabulates data for many figures (Tables A.1–A.20) but **not** Figure 18 — verified.
   Digitization from the raster is the only route, and it is sufficient.

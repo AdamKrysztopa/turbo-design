@@ -465,7 +465,7 @@ def main() -> None:
     if not RAW.exists():
         raise SystemExit(
             f"{RAW} not found. It is gitignored; regenerate with:\n"
-            f"  pdftotext -layout research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf {RAW}"
+            f"  pdftotext -layout research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf {RAW}"
         )
     lines = _lines()
     secs = find_sections(lines, "IMPELLER MAIN BLADE")

@@ -102,7 +102,7 @@ blind to downstream (P1).
 
 **`data/hecc/MAP_README.md` says the HECC vaneless configuration was *"NEVER PHYSICALLY TESTED."***
 
-**IT WAS.** `research/papers/hecc_2023_vaneless_diffuser_followup_presentation.pdf` — **Harrison,
+**IT WAS.** `research/papers/harrison_2023_GT2023-103128-slides_hecc-vaneless.pdf` — **Harrison,
 McNichols & Blaha, GT2023-103128** (Turbo Expo 2023), *"…High Efficiency Centrifugal Compressor
 **Vaneless Diffuser** and Transition Duct Configurations"* — **is held in this repo and reports
 exactly that test.** The README's claim was true of the *2017 Medic program* (which only

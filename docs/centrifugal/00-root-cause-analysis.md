@@ -292,7 +292,7 @@ Worth stating explicitly, because significant effort went into these:
 (Table C.1), flow-path shroud (Table C.2), impeller main blade (11 sections), impeller
 splitter (11 sections), diffuser vanes, EGV — are tabulated as machine-readable numbers in
 **Appendix C of NASA/CR-2014-218114/REV1** (Medic et al., 2017), downloaded to
-`research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf` and text-extractable with
+`research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf` and text-extractable with
 `pdftotext -layout`. Appendix A tabulates the numbers behind the performance figures.
 
 The current endwalls in `nasa-hecc.py` are **~2/3 invented** ("Smooth transition", "Knee

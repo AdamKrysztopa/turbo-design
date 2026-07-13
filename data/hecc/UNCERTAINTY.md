@@ -10,17 +10,17 @@ Sources consulted (full text search for "uncertainty", "accuracy", "repeatabilit
 band", "bias", "precision", "instrumentation", "±", "rake", "kiel", "thermocouple", "probe",
 "confidence"):
 
-- **[BR]** Braunscheidel et al. (2014), AIAA — `research/papers/hecc_braunscheidel_2014.pdf`.
+- **[BR]** Braunscheidel et al. (2014), AIAA — `research/papers/braunscheidel_2014_AIAA_hecc-stage-performance.pdf`.
   This is the TEST paper and is the *only* source of the two sources below that contains a
   measurement-uncertainty analysis.
-- **[MD]** Medic et al. (2017), NASA/CR-2014-218114/REV1 — `research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf`
+- **[MD]** Medic et al. (2017), NASA/CR-2014-218114/REV1 — `research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`
   (`research/notes/_medic_raw.txt`). Contains extensive discussion of **CFD model uncertainty**
   (turbulence-model spread, steady-vs-unsteady deltas, book-keeping from rig to engine scale —
   §9.6, Fig. 161, p.125) but **no instrumentation/measurement uncertainty** for the rig itself.
   Do not conflate the two — CFD uncertainty answers "how much do turbulence models disagree,"
   not "what can the rig resolve."
 - **[UG]** Harrison et al., NASA/TM-20240003692/REV1 Data Archive User's Guide —
-  `research/papers/hecc_users_guide_harrison.pdf`. No measurement-uncertainty content found;
+  `research/papers/harrison_2024_NASA-TM-20240003692-REV1_hecc-data-archive-guide.pdf`. No measurement-uncertainty content found;
   only a bibliography entry for an unrelated paper titled "...Including Uncertainty" (ref [10],
   Lou/Fabian/Key 2014) that is not reproduced in the guide itself.
 

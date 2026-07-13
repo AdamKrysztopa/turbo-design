@@ -10,7 +10,7 @@ Aungier's FRACTIONAL, splitter-aware effective blade count (25.4048 for HECC's 1
 impeller).
 
 Galvas, NASA TN D-7487 (1973), Eq. (B59) + p. 5-6, verbatim (verified directly against
-``research/papers/galvas-1973-NASA-TN-D-7487-offdesign-centrifugal.pdf`` -- pdftotext,
+``research/papers/galvas_1973_NASA-TN-D-7487_offdesign-centrifugal.pdf`` -- pdftotext,
 this session):
 
     "a value of 0.75 is used for K_BL for conventional impellers and a value of 0.6 is

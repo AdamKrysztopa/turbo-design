@@ -5,7 +5,7 @@
 - Report: NASA/CR—2014-218114/REV1, "Numerical Simulations of the NASA Hybrid
   Wing Body Aircraft Environmental Control System Air Compression Device"
   (informally "HECC"), Medic et al., October 2017 revision.
-- File: `research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf`
+- File: `research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`
 - Text used for extraction: `research/notes/_medic_raw.txt`
   (`pdftotext -layout` dump of the whole report), lines 10537-10838.
 - Tables:
@@ -51,7 +51,7 @@ included in the PDF; no analogous cold/as-built coordinate appendix exists.
 **We could not find an As-Manufactured variant in this source.** The data in
 this directory is therefore **Design-Intent, Hot** — the only variant NASA
 tabulates in the report body. If an as-manufactured (post-build inspection)
-flow path is needed, it is not in `hecc_medic_2017_CR-2014-218114-REV1.pdf`
+flow path is needed, it is not in `medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`
 and would have to come from a different source (e.g. the supplemental DVDs
 referenced in Appendix E, which are not part of this repo's downloaded PDF).
 

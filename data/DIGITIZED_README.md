@@ -42,7 +42,7 @@ worse if markers overlap or the scan is low-resolution (stated per-figure where 
 
 **121 points, 7 speedlines (70/75/85/90/95/100/105% Nc), method = vector, PR_tt + eta_tt.**
 
-- **Figure used**: Braunscheidel et al. 2014 (AIAA 2014-3213), `research/papers/hecc_braunscheidel_2014.pdf`,
+- **Figure used**: Braunscheidel et al. 2014 (AIAA 2014-3213), `research/papers/braunscheidel_2014_AIAA_hecc-stage-performance.pdf`,
   **Figure 9** (total pressure ratio p0,3/p0,0 vs. inlet corrected flow, all 7 speeds) and
   **Figure 10** (total-to-total adiabatic efficiency, closed symbols, vs. inlet corrected
   flow) — both on PDF page index 9 (printed page 10). This is the **same HECC rig, same
@@ -130,7 +130,7 @@ definitions**, which is why this file carries a `PR_type` column instead of a ba
 | 16 | Skoch/Kulkarni 2014 **Fig. 8** (PDF page idx 5, printed p.6) | **vaneless** diffuser | `PR_type=PR_tt` (total-to-total) | `eta_tt` filled |
 | 13 | Skoch/Kulkarni 2014 **Fig. 2** (PDF page idx 1, printed p.2) | **vaned** diffuser | `PR_type=PR_ts` (**total-to-STATIC** — the figure caption says so explicitly) | blank (Fig. 2 plots no efficiency) |
 
-- Source: `research/papers/cc3_skoch_computational_2014.pdf` (Kulkarni, Beach, Skoch 2014).
+- Source: `research/papers/kulkarni_2014_AIAA_cc3-vaneless-cfd.pdf` (Kulkarni, Beach, Skoch 2014).
 - **Do not average or concatenate the `PR_ts` and `PR_tt` rows.** They are different
   quantities from different rig configurations. Filter on `PR_type` (and note the config)
   before using.
@@ -180,7 +180,7 @@ definitions**, which is why this file carries a `PR_type` column instead of a ba
 (no efficiency — see below).**
 
 - **Figure used**: Zangeneh, Amaral, Daneshkhah & Krain 2011 (ASME GT2011-46505),
-  `research/papers/srv2_optimization_GT2011-46505.pdf`, **Figure 4**, PDF page index 2
+  `research/papers/zangeneh_2011_GT2011-46505_srv2-inverse-design.pdf`, **Figure 4**, PDF page index 2
   (printed p.3). Caption: *"Comparison of predicted **and measured** total/total stage
   pressure ratio versus corrected mass flow."* This is the original SRV2AB impeller with its
   vaneless diffuser — i.e. the baseline rig, not the inverse-designed impeller.

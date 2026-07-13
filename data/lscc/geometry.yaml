@@ -2,11 +2,11 @@
 # Primary source: Hathaway, M.D., Wood, J.R., Wasserbauer, C.A. (1991), "NASA Low-Speed
 #   Centrifugal Compressor for 3-D Viscous Code Assessment and Fundamental Flow Physics
 #   Research", NASA TM-103710 / AVSCOM TR 91-C-003 (research/papers/
-#   lscc_1991_hathaway_wood_wasserbauer_TM-103710_facility.txt), Table 1 ("design parameters")
+#   hathaway_1991_NASA-TM-103710_lscc-facility.txt), Table 1 ("design parameters")
 #   and Table 2 ("comparison of LSCC to typical centrifugal compressors").
 # Secondary/cross-check source: Hathaway, M.D., Chriss, R.M., Wood, J.R., Strazisar, A.J.
 #   (1993), NASA TM-4481 (research/papers/
-#   lscc_1993_hathaway_chriss_wood_strazisar_TM-4481_flowfield.txt), "Test Compressor" prose
+#   hathaway_1993_NASA-TM-4481_lscc-flowfield.txt), "Test Compressor" prose
 #   paragraph. TM-106421 (1994 AGARD paper, same rig) restates TM-4481's numbers verbatim, not
 #   cited separately.
 # TM-4481/TM-106421 give SEVERAL dimensions with values that differ from TM-103710 Table 1 by

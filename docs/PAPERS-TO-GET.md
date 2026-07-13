@@ -10,19 +10,19 @@ All DOIs below were **seen in an actual Crossref record** — none is reconstruc
 
 | paper | file | what it settled |
 |---|---|---|
-| 🛑 **Aungier (1995)** `10.1115/1.2835669` | `AUNGIER_1995_DO-NOT-OPEN-BEFORE-READING-28-AND-29-PREREG.pdf` | **UNOPENED, DELIBERATELY.** `28-prereg-aungier.md` + `29-prereg-aungier-secondary.md` lock Q1–Q5 **against acquiring the primary**. **Opening it before re-reading both VOIDS BOTH EXPERIMENTS.** The filename is the guard. |
-| ⭐ **Oh, Yoon & Chung (1997)** `10.1243/0957650971537231` | `oh_yoon_chung_1997_loss_model_set.pdf` | ⭐⭐ **THE BIGGEST ACQUISITION OF THE PROJECT.** See §"What Oh 1997 just told us" below. |
-| ⭐ **Wiesner (1967)** `10.1115/1.3616734` | `wiesner_1967_slip_factor_review.pdf` | The **default slip model**. Now checkable: the `8.16` + cubic limiting-radius constants (both `# UNVERIFIED`), and whether his >60 impellers include splitters. |
-| **Daily & Nece (1960)** `10.1115/1.3662532` | `daily_nece_1960_rotating_disks.pdf` | Disc friction. Fitted to a **plain smooth disk, not a compressor**; tested **Re ≤ 10⁷** — HECC runs at **3×10⁷**. Also settles the disputed transition Re (Kovář 3e4 vs radcomp 3e5). |
-| **Eckardt (1976)** `10.1115/1.3448334` | `eckardt_1976_JFE_detailed_flow.pdf` | Rotor O detail. *(TM-75232 already held in full text — this is corroboration.)* |
-| **Lieblein, Schwenk & Broderick (1953)**, NACA RM E53D01 | `lieblein_1953_NACA-RM-E53D01_diffusion_factor.pdf` | Defines **Df** and the **0.6** loss-rise point. Our vaned diffuser runs at **Df ≈ 1.14 — ~2× it.** |
-| **Lieblein (1957)**, NACA RM E57A28 *(free, NTRS)* | `lieblein_1957_NACA-RM-E57A28_Deq.pdf` | ⭐ **THE REAL `D_eq` SOURCE — nobody in this project had ever read it.** See §"What Lieblein actually said". |
+| 🛑 **Aungier (1995)** `10.1115/1.2835669` | `aungier_1995_ASME-JTurbo-117_centrifugal-performance.pdf` | **UNOPENED, DELIBERATELY.** `28-prereg-aungier.md` + `29-prereg-aungier-secondary.md` lock Q1–Q5 **against acquiring the primary**. **Opening it before re-reading both VOIDS BOTH EXPERIMENTS.** The filename is the guard. |
+| ⭐ **Oh, Yoon & Chung (1997)** `10.1243/0957650971537231` | `oh_1997_ImechE-A211_loss-model-set.pdf` | ⭐⭐ **THE BIGGEST ACQUISITION OF THE PROJECT.** See §"What Oh 1997 just told us" below. |
+| ⭐ **Wiesner (1967)** `10.1115/1.3616734` | `wiesner_1967_ASME-JEngPower-89_slip-factor-review.pdf` | The **default slip model**. Now checkable: the `8.16` + cubic limiting-radius constants (both `# UNVERIFIED`), and whether his >60 impellers include splitters. |
+| **Daily & Nece (1960)** `10.1115/1.3662532` | `daily_1960_ASME-JBasicEng-82_enclosed-rotating-disks.pdf` | Disc friction. Fitted to a **plain smooth disk, not a compressor**; tested **Re ≤ 10⁷** — HECC runs at **3×10⁷**. Also settles the disputed transition Re (Kovář 3e4 vs radcomp 3e5). |
+| **Eckardt (1976)** `10.1115/1.3448334` | `eckardt_1976_ASME-JFE-98_impeller-flow-l2f.pdf` | Rotor O detail. *(TM-75232 already held in full text — this is corroboration.)* |
+| **Lieblein, Schwenk & Broderick (1953)**, NACA RM E53D01 | `lieblein_1953_NACA-RM-E53D01_diffusion-factor.pdf` | Defines **Df** and the **0.6** loss-rise point. Our vaned diffuser runs at **Df ≈ 1.14 — ~2× it.** |
+| **Lieblein (1957)**, NACA RM E57A28 *(free, NTRS)* | `lieblein_1957_NACA-RM-E57A28_cascade-loss-stall.pdf` | ⭐ **THE REAL `D_eq` SOURCE — nobody in this project had ever read it.** See §"What Lieblein actually said". |
 | **Coppage et al. (1956)**, WADC TR 55-257 *(free, DTIC)* | `coppage_1956_WADC-TR-55-257.pdf` | ⭐ **The "hypotheses" quote — see §"What Coppage actually said" below.** Image-only; OCR'd and page-verified. |
-| **Carter (1950)**, ARC CP 29 *(free, Cranfield)* | `carter_1950_ARC-CP-29.pdf` | Sets the diffuser/EGV **exit flow angle** (`m = 0.26`). Scan — **needs OCR.** |
+| **Carter (1950)**, ARC CP 29 *(free, Cranfield)* | `carter_1950_ARC-CP-29_cascade-low-speed-performance.pdf` | Sets the diffuser/EGV **exit flow angle** (`m = 0.26`). Scan — **needs OCR.** |
 | **NASA SP-36 (1965)** *(free, NTRS)* | *(superseded by RM E57A28 — not retained)* | — |
 
 ### ⚠️ Not one of ours
-`research/extra_papers/32_711.pdf` — **Misaki, N. & Kurokawa, J.**, *"Trend of 3D Blade Stacking
+`research/extra_papers/misaki_2004_turbomachinery-32-711_3d-blade-stacking.pdf` — **Misaki, N. & Kurokawa, J.**, *"Trend of 3D Blade Stacking
 Technology: Effect of Sweep and Dihedral (Part 2)"*, ターボ機械 **32**(12) — **in Japanese**, a review of
 3-D blade sweep/lean. **Unrelated to loss correlations. Mis-grab. No action.**
 
@@ -129,10 +129,10 @@ it is a **low-speed 2-D AXIAL cascade**, applied here to a **radial impeller's m
 
 | paper | file | what it unblocks |
 |---|---|---|
-| **Pampreen, R.C. (1981)** `10.1115/1.3230792`, *A Blockage Model for Centrifugal Compressor Impellers*, ASME JEP 103(4):698–707 | `pampreen_1981_blockage_model_impellers.pdf` | ⭐ **A SOURCED BLOCKAGE CORRELATION.** ⚠️ **This does NOT retroactively change E-R6** — that experiment was scored honestly against what was held at the time, and it STANDS AS SCORED. **It opens a NEW, pre-registerable experiment (E-R10)** with a genuinely independent blockage. *(Must first check: does it give an **INDUCER THROAT** blockage, or only impeller-passage/exit accumulation?)* |
-| **Rodgers, C. (1964)** `10.1115/1.3677568` | `rodgers_1964_radial_compressor_performance.pdf` | Galvas's **Ref. 9** — the inducer choking-incidence base. The only published route to a **sourced inducer-choke criterion**. |
-| **Kosuge, Ito & Nakanishi (1982)** `10.1115/1.3227344` | `kosuge_ito_nakanishi_1982_stall_surge_limits.pdf` | The **0.5 / 1.75** stall constants, previously **CITED-ONLY**. |
-| **Meroni et al. (2018)** `10.1016/j.apenergy.2018.09.210` | `meroni_2018_centrifugal_compressor_design.pdf` | Fixes defect **R8** — equation numbers were once cited to this paper **unread**. |
+| **Pampreen, R.C. (1981)** `10.1115/1.3230792`, *A Blockage Model for Centrifugal Compressor Impellers*, ASME JEP 103(4):698–707 | `pampreen_1981_ASME-JEngPower-103_impeller-blockage-model.pdf` | ⭐ **A SOURCED BLOCKAGE CORRELATION.** ⚠️ **This does NOT retroactively change E-R6** — that experiment was scored honestly against what was held at the time, and it STANDS AS SCORED. **It opens a NEW, pre-registerable experiment (E-R10)** with a genuinely independent blockage. *(Must first check: does it give an **INDUCER THROAT** blockage, or only impeller-passage/exit accumulation?)* |
+| **Rodgers, C. (1964)** `10.1115/1.3677568` | `rodgers_1964_ASME-JEngPower-86_radial-compressor-performance.pdf` | Galvas's **Ref. 9** — the inducer choking-incidence base. The only published route to a **sourced inducer-choke criterion**. |
+| **Kosuge, Ito & Nakanishi (1982)** `10.1115/1.3227344` | `kosuge_1982_ASME-JEngPower-104_stall-surge-limits.pdf` | The **0.5 / 1.75** stall constants, previously **CITED-ONLY**. |
+| **Meroni et al. (2018)** `10.1016/j.apenergy.2018.09.210` | `meroni_2018_ApplEnergy-232_heat-pump-compressor-design.pdf` | Fixes defect **R8** — equation numbers were once cited to this paper **unread**. |
 
 ---
 

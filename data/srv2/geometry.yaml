@@ -3,7 +3,7 @@
 #
 # Source: Zangeneh, M., Amarel, N., Daneshkhah, K., Krain, H. (2011), "Optimization of
 #   6.2:1 Pressure Ratio Centrifugal Compressor Impeller by 3D Inverse Design", ASME
-#   GT2011-46505 (research/papers/srv2_optimization_GT2011-46505.pdf), Table 1
+#   GT2011-46505 (research/papers/zangeneh_2011_GT2011-46505_srv2-inverse-design.pdf), Table 1
 #   ("Rotor Design Parameters"). Verified directly against PDF text (pdftotext) on
 #   2026-07-11 — this is the ONE case in this batch where the source table gives the
 #   inducer tip blade angle directly (no derivation needed).

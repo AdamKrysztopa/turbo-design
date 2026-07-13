@@ -26,7 +26,7 @@ All numbers transcribed and cross-checked directly against local PDF text
 
 1. **Kulkarni, S., Beach, T.A., Skoch, G.J. (2014)**, *Computational Study of the CC3
    Impeller and Vaneless Diffuser Experiment*, NASA/AIAA.
-   `research/papers/cc3_skoch_computational_2014.pdf`
+   `research/papers/kulkarni_2014_AIAA_cc3-vaneless-cfd.pdf`
    — PRIMARY source. Table 1 ("CC3 impeller design parameters") = blade counts, radii,
    blade heights, backsweep, corrected speed/flow, tip speed. Section II text = measured
    tip clearance schedule, hub/diffuser axial offset. Section III/IV text = inlet P0/T0
@@ -34,7 +34,7 @@ All numbers transcribed and cross-checked directly against local PDF text
 
 2. **Medic, G., Sharma, O.P., et al. (2017)**, *High Efficiency Centrifugal Compressor for
    Rotorcraft Applications*, NASA/CR-2014-218114/REV1.
-   `research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf`
+   `research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`
    — SECONDARY, used only for the values Kulkarni doesn't give: Table 1's "CC3 (Existing
    rig)" column supplies Dmax/D2, R1H/R1S, R1S/R2, exit swirl angle, exit Mach, exit
    temperature, work factor, tip clearance (nominal/design, distinct from Kulkarni's
@@ -44,7 +44,7 @@ All numbers transcribed and cross-checked directly against local PDF text
 
 3. **McKain, T.F., Holbrook, G.J. (1997)**, *Coordinates for a High Performance 4:1
    Pressure Ratio Centrifugal Compressor*, NASA CR-204134.
-   `research/papers/cc3_mckain_holbrook_CR-204134_coordinates.pdf`
+   `research/papers/mckain_1997_NASA-CR-204134_cc3-coordinates.pdf`
    — NOT transcribed. This is an 82-page SCANNED PDF with no embedded text layer
    (confirmed: `pdftotext` on this file yields no extractable body text, only whatever
    OCR layer may or may not exist — not checked further in this pass). It is the only

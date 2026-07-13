@@ -3,7 +3,7 @@
 > ## 🛑 THIS FILE'S HEADER USED TO READ *"UNVERIFIED. SECONDARY LITERATURE ONLY."* FOR BOTH ROTORS.
 > **That is STALE for ROTOR O, and has been for some time.** (E-R8, `docs/centrifugal/36-r8-result.md` §5.)
 >
-> **`research/papers/eckardt_1978_TM-75232_dissertation_jetwake.pdf` — Eckardt's own dissertation,
+> **`research/papers/eckardt_1978_NASA-TM-75232_jet-wake-dissertation.pdf` — Eckardt's own dissertation,
 > NASA TM-75232 — IS HELD IN THIS REPO, in full text**, and it is the source of **both** Rotor O's
 > geometry **and** its measured data:
 >

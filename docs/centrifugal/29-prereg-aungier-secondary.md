@@ -33,9 +33,9 @@ So `28` stays **OPEN**, and this is a **separate, weaker, explicitly-labelled ex
 |---|---|---|---|---|
 | **S1** | **Güllü, Emrah (2015)**, MSc thesis, Middle East Technical University | FOUND ONLINE (open.metu.edu.tr) | **the BOOK**, Aungier (2000), its ref [13] | **station 2** |
 | **S2** | **Sanz Solaesa, Sergio (2016)**, MSc thesis MMK 2016:176, KTH | FOUND ONLINE (kth.diva-portal.org) | Aungier (1995) | **station 2** |
-| **S3** | **Gong, Xiaoyang & Chen, Rui (2014)**, *Mech. Eng. Research* **4**(2):45 | ✅ **HELD** — `research/papers/ccsenet-total-pressure-loss-mechanism-centrifugal.pdf` | Aungier (1995) | **station 2** (calls both velocities *radial*) |
-| **S4** | **Harrison, H.M. III (2020)**, PhD, Purdue (chair: N.L. Key) | ✅ **HELD** — `research/papers/harrison-2020-purdue-dissertation-slip-work-input.pdf`, Table 2.10 p.57 | Aungier (1995) | **station 2** (`W_θ2`) |
-| — | **Kovář, P.; Tater, A.; Mačák, P.; Vampola, T. (2021)**, *Energies* **14**(24):8545 | ✅ **HELD** — `research/papers/zhang-2021-energies-loss-model-set.pdf` *(filename is WRONG; not Zhang)* | Aungier (1995) | **station 1** (`W_u1ξ`) ⬅ **THE SOLE OUTLIER** |
+| **S3** | **Gong, Xiaoyang & Chen, Rui (2014)**, *Mech. Eng. Research* **4**(2):45 | ✅ **HELD** — `research/papers/gong_2014_MER-4-2_total-pressure-loss-mechanism.pdf` | Aungier (1995) | **station 2** (calls both velocities *radial*) |
+| **S4** | **Harrison, H.M. III (2020)**, PhD, Purdue (chair: N.L. Key) | ✅ **HELD** — `research/papers/harrison_2020_purdue-phd_slip-work-input.pdf`, Table 2.10 p.57 | Aungier (1995) | **station 2** (`W_θ2`) |
+| — | **Kovář, P.; Tater, A.; Mačák, P.; Vampola, T. (2021)**, *Energies* **14**(24):8545 | ✅ **HELD** — `research/papers/kovar_2021_energies-14-8545_loss-model-set.pdf` *(filename is WRONG; not Zhang)* | Aungier (1995) | **station 1** (`W_u1ξ`) ⬅ **THE SOLE OUTLIER** |
 
 **Four independent restatements of the same source, no dissent, all at station 2.** Kovář is alone.
 

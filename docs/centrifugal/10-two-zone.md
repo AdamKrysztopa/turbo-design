@@ -107,7 +107,7 @@ two streams of unequal velocity at constant total enthalpy generates entropy. He
 
     T0 UNCHANGED,  P0 DOWN,  s UP     ==>  INTERNAL  (docs/PHYSICS-RULES.md rule 6)
 
-This is confirmed verbatim by the nomenclature of `zhang-2021-energies-loss-model-set.pdf`,
+This is confirmed verbatim by the nomenclature of `kovar_2021_energies-14-8545_loss-model-set.pdf`,
 which we hold locally:
 
 > "Internal losses (incidence, choke, entrance diffusion, blade loading, skin friction,

@@ -1,16 +1,16 @@
 # NASA CC3 — Design point, SI units.
 # Primary source: Kulkarni, S., Beach, T.A., Skoch, G.J. (2014), "Computational Study of
 #   the CC3 Impeller and Vaneless Diffuser Experiment" (research/papers/
-#   cc3_skoch_computational_2014.pdf), Table 1 + body text. Verified against PDF text
+#   kulkarni_2014_AIAA_cc3-vaneless-cfd.pdf), Table 1 + body text. Verified against PDF text
 #   2026-07-11.
 # Secondary source: McKain, T.F., Holbrook, G.J., "Coordinates for a High Performance 4:1
 #   Pressure Ratio Centrifugal Compressor", NASA CR-204134 (research/papers/
-#   cc3_mckain_holbrook_CR-204134_coordinates.pdf) -- the 1982 DDA design report. SCANNED,
+#   mckain_1997_NASA-CR-204134_cc3-coordinates.pdf) -- the 1982 DDA design report. SCANNED,
 #   no text layer, OCR'd + visually read 2026-07-11 (Wave A4). Used for independent
 #   cross-checks of rpm/mdot (agree) and to source the design-basis (not as-tested) inlet
 #   conditions. See research/notes/09-cc3.md.
 # Cross-check source: Medic, G. et al. (2017), NASA/CR-2014-218114/REV1 (research/papers/
-#   hecc_medic_2017_CR-2014-218114-REV1.pdf), Table 1, "CC3 (Existing rig)" column.
+#   medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf), Table 1, "CC3 (Existing rig)" column.
 
 rpm: 21789               # Design corrected speed. Kulkarni Table 1.
                           # CROSS-CHECK (2026-07-11): McKain, printed p.7, streamline-

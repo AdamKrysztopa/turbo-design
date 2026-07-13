@@ -16,7 +16,7 @@ committed after `README.md`) resolved that:
   Suitable Loss Model Set for Subsonic Centrifugal Compressors Using an Improved Method for
   Off-Design Performance Prediction," *Energies* 14(24), 8545, Table 1 ("Algorithm input
   parameters"), p. 13/22 — an open MDPI journal article, held in
-  `research/papers/zhang-2021-energies-loss-model-set.pdf` (filename is a legacy misnomer —
+  `research/papers/kovar_2021_energies-14-8545_loss-model-set.pdf` (filename is a legacy misnomer —
   the paper is Kovář et al. 2021; there is no Kovář et al. among its authors).
   This is a **primary, citable, open-access, numeric table** (D1h, D1s, D2, b2, Lz, Lm,
   Le, blade angles, blade count, thicknesses, clearance) — not a figure, not a
@@ -24,7 +24,7 @@ committed after `README.md`) resolved that:
 - **Measured performance**: NASA TM-75232 — Eckardt, D. (1978), "Investigation of the
   Jet-Wake Flow of a Highly-Loaded Centrifugal Compressor Impeller" (the NASA-sponsored
   English translation of his 1977 RWTH Aachen dissertation), held as OCR text in
-  `research/papers/eckardt_1978_TM-75232_dissertation_jetwake.txt`. **Table 6.1**
+  `research/papers/eckardt_1978_NASA-TM-75232_jet-wake-dissertation.txt`. **Table 6.1**
   tabulates measured, total-to-total, impeller-only pressure ratios and efficiencies at
   5 operating points — a NUMBER, not a curve, not a digitization.
 

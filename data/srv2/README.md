@@ -22,7 +22,7 @@ Verified directly against local PDF text (`pdftotext -layout`) on 2026-07-11.
 
 **Zangeneh, M., Amarel, N., Daneshkhah, K., Krain, H. (2011)**, *Optimization of 6.2:1
 Pressure Ratio Centrifugal Compressor Impeller by 3D Inverse Design*, ASME GT2011-46505.
-`research/papers/srv2_optimization_GT2011-46505.pdf`
+`research/papers/zangeneh_2011_GT2011-46505_srv2-inverse-design.pdf`
 — SOLE source used. Table 1 ("Rotor Design Parameters") supplies every geometry and
 design-point number in this directory except efficiency and inlet stagnation conditions
 (not given anywhere in this paper — see below). This is a design/CFD paper built around the

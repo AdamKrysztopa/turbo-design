@@ -10,8 +10,8 @@ but the experiment it enables (**E-R9**) does, and it has not been run.
 
 | source | status | contains |
 |---|---|---|
-| **NASA/TM-20240003692/REV1**, *User's Guide for the NASA HECC Data Archive* (Harrison) | ✅ **ALREADY HELD** as `research/papers/hecc_users_guide_harrison.pdf` — **nobody had read §5.2 or §7** | **The measured vaneless design point, IN PLAIN TEXT.** §7 = *"HECC Vaneless Diffuser Data Set"* |
-| **GT2023-103128 full paper** (Harrison, McNichols & Blaha) | ✅ **DOWNLOADED, FREE**, NTRS 20230003292 → `research/papers/hecc_2023_GT2023-103128_vaneless_FULL.pdf` | **STATED UNCERTAINTY** + the impeller performance map. *(We held only the slide deck, which states NO uncertainty at all.)* |
+| **NASA/TM-20240003692/REV1**, *User's Guide for the NASA HECC Data Archive* (Harrison) | ✅ **ALREADY HELD** as `research/papers/harrison_2024_NASA-TM-20240003692-REV1_hecc-data-archive-guide.pdf` — **nobody had read §5.2 or §7** | **The measured vaneless design point, IN PLAIN TEXT.** §7 = *"HECC Vaneless Diffuser Data Set"* |
+| **GT2023-103128 full paper** (Harrison, McNichols & Blaha) | ✅ **DOWNLOADED, FREE**, NTRS 20230003292 → `research/papers/harrison_2023_GT2023-103128_hecc-vaneless.pdf` | **STATED UNCERTAINTY** + the impeller performance map. *(We held only the slide deck, which states NO uncertainty at all.)* |
 | **`NASA-HECC-Data-Archive.zip`** — the actual numeric CSVs | ❌ **HTTP 403** *(verified directly, twice)* | Reduced performance tables. **Being migrated to data.nasa.gov, "summer of 2026."** → `docs/BLOCKED.md` |
 
 ---

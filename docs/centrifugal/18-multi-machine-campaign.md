@@ -43,13 +43,14 @@ Three things make this plan different from `14`:
    remain **UNUSABLE** — self-labelled "UNVERIFIED. SECONDARY LITERATURE ONLY. DO NOT USE FOR
    MAP VALIDATION", every field `unverified: true`. They stay quarantined. But **Kovář, Tater,
    Mačák & Vampola, *Energies* 2021, 14(24):8545 (open access, CC-BY,
-   `research/papers/zhang-2021-energies-loss-model-set.pdf` — filename is a legacy misnomer,
+   `research/papers/kovar_2021_energies-14-8545_loss-model-set.pdf` — filename is a legacy misnomer,
    the paper is Kovář et al. 2021), Table 1** carries a complete,
    citable meanline geometry table for both rotors. **Verified against the PDF by `pdftotext`
    this session** — reproduced in §2.1 below, including two corrections to this campaign's own
    brief.
 2. **Eckardt's rig uncertainty is now held and verified.** `research/papers/
-   eckardt-TM-75232-jet-wake.pdf` (+ OCR `.txt`), Eckardt's own DFVLR report, §5.6 + Table 5.1 —
+   eckardt_1978_NASA-TM-75232_jet-wake-dissertation.pdf` (+ OCR `.txt`), Eckardt's own DFVLR
+   report, §5.6 + Table 5.1 —
    **verified this session** (§2.1). It states instrument uncertainties **on the exact quantity
    in question** (impeller-exit total pressure), **measured diffuser-free, on an independent
    rig**. No other candidate has that.

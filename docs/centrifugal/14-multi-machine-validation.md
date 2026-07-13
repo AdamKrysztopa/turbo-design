@@ -142,7 +142,7 @@ agent reviews commits 2–4.
 
 | # | step | cost | note |
 |---|---|---|---|
-| **0** | ✅ **DONE** — TM-75232 moved to `research/papers/eckardt-TM-75232-jet-wake.pdf` | — | *Was in an ephemeral scratchpad. Most time-critical action in the plan.* |
+| **0** | ✅ **DONE** — TM-75232 moved to `research/papers/eckardt_1978_NASA-TM-75232_jet-wake-dissertation.pdf` | — | *Was in an ephemeral scratchpad. Most time-critical action in the plan.* |
 | 0b | Commit the frozen-coefficients test + prereg doc | ½ day | **before anything else touches the model** |
 | **1** | **Eckardt O geometry + driver; run 3 points; report whichever branch fires** | **1–2 days** | **This alone can falsify. No 5-machine matrix needed first.** |
 | 2 | Eckardt A (backsweep response) | +½ day | near-free marginal cost |

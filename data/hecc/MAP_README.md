@@ -1,9 +1,9 @@
 # HECC measured performance map — provenance
 
 Source: NASA/CR—2014-218114/REV1, Medic et al., "Aerodynamic Design and Analysis of a
-High-Efficiency Centrifugal Compressor" (`research/papers/hecc_medic_2017_CR-2014-218114-REV1.pdf`).
+High-Efficiency Centrifugal Compressor" (`research/papers/medic_2017_NASA-CR-2014-218114-REV1_hecc-rotorcraft.pdf`).
 Secondary source used only to pin down the suppressed-inlet plenum pressure:
-Braunscheidel et al. 2014, `research/papers/hecc_braunscheidel_2014.pdf`.
+Braunscheidel et al. 2014, `research/papers/braunscheidel_2014_AIAA_hecc-stage-performance.pdf`.
 
 ## What Appendix A actually contains (read this first)
 
@@ -41,7 +41,7 @@ pressure ratio / efficiency map**, and it covers a single speed:
 > Medic 2017. The HEADING was not, and nothing in this repo recorded that the test WAS SUBSEQUENTLY
 > DONE.** (E-R8, `docs/centrifugal/36-r8-result.md` §5.)
 >
-> **`research/papers/hecc_2023_vaneless_diffuser_followup_presentation.pdf` — Harrison, McNichols &
+> **`research/papers/harrison_2023_GT2023-103128-slides_hecc-vaneless.pdf` — Harrison, McNichols &
 > Blaha, GT2023-103128 (ASME Turbo Expo 2023), *"…High Efficiency Centrifugal Compressor VANELESS
 > DIFFUSER and Transition Duct Configurations"* — IS HELD IN THIS REPO AND REPORTS THAT TEST.**
 > Its own parameter table lists *"Diffuser Vane Count: n/a"*.

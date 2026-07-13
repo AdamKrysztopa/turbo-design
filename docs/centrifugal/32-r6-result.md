@@ -138,8 +138,13 @@ flow for this geometry** — inert now for a **second, independent** reason. Sco
 **No independent, sourced inducer-throat blockage exists.** A systematic search of every held source
 (`31-prereg-choke.md` §1) found: the NASA CR says *"inducer"* **zero times**; its only numeric blockage
 (0.95) is an **impeller-exit data-reduction constant given with no source**; Galvas's inducer-choke
-route depends on **Rodgers, not held**; **Harrison 2020** — an expert on these very machines — states
-the correlations *"are [not] available in the open literature"* and simply **assumes a constant**.
+route depends on **Rodgers, not held**; **Harrison 2020** (p.30, page image checked) names **two**
+blockage models — *"Pampreen's (1981) and Aungier and Cassin's (2003) blockage models are the only
+approaches known to the author, and both have received minimal attention and validation since
+publication"* — and, judging them unvalidated, runs **ZERO** blockage (p.75: *"blockage was not
+considered unless explicitly stated otherwise"*). ⚠️ **CORRECTION:** an earlier version of this line
+said the correlations *"are not available in the open literature"* and that he *"assumes a constant"*.
+**Both are false.** Two models exist, **we hold Pampreen (1981)**, and we have not implemented it.
 
 **A Cd of 0.9066 (9.3 % blockage) would close the remaining gap exactly. IT IS NOT ADOPTED AND NOT
 USED ANYWHERE. Cd = 1 throughout.** Per the PI ruling: **the gap is reported, not fitted.**
