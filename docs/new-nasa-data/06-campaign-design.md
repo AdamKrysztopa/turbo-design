@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-17
 **Branch:** `feat/nasa-hecc`
-**Status:** design approved (shape); **Phase 0 blocking and in flight**
+**Status:** P0 PROVENANCE ✅ closed · P1 INPUTS ✅ closed · **P2 INSTRUMENT ▶ in flight** (P2a plan: `09-p2a-plan.md`)
 **Supersedes nothing. Adds to:** `docs/new-nasa-data/03-prereg-r13.md`
 
 ---
@@ -48,8 +48,8 @@ from a standard-day assumption:
 
 | field | source | today |
 |---|---|---|
-| inlet plenum P₀, T₀ | `P00`, `T00` per reading (rig ran **10.3–10.9 psia**) | ⚠️ **standard-day — a defect.** CC3 is handled correctly in this same repo; HECC is not |
-| corrected + mechanical speed | `NCRPM` per reading | constant `21789` (attained by **no** archive row) |
+| inlet plenum P₀, T₀ | `P00`, `T00` per reading (**9.71–13.79 psia** across the map; drifts within a low-speed line) | standard-day. ~~a defect~~ **NOT a defect for the map** — corrected normalisation absorbs P₀ (§7 item 1). Per-reading BCs are still right, and Reynolds is still off 1.366× (§7 item 1a) |
+| corrected + mechanical speed | `NCRPM` per reading (within-line spread **≤0.35 %** — the 28 % drift was `P00`, not `NCRPM`) | constant `21789` (attained by **no** archive row) |
 | exit tip clearance | `TCEX1` / `TCEXSET` | ⚠️ see gate G3 and §5 |
 | backface seal ΔP | `CLSDP` | not modelled |
 | geometry ref | per Phase 0 | design-intent hot |
