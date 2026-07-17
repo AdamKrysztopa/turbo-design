@@ -1,9 +1,16 @@
 # PRE-REGISTRATION — E-R13: the HECC archive campaign
 
-> ## 🛑 STATUS: **DRAFT. UNSIGNED. The SCORED experiments (E-R13b/c/d) have NOT run.**
-> This document must be **committed before** the first scored solve. Its purpose is to spend our
-> ignorance while we still have it: every scored prediction below is written by people who do not
-> know the answer, and that is the only condition under which a prediction is worth anything.
+> ## ✅ STATUS: **SIGNED 2026-07-17** (PI-authorised, `krysztopa@gmail.com`, this session).
+> The blind predictions below are locked as of this commit. Scoring state at signing:
+> - **E-R13d** — prediction committed **blind** here (sign `d(PR)/d(clearance) < 0`; slope magnitude is
+>   the test). Computed only AFTER this signature lands.
+> - **E-R13c** — genuinely blind; cannot run until the P4 bend model exists.
+> - **E-R13b** — already **computed** (O1, diffuser localisation) during the residual-tool build, and
+>   recorded as a computed result, **not** a blind prediction (§2). Signing does not launder it back to blind.
+> - **E-R13a** — housekeeping (no decision).
+>
+> Its purpose stands: spend our ignorance while we still have it. Every prediction still marked blind
+> was written by people who do not know the answer — the only condition under which one is worth anything.
 >
 > ### ⚠️ Honesty correction (2026-07-17): the instrument-prep run HAS happened.
 > P2/P3 **stability prep** (PROMPT-2, explicitly sanctioned as "done and reported BEFORE the
@@ -192,6 +199,19 @@ validation of either mechanism alone.
 **G3 UNBLOCKED** (F4 closed, above): the 193-point sweep is the transition-duct `TD00_allClearance`
 build, where `TCEX1 ≡ TCEXSET`, so the 12/18/24/30 abscissa is the true gap — no offset. The sweep is
 still on a **no-vaned-diffuser** build; the impeller clearance-loss model is what it exercises.
+
+**PREDICTION — committed BLIND, before the slope is computed (locked at signing).** As clearance opens,
+both the Jansen clearance loss (internal) and leakage (parasitic) grow, so PR falls: **d(PR)/d(clearance)
+< 0**, sign committed. The **falsifiable quantity is the slope magnitude** (ΔPR per mil), model vs
+measured, on the `TD00_allClearance` sweep at matched corrected flow and speed. Outcomes, pre-committed:
+- **D1** — model slope within measured's scatter ⇒ the clearance-loss+leakage *sum* is right (cannot
+  credit either mechanism alone — no torque channel, §2 hard limit).
+- **D2** — model **too steep** ⇒ over-penalises clearance; **D3** — model **too shallow** ⇒ under-penalises.
+- **D4** — measured scatter swamps the slope ⇒ unscoreable, reported as a null, not retried.
+
+*(Honesty note: the map-residual tool has already produced TPR30/TPR70 residuals grouped by clearance,
+but at mixed speeds — the clearance SLOPE at matched conditions is NOT yet computed. This prediction is
+committed before that computation.)*
 
 ### E-R13e — The flow convention *(a RETRACTED choke finding — an instrument bug, now fixed)*
 
