@@ -14,9 +14,32 @@ over ``BaseException``, so whatever the driver caught is classifiable.
 
 from __future__ import annotations
 
+import dataclasses
+import functools
+import hashlib
+import json
+import sys
 from enum import Enum
+from pathlib import Path
 
-from turbodesign.centrifugal.solver import Choked, NotConverged
+REPO = Path(__file__).resolve().parents[1]
+_MY_SCRIPTS = str(REPO / "my_scripts")
+if _MY_SCRIPTS not in sys.path:
+    sys.path.insert(0, _MY_SCRIPTS)
+
+import hecc_stage  # noqa: E402
+from hecc_cases import bcs_of, read_map_rows  # noqa: E402
+from hecc_decoder import load_decoder  # noqa: E402
+
+from turbodesign.centrifugal.diffusion import VanelessSpace  # noqa: E402
+from turbodesign.centrifugal.solver import Choked, InletState, NotConverged  # noqa: E402
+
+_DECODER_PATH = REPO / "data" / "hecc" / "archive_decoder.json"
+
+# MDOTC is LBM/S (docs/new-nasa-data/appendix-inventory.md); converted here, the
+# I/O boundary for this quantity (bcs_of/hecc_cases.py owns P00/T00/NCRPM/clearance/
+# CLSDP, but not the mass-flow column -- it is not a boundary CONDITION).
+LBM_TO_KG = 0.45359237  # exact, NIST
 
 
 class Status(str, Enum):
@@ -37,3 +60,151 @@ def classify(exc: BaseException | None) -> Status:
     # Bare ValueError from diffusion.py:741 (stationary-row choke) lands here,
     # and so does anything unforeseen. Recorded, never swallowed.
     return Status.ERROR
+
+
+# --------------------------------------------------------------------- the driver
+#
+# hecc_stage.build(backsweep) returns ONE hardcoded Stage: the vaned-diffuser
+# machine (VanelessSpace -> VanedDiffuser -> ExitGuideVanes, b3=0.559in). But the
+# archive's 574 rows span 4 decoder configs -- vaned (stage-runnable) plus three
+# vaneless/tduct configs that have NO vaned diffuser or EGV installed at all, and
+# no 90-degree bend model exists yet to reach a full stage exit for them (that is
+# P4, a later phase). 08-design-space.md's census already settled what IS runnable
+# for those configs: impeller + vaneless space to the TPR30 plane (r=9.1074in,
+# "TPR30's plane is r=9.108in", independent of what sits further downstream).
+#
+# So every config shares the SAME impeller geometry (HECC is one impeller behind
+# different diffuser hardware) via dataclasses.replace, but `components` differs:
+# vaned gets the full diffusion_system(); every other config gets ONLY a
+# VanelessSpace built with ITS OWN decoder b3_in (0.480, never the vaned 0.559
+# borrowed for a machine that doesn't have that pinch). One Stage per config,
+# built once and memoized -- never per row, which is what keeps the flowpath CSV
+# read (geometry.py:142, MeridionalPath.from_csv) out of the 574-case loop.
+_STAGE_CACHE: dict[str, "hecc_stage.Stage"] = {}
+
+
+@functools.lru_cache(maxsize=1)
+def _decoder():
+    return load_decoder(_DECODER_PATH)
+
+
+def _stage_for_config(cfg) -> "hecc_stage.Stage":
+    if cfg.key not in _STAGE_CACHE:
+        base = hecc_stage.build(hecc_stage.BACKSWEEP)
+        if cfg.diffuser == "vaned":
+            stage = base
+        else:
+            components = (VanelessSpace(r3=9.1074 * hecc_stage.IN, b3=cfg.b3_in * hecc_stage.IN),)
+            stage = dataclasses.replace(base, components=components)
+        _STAGE_CACHE[cfg.key] = stage
+    return _STAGE_CACHE[cfg.key]
+
+
+@functools.lru_cache(maxsize=1)
+def _ledger_hash() -> str:
+    """sha256 of a canonical JSON dump of the frozen coefficient set, computed ONCE
+    per process -- never embedded per record (06 Sec[2]: 132 KB blob x 574 records
+    would cost ~79 MB for ~1.2 MB of real data). ``run()`` also writes the full
+    ledger once, alongside the results file.
+    """
+    from turbodesign.centrifugal.coefficients import FROZEN
+
+    canon = json.dumps(dict(FROZEN), sort_keys=True)
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
+def _model_dict(op) -> dict:
+    """A plain, JSON-safe dict of OperatingPoint's fields (solver.py:71-131).
+
+    Losses stay split internal/parasitic (EvaluatedLosses, losses.py:309-310) and
+    are NEVER summed into one number -- CLAUDE.md rule 6: internal losses destroy
+    P0 without changing work, parasitic losses add work without a pressure
+    signature, and lumping them erases exactly the distinction the efficiency
+    split needs. No "total" key is emitted.
+    """
+    return {
+        "PR": op.PR,
+        "psi": op.psi,
+        "eta_poly": op.eta_poly,
+        "impeller_eta_is": op.impeller_eta_is,
+        "work_euler": op.work_euler,
+        "work_actual": op.work_actual,
+        "stations": {
+            "impeller_le": dataclasses.asdict(op.stations.impeller_le),
+            "impeller_te": dataclasses.asdict(op.stations.impeller_te),
+        },
+        "stage_states": [dataclasses.asdict(s) for s in op.stage_states],
+        "stage_PR": op.stage_PR,
+        "stage_eta_poly": op.stage_eta_poly,
+        "stage_eta_poly_realgas": op.stage_eta_poly_realgas,
+        "losses": {
+            "internal": dict(op.losses.internal),
+            "parasitic": dict(op.losses.parasitic),
+        },
+    }
+
+
+def _solve(bcs, row: dict) -> dict:
+    cfg = _decoder().config_of(row["source_file"])
+    stage = _stage_for_config(cfg)
+    impeller = dataclasses.replace(stage.impeller, tip_clearance=bcs.clearance_mean_m)
+    stage = dataclasses.replace(stage, impeller=impeller)
+    mdot_kg_s = float(row["MDOTC"]) * LBM_TO_KG
+    op = stage.solve(
+        mdot=mdot_kg_s,
+        rpm=bcs.n_rpm,
+        inlet=InletState(P0=bcs.p0_pa, T0=bcs.t0_k),
+    )
+    return _model_dict(op)
+
+
+def solve_case(row: dict) -> dict:
+    bcs = bcs_of(row)
+    record = {
+        "case_id": f"{row['source_file']}::{row['RDG']}",
+        "source_file": row["source_file"],
+        "row_index": row["row_index"],
+        "RDG": row["RDG"],
+        "bcs": dataclasses.asdict(bcs),
+        "status": None,
+        "model": None,
+        "error": None,
+        "coeff_ledger_hash": _ledger_hash(),
+    }
+    try:
+        model = _solve(bcs, row)
+    except Exception as exc:  # noqa: BLE001 -- classify(), never swallow
+        # Exception, NOT BaseException: every solver failure (Choked,
+        # NotConverged, the bare ValueError from diffusion.py:741) is an
+        # Exception. BaseException would also swallow KeyboardInterrupt --
+        # un-interruptible across 574 cases.
+        record["status"] = classify(exc).value
+        record["error"] = f"{type(exc).__name__}: {exc}"
+    else:
+        record["status"] = Status.CONVERGED.value
+        record["model"] = model
+    return record
+
+
+def run(archive: Path, out: Path) -> int:
+    """Solve every manifest row; append one JSON record per case to ``out``.
+
+    Dumb serial loop (0.0154-0.0157 s/case measured, no hard-case tail, bit-for-bit
+    deterministic -- 06 Sec[2]): no parallelism, no resume machinery needed.
+    Append-as-you-go gives crash-resume for free. The coefficient ledger is
+    written ONCE, next to ``out``; each record carries only its hash.
+    """
+    rows = read_map_rows(archive, _decoder())
+
+    from turbodesign.centrifugal.coefficients import FROZEN
+
+    ledger_path = out.with_name(out.name + ".ledger.json")
+    ledger_path.write_text(json.dumps(dict(FROZEN), indent=2, sort_keys=True))
+
+    n = 0
+    with open(out, "w") as fh:
+        for row in rows:
+            fh.write(json.dumps(solve_case(row)) + "\n")
+            fh.flush()
+            n += 1
+    return n
