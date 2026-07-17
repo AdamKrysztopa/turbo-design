@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import csv
 from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
-from hecc_decoder import Decoder
+from hecc_decoder import Decoder, load_decoder
 
 _MAP_FILES = (
     "HECC Vaned Configuration/Data/HECCvanedData_12MilExitClearance.csv",
@@ -68,3 +70,52 @@ def census(rows: list, decoder: Decoder) -> dict:
         "n_shared_rdgs": sum(1 for n in rdg_counts.values() if n > 1),
         "per_config": dict(per_config),
     }
+
+
+# --- unit conversion: the I/O boundary, and the ONLY place it happens ---
+PSI_TO_PA = 6894.757293168361
+RANKINE_TO_KELVIN = 5.0 / 9.0
+IN_TO_M = 0.0254
+MIL_TO_M = 1e-3 * IN_TO_M
+
+# Anchored to the repo root, not the cwd (this file lives in REPO/my_scripts).
+_DECODER_PATH = Path(__file__).resolve().parents[1] / "data" / "hecc" / "archive_decoder.json"
+
+
+@lru_cache(maxsize=1)
+def _decoder() -> Decoder:
+    return load_decoder(_DECODER_PATH)
+
+
+@dataclass(frozen=True)
+class BCs:
+    p0_pa: float
+    t0_k: float
+    n_rpm: float
+    clearance_mean_m: float
+    clearance_convention: str
+    seal_dp_pa: float
+
+
+def bcs_of(row: dict) -> BCs:
+    """Boundary conditions for ONE reading, from that reading's own channels.
+
+    P00 spans 9.71-13.79 psia across the map and drifts within a speedline;
+    NCRPM does not (<=0.35% within-line). See 08-design-space.md.
+
+    Units per HECCvaned_metaData.csv: P00 PSIA, T00 DEG R, NCRPM RPM,
+    TCEX1/TCEXSET mil, CLSDP PSID. Converted to SI here and nowhere else.
+    """
+    cfg = _decoder().config_of(row["source_file"])
+    # TCEXSET := TCEX1 + 0.003 in BY ARITHMETIC (Read-Me Sec 6.2.1 p.14) --
+    # the 3 mil IS the eccentricity, so the circumferential mean is the midpoint.
+    # Jansen is LINEAR in eps, so the mean is the EXACT integral (07 Sec 2.1).
+    clearance_mil = (float(row["TCEX1"]) + float(row["TCEXSET"])) / 2.0
+    return BCs(
+        p0_pa=float(row["P00"]) * PSI_TO_PA,
+        t0_k=float(row["T00"]) * RANKINE_TO_KELVIN,
+        n_rpm=float(row["NCRPM"]),
+        clearance_mean_m=clearance_mil * MIL_TO_M,
+        clearance_convention=cfg.clearance_convention,
+        seal_dp_pa=float(row["CLSDP"]) * PSI_TO_PA,
+    )
