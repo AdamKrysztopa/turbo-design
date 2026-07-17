@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn the 511 counted archive cases into `results.jsonl` — one model solve per test point, paired with its measurement, with no case ever silently dropped.
+**Goal:** Turn the archive's **574 manifest rows** (covering **511 physical points**) into `results.jsonl` — one model solve per test point, paired with its measurement, with no case ever silently dropped.
 
 **Architecture:** A decoder table holds every archive naming convention (never inline). `hecc_cases.py` reads the archive and emits an immutable case matrix keyed by `(source_file, RDG)`. `hecc_campaign.py` solves each case and appends one JSON record. The driver **records**; it never judges. P2b's scorecard consumes `results.jsonl` and is out of scope here.
 
@@ -382,7 +382,7 @@ def census(rows: list, decoder) -> dict:
 - [ ] **Step 4: Run the tests**
 
 Run: `uv run pytest tests/validation/test_hecc_census.py -v`
-Expected: 4 passed. **If `n_unique_keys != 511`, STOP** — the census is the foundation; do not adjust the assertion to match the code. Re-read `08` §1.1 and find out which file changed.
+Expected: all passing. **If the counts differ from 574 manifest rows / 511 physical points, STOP** — the census is the foundation; **do not adjust the assertion to match the code.** Re-read `08` §1.1 and establish whether the analysis or the archive changed.
 
 - [ ] **Step 5: Commit**
 
