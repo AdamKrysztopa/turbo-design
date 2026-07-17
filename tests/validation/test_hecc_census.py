@@ -18,12 +18,14 @@ conftest.py). Unmarked = always runs. Keep it that way.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "my_scripts"))
 
+from hecc_campaign import run  # noqa: E402
 from hecc_cases import census, read_map_rows  # noqa: E402
 from hecc_decoder import load_decoder  # noqa: E402
 
@@ -87,3 +89,21 @@ def test_the_key_is_compound_not_rdg_alone():
         f"RDG-only keying would give {n_rdg_only} rows, losing "
         f"{c['n_manifest_rows'] - n_rdg_only} station-30 reductions"
     )
+
+
+def test_results_file_covers_the_whole_design_space(tmp_path):
+    # End to end: run() must write one record per manifest row, covering every
+    # physical point. A dropped case is a lie -- an absence looks like a clean
+    # scorecard (06 Sec 2a).
+    out = tmp_path / "results.jsonl"
+    run(ARCHIVE, out)
+    records = [json.loads(line) for line in out.read_text().splitlines()]
+    assert len(records) == 574  # manifest rows
+    assert len({r["RDG"] for r in records}) == 511  # physical points
+    # Report the convergence rate rather than asserting it: if the model fails
+    # on 90% of the space, that is the RESULT, not a test failure (06 Sec 2a).
+    # DELIBERATE, user-approved: asserting a floor would invite tuning the
+    # threshold instead of reporting the finding. The scorecard shows
+    # n_converged/n_total; that is where the judgement lives.
+    n_ok = sum(1 for r in records if r["status"] == "converged")
+    print(f"\nconvergence: {n_ok}/{len(records)} = {100 * n_ok / len(records):.1f}%")
