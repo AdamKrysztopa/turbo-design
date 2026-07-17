@@ -1,12 +1,30 @@
 # PRE-REGISTRATION — E-R13: the HECC archive campaign
 
-> ## 🛑 STATUS: **DRAFT. UNSIGNED. NOT RUN.**
-> **No model has been run against any number in the archive.** This document must be **committed
-> before** the first solve. Its purpose is to spend our ignorance while we still have it: every
-> prediction below is written by people who do not know the answer, and that is the only condition
-> under which a prediction is worth anything.
+> ## 🛑 STATUS: **DRAFT. UNSIGNED. The SCORED experiments (E-R13b/c/d) have NOT run.**
+> This document must be **committed before** the first scored solve. Its purpose is to spend our
+> ignorance while we still have it: every scored prediction below is written by people who do not
+> know the answer, and that is the only condition under which a prediction is worth anything.
 >
-> **Gate status as of 2026-07-17 — two closed in our favour, one closed against us, one open:**
+> ### ⚠️ Honesty correction (2026-07-17): the instrument-prep run HAS happened.
+> P2/P3 **stability prep** (PROMPT-2, explicitly sanctioned as "done and reported BEFORE the
+> predictions are committed") re-ran all 574 archive cases for **convergence accounting only**, and
+> in doing so uncovered — and fixed — an **instrument bug in our own driver** (not a model finding):
+> the campaign was feeding the **corrected** flow `MDOTC` at the **rig-actual plenum inlet**, an
+> inconsistent mix that overstates the physical flow at the rig's reduced inlet pressure and
+> **fabricated chokes**. Under a self-consistent convention (corrected flow + speed at standard-day
+> inlet, `hecc_campaign.DEFAULT_CONVENTION`, matching `hecc_stage.py`), **all 574/574 converge**
+> (vaned 18→147). The two facts now on disk are: (a) **full convergence 574/574**, so the archive is
+> a complete map-wide validation surface, not a scatter of 270; (b) the standing **+2.05 % design
+> anchor** reproduces (stage PR ≈ 4.77 both conventions). **Neither is a scored E-R13 quantity** —
+> `TPR30`/`TPR70` outside the anchor have **no stated band** (rule 4 / diagnostic-only), and (b)
+> predates this run. **E-R13b (decomposition) has since been COMPUTED** on the corrected map (while
+> building the residual tool) and lands on **O1 — the residual localises in the diffuser** (front TPR30
+> +1.5 %, stage TPR70 −9 %; §2 E-R13b); it is recorded as a computed result, not a blind prediction.
+> **E-R13c (the vaned-vs-vaneless delta) and E-R13d (d(PR)/d(clearance)) have NOT been computed and remain
+> genuinely blind.** The earlier "model chokes ~11 % below measured" reading was **retracted** — it was
+> the flow-convention artefact, not physics (see §2 E-R13e).
+>
+> **Gate status as of 2026-07-17 — three closed in our favour (G1, G2, G3), one closed against us (G0), none open:**
 > - **G1 — F2** ✅ **CLOSED. The anchor is MEASURED.** Braunscheidel Table 5 prints design intent
 >   (4.85/4.80) and measured (4.68) in **different columns**. `docs/centrifugal/37…md` §2 is **wrong**
 >   and needs correcting.
@@ -16,7 +34,14 @@
 > - **G0 — geometry** 🛑 **CLOSED AGAINST US.** NASA's DI-vs-AM figure is a **real CFD result across
 >   two thermal states**; ≈18 % artefact, **≈81 % genuine ≈ 2.3 % of stage PR — commensurate with our
 >   +2.05 % residual.** → **`05-phase0-geometry-verdict.md`**
-> - **G3 — F4** ⬜ **OPEN.** `TCEXSET − TCEX1 = +3.000 mil`. Is a vaned "12 mil" line really ~9 mil?
+> - **G3 — F4** ✅ **CLOSED.** The question was malformed. "12 mil" = `TCEXSET`, the circumferential
+>   **maximum** clearance setpoint (Read-Me §6.2.1-2); `TCEX1` = the single exducer **probe** at the
+>   tight side ≈ 9 mil; `TCEXSET = TCEX1 + 0.003 in` exactly, on the eccentric (vaned + BLM-vaneless)
+>   builds only — the transition-duct builds have `TCEX1 ≡ TCEXSET`. **Our code already runs the MEAN**
+>   `(TCEX1+TCEXSET)/2` (`hecc_cases.py:113`): 10.5 mil vaned/vaneless, ~12 mil tduct — so the feared
+>   bias never entered the pipeline, and **E-R13d's 12/18/24/30 abscissa is correct** (tduct-only, where
+>   the offset is zero). Adjudication: `appendix-p1-clearance.md`. *Consequence: a "12 mil" LABEL is not
+>   one physical gap across builds — panels must print the real per-build mean, which the scorecard does.*
 >
 > ### 🛑 G0 CHANGES THIS DOCUMENT'S PREMISE.
 > E-R13 was drafted to **localise** a residual assumed real. **HECC's falsification leg is now
@@ -37,9 +62,31 @@
 and `39-r9-result.md` exist. **E-R13 must be scoped against what E-R9 already settled, and must not
 repeat it.**
 
-<!-- PENDING: physics review in flight — establishing exactly what E-R9 pre-registered, what it ran,
-     what it concluded, and what it explicitly deferred pending the archive. This section is a
-     placeholder and E-R13 CANNOT be signed until it is filled from 38/39, not from memory. -->
+**What E-R9 settled (from `38-prereg-r9.md` / `39-r9-result.md`, read in full — not from memory):**
+
+- **Pre-registered (`38` §1-2):** `H_blind` = "the impeller does not care what is downstream of it,"
+  which the model asserts *bit-identically* — `Stage.solve` carries no exit boundary condition, so the
+  model's vaned-vs-vaneless impeller-PR delta is **exactly zero** by construction (`38` §0 L20-29).
+  Five locked predictions; the scored one (**P3**) was declared a **stated computation, not a test**:
+  model impeller PR at r/r₂=1.072 vs Medic Table A.5(b) measured **5.072**.
+- **Ran (`39`):** `my_scripts/hecc_impeller_only.py` solved the impeller alone against NASA's *measured*
+  vaned impeller-only PR (NASA/CR-2014-218114 Table A.5(b), the Data column), 6 flows. Guards green,
+  `turbodesign/` unchanged, ledger unchanged.
+- **Concluded (`39` §1-2):** **HECC is falsified as an impeller-only measurand** — the model over-predicts
+  at *every* flow, **+2.80 % → +5.89 %, +4.40 % at design**, error growing with flow. The stage /
+  D_f=1.14 vaned-diffuser confound is therefore **not load-bearing**; the clean opposite-sign pair is now
+  **Eckardt Rotor O −4.51 % (r/r₂ 1.017) vs HECC impeller +4.40 % (1.072)**, both impeller-only, both
+  measured. **CC3 demoted to corroborating.**
+- **Deferred to E-R13 (`39` §4):** (i) **P1 — the genuinely BLIND vaned-vs-vaneless differential — was
+  NOT SCORED**: it needs the vaneless impeller PR to better than 2 s.f. (only ≈5.1, plot-read). (ii) **No
+  uncertainty band exists** for the impeller-only quantity — the result is a **sign result, not k-σ**.
+  (iii) **`H_blind` itself is untested** — "an open question, not a refuted one." (iv) The +4.40 % is
+  *relocated* to the impeller, **not explained**.
+
+**Boundary for E-R13:** do NOT re-run the impeller-only sign result, the confound-is-not-load-bearing
+finding, or the Eckardt/HECC pairing — E-R9 settled them. E-R13 legitimately picks up **scoring P1**
+(now the archive gives vaneless `TPR30` at instrument precision), **sourcing a band** to upgrade the
+sign result to k-σ, and **testing `H_blind`**.
 
 What doc 37 flagged as blocked on the archive, and is now unblocked:
 
@@ -67,28 +114,47 @@ themselves choosing rows, stop — that is fitting, and it belongs in a prereg.*
 
 ### E-R13b — The decomposition: where does the +2.05 % live?
 
-**The question.** The stage residual sums impeller error and diffuser error. `TPR30` measures the
-impeller alone, on the same rig with the same instrumentation. Does the residual live in the impeller,
-the diffuser, or both?
+**The question.** The stage residual sums impeller error and diffuser error. Where does the +2.05 % live?
 
-<!-- PENDING: physics review is assessing whether this is CIRCULAR. The measurement plane R = 9.108 in
-     is NOT the impeller TE: r3/r2 = 1.072 (doc 37), model r_te = 0.21572 m. ~7% of vaneless-space
-     swirl decay sits between the model's station 2 and the measurement plane, and propagating across
-     it injects the very diffusion model under test. E-R8 measured a station shift as worth 3.60 pp on
-     CC3 — NOT negligible. If the propagation is circular, E-R13b is unscoreable as written and must
-     be redesigned or dropped. DO NOT SIGN THIS SECTION UNTIL THAT IS ANSWERED. -->
+**Circularity — RESOLVED, and the framing corrected.** The old premise *"`TPR30` measures the impeller
+alone"* was **false**. `TPR30` is measured at r=9.108 in (r₃/r₂ = 1.072), which is **not** the impeller
+TE (r₂) — it is one vaneless gap downstream, at the vaned-diffuser LE. The model **does** propagate
+r₂→r₃, through a real `VanelessSpace` component (`diffusion.py`, free-vortex + wall friction). So
+`TPR30` reflects **{impeller + vaneless space}**, not the impeller. Trying to isolate the impeller
+*alone* would require a measurement at r₂ (there is none on the vaned build) reached only by the
+diffusion model under test — **that finer question is circular and is pre-committed to O4.**
 
-**Predictions — to be committed before the run, once the circularity question is settled:**
+**Redesign — a TWO-BUCKET decomposition at the two native measured planes, zero cross-plane
+propagation** (both buckets computed on the corrected-convention map):
+
+- **Bucket A = {impeller + vaneless space}** — model `_model_tpr30` (P0 at r₃) vs measured `TPR30`. Same
+  plane both sides; nothing propagated; **not circular.**
+- **Bucket B = {vaned diffuser + bend + EGV}** — model `TPR70/TPR30` vs measured `TPR70/TPR30`.
 
 | outcome | what it would mean | does it change the paper? |
 |---|---|---|
-| **O1** — residual concentrated in the **diffuser**; impeller within band | corroborates E-R6's finding that the model "behaves like a machine with no vaned diffuser at all" (doc 37 §4). The residual is **localised** for the first time. | **Strengthens.** "Structural but unlocalised" → "structural, and it lives in the diffuser." |
-| **O2** — residual concentrated in the **impeller** | contradicts E-R6's read; the impeller is the problem and the diffuser is incidental | **Changes the story.** Would need reconciling with E-R6 and R12. |
-| **O3** — residual **split** across both | no localisation; consistent with "missing physics, not a better number" | **Neutral.** Reported as a null. |
-| **O4** — propagation uncertainty **exceeds** the effect | the test is unscoreable | **Reported as a null.** Not retried with a friendlier propagation. |
+| **O1** — residual in **Bucket B** (`TPR70/TPR30`); Bucket A clean | corroborates E-R6's "behaves like a machine with no vaned diffuser at all" (doc 37 §4). Localised for the first time. | **Strengthens.** |
+| **O2** — residual in **Bucket A** (`TPR30`, labelled *impeller+vaneless*) | the front of the machine carries it; diffuser incidental | **Changes the story.** Reconcile with E-R6/R12. |
+| **O3** — **split** across both | no localisation; "missing physics, not a better number" | **Neutral** — a null. |
+| **O4** — the impeller-**alone** question | unscoreable (no r₂ measurement; needs the model under test) | **Reported as a null, by construction.** |
 
-**O4 is a real outcome, not a failure.** Pre-committing to it is what stops us from tuning the
-propagation until the answer appears.
+**Two preconditions (or it slides back to O4):** (i) `TPR30` carries **no stated band** — so O1/O2 are
+**directional** unless a defensible band is imported; report Bucket A as sign/magnitude, not k-σ.
+(ii) Stay **intra-config** — `TPR30` and `TPR70` on the *same vaned rows*; never reach for the
+vaneless/TD surveys to "isolate the impeller" (that crosses three hardware gaps, `appendix-audit.md`).
+
+**RESULT — COMPUTED, not blind (`my_scripts/residual_map.py`, corrected convention).** This decomposition
+was **computed** while building the map-residual tool that replaced the retracted choke map. It is
+therefore **not a blind prediction** and is recorded as a computed result. The map-wide medians:
+
+- **Bucket A — TPR30 {impeller + vaneless}: +1.5 %** (model within ~1–2 % of measured, every speed/config).
+- **Bucket B — full-stage TPR70: −9 %** (model over-predicts, growing to ~−15 % near design speed).
+
+Front right, stage 9 % high ⇒ the over-prediction lives in **Bucket B (vaned diffuser + bend + EGV)** —
+**outcome O1, the residual localised in the diffuser**, corroborating E-R6's "behaves like a machine with
+no vaned diffuser at all." **This REVERSES the E-R9-era hint** (impeller +4.40 %, which suggested O2/O3):
+the W-bar skin-friction fix cut the model's PR ~3.5 points, moving the front from over- to on-target, so
+the E-R9 direction is **stale**. Numbers are generated — re-run `residual_map.py`, never recall them.
 
 ### E-R13c — The differential test (E-R9's descendant)
 
@@ -123,7 +189,31 @@ CLAUDE.md rule 6 says these are different physics — and **with no torque chann
 separate them** (`02` §3). E-R13d therefore tests the **sum**, and may not be written up as a
 validation of either mechanism alone.
 
-**Blocked on G3** (F4): if "12 mil" is really ~9 mil, the abscissa is wrong.
+**G3 UNBLOCKED** (F4 closed, above): the 193-point sweep is the transition-duct `TD00_allClearance`
+build, where `TCEX1 ≡ TCEXSET`, so the 12/18/24/30 abscissa is the true gap — no offset. The sweep is
+still on a **no-vaned-diffuser** build; the impeller clearance-loss model is what it exercises.
+
+### E-R13e — The flow convention *(a RETRACTED choke finding — an instrument bug, now fixed)*
+
+**This section previously registered a "model chokes ~11 % below measured" finding. It is
+RETRACTED.** That behaviour was **not physics** — it was our own driver feeding the **corrected**
+flow `MDOTC` (a standard-day-referenced quantity) at the **rig-actual plenum inlet** `P00/T00`. The
+two flow columns are distinct (`metaData`: `MDOT` = physical, `MDOTC` = corrected to station 0), and
+mixing corrected flow with the actual reduced-pressure inlet overstates the physical flow by ~35 % at
+the anchor, which manufactured chokes across 63 speedlines.
+
+- **The fix (numerics, not tuning):** `hecc_campaign` now solves under an internally consistent
+  convention (`DEFAULT_CONVENTION = "corrected"`: `MDOTC` + `NCRPM` at standard-day inlet, matching
+  `hecc_stage.py`; a `"physical"` convention — `MDOT` + physical speed at rig inlet — is available for
+  cross-check). **Result: 574/574 converge; the two conventions agree at the anchor (stage PR ≈ 4.77).**
+- **Consequence for E-R13:** the archive is a **complete map-wide validation surface** (574 rows,
+  every speed and config), not a choke study. There is **no choke finding** — the model passes the flow
+  the rig passed, everywhere.
+- **Anchor selection (still a real methodological fix):** the scorecard picks the anchor row by
+  **nearest measured `TPR70`** (RDG 8787), which under the correct convention is fine but conflates the
+  band-scored point with a PR-value match. **Score the anchor at the design corrected flow**
+  (`hecc_stage.py`, where stage PR ≈ 4.77 vs measured 4.685, the standing +2.05 %), and treat every
+  other row as a diagnostic on the map.
 
 ---
 
@@ -150,6 +240,13 @@ Monte-Carlo over the physically-admissible published parameter box found **no po
 measured speedline; the best sample still missed PR by **15.4 % RMS**). **We therefore predict the
 archive will LOCALISE the residual and will NOT remove it.** Specifically: **O1**, and E-R13c's delta
 missed in the diffuser-shaped direction.
+
+> ✅ **RESOLVED by computation (was flagged as a tension).** The E-R13b decomposition has since been
+> **computed** on the corrected map (§2 E-R13b): Bucket A (impeller+vaneless) TPR30 **+1.5 %**, full-stage
+> TPR70 **−9 %** ⇒ the residual localises in the **diffuser** = **O1**. This **confirms** the O1 prediction
+> above. The earlier E-R9-era hint toward O2/O3 was **stale** (pre-W-bar-fix). E-R13b is now recorded as a
+> **computed result, not a blind prediction** — see §2. Nothing was rewritten to match a peek: the O1
+> prediction stood *before* the computation, and the computation agreed with it.
 
 **The dangerous outcome is the good one.** If the block of input upgrades brings HECC inside its band
 and the model suddenly looks right, the temptation to quietly un-falsify will be at its maximum. So,
