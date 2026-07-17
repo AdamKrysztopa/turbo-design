@@ -18,6 +18,7 @@ import dataclasses
 import functools
 import hashlib
 import json
+import math
 import sys
 from enum import Enum
 from pathlib import Path
@@ -113,8 +114,43 @@ def _ledger_hash() -> str:
     return hashlib.sha256(canon.encode()).hexdigest()
 
 
-def _model_dict(op) -> dict:
-    """A plain, JSON-safe dict of OperatingPoint's fields (solver.py:71-131).
+def _slip_factor(op, stage) -> float:
+    """sigma, inverted from ``Vt2 = sigma*U2 + Cm2*tan(beta2b)`` (solver.py:379-400,
+    docs/PHYSICS-RULES.md rule 7) using ONLY what ``OperatingPoint`` already returns --
+    ``op.stations.impeller_te`` (Vt, Vm, U) and ``stage.impeller.backsweep_deg``.
+    ``sigma`` itself (solver.py:392,562) is a local inside ``Stage.solve`` and never
+    reaches ``OperatingPoint``; this reconstructs it rather than patching upstream to
+    return it (turbodesign/ stays at zero lines changed).
+    """
+    te = op.stations.impeller_te
+    tan_b2b = math.tan(math.radians(stage.impeller.backsweep_deg))
+    return (te.Vt - te.Vm * tan_b2b) / te.U
+
+
+def _te_residual(op, stage, mdot: float) -> float:
+    """Mass-flux residual at the CONVERGED impeller-exit Cm2, mirroring
+    ``te_residual`` (solver.py:509-544, 577): ``rho2*Cm2*A2 - mdot``. Recomputed from
+    ``op.stations.impeller_te``'s static P/T (rho2 = P/(R*T), ideal gas) and the same
+    blocked exit area the solver used (``Station.area``, geometry.py:52-54). The
+    solver's own ``_n_te_iterations``/residual are local and discarded (solver.py:577's
+    comment: "not consumed further"); this is the closest reconstruction available
+    from the returned state, and is the per-case convergence QUALITY signal
+    ``converged`` alone does not give.
+    """
+    te = op.stations.impeller_te
+    rho2 = te.P / (stage.fluid.R * te.T)
+    te_geom = stage.path.station_at_radius(stage.impeller.r_te).with_blockage(
+        stage.impeller.blockage
+    )
+    return rho2 * te.Vm * te_geom.area - mdot
+
+
+def _model_dict(op, stage, mdot: float) -> dict:
+    """A plain, JSON-safe dict of OperatingPoint's fields (solver.py:71-131), plus two
+    values the solver computes internally and discards: the slip factor sigma and the
+    TE continuity residual (06 Sec 2b; P2a Task 6). Both are RECOMPUTED here from
+    ``op``/``stage``/``mdot`` -- never read off a private solver local -- so
+    ``turbodesign/`` stays untouched.
 
     Losses stay split internal/parasitic (EvaluatedLosses, losses.py:309-310) and
     are NEVER summed into one number -- CLAUDE.md rule 6: internal losses destroy
@@ -123,6 +159,8 @@ def _model_dict(op) -> dict:
     split needs. No "total" key is emitted.
     """
     return {
+        "slip_factor": _slip_factor(op, stage),
+        "te_residual": abs(_te_residual(op, stage, mdot)),
         "PR": op.PR,
         "psi": op.psi,
         "eta_poly": op.eta_poly,
@@ -155,7 +193,7 @@ def _solve(bcs, row: dict) -> dict:
         rpm=bcs.n_rpm,
         inlet=InletState(P0=bcs.p0_pa, T0=bcs.t0_k),
     )
-    return _model_dict(op)
+    return _model_dict(op, stage, mdot_kg_s)
 
 
 def solve_case(row: dict) -> dict:
