@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HECC scorecard</title>
+<!-- Hand-authored front end. A design tool edits THIS file (+ style.css, app.js). The data comes
+     from scorecard-data.json (built by my_scripts/scorecard_data.py); app.js only renders the
+     honesty flags that file carries, it never decides them. scorecard_bundle.py inlines all four
+     into a single self-contained docs/new-nasa-data/scorecard.html. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- topbar (subtitle + banner filled by app.js; the toggle is static so the theme code can find it) -->
+  <div class="topbar">
+    <div>
+      <div class="title">HECC archive campaign &mdash; scorecard</div>
+      <div class="subtitle mono" id="topbarMeta"></div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" type="button">Toggle dark / light</button>
+  </div>
+  <div id="banner"></div>
+
+  <!-- convergence KPIs, before any Delta (Sec 2a item 1) -->
+  <div class="panel">
+    <h2>Convergence &mdash; before any &Delta; (Sec 2a item 1)</h2>
+    <div class="kpi-row" id="kpiRow"></div>
+  </div>
+
+  <!-- 1. hardware filter -->
+  <div class="panel">
+    <h2>1. Hardware filter &mdash; config &times; clearance = the physical build</h2>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-top:0;">Three different
+    "12 mil" conventions exist in this archive and are NOT the same gap: vaned mean 10.552 mil,
+    BMI mean 10.821 mil, tduct mean &asymp;12.0 mil (13.8% apart). Each card shows its build's
+    REAL mean clearance, not the nominal label.</p>
+    <div class="hw-row" id="hwRow"></div>
+  </div>
+
+  <!-- 2. the two maps -->
+  <div class="panel">
+    <h2>2. Envelope and impeller map &mdash; measured vs model, for the selected hardware</h2>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-top:0;">Envelope = the
+    OUTLINE of the extreme points a build actually reached (convex hull). Measured hull:
+    neutral, solid. Model hull: red, dashed. The model hull is NEVER smoothed or extrapolated
+    to look more complete than it is -- a small dashed blob inside a big solid one is the
+    finding, not a bug.</p>
+    <div class="maps-row">
+      <div>
+        <h3>mdot_c vs TPR30</h3>
+        <div class="chart-wrap">
+          <div id="map30Wrap"></div>
+          <div id="map30Tooltip" class="tooltip"></div>
+        </div>
+        <div id="map30Legend" class="chart-legend"></div>
+        <div id="map30Sparsity" class="sparsity-note"></div>
+      </div>
+      <div>
+        <h3>mdot_c vs TPR70</h3>
+        <div id="map70NotApplicable" class="map-not-applicable" style="display:none;">
+          NOT A STAGE MEASURAND &mdash; this build has no vaned diffuser or EGV
+        </div>
+        <div id="map70Chart">
+          <div class="chart-wrap">
+            <div id="map70Wrap"></div>
+            <div id="map70Tooltip" class="tooltip"></div>
+          </div>
+          <div id="map70Legend" class="chart-legend"></div>
+          <div id="map70Sparsity" class="sparsity-note"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- master-detail: x-section (4) + point selector (3), co-visible, no scroll -->
+  <div class="master-detail-row">
+    <div class="panel">
+      <h2>4. The impeller x-section &mdash; detail (click a point at right)</h2>
+      <div class="xsection-wrap">
+        <div id="xsectionWrap"></div>
+      </div>
+      <div class="xs-legend">
+        <div><span style="color:var(--good);font-weight:700;">green</span> = imposed BC (input, not validated)</div>
+        <div><b>IMPOSED</b> = conserved through the machine, not a per-station measurement</div>
+        <div><b>DERIVED</b> = computed from another channel, not an independent tap</div>
+        <div><b>NOT A STAGE MEASURAND</b> = no vaned diffuser/EGV on this build</div>
+        <div><b style="color:var(--critical);">NOT CONVERGED</b> = hover for the solver exception, full text also below</div>
+        <div>&Delta; = true &minus; model, always</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Point selector &mdash; master list, every manifest row (574), never omitted (Sec 2a item 2)</h2>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-top:0;">Click a row to select it as the
+      mission point. The x-section (detail) at left updates <b>in place</b> &mdash; no scrolling needed to see
+      the effect of a selection; this list and the x-section are always co-visible. Non-converged rows ARE
+      selectable -- the x-section then shows a compact NOT CONVERGED badge, and the full exception in the
+      Cycle Point panel below. Sign convention: &Delta; = true &minus; model, always. &#9733; marks the ONE row
+      the TPR70 design-point band applies to. This table is never filtered away by the hardware selection
+      above; the filter panel below narrows it.</p>
+      <div class="table-scroll">
+        <table id="caseTable">
+          <thead><tr>
+            <th>hardware</th><th>config</th><th class="num">RDG</th><th class="num">NC%</th><th class="num">MDOTC</th><th>status</th>
+            <th class="num">TPR30 true</th><th class="num">TPR30 model</th><th class="num">&Delta;30</th><th>scoreable?</th>
+            <th class="num">TPR70 true</th><th class="num">TPR70 model</th><th class="num">&Delta;70</th><th>scoreable?</th>
+          </tr></thead>
+          <tbody id="caseTbody"></tbody>
+        </table>
+        <div class="table-empty-state" id="tableEmptyState">No rows for this combination.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. cycle point + 6. filter by settings -->
+  <div class="mission-grid">
+    <div class="panel">
+      <h2>5. Cycle point &mdash; raw archive channels + full model state</h2>
+      <div class="cycle-point-body">
+        <div id="runDetails"></div>
+        <div id="rawData" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>6. Filter by settings</h2>
+      <div class="filter-group">
+        <div class="filter-title">Architecture</div>
+        <div class="filter-opts" id="archOpts"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Corrected speed (nearest 5%, computed from NC)</div>
+        <div class="filter-opts" id="speedOpts"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Clearance (nominal, mil)</div>
+        <div class="filter-opts" id="clrOpts"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Steady states only <span class="mono" id="steadyFlag"></span></div>
+        <label class="filter-steady">
+          <input type="checkbox" id="steadyToggle" checked>
+          <span><b>ON and satisfied -- all 574 archive points are steady-state (DFLAG=1).</b>
+          "Steady-state speedline recording" holds for every manifest row in every one of the 6
+          source files (HECC Data Read-Me.pdf Table 3 p.14 / Table 9 p.19): NASA pre-filtered
+          transients at acquisition (Braunscheidel 2015: 2-min dwell, 20-scan average per point).
+          Toggling this off has zero effect -- all 574 rows shown either way -- because there are
+          no non-steady rows in this archive to reveal; that null result IS the honest answer,
+          left interactive rather than disabled so it can be checked. A per-row <code>UFLAG</code> ("unsteady
+          data flag") column exists and varies (-1/0/1) on the vaned build only, but its values
+          are <b># UNVERIFIED</b> &mdash; the Read-Me never defines them anywhere (checked: zero
+          occurrences of "UFLAG" in the full extracted text) &mdash; <code>UFLAG</code> is
+          campaign-correlated, NOT the steady flag, and this project does not wire a toggle to a
+          channel it cannot interpret.</span>
+        </label>
+      </div>
+      <div class="filter-count" id="filterCount"></div>
+      <h3 style="margin-top:14px;">How to read this page</h3>
+      <div class="legend-item"><b>&Delta; = true &minus; model.</b> Always. Positive &Delta; &rArr; the model UNDER-predicts.</div>
+      <div class="legend-item"><b>k = |&Delta;| / band.</b> k&gt;1 &rArr; outside the instrument. k is meaningless where no
+        band is stated &mdash; those rows are greyed and cannot be scored.</div>
+      <div class="legend-item"><span class="score-yes">&#9679;</span> <b>scoreable = yes</b>: has a stated 2&sigma; band with
+        a stated coverage factor. Only stage TPR70 at ONE design-point row qualifies.</div>
+      <div class="legend-item"><span class="score-no_band">&#9675;</span> <b>no band</b>: measured but not scoreable here.</div>
+      <div class="legend-item"><span class="score-derived">&#9675;</span> <b>derived</b>: ETA30 is computed FROM TPR30, not
+        an independent measurement &mdash; refused, never scored beside TPR30.</div>
+      <div class="legend-item"><b>Internal vs parasitic losses</b> are listed separately and NEVER summed (CLAUDE.md rule 6).</div>
+      <div class="legend-item"><b>Grey table row</b> &rArr; not scoreable, hover/expand for why.</div>
+    </div>
+  </div>
+
+  <!-- slope + CFD reference tables (built by app.js from DATA) -->
+  <div id="slopePanel"></div>
+  <div id="cfdPanel"></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

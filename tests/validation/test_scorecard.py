@@ -21,7 +21,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "my_scripts"))
 
-import scorecard as sc  # noqa: E402
+import scorecard_bundle as scb  # noqa: E402
+import scorecard_data as sc  # noqa: E402
 from hecc_campaign import run  # noqa: E402
 from hecc_decoder import load_decoder  # noqa: E402
 
@@ -93,19 +94,24 @@ def test_non_vaned_configs_never_get_a_model_tpr70(tmp_path):
 
 
 def test_convergence_kpis_match_the_stated_current_truth(tmp_path):
-    """Regression guard on 06's stated current-truth numbers -- computed from the
-    file, never hard-coded in the generator (Sec 2a item 1)."""
+    """Regression guard on the stated current-truth numbers -- computed from the
+    file, never hard-coded in the generator (Sec 2a item 1).
+
+    CURRENT TRUTH: 574/574 converge. The earlier 270/574 was an artefact of feeding the
+    CORRECTED flow (MDOTC) at the rig-actual inlet -- inconsistent, which manufactured
+    chokes. Under a self-consistent convention (corrected flow + speed at standard-day
+    inlet, hecc_campaign.DEFAULT_CONVENTION) every archive point converges."""
     cases, _ = _cases(tmp_path)
     kpis = sc.convergence_kpis(cases)
-    assert kpis["overall"]["n_converged"] == 270
+    assert kpis["overall"]["n_converged"] == 574
     assert kpis["overall"]["n_total"] == 574
     expected = {
-        "vaned": (18, 147),
-        "vaneless_bmi": (32, 50),
-        "tduct_td00_12": (41, 64),
-        "tduct_td00_sweep": (109, 193),
-        "tduct_td00_clsdp0": (29, 54),
-        "tduct_td01": (41, 66),
+        "vaned": (147, 147),
+        "vaneless_bmi": (50, 50),
+        "tduct_td00_12": (64, 64),
+        "tduct_td00_sweep": (193, 193),
+        "tduct_td00_clsdp0": (54, 54),
+        "tduct_td01": (66, 66),
     }
     for key, (n_conv, n_tot) in expected.items():
         b = kpis["by_config"][key]
@@ -132,22 +138,42 @@ def test_slope_is_refused_below_the_stated_convergence_threshold(tmp_path):
         assert slope["convergence_fraction"] >= slope["refusal_threshold"]
 
 
-def test_generate_writes_a_self_contained_html_file(tmp_path):
-    """CLI smoke test: --results/-o, single HTML file, no CDN/network, the
-    __DATA_JSON__ placeholder must be substituted, and the embedded blob must be
-    valid JSON (Sec 3.4: all cases embedded as JSON, selection in JS, no server)."""
+def test_data_layer_writes_valid_json_with_every_case_and_the_steady_flag(tmp_path):
+    """The data layer emits ONE JSON file carrying the whole view-model: all 574 cases
+    embedded, KPIs computed from the file, and the steady-state honesty flag baked in so
+    the UI renders it rather than deciding it (Sec 3.4 / 2a)."""
     out = tmp_path / "results.jsonl"
     run(ARCHIVE, out)
-    html_out = tmp_path / "scorecard.html"
-    sc.generate(out, html_out, None, ARCHIVE)
+    json_out = tmp_path / "scorecard-data.json"
+    sc.generate_data(out, json_out, None, ARCHIVE)
 
-    content = html_out.read_text(encoding="utf-8")
-    assert "__DATA_JSON__" not in content
+    data = json.loads(json_out.read_text(encoding="utf-8"))
+    assert len(data["cases"]) == 574
+    assert data["kpis"]["overall"]["n_total"] == 574
+    assert data["steady"] == {"all": True, "flag": "DFLAG=1", "n_total": 574}
+
+
+def test_bundle_is_one_self_contained_html_file_no_network():
+    """The bundler stitches the hand-authored front end + the JSON into ONE file with no
+    CDN, no external <link>/<script src>, and the whole view-model inlined as a JS global
+    (Sec 3.4: all cases embedded, selection in JS, no server). Bundles the committed
+    front-end files + JSON (regen=False) into tmp -- never clobbers the tracked artifacts."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        out = scb.bundle(
+            regen=False, results_path=scb.RESULTS_DEFAULT, out_path=Path(td) / "scorecard.html"
+        )
+        content = out.read_text(encoding="utf-8")
+
     assert "cdn." not in content.lower()
     assert "<link" not in content.lower()  # no external stylesheet/font links
+    assert "script src=" not in content.lower()  # no external script
+    assert 'href="style.css"' not in content  # CSS was inlined, not linked
+    assert 'src="app.js"' not in content  # JS was inlined, not sourced
 
-    m = re.search(r"const DATA = (.*?);\n", content, re.S)
-    assert m is not None
+    m = re.search(r"window\.__SCORECARD_DATA__ = (.*?);</script>", content, re.S)
+    assert m is not None, "the inlined data global must be present"
     data = json.loads(m.group(1))
     assert len(data["cases"]) == 574
     assert data["kpis"]["overall"]["n_total"] == 574
