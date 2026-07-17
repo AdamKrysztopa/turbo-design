@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from typing import Optional, Protocol, runtime_checkable
 
 from .coefficients import FROZEN
-from .state import Air, entropy
+from .state import Air, Choked, entropy
 
 
 @dataclass(frozen=True)
@@ -122,7 +122,12 @@ def solve_vm_from_continuity(
         P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
         return (P / (fluid.R * T)) * Vm * area - mdot
 
-    # Sonic meridional velocity bounds the subsonic branch.
+    # Meridional-sonic Vm = a bounds the subsonic branch, and here that IS the flux peak.
+    # NOTE the contrast with _vm_at_angle: with Vt held CONSTANT (vaneless), dT/dVm does not
+    # depend on Vt, so dG/dVm = 0 gives Vm^2 = a^2 exactly -- the peak is at MERIDIONAL Mach 1,
+    # not absolute Mach 1. So the bracket must stop at Vm = a, with NO cos(alpha) factor: this
+    # is not the _vm_at_angle bug and must not be "fixed" by analogy. (Verified numerically:
+    # peak Vm/a = 1.0000 for every Vt; the absolute Mach at the peak is > 1, which is correct.)
     lo, hi = 1e-6, 1.0
     for _ in range(200):
         V2 = hi * hi + Vt * Vt
@@ -131,9 +136,10 @@ def solve_vm_from_continuity(
             break
         hi *= 1.05
     if flux(lo) * flux(hi) > 0.0:
-        raise ValueError(
-            f"no subsonic solution for mdot={mdot:.4f} kg/s through area={area:.6f} m2 "
-            f"(the passage is CHOKED at this state, or the area is too small)"
+        raise Choked(
+            f"vaneless passage (area={area:.6f} m2)",
+            mdot,
+            mdot_choke=flux(hi) + mdot,
         )
     for _ in range(300):
         mid = 0.5 * (lo + hi)
@@ -730,17 +736,29 @@ def _vm_at_angle(P0: float, T0: float, alpha: float, area: float, mdot: float, f
         P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
         return (P / (fluid.R * T)) * Vm * area - mdot
 
+    # Cap the upper bracket at the mass-flux peak. With the angle FIXED, V = Vm/cos(alpha),
+    # so the flux rho*Vm*area peaks at ABSOLUTE Mach 1, i.e. Vm = a*cos(alpha) -- NOT at the
+    # meridional-sonic Vm = a, which is already supersonic (M = 1/cos alpha) and past the peak.
+    # Stopping at Vm = a walked hi onto the falling side of the hump, where flux(hi) can dip
+    # back below zero even though a valid subsonic root exists between lo and the peak, giving
+    # a FALSE choke. Analytic peak: Vm_peak = a*cos(alpha) (dG/dVm = 0 => Vm^2 = a^2 cos^2 a).
+    # Axial-invisible: at alpha = 0 the peak is at Vm = a, so the old bound was correct there.
+    # Verified: .superpowers/sdd/bracket-verify.md, convergence-diagnosis-2.md (regression zero).
     lo, hi = 1e-6, 1.0
     for _ in range(200):
         V2 = hi * hi * (1.0 + math.tan(alpha) ** 2)
         T = T0 - V2 / (2.0 * fluid.cp)
-        if T <= 1.0 or (hi >= fluid.speed_of_sound(max(T, 1.0))):
+        if T <= 1.0 or (hi >= fluid.speed_of_sound(max(T, 1.0)) * math.cos(alpha)):
             break
         hi *= 1.05
     if flux(lo) * flux(hi) > 0.0:
-        raise ValueError(
-            f"no subsonic solution: mdot={mdot:.4f} kg/s, area={area:.6f} m2, "
-            f"alpha={math.degrees(alpha):.1f} deg -- the row is CHOKED at this state"
+        # flux(hi) is at (or just past) the flux peak, so flux(hi) + mdot is the largest
+        # mass flow this fixed-angle row can pass: a genuine choke. Raise the typed Choked
+        # (not a bare ValueError) so the campaign classifies it as CHOKED, not ERROR.
+        raise Choked(
+            f"bladed diffuser row (alpha={math.degrees(alpha):.1f} deg, area={area:.6f} m2)",
+            mdot,
+            mdot_choke=flux(hi) + mdot,
         )
     for _ in range(300):
         mid = 0.5 * (lo + hi)

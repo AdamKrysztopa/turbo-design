@@ -25,6 +25,30 @@ from typing import ClassVar
 from .coefficients import FROZEN
 
 
+class Choked(Exception):
+    """Raised when a requested mass flow exceeds what a station can pass at its flux peak.
+
+    Lives here (a leaf module) rather than in ``solver.py`` so the stationary-row
+    continuity solves in ``losses.py`` and ``diffusion.py`` can raise it too --
+    ``solver.py`` imports *from* those modules, so they cannot import back from it.
+    Re-exported by ``solver.py`` for backward compatibility.
+
+    Choke is on the passage's mass-flux peak (``docs/PHYSICS-RULES.md`` rule 5). For a
+    passage at fixed swirl that peak is at MERIDIONAL Mach 1; for a bladed row at fixed
+    angle it is at ABSOLUTE Mach 1 (``Vm = a*cos(alpha)``) -- never the absolute Mach at
+    a vaneless station, which routinely exceeds 1 without choking.
+    """
+
+    def __init__(self, station: str, mdot: float, mdot_choke: float) -> None:
+        self.station = station
+        self.mdot = mdot
+        self.mdot_choke = mdot_choke
+        super().__init__(
+            f"{station} is choked: requested mdot={mdot:.4f} kg/s exceeds the "
+            f"sonic (flux-peak) mass flow {mdot_choke:.4f} kg/s"
+        )
+
+
 @dataclass(frozen=True)
 class Air:
     """Constant-property ideal gas.

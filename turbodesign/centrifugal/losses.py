@@ -71,7 +71,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar, Dict, Literal, Optional, Protocol, Sequence, runtime_checkable
 
 from .coefficients import FROZEN
-from .state import Air
+from .state import Air, Choked
 
 
 @dataclass(frozen=True)
@@ -1303,10 +1303,15 @@ def throat_relative_velocity(state: ImpellerLossState) -> float:
     W_star = math.sqrt(2.0 * gamma * R * T0R1 / (gamma + 1.0))
     lo, hi = 1e-6, W_star
     if flux(lo) * flux(hi) > 0.0:
-        raise ValueError(
-            f"no subsonic inducer-throat solution for mdot={mdot:.4f} kg/s through "
-            f"A_th={A_th:.6f} m2 (the throat is choked at this LE state, or A_th is "
-            "too small)"
+        # The bracket is bounded EXACTLY at the sonic peak W_star (relative Ma_th = 1: the
+        # throat has no fixed diffuser angle, so its flux peaks at meridional/relative Mach 1,
+        # W_star = a(T_th)), so flux(hi) + mdot is the true choke mass flow. This is a genuine
+        # choke, not a bracket artefact -- raise the typed Choked so it classifies as CHOKED,
+        # not ERROR (convergence-diagnosis-2.md: 203 throat chokes were mis-typed as error).
+        raise Choked(
+            f"inducer throat (A_th={A_th:.6f} m2)",
+            mdot,
+            mdot_choke=flux(hi) + mdot,
         )
     for _ in range(300):
         mid = 0.5 * (lo + hi)

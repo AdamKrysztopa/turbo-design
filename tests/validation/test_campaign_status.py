@@ -34,9 +34,11 @@ def test_not_converged_is_distinct_from_error():
 
 
 def test_bare_valueerror_is_recorded_not_swallowed():
-    # diffusion.py:741 raises a BARE ValueError for stationary-row choke.
-    # hecc_stage.py:312 does `except Exception: break` -- the driver MUST NOT.
-    assert classify(ValueError("stationary row choked")) is Status.ERROR
+    # Choke sites (stationary rows, inducer throat) now raise the typed Choked, so a
+    # bare ValueError means a genuinely UNFORESEEN failure. It must still be RECORDED
+    # as ERROR, never swallowed -- hecc_stage.py does `except Exception`, the driver
+    # MUST NOT drop it.
+    assert classify(ValueError("something unforeseen")) is Status.ERROR
 
 
 def test_every_status_is_recordable_none_is_a_drop():

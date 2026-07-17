@@ -27,26 +27,11 @@ from .losses import (
     LossSet,
     head_loss_correction,
 )
-from .state import Air, ThermoState, entropy, rothalpy
 
-
-class Choked(Exception):
-    """Raised when a requested mass flow exceeds what a station can pass at Mm=1.
-
-    Choke is on the MERIDIONAL Mach number (``docs/PHYSICS-RULES.md`` rule 5) -- never the
-    absolute Mach, which routinely exceeds 1 at a centrifugal impeller exit without
-    choking. Slice 10 needs choke detection anyway; this comes free from bounding the
-    continuity solve on ``[eps, V_star]`` (see ``_solve_for_meridional_velocity``).
-    """
-
-    def __init__(self, station: str, mdot: float, mdot_choke: float) -> None:
-        self.station = station
-        self.mdot = mdot
-        self.mdot_choke = mdot_choke
-        super().__init__(
-            f"{station} is choked: requested mdot={mdot:.4f} kg/s exceeds the "
-            f"sonic (Mm=1) mass flow {mdot_choke:.4f} kg/s"
-        )
+# Choked now lives in state.py (a leaf module) so losses.py and diffusion.py can raise
+# it without a circular import -- solver.py imports FROM those modules. Re-exported here
+# so ``from turbodesign.centrifugal.solver import Choked`` keeps working.
+from .state import Air, Choked, ThermoState, entropy, rothalpy
 
 
 @dataclass(frozen=True)
