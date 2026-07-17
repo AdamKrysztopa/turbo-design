@@ -541,7 +541,7 @@ not a weighting choice. It also WIDENS our over-prediction; adopted anyway."
 **Interfaces:**
 - Produces: `Status` (str enum: `CONVERGED`, `CHOKED`, `NOT_CONVERGED`, `ERROR`); `classify(exc: BaseException | None) -> Status`.
 
-**Why before the driver:** `06` §2a. The solver raises typed `Choked` (`solver.py:33`) and `NotConverged` (`solver.py:209`) — **but stationary-row choke raises a bare `ValueError`** (`diffusion.py:741`), which is why `hecc_stage.py:312` does `except Exception: break`. **A driver inheriting that pattern converts real failures into absences across 511 cases, and an absence looks like a clean scorecard.**
+**Why before the driver:** `06` §2a. The solver raises typed `Choked` (`solver.py:33`) and `NotConverged` (`solver.py:209`) — **but stationary-row choke raises a bare `ValueError`** (`diffusion.py:741`), which is why `hecc_stage.py:312` does `except Exception: break`. **A driver inheriting that pattern converts real failures into absences across 574 cases, and an absence looks like a clean scorecard.**
 
 - [ ] **Step 1: Read the exception sites first**
 
@@ -638,13 +638,13 @@ git add -f my_scripts/hecc_campaign.py tests/validation/test_campaign_status.py
 git commit -m "feat(hecc): status taxonomy — the driver records, it never judges
 
 Stationary-row choke raises a bare ValueError (diffusion.py:741); the existing
-speedline script does `except Exception: break`. Across 511 cases that turns
+speedline script does `except Exception: break`. Across 574 cases that turns
 real failures into absences, and an absence looks like a clean scorecard."
 ```
 
 ---
 
-### Task 5: The driver — solve 511 cases, drop none
+### Task 5: The driver — solve 574 cases, drop none
 
 **Files:**
 - Modify: `my_scripts/hecc_campaign.py`
@@ -747,7 +747,7 @@ def solve_case(row: dict) -> dict:
         # Exception, NOT BaseException: every solver failure (Choked,
         # NotConverged, the bare ValueError from diffusion.py:741) is an
         # Exception. BaseException would also swallow KeyboardInterrupt --
-        # un-interruptible across 511 cases.
+        # un-interruptible across 574 cases.
         record["status"] = classify(exc).value
         record["error"] = f"{type(exc).__name__}: {exc}"
     else:
@@ -787,7 +787,7 @@ Expected: 4 passed, in roughly 10 s (511 × ~16 ms).
 ```bash
 git diff --stat turbodesign/   # MUST be empty
 git add -f my_scripts/hecc_campaign.py tests/validation/test_campaign_run.py
-git commit -m "feat(hecc): the driver — 511 cases, ~10s, none dropped
+git commit -m "feat(hecc): the driver — 574 cases, ~9s, none dropped
 
 Dumb serial loop: 0.0155 s/case measured, no hard-case tail, bit-for-bit
 deterministic, so no parallelism and no resume machinery. Append-as-you-go
@@ -910,7 +910,7 @@ Run: `uv run ruff format . && uv run ruff check --fix .`
 
 ```bash
 git add -f tests/validation/test_hecc_census.py
-git commit -m "test(hecc): end-to-end — the results file covers all 511 cases
+git commit -m "test(hecc): end-to-end — the results file covers all 574 cases
 
 The convergence rate is PRINTED, not asserted. If the model fails on most of
 the design space, that is the result and the scorecard must show it, not a test

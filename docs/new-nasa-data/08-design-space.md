@@ -1,4 +1,4 @@
-# The design space — 511 cases, counted
+# The design space — 574 manifest rows, 511 physical points, counted
 
 **Date:** 2026-07-17. **Status: ENUMERATED.** Full working: `appendix-design-space.md`,
 `appendix-tduct-runnable.md`, `appendix-reduction-provenance.md`, `appendix-solve-cost.md`,
@@ -133,7 +133,7 @@ Borda-Carnot bounds it at **~0.03 % over 12→30 mil, ~100× below the −3.20 %
 ## 3. Cost — the driver is a dumb loop
 
 **0.0154–0.0157 s/case** (median, 30 reps, two fresh processes); a 51-point speedline in **0.813 s**;
-**no hard-case tail** (slowest converged 1.12× fastest; the choke path is *cheaper*). **511 cases ≈ 8 s
+**no hard-case tail** (slowest converged 1.12× fastest; the choke path is *cheaper*). **574 cases ≈ 9 s
 serial.** **Bit-for-bit deterministic** across processes; no globals, caches, RNG or writes.
 
 ⇒ **No parallelism. No resume machinery. Re-solving is cheaper than caching.** ~2.4 KB/record ⇒

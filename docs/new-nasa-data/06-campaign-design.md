@@ -68,7 +68,7 @@ this session's first commit attempt. Decide the location before writing, not aft
 
 **Cost — measured, not assumed:** **0.0154–0.0157 s per case** (median, 30 reps, two fresh processes);
 a 51-point speedline in **0.813 s**; **no hard-case tail** (slowest converged point 1.12× the fastest;
-the choke path is *cheaper*). **≈600 cases ≈ 10 s serial.** Solves are **bit-for-bit deterministic**
+the choke path is *cheaper*). **574 cases ≈ 9 s serial.** Solves are **bit-for-bit deterministic**
 across processes; no globals, caches, RNG or writes.
 
 ⇒ **The driver is a dumb serial loop.** No parallelism, no resume machinery, no chunking. Append-as-
@@ -90,7 +90,7 @@ The solver already supports this: typed `Choked` (`solver.py:33`) and `NotConver
 which re-verifies the physical residual < 1e-8 at the root). **One hole:** stationary-row choke raises
 a **bare `ValueError`** (`diffusion.py:741`) — which is why the existing script does
 `except Exception: break` (`hecc_stage.py:312`). **The driver must NOT inherit that pattern.** A blanket
-`except` across ~600 cases silently converts real failures into absences, and **an absence looks like a
+`except` across 574 cases silently converts real failures into absences, and **an absence looks like a
 clean scorecard.**
 
 **Why the decision lives at the scorecard, not the driver:**
