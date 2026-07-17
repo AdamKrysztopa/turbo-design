@@ -58,8 +58,8 @@ def classify(exc: BaseException | None) -> Status:
         return Status.CHOKED
     if isinstance(exc, NotConverged):
         return Status.NOT_CONVERGED
-    # Bare ValueError from diffusion.py:741 (stationary-row choke) lands here,
-    # and so does anything unforeseen. Recorded, never swallowed.
+    # Stationary-row and inducer-throat chokes now raise the typed Choked (handled above),
+    # so ERROR is reserved for genuinely UNFORESEEN failures. Recorded, never swallowed.
     return Status.ERROR
 
 
@@ -182,21 +182,45 @@ def _model_dict(op, stage, mdot: float) -> dict:
     }
 
 
-def _solve(bcs, row: dict) -> dict:
+# Standard-day reference (14.696 psia / 518.67 R). MDOTC and NCRPM are corrected TO this
+# reference (metaData: "corrected to inlet conditions (station 0)"), so a corrected-flow /
+# corrected-speed solve must run at THIS inlet -- never the rig-actual plenum P00/T00.
+STD_DAY_P0 = 101325.0
+STD_DAY_T0 = 288.15
+
+# Flow convention. The archive gives BOTH a physical flow (MDOT) and a corrected flow (MDOTC),
+# and both a physical and a corrected speed. A solve must be INTERNALLY CONSISTENT:
+#   "corrected" -- MDOTC + NCRPM (both corrected) at STANDARD-DAY inlet. Matches hecc_stage.py's
+#                  design-point solve and the corrected map the rig data is plotted on. DEFAULT.
+#   "physical"  -- MDOT + physical shaft speed (NCRPM*sqrt(T00/288.15)) at the rig-actual P00/T00.
+# The prior code mixed them -- corrected MDOTC/NCRPM at the rig-actual inlet -- which overstates
+# the physical flow at the rig's reduced inlet pressure and MANUFACTURES chokes. See docs.
+DEFAULT_CONVENTION = "corrected"
+
+
+def _flow_and_inlet(bcs, row: dict, convention: str) -> tuple[float, float, InletState]:
+    """(mdot_kg_s, rpm, inlet) for one case under a self-consistent flow convention."""
+    if convention == "corrected":
+        mdot = float(row["MDOTC"]) * LBM_TO_KG
+        return mdot, bcs.n_rpm, InletState(P0=STD_DAY_P0, T0=STD_DAY_T0)
+    if convention == "physical":
+        mdot = float(row["MDOT"]) * LBM_TO_KG
+        rpm_phys = bcs.n_rpm * math.sqrt(bcs.t0_k / STD_DAY_T0)  # NCRPM is corrected -> un-correct
+        return mdot, rpm_phys, InletState(P0=bcs.p0_pa, T0=bcs.t0_k)
+    raise ValueError(f"unknown flow convention {convention!r} (expected 'corrected' or 'physical')")
+
+
+def _solve(bcs, row: dict, convention: str = DEFAULT_CONVENTION) -> dict:
     cfg = _decoder().config_of(row["source_file"])
     stage = _stage_for_config(cfg)
     impeller = dataclasses.replace(stage.impeller, tip_clearance=bcs.clearance_mean_m)
     stage = dataclasses.replace(stage, impeller=impeller)
-    mdot_kg_s = float(row["MDOTC"]) * LBM_TO_KG
-    op = stage.solve(
-        mdot=mdot_kg_s,
-        rpm=bcs.n_rpm,
-        inlet=InletState(P0=bcs.p0_pa, T0=bcs.t0_k),
-    )
+    mdot_kg_s, rpm, inlet = _flow_and_inlet(bcs, row, convention)
+    op = stage.solve(mdot=mdot_kg_s, rpm=rpm, inlet=inlet)
     return _model_dict(op, stage, mdot_kg_s)
 
 
-def solve_case(row: dict) -> dict:
+def solve_case(row: dict, convention: str = DEFAULT_CONVENTION) -> dict:
     bcs = bcs_of(row)
     record = {
         "case_id": f"{row['source_file']}::{row['RDG']}",
@@ -204,27 +228,49 @@ def solve_case(row: dict) -> dict:
         "row_index": row["row_index"],
         "RDG": row["RDG"],
         "bcs": dataclasses.asdict(bcs),
+        # The flow convention this case was SOLVED under (see _flow_and_inlet). The prior code
+        # silently ran corrected flow at the rig-actual inlet -- inconsistent, and it fabricated
+        # chokes. Recording it makes the convention auditable per case.
+        "convention": convention,
+        # The corrected-flow map coordinate (MDOTC, lbm/s -> kg/s), recorded on EVERY case so a
+        # speedline can be reconstructed. This is the x-axis the measured map is plotted on,
+        # independent of which convention the solve used.
+        "mdot_kg_s": float(row["MDOTC"]) * LBM_TO_KG,
         "status": None,
         "model": None,
         "error": None,
+        # Structured choke result: a choked case is NOT a null. The requested mdot IS the
+        # measured rig flow, so mdot_choke < mdot_requested means the MODEL under-predicts
+        # flow capacity -- it chokes where the rig ran. This margin is the P3 signal and is
+        # promoted here (from the Choked exception) so choke flow can be plotted vs measured.
+        "choke": None,
         "coeff_ledger_hash": _ledger_hash(),
     }
     try:
-        model = _solve(bcs, row)
+        model = _solve(bcs, row, convention)
     except Exception as exc:  # noqa: BLE001 -- classify(), never swallow
-        # Exception, NOT BaseException: every solver failure (Choked,
-        # NotConverged, the bare ValueError from diffusion.py:741) is an
-        # Exception. BaseException would also swallow KeyboardInterrupt --
-        # un-interruptible across 574 cases.
+        # Exception, NOT BaseException: every solver failure (Choked from the
+        # impeller stations, the inducer throat, and the stationary rows;
+        # NotConverged; any unforeseen ValueError) is an Exception. BaseException
+        # would also swallow KeyboardInterrupt -- un-interruptible across 574 cases.
         record["status"] = classify(exc).value
         record["error"] = f"{type(exc).__name__}: {exc}"
+        if isinstance(exc, Choked):
+            # margin < 0 always for a genuine choke; its magnitude is how far the model's
+            # capacity falls short of the flow the rig actually passed at this point.
+            record["choke"] = {
+                "station": exc.station,
+                "mdot_requested_kg_s": exc.mdot,
+                "mdot_choke_kg_s": exc.mdot_choke,
+                "margin_frac": (exc.mdot_choke - exc.mdot) / exc.mdot,
+            }
     else:
         record["status"] = Status.CONVERGED.value
         record["model"] = model
     return record
 
 
-def run(archive: Path, out: Path) -> int:
+def run(archive: Path, out: Path, convention: str = DEFAULT_CONVENTION) -> int:
     """Solve every manifest row; append one JSON record per case to ``out``.
 
     Dumb serial loop (0.0154-0.0157 s/case measured, no hard-case tail, bit-for-bit
@@ -242,7 +288,7 @@ def run(archive: Path, out: Path) -> int:
     n = 0
     with open(out, "w") as fh:
         for row in rows:
-            fh.write(json.dumps(solve_case(row)) + "\n")
+            fh.write(json.dumps(solve_case(row, convention)) + "\n")
             fh.flush()
             n += 1
     return n
