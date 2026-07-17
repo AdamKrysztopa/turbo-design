@@ -74,6 +74,27 @@
     </div>
   </div>
 
+  <!-- 2b. per-station validation: pick a station, measured vs model vs diff, page-wide -->
+  <div class="panel">
+    <h2>2b. Per-station validation &mdash; measured vs model, pick a station</h2>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-top:0;">One station at a time,
+    across the whole speed sweep of the selected hardware. <b>x</b> = corrected mass flow;
+    each colour is a speedline (a cut at fixed speed). <b>Left axis</b> &mdash; measured (filled)
+    and model (ring); <b>right axis</b> &mdash; &Delta; = measured &minus; model (bars). A gap that
+    opens up between the two left-axis clouds is the finding at that plane, read directly.</p>
+    <div class="station-controls">
+      <label class="mono">Station / channel:
+        <select id="stationSelect"></select>
+      </label>
+      <span id="stationScoreNote" class="mono sparsity-note"></span>
+    </div>
+    <div class="chart-wrap">
+      <div id="stationChartWrap"></div>
+      <div id="stationChartTooltip" class="tooltip"></div>
+    </div>
+    <div id="stationChartLegend" class="chart-legend"></div>
+  </div>
+
   <!-- master-detail: x-section (4) + point selector (3), co-visible, no scroll -->
   <div class="master-detail-row">
     <div class="panel">

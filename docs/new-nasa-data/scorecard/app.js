@@ -142,6 +142,11 @@ function wireInteractions() {
   document.querySelectorAll('.f-arch, .f-speed, .f-clr').forEach(cb => {
     cb.addEventListener('change', onFilterChange);
   });
+  const stationSel = document.getElementById('stationSelect');
+  if (stationSel) stationSel.addEventListener('change', () => {
+    stationChannel = stationSel.value;
+    drawStationChart(selectedHardware, selectedCaseId);
+  });
   applyTableFilter();
 
   document.querySelectorAll('#caseTable tbody tr').forEach(tr => {
@@ -293,6 +298,148 @@ function drawMaps(hardwareKey, selectedId) {
     naEl.style.display = '';
     chartEl.style.display = 'none';
   }
+  drawStationSection(hardwareKey, selectedId);
+}
+
+// ---------------------------------------------------------------- 2b. per-station validation
+// Every entry is one measured-vs-model channel that already lives in each case's `channels`
+// dict (scorecard_data.py). "station" is the spatial plane; see docs/new-nasa-data/12-station-map.md.
+// RATIOS ONLY -- under the corrected-flow convention the model runs at standard-day inlet while
+// the rig runs at its own reduced plenum pressure, so absolute psia are NOT comparable (the delta
+// would be inlet scale, not physics). P/P00 and T-rise ratios are inlet-invariant.
+const STATION_CHANNELS = [
+  { key: 'TPR30', label: 'Station 3 -- impeller+vaneless PR (P03/P00)', dec: 3 },
+  { key: 'TPR60', label: 'Station 6 -- EGV LE PR (P06/P00) -- splits diffuser vs EGV', dec: 3 },
+  { key: 'TPR70', label: 'Station 7 -- stage PR (P07/P00)', dec: 3 },
+];
+let stationChannel = null;
+
+function casesForHardware(hardwareKey) {
+  return Object.values(DATA.cases).filter(c => c.hardware_key === hardwareKey && pointPasses(c));
+}
+
+function availableStationChannels(hardwareKey) {
+  const cs = casesForHardware(hardwareKey);
+  return STATION_CHANNELS.filter(sc =>
+    cs.some(c => {
+      const ch = c.channels && c.channels[sc.key];
+      return ch && (ch.x_true !== null && ch.x_true !== undefined);
+    })
+  );
+}
+
+function drawStationSection(hardwareKey, selectedId) {
+  const avail = availableStationChannels(hardwareKey);
+  const sel = document.getElementById('stationSelect');
+  if (!sel) return;
+  if (!avail.some(sc => sc.key === stationChannel)) stationChannel = avail.length ? avail[0].key : null;
+  sel.innerHTML = avail.map(sc => `<option value="${sc.key}"${sc.key === stationChannel ? ' selected' : ''}>${svgEsc(sc.label)}</option>`).join('');
+  drawStationChart(hardwareKey, selectedId);
+}
+
+function drawStationChart(hardwareKey, selectedId) {
+  const wrap = document.getElementById('stationChartWrap');
+  const legend = document.getElementById('stationChartLegend');
+  const note = document.getElementById('stationScoreNote');
+  if (!wrap) return;
+  const meta = STATION_CHANNELS.find(s => s.key === stationChannel);
+  if (!meta) { wrap.innerHTML = ''; if (legend) legend.innerHTML = ''; return; }
+
+  const rows = casesForHardware(hardwareKey).map(c => {
+    const ch = c.channels[meta.key] || {};
+    return { c, mdot: c.MDOTC, speed: c.speed_bucket, meas: ch.x_true, model: ch.x_model, diff: ch.delta, scoreable: ch.scoreable };
+  }).filter(r => r.mdot !== null && r.mdot !== undefined && (r.meas !== null && r.meas !== undefined));
+
+  if (!rows.length) {
+    wrap.innerHTML = '<p style="color:var(--text-muted);font-size:12.5px;padding:24px 0;text-align:center;">No measured data for this station on this build.</p>';
+    if (legend) legend.innerHTML = ''; if (note) note.textContent = '';
+    return;
+  }
+
+  const W = 1040, H = 380, M = { l: 66, r: 74, t: 16, b: 42 };
+  const xs = rows.map(r => r.mdot);
+  const lys = rows.flatMap(r => [r.meas, r.model].filter(v => v !== null && v !== undefined));
+  const diffs = rows.map(r => r.diff).filter(v => v !== null && v !== undefined);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const lMin = Math.min(...lys), lMax = Math.max(...lys);
+  const dAbs = Math.max(0.0001, ...diffs.map(Math.abs));
+  const xPad = (xMax - xMin) * 0.06 || 1, lPad = (lMax - lMin) * 0.10 || 0.1;
+  const x0 = xMin - xPad, x1 = xMax + xPad, l0 = lMin - lPad, l1 = lMax + lPad;
+  const d0 = -dAbs * 1.15, d1 = dAbs * 1.15;
+  const sx = v => M.l + (v - x0) / (x1 - x0) * (W - M.l - M.r);
+  const syL = v => H - M.b - (v - l0) / (l1 - l0) * (H - M.t - M.b);
+  const syR = v => H - M.b - (v - d0) / (d1 - d0) * (H - M.t - M.b);
+
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="per-station validation ${meta.key}">`;
+  const nY = 5;
+  for (let i = 0; i <= nY; i++) {
+    const lv = l0 + (l1 - l0) * i / nY;
+    svg += `<line class="gridline" x1="${M.l}" x2="${W - M.r}" y1="${syL(lv)}" y2="${syL(lv)}" />`;
+    svg += `<text class="axis-label" x="${M.l - 6}" y="${syL(lv) + 3}" text-anchor="end">${lv.toFixed(meta.dec >= 2 ? 2 : 1)}</text>`;
+    const dv = d0 + (d1 - d0) * i / nY;
+    svg += `<text class="axis-label" x="${W - M.r + 6}" y="${syR(dv) + 3}" text-anchor="start">${dv >= 0 ? '+' : ''}${dv.toFixed(2)}</text>`;
+  }
+  // zero line for the diff (right) axis
+  svg += `<line class="axisline" style="opacity:0.5;stroke-dasharray:3 3;" x1="${M.l}" x2="${W - M.r}" y1="${syR(0)}" y2="${syR(0)}" />`;
+  svg += `<line class="axisline" x1="${M.l}" x2="${W - M.r}" y1="${H - M.b}" y2="${H - M.b}" />`;
+  svg += `<line class="axisline" x1="${M.l}" x2="${M.l}" y1="${M.t}" y2="${H - M.b}" />`;
+  svg += `<line class="axisline" x1="${W - M.r}" x2="${W - M.r}" y1="${M.t}" y2="${H - M.b}" />`;
+  const nX = 6;
+  for (let i = 0; i <= nX; i++) {
+    const xv = x0 + (x1 - x0) * i / nX;
+    svg += `<text class="axis-label" x="${sx(xv)}" y="${H - M.b + 16}" text-anchor="middle">${xv.toFixed(1)}</text>`;
+  }
+  svg += `<text class="axis-label" x="${(M.l + W - M.r) / 2}" y="${H - 4}" text-anchor="middle">corrected mass flow, lbm/s</text>`;
+  svg += `<text class="axis-label" transform="translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)" text-anchor="middle">${meta.key} -- measured &amp; model</text>`;
+  svg += `<text class="axis-label" transform="translate(${W - 12} ${(M.t + H - M.b) / 2}) rotate(-90)" text-anchor="middle">&#916; = measured &minus; model</text>`;
+
+  for (const r of rows) {
+    const color = speedColor(r.speed);
+    const selCls = r.c.case_id === selectedId ? ' mark-selected' : '';
+    if (r.meas !== null && r.meas !== undefined)
+      svg += `<circle class="mark-measured${selCls}" cx="${sx(r.mdot)}" cy="${syL(r.meas)}" r="4" fill="${color}" data-case="${r.c.case_id}" data-kind="measured" />`;
+    if (r.model !== null && r.model !== undefined)
+      svg += `<circle class="mark-model${selCls}" cx="${sx(r.mdot)}" cy="${syL(r.model)}" r="4" stroke="${color}" data-case="${r.c.case_id}" data-kind="model" />`;
+    if (r.diff !== null && r.diff !== undefined) {
+      const y = syR(r.diff), x = sx(r.mdot);
+      svg += `<path class="mark-diff" d="M ${x} ${y - 4} L ${x + 4} ${y} L ${x} ${y + 4} L ${x - 4} ${y} Z" fill="${color}" opacity="0.85" data-case="${r.c.case_id}" data-kind="diff" />`;
+    }
+  }
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+
+  if (note) {
+    const anyModel = rows.some(r => r.model !== null && r.model !== undefined);
+    note.textContent = anyModel
+      ? `${rows.filter(r => r.model != null).length} model / ${rows.length} measured points -- diamonds (right axis) are the residual, zero line dashed.`
+      : `measured only on this build -- no model at this plane (${meta.key}).`;
+  }
+
+  const speedsPresent = Array.from(new Set(rows.map(r => r.speed).filter(v => v !== null && v !== undefined))).sort((a, b) => a - b);
+  if (legend) legend.innerHTML = speedsPresent.map(s =>
+    `<div class="item"><span class="dot" style="background:${speedColor(s)}"></span>${s}% Nc</div>`
+  ).join('') + `
+    <div class="item"><span class="dot" style="background:${cssVar('--text-muted')}"></span>filled = measured (left)</div>
+    <div class="item"><span class="ring" style="color:${cssVar('--text-muted')}"></span>ring = model (left)</div>
+    <div class="item">&#9670; = &Delta; measured&minus;model (right)</div>`;
+
+  const tip = document.getElementById('stationChartTooltip');
+  wrap.querySelectorAll('[data-case]').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      const c = DATA.cases[el.getAttribute('data-case')];
+      const ch = c.channels[meta.key] || {};
+      tip.style.display = 'block';
+      tip.innerHTML = `RDG ${c.RDG} &middot; ${fmt(c.NC, 1)}% Nc &middot; ${fmt(c.MDOTC, 2)} lbm/s<br>` +
+        `${meta.key}: meas ${fmt(ch.x_true, meta.dec)} &middot; model ${fmt(ch.x_model, meta.dec)} &middot; &Delta; ${fmt(ch.delta, meta.dec)}`;
+    });
+    el.addEventListener('mousemove', (e) => {
+      const rect = wrap.getBoundingClientRect();
+      tip.style.left = (e.clientX - rect.left + 14) + 'px';
+      tip.style.top = (e.clientY - rect.top + 10) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    el.addEventListener('click', () => selectCase(el.getAttribute('data-case')));
+  });
 }
 
 // ---------------------------------------------------------------- x-section (Sec 4)

@@ -317,3 +317,9 @@ dl.details-grid dd { margin: 0; }
 
 details > summary { cursor: pointer; font-size: 12px; color: var(--text-secondary); padding: 4px 0; }
 .cycle-point-body { max-height: 640px; overflow-y: auto; }
+
+/* 2b per-station validation controls */
+.station-controls { display: flex; align-items: center; gap: 16px; margin: 6px 0 10px; flex-wrap: wrap; }
+.station-controls select { padding: 4px 8px; background: var(--panel); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.mark-diff { cursor: pointer; }
