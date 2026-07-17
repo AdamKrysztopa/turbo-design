@@ -186,12 +186,28 @@ path — `ImpellerIncidenceConrad` (`losses.py:738`) — and it reads a single s
 splitter column, no splitter row. In `turbodesign/centrifugal/`, "splitter" appears **only as a count
 and a length ratio — never as an angle, never as a station.**
 
-**(ii) The pressure half CAN be fixed.** `StationSeries.__init__(self, impeller_le, impeller_te)`
-(`solver.py:63`) hard-codes **exactly two impeller stations**. Adding a splitter-LE station at
-r ≈ 2.63–2.66 in with a second Conrad incidence needs new plumbing, but the machinery exists
-(`station_at_radius`, `solver.py:370`), and **the splitter metal angle is MEASURED, not fitted** — the
-archive ships splitter coordinate sections, and `my_scripts/extract_hecc_blade_angles.py` already walks
-the main set. Cost: moderate.
+**(ii)** ~~The pressure half CAN be fixed… the machinery exists (`station_at_radius`, `solver.py:370`)…
+Cost: moderate.~~ 🛑 **REFUTED by P1 task E — see `07-p1-inputs-verdict.md`. The machinery does NOT
+exist**, and the cost is not moderate:
+
+```
+station_at_radius(0.0675) -> ValueError: target 0.0675 outside curve range
+                             [0.1069377084, 0.3125468476]
+```
+
+The shroud's **minimum** radius is 0.10694 m; `splitter_le_r = 0.0675` (`hecc_stage.py:54`) is a **hub**
+radius — **no constant-radius cut exists there.** `station_at_x` is no better: the splitter LE sits at
+**φ = 31.35° — mid-bend**, between both constructors' limits (eye φ = −0.85°, TE φ = 86.48°), and an
+x = const disc **overstates the flow-normal area by 14.6 %**, straight into Cm → W → Δh ∝ W².
+`Station.area` keeps rule 4's promise; **the constructors do not.** A third primitive (`station_at_m`)
+is required *first*.
+
+**And the metal angle being measured does not save it** — the station needs `t_s`, the splitter LE
+tangential thickness, which is **not measurable**. This project already learned that at the main LE
+(`my_scripts/hecc_stage.py:76-97`, verbatim): the LE thickness *"is not a measurement — it is a CHOICE
+OF STATION… it moves the incidence loss **65×** (260 → 4 J/kg) while moving psi by 0.001 and eta by
+0.0006. **NO TEST CAN SEE IT.**"* At the main LE it was pinned to the inducer throat. **At the splitter
+LE there is no independently-located throat to pin it to.**
 
 **(iii) 🛑 The WORK half can NEVER be fixed by any incidence term.** The solver enforces this **by
 design and by test**:

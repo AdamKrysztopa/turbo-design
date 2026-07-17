@@ -60,8 +60,72 @@ naming the reading (`RDG`) it came from.
 ### [2] Driver — `my_scripts/hecc_campaign.py`
 
 Solves every case; appends one JSON record per case to `results.jsonl`: case id, inputs hash,
-coefficient-ledger blob, model outputs at every station, convergence status. **No judgement, no
-formatting, no comparison.** A non-converged case is recorded as non-converged, never dropped.
+model outputs at every station, convergence status. **No judgement, no formatting, no comparison.**
+
+⚠️ **`.git/info/exclude` excludes `my_scripts/`.** Existing files there are tracked (they predate the
+rule); **a new file would be silently ignored by git** — the same trap that hid `docs/superpowers` from
+this session's first commit attempt. Decide the location before writing, not after.
+
+**Cost — measured, not assumed:** **0.0154–0.0157 s per case** (median, 30 reps, two fresh processes);
+a 51-point speedline in **0.813 s**; **no hard-case tail** (slowest converged point 1.12× the fastest;
+the choke path is *cheaper*). **≈600 cases ≈ 10 s serial.** Solves are **bit-for-bit deterministic**
+across processes; no globals, caches, RNG or writes.
+
+⇒ **The driver is a dumb serial loop.** No parallelism, no resume machinery, no chunking. Append-as-
+you-go JSONL gives crash-resume for free. Store the coefficient ledger **once per file + a hash per
+record** — embedding the 132 KB blob per record would cost ~79 MB for ~1.46 MB of actual data.
+
+⇒ **Re-solving is cheaper than caching.** §3.6's `--baseline` compare is a convenience, not a
+necessity.
+
+#### [2a] 🛑 THE CONVERGENCE CONTRACT — the driver records, the scorecard decides
+
+**The driver NEVER decides whether a case counts.** It writes a typed status and moves on:
+
+```
+status ∈ { converged, choked, not_converged, error }
+```
+
+The solver already supports this: typed `Choked` (`solver.py:33`) and `NotConverged` (`solver.py:209`,
+which re-verifies the physical residual < 1e-8 at the root). **One hole:** stationary-row choke raises
+a **bare `ValueError`** (`diffusion.py:741`) — which is why the existing script does
+`except Exception: break` (`hecc_stage.py:312`). **The driver must NOT inherit that pattern.** A blanket
+`except` across ~600 cases silently converts real failures into absences, and **an absence looks like a
+clean scorecard.**
+
+**Why the decision lives at the scorecard, not the driver:**
+
+> **If the model fails to converge on 90 % of the design space, that IS the result** — not a nuisance to
+> filter around. A driver that dropped those cases would render a tidy scorecard over a model that
+> barely runs. The failure rate must be impossible to miss and impossible to launder.
+
+**Therefore the scorecard MUST:**
+
+1. Show **`n_converged / n_total` per group**, at the top, always — before any Δ.
+2. Show every non-converged case **as a row**, with its status and where it sits on the map. **Never
+   omit it.** A gap in a speedline is a finding; a missing row is a lie.
+3. **Fit slopes only on converged points — and print `n_used / n_total` beside every slope.** A slope
+   fitted through the survivors of a 50 % failure rate is a **survivorship artefact**, not a
+   measurement.
+4. **REFUSE to report a slope or an aggregate below a convergence threshold**, stated on the page.
+   Same discipline as the `scoreable?` column (§3.1): **the tool does not present a number it cannot
+   qualify.**
+5. Make the **use / do-not-use call explicit and visible** — a human decision, recorded on the page,
+   never a silent filter in the driver.
+
+**Corollary:** `converged` is not the same as `correct`. `NotConverged` re-verifies a residual; a
+*converged* solve can still be physically wrong. The status column answers "did the solver finish",
+**never** "is this trustworthy" — that is what Δ, k and `scoreable?` are for.
+
+#### [2b] Two fields are computed and discarded — surface them
+
+- **slip factor σ** (`solver.py:392,562`) — **not optional.** R12's entire argument is about slip, and
+  §3.7's station panel exists to expose exactly this.
+- **TE iteration residual** (`solver.py:577`) — the only per-case convergence *quality* signal.
+
+Recompute in the driver or add two fields. Everything else §3.7 needs is already on `OperatingPoint`
+(`solver.py:71-131`), including the per-model loss dicts **already split internal/parasitic**
+(`losses.py:309-310`, rule 6).
 
 ### [3] Scorecard generator — `my_scripts/scorecard.py`
 
@@ -232,21 +296,56 @@ compared not merged. **Verdict: (c) — a real CFD result, computed across two t
 ≈18 % artefact, **≈81 % genuine ≈ 2.3 % of stage PR — commensurate with our residual.**
 **HECC's falsification leg is SUSPENDED.** → `docs/new-nasa-data/05-phase0-geometry-verdict.md`
 
-### P1 · INPUTS — *"measure what we assumed"*
+### P1 · INPUTS — *"measure what we assumed"* ✅ **CLOSED 2026-07-17**
 
-The input-fix **BLOCK** — adopted or rejected together, on physics, committed in writing **before** the
-block runs (`02-what-it-cannot-do.md` §2.1): test-day BCs; clearance (mean vs circumferential max);
-backsweep 30° vs 36°; **splitter-LE metal angle from archive coordinates** (measured, per P0 §5.1);
-TE radius **stays** design-intent hot. Includes the **splitter-LE station** in `StationSeries`.
+Five independent subagents. **Four inputs proposed; ONE adopted; three measured out to nothing.**
+→ **`07-p1-inputs-verdict.md`**
 
-**Known ceiling, established in P0:** this can fix the **pressure** half of NASA's effect and **can
-never** fix the **work** half — incidence is an internal loss and cannot move `Vt2`. **P1 must measure
-the work/pressure partition of NASA's 0.109 before anyone claims it.**
+| input | verdict |
+|---|---|
+| test-day BCs | ❌ non-issue — corrected normalisation absorbs P₀ (doc 08, 6 decimals) |
+| backsweep 30° vs 36° | ❌ non-issue — "30°" is a nominal label ≈ the hub value; **−36.0° stands**; doc 11 confirmed |
+| splitter LE | ⚠️ **measured (−9.72° at RMS)** — **and unusable**: no station without a **65× knob no test can see** |
+| **clearance mean vs max** | ✅ **ADOPT — 10.5 mil.** Jansen is **linear in ε** ⇒ the mean is the **exact integral**, not a weighting choice, **no free parameter** |
 
-### P2 · INSTRUMENT — *"build the scorecard before we need it"*
+**The ceiling is measured** (P0 §5.1's demand, discharged): of NASA's genuine ΔTPR = 0.1091,
+**≈36 % is WORK — structurally unreachable** (a meanline has **no chordwise dimension**, and NASA's
+mechanism is *"a localized reduction in work input on the main blade"*); ≈64 % is loss, **capped
+≤0.0614 = 1.35 % of stage PR** and truly lower.
+
+> **The one adopted change makes us look WORSE** (less clearance loss ⇒ higher PR ⇒ our +2.05 %
+> over-prediction widens). **The only legitimate input correction found pushes AGAINST the
+> "it was all input error" hypothesis.**
+
+**⭐ And P1 relocated the falsification:** the anchor is contaminated by NASA's geometry effect;
+**the SLOPE is not** — a derivative cancels a constant bias. Measured **d(TPR30) 12→30 mil = −3.08 %
+(−0.173 %/mil, R² = 0.994)** vs model **−1.77 %** — a **1.81× gain error** — and the **work sign is
+wrong** (rig: work falls; our only ε-work term is parasitic, which *adds* work).
+
+### P2 · INSTRUMENT — *"build the scorecard before we need it"* ▶ **IN FLIGHT**
 
 Case-spec generator + driver + scorecard + guard test, built against the **current** model, so the
 instrument exists before there is any temptation to shape it around a result.
+
+**Scope, from the census (`08-design-space.md`):**
+
+| | |
+|---|---|
+| **511 unique cases** | not 574 — "377 tduct rows" double-counts: `td00_all` ∩ `td00_12` = **63 RDGs**, and they are **not identical** (7 temperature-derived columns differ). **Key by `(source_file, RDG)`, never `RDG` alone.** |
+| **Runnable** | vaned stage 147 · vaneless-BMI impeller-only 50 · **tduct impeller-only — RUNNABLE**, the "blocked" verdict was a **stage/impeller conflation** (`diffusion.py:204` fires only for r₃ ≤ r₂ = 8.4965 in; TPR30's plane is r = 9.108 in) |
+| **Blocked** | vaneless/tduct **STAGE** only — no 90° bend model exists (P4) |
+| **Surveys (73)** | ❌ **NOT meanline-comparable.** Row 1 `MEAN` is an **unweighted arithmetic mean** (634/636 columns match to <1e-9), immersions cluster at both endwalls, span 12.5→105 %, and arithmetic−trapezoid is **+0.48 °R mean, sign not constant** — it cancels **neither in a level nor in a slope.** Our state is at **RMS**; at rh/rt = 0.375 that is **~10 % apart in radius.** |
+| **Top speed** | **104.99 %**, not 103 % |
+| **Three "12 mil" conventions** | vaned **10.552** · BMI **10.821** · tduct **≈12.0** — **13.8 % apart, identical labels** |
+
+**The band is thinner than it looks:** `TPR70`'s ±0.16 % (2σ, coverage factor stated) is quoted for
+**one design point, not per row.** We have no band for the other 146.
+
+⚠️ **Open before the work slope can carry a claim:** Harrison 2024 Part 3 §3 puts the impeller TTR
+change across the sweep **inside the <1 % uncertainty**, against our **−1.20 % ± 0.26 % (~9× SD)**.
+Different measurands (station 3 vs 7) — **reconcile, or we claim a signal NASA calls noise.**
+Also: clearance is set by **axially traversing the impeller**, so the **inducer gap moves 9.3→13.0 mil**
+while the exducer goes 12→30 — **our input is one scalar** (`hecc_stage.py:56`).
 
 ### P3 · BASELINE — *"the first shot, as-is"*
 
@@ -298,7 +397,9 @@ Conclusions; the short paper's §4 (`04-paper-outline.md`) — **and not one wor
 
 | # | defect | evidence | effect |
 |---|---|---|---|
-| 1 | **Standard-day BCs**; rig ran 10.3–10.9 psia | archive `P00` | unquantified; CC3 does this correctly |
+| ~~1~~ | ~~Standard-day BCs; CC3 does this correctly, HECC does not~~ **RETRACTED — NON-ISSUE FOR THE MAP.** Corrected normalisation already absorbs the P₀ level: `docs/centrifugal/08-reynolds-and-test-condition.md` §2.3 proves impeller PR invariant to **6 decimals** between conditions, and the archive **confirms** doc 08 rather than contradicting it. The "CC3 correct / HECC wrong" framing is **false**: CC3 de-corrects and solves at the physical 85 360 Pa (`cc3_stage.py:272-276`); HECC solves the corrected pair at reference. **Equivalent parameterisations of the same corrected-map solve.** | claimed by sources review; **refuted by task C** | none on the map |
+| 1a | **Reynolds is NOT absorbed** — our solve carries Re **1.366× too high** at 100 % Nc (1.08–1.47× across the map; Sutherland μ). But reach is tiny: **exactly one** Re-dependent correlation exists — parasitic `ImpellerDiscFrictionDaily` (Kf ∝ Re₂^−0.2, `losses.py:1537`), under-predicted ~6.4 % ≈ **0.04 pt η**. Every Cf is a fixed constant (Jansen 0.004, diffusers 0.005). Fully Re-closed: ~0.08–0.1 pt η, **~0.1–0.2 % of PR — ≤5 % of the gap.** | task C, computed | real, small; **cannot move the structural residual** |
+| 1b | **`state.py:75` Sutherland `viscosity(T)` HAS NO CALLERS.** Doc 08's patch P2 was never wired. Disc friction uses **μ(288 K) at a ~400 K station** (`losses.py:1529`, `coefficients.py:183`). | task C | a genuine wiring defect |
 | ~~2~~ | ~~`num_blades = 15`; the exit sees 30~~ **RETRACTED — NOT A DEFECT.** Already resolved three ways: `Z_le = 15` (`solver.py:442`), `Z_exit = 30` (`solver.py:468`), `Z_eff = Z_FB + Z_SB·(L_SB/L_FB) = 25.4048` for slip/wetted area (`components.py:256`, Aungier via Yang 2023). Slip receives `Z_eff` (`slip.py:284`). Each station uses the count physically present there. | claimed by geometry review; **refuted by code inspection** | none |
 | 3 | **Clearance = circumferential max** of an eccentric impeller; model wants mean | read-me §6.2.1 | ≈0.5 % in PR30 — **and fixing it makes agreement worse** |
 | 4 | `39-r9-result.md` **stale by 4×** (+4.40 % → **+1.12 %**; Eckardt −4.51 % vs canonical −2.73 %) | live re-run | a published-internal doc disagrees with the generator |
