@@ -249,6 +249,95 @@ class VanelessSpace:
         return _with_entropy(out, inlet, fluid)
 
 
+# ---------------------------------------------------------------- radial-to-axial bend
+
+
+@dataclass(frozen=True)
+class RadialToAxialBend:
+    """The 90-degree radial-to-axial bend between the diffuser exit and the EGV inlet.
+
+    A STATIONARY turning duct: U = 0, so T0 is conserved and losses appear in P0 only. It
+    does TWO things at once, and both matter:
+
+      1. It TURNS and re-areas the flow (radial -> axial). The meridional velocity is reset
+         by continuity at the changing passage area, so this is a total<->static
+         CONVERSION, not a loss: as the passage diffuses or contracts, dynamic head trades
+         with static pressure. Getting that conversion right is what makes the friction loss
+         (proportional to V**3) AND the state handed to the EGV right -- the vaned and
+         vaneless builds arrive here at different velocities, and the bend converts them
+         differently, which is exactly what the vaned-vs-vaneless stage-PR delta keys off.
+      2. It DISSIPATES via wall friction (angular-momentum decay + P0 loss).
+
+    PHYSICS. Along the meridional coordinate s (arc length), with tau_w = Cf*rho*V**2/2 on
+    the endwalls of an annular passage of hydraulic diameter D_h = b (Agromayor et al.
+    2019, IJTPP 4(4):31, Eq. 21):
+
+        d(r*Vt)/ds = -Cf * r * V * Vt / (b * Vm)      # wall-friction torque
+        dP0/ds     = -Cf * rho * V**3   / (b * Vm)     # friction dissipation
+
+    with continuity rho*Vm*2*pi*r*b*(1-blockage) = mdot closing Vm at each step, and
+    T0 = const throughout (stationary row -- no work). These are EXACTLY the vaneless-space
+    equations (:class:`VanelessSpace`) -- one component downstream, one wall model --
+    integrated along the meridional ARC of the turn rather than along r, so the radius may
+    turn to axial: r need NOT increase monotonically, and the ``r3 > inlet.r`` guard the
+    vaneless space carries does NOT apply.
+
+    Cf = 0 MUST reduce this to r*Vt = const and P0 = const EXACTLY (tested). The
+    curvature/secondary-flow loss of a real 90-degree bend is NOT sourced in any held paper
+    (the dedicated law is the un-held Aungier 1993, ASME 93-GT-101) and is deliberately
+    OMITTED -- so this is a friction-only LOWER BOUND on the bend loss, documented as such
+    in data/coefficients.md. It is NEVER tuned to close a downstream delta.
+
+    GEOMETRY. ``r_exit``/``b_exit`` are the axial-exit annulus (EGV inlet / stage-exit
+    plane); ``length_m`` is the meridional arc length of the turn (from the flowpath
+    coordinates). r and b are tapered LINEARLY along the arc between the inlet state and
+    (r_exit, b_exit).
+    """
+
+    r_exit: float  # axial-exit mean radius, m
+    b_exit: float  # exit passage height at r_exit, m
+    length_m: float  # meridional arc length of the 90-degree turn, m
+    blockage: float = 0.0
+    Cf: float = FROZEN["diffuser.bend.cf"]  # see docstring / coefficients.md; # UNVERIFIED
+    n_steps: int = 50
+    name: str = "RadialToAxialBend"
+
+    def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:
+        if self.length_m <= 0.0:
+            raise ValueError(f"bend arc length must be positive, got {self.length_m}")
+        r0, b0 = inlet.r, inlet.b
+        rVt = inlet.r * inlet.Vt
+        P0, T0 = inlet.P0, inlet.T0
+        ds = self.length_m / self.n_steps
+
+        for i in range(self.n_steps):
+            frac = i / self.n_steps  # 0 at the inlet; the exit plane is solved after the loop
+            r = r0 + (self.r_exit - r0) * frac
+            b = b0 + (self.b_exit - b0) * frac
+            area = 2.0 * math.pi * r * b * (1.0 - self.blockage)
+            Vt = rVt / r  # free-vortex swirl at this station (friction decays rVt below)
+            Vm = solve_vm_from_continuity(P0, T0, Vt, area, mdot, fluid)
+            V = math.hypot(Vm, Vt)
+            T = T0 - V * V / (2.0 * fluid.cp)
+            P = P0 * (T / T0) ** (fluid.gamma / (fluid.gamma - 1.0))
+            rho = P / (fluid.R * T)
+
+            # SAME wall shear feeds both lines, SAME convention as VanelessSpace (whose
+            # dissipation line was corrected to match the torque line): the ratio
+            # dP0 / d(r*Vt) = rho*V**2 / (r*Vt) is Cf-independent, so no Cf convention can
+            # make both right unless they descend from one shear.
+            d_rVt = -self.Cf * r * V * Vt / (b * Vm) if self.Cf else 0.0
+            dP0 = -self.Cf * rho * V**3 / (b * Vm) if self.Cf else 0.0
+            rVt += d_rVt * ds
+            P0 += dP0 * ds
+
+        area_exit = 2.0 * math.pi * self.r_exit * self.b_exit * (1.0 - self.blockage)
+        Vt_exit = rVt / self.r_exit
+        Vm_exit = solve_vm_from_continuity(P0, T0, Vt_exit, area_exit, mdot, fluid)
+        out = state_from_totals(P0, T0, Vm_exit, Vt_exit, self.r_exit, self.b_exit, fluid, s=0.0)
+        return _with_entropy(out, inlet, fluid)
+
+
 # --------------------------------------------------------------------- cascade helpers
 
 

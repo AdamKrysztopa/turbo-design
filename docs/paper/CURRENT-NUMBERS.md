@@ -12,13 +12,13 @@
 Any prose document that disagrees with it is, by construction, stale — and that includes
 this project's own summaries, which have been wrong five times.
 
-`data/coefficients.md` guards the model's **inputs** (57 named coefficients, ledger == code).
+`data/coefficients.md` guards the model's **inputs** (58 named coefficients, ledger == code).
 It stayed **120/120 green** through both E-R3 defects, because both were factors of two hiding
 in the *algebra*, not in the ledger — and they moved HECC's PR by 1.0 pp.
 **A coefficient ledger guards the numbers you thought to name. This file guards the numbers
 they produce.**
 
-Frozen ledger blob: `f6ab39cdeae2f5bc0efe4be0e411928ddaad5070`
+Frozen ledger blob: `12bbda85284e870ca2b87641a2f939996020bab9`
 
 ---
 

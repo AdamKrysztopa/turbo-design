@@ -1029,6 +1029,7 @@ diffuser.vaneless.cf = 0.005
 diffuser.cascade.cf = 0.005
 diffuser.vaned.cf = 0.005
 diffuser.egv.cf = 0.005
+diffuser.bend.cf = 0.005
 diffuser.cascade.f_inc = 0.6
 diffuser.vaned.f_inc = 0.6
 diffuser.egv.f_inc = 0.6

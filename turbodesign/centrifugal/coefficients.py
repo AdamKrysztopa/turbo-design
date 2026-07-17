@@ -152,6 +152,17 @@ FROZEN: Mapping[str, Coefficient] = MappingProxyType(
         "diffuser.cascade.cf": 0.005,
         "diffuser.vaned.cf": 0.005,
         "diffuser.egv.cf": 0.005,
+        # Radial-to-axial BEND skin friction (RadialToAxialBend). The bend is modelled as a
+        # CURVED FRICTION DUCT: wall shear tau_w = Cf*rho*V^2/2 with an annular hydraulic
+        # diameter D_h = b, exactly Agromayor et al. (2019), IJTPP 4(4):31, Eq. 21 (the annular
+        # swirling-duct friction model; b is the D_h stated there). Cf = 0.005 sits in the
+        # Johnston-Dean and Dubitsky-Japikse vaneless/annular range (0.003-0.010) that same
+        # paper recommends (p.8), and matches diffuser.vaneless.cf -- the SAME wall physics one
+        # component downstream, so it is NOT a new fitted knob. # UNVERIFIED at this precision
+        # (Agromayor gives a range, not a single value; a dedicated 90-deg-bend loss law with
+        # curvature/secondary-flow terms lives in the UN-HELD Aungier 1993, ASME 93-GT-101, and
+        # is therefore OMITTED here -- the bend is a friction-only LOWER BOUND on the true loss).
+        "diffuser.bend.cf": 0.005,
         # Incidence coefficient, "same basis as the impeller's Conrad f_inc" -- an inference,
         # not a citation. # UNVERIFIED for a stationary row.
         "diffuser.cascade.f_inc": 0.6,
