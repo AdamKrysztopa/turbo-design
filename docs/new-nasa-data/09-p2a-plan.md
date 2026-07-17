@@ -8,6 +8,19 @@
 
 **Tech Stack:** Python 3.9+, `uv`, pytest, stdlib `json`/`csv`. No new dependencies.
 
+> ### ⚠️ PRE-FLIGHT CORRECTIONS (2026-07-17) — apply these; the task bodies below predate them
+> 1. **The decoder table is JSON, not YAML.** `pyyaml` is **NOT installed** and Global Constraints
+>    forbid new dependencies. Use `data/hecc/archive_decoder.json` and `json.load`. Wherever a task
+>    shows `.yaml` / `yaml.safe_load`, read `.json` / `json.load`.
+> 2. **`my_scripts` is NOT a package** — there is no `__init__.py`, and the codebase convention is
+>    `sys.path.insert(0, "my_scripts")` then a **bare-name** import (see
+>    `tests/unit/test_camberline_length.py:227`: `from hecc_stage import IMPELLER`). Wherever a task
+>    shows `from my_scripts.X import Y`, use the established convention instead. **Task 1 Step 0:
+>    read `tests/conftest.py` — if it already puts `my_scripts` on `sys.path`, follow that; do not
+>    invent a third mechanism.**
+> 3. **Ledger:** `.superpowers/sdd/progress.md` holds the **axial** plan's record. **Do not
+>    overwrite it.** P2a's ledger is `.superpowers/sdd/progress-p2a.md`.
+
 ## Global Constraints
 
 - **SI internally. Convert at the I/O boundary only, never inline in a formula.** The archive is US customary (psia, °R, inches, mils, lbm/s).
@@ -216,7 +229,7 @@ entry citing the Read-Me."
 
 **Interfaces:**
 - Consumes: `load_decoder`, `Decoder.config_of` (Task 1).
-- Produces: `read_map_rows(archive: Path, decoder: Decoder) -> list[dict]` — one dict per archive row with `source_file`, `row_index`, `RDG` plus every raw channel as a string; `census(rows) -> dict` with keys `n_rows_total`, `n_unique_keys`, `n_shared_rdgs`, `per_config: dict[str, int]`.
+- Produces: `read_map_rows(archive: Path, decoder: Decoder) -> list[dict]` — one dict per archive row with `source_file`, `row_index`, `RDG` plus every raw channel as a string; `census(rows, decoder) -> dict` with keys `n_manifest_rows` (574), `n_physical_points` (511), `n_shared_rdgs` (63), `per_config: dict[str, int]`.
 
 **Why first:** `08` §1.1 — the naive row sum is 574 and the truth is **511**. A generator that silently double-counts 63 readings would poison every aggregate downstream. **Lock the count before building on it.**
 
@@ -237,33 +250,58 @@ def _rows():
     return read_map_rows(ARCHIVE, load_decoder(DECODER))
 
 
-def test_census_is_511_unique_not_574():
-    c = census(_rows())
-    # 08 Sec 1.1: td00_all and td00_12 share 63 RDGs. Naive sum 377 for tduct;
-    # union 314. 147 vaned + 50 BMI + 314 tduct = 511.
-    assert c["n_unique_keys"] == 511, f"census drifted: {c}"
+def _census():
+    # census() takes the decoder: config grouping comes from the decoder table,
+    # never from substring-matching a filename (08 Sec 6).
+    return census(_rows(), load_decoder(DECODER))
+
+
+def test_manifest_rows_and_physical_points_are_different_numbers():
+    c = _census()
+    # BOTH are true and they are NOT the same quantity:
+    #   574 MANIFEST ROWS      -- one per (source_file, RDG); all compound keys unique
+    #   511 PHYSICAL POINTS    -- distinct RDGs; 63 readings appear in TWO files with
+    #                             different station-30 reductions (08 Sec 1.1)
+    # An earlier draft of this plan conflated them into one field and demanded
+    # n_unique_keys == 511, which is unsatisfiable for any implementation.
+    assert c["n_manifest_rows"] == 574, f"census drifted: {c}"
+    assert c["n_physical_points"] == 511, f"census drifted: {c}"
+
+
+def test_the_identity_that_ties_them_together():
+    c = _census()
+    # The 63 duplicates are the WHOLE difference. If this identity breaks, either
+    # the archive changed or the keying did -- and we must know which.
+    assert c["n_manifest_rows"] - c["n_physical_points"] == c["n_shared_rdgs"] == 63
 
 
 def test_vaned_map_is_147_rows():
-    c = census(_rows())
+    c = _census()
     assert c["per_config"]["vaned"] == 147
 
 
 def test_the_63_shared_rdgs_are_present_and_distinct_under_the_key():
     rows = _rows()
-    c = census(rows)
+    c = _census()
     assert c["n_shared_rdgs"] == 63
     # Keyed by (source_file, RDG) the duplicates are DISTINCT cases, not collisions.
     keys = [(r["source_file"], r["RDG"]) for r in rows]
     assert len(keys) == len(set(keys)), "keys must be unique"
 
 
-def test_rdg_alone_would_collide_which_is_why_we_do_not_use_it():
+def test_the_key_is_compound_not_rdg_alone():
     rows = _rows()
-    rdgs = [r["RDG"] for r in rows]
-    # This asserts the HAZARD exists, so the test fails loudly if someone
-    # "simplifies" the key back to RDG alone.
-    assert len(rdgs) != len(set(rdgs)), "RDG alone no longer collides — re-read 08 Sec 1.1"
+    c = _census()
+    n_rdg_only = len({r["RDG"] for r in rows})
+    # A real tripwire: if census() is ever "simplified" to key on RDG alone, the
+    # manifest silently collapses to the physical-point count and loses the 63
+    # second station-30 reductions (08 Sec 1.1).
+    assert c["n_manifest_rows"] == 574
+    assert n_rdg_only == c["n_physical_points"] == 511
+    assert n_rdg_only < c["n_manifest_rows"], (
+        f"RDG-only keying would give {n_rdg_only} rows, losing "
+        f"{c['n_manifest_rows'] - n_rdg_only} station-30 reductions"
+    )
 ```
 
 - [ ] **Step 2: Run it and watch it fail**
@@ -318,27 +356,27 @@ def read_map_rows(archive: Path, decoder: Decoder) -> list:
     return rows
 
 
-def census(rows: list) -> dict:
+def census(rows: list, decoder) -> dict:
+    """Count the design space. Two DIFFERENT true numbers, never conflated.
+
+    n_manifest_rows   574 -- one per (source_file, RDG); every compound key unique
+    n_physical_points 511 -- distinct RDGs; 63 readings appear in TWO files with
+                             different station-30 reductions (08 Sec 1.1)
+    Identity: n_manifest_rows - n_physical_points == n_shared_rdgs == 63
+    """
     keys = {(r["source_file"], r["RDG"]) for r in rows}
     rdg_counts = Counter(r["RDG"] for r in rows)
     per_config = Counter()
     for r in rows:
-        per_config[_config_key(r["source_file"])] += 1
+        per_config[decoder.config_of(r["source_file"]).key] += 1
     return {
-        "n_rows_total": len(rows),
-        "n_unique_keys": len(keys),
+        "n_manifest_rows": len(keys),
+        "n_physical_points": len(rdg_counts),
         "n_shared_rdgs": sum(1 for n in rdg_counts.values() if n > 1),
         "per_config": dict(per_config),
     }
 
 
-def _config_key(source_file: str) -> str:
-    # Provisional: replaced by decoder.config_of(...).key in Task 3.
-    if "vaned" in source_file:
-        return "vaned"
-    if "vaneless_baselineMetalInlet" in source_file or "baselineMetalInlet" in source_file:
-        return "vaneless_bmi"
-    return "tduct"
 ```
 
 - [ ] **Step 4: Run the tests**
@@ -639,7 +677,11 @@ def test_run_writes_one_record_per_case_and_drops_none(tmp_path):
     out = tmp_path / "results.jsonl"
     n = run(ARCHIVE, out)
     records = [json.loads(line) for line in out.read_text().splitlines()]
-    assert len(records) == n == 511, "a dropped case is a lie (06 Sec 2a)"
+    # 574 MANIFEST ROWS, covering 511 physical points: the 63 duplicated
+    # readings each get their own record because their MEASURED station-30
+    # reduction differs (08 Sec 1.1). The model side will be identical --
+    # which is a free determinism check, see test below.
+    assert len(records) == n == 574, "a dropped case is a lie (06 Sec 2a)"
 
 
 def test_every_record_carries_a_status(tmp_path):
@@ -701,7 +743,11 @@ def solve_case(row: dict) -> dict:
     }
     try:
         model = _solve(bcs, row)
-    except BaseException as exc:  # noqa: BLE001 -- classify(), never swallow
+    except Exception as exc:  # noqa: BLE001 -- classify(), never swallow
+        # Exception, NOT BaseException: every solver failure (Choked,
+        # NotConverged, the bare ValueError from diffusion.py:741) is an
+        # Exception. BaseException would also swallow KeyboardInterrupt --
+        # un-interruptible across 511 cases.
         record["status"] = classify(exc).value
         record["error"] = f"{type(exc).__name__}: {exc}"
     else:
@@ -838,7 +884,8 @@ def test_results_file_covers_the_whole_design_space(tmp_path):
     out = tmp_path / "results.jsonl"
     run(Path("data/NASA-HECC-Data-Archive"), out)
     records = [json.loads(line) for line in out.read_text().splitlines()]
-    assert len(records) == 511
+    assert len(records) == 574          # manifest rows
+    assert len({r["RDG"] for r in records}) == 511   # physical points
     # Report the convergence rate rather than asserting it: if the model fails
     # on 90% of the space, that is the RESULT, not a test failure (06 Sec 2a).
     n_ok = sum(1 for r in records if r["status"] == "converged")
