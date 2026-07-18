@@ -80,8 +80,10 @@ run, per `02` §2.1.**
 
 ## 4. What the impact is
 
-> # 🛑 BLANK BY CONSTRUCTION. DO NOT WRITE THIS SECTION UNTIL E-R13 HAS RUN.
-> Filling it early is the failure mode this entire directory exists to prevent.
+**FILLED 2026-07-18, after E-R13 ran** (`../findings/17-er13d-result.md`,
+`../findings/13-p4-er13c-result.md`). The pre-committed predictions below were written in `03` §4
+*before any number was computed*; they are left **verbatim** as the pre-registration record, and
+§4's closing subsection reports which one realised. **§1–3 are unchanged by this fill.**
 
 **Pre-committed predictions** (from `03` §4, signed in ignorance):
 
@@ -100,6 +102,40 @@ run, per `02` §2.1.**
   model against a target and called it an instrument" is a more useful contribution to the field than
   anything else in this directory, and it is the one outcome we would most like not to be true —
   which is precisely why it is written down here, first, before we know.
+
+### What happened — outcome **O1** (residual localised, not removed)
+
+E-R13 has run. The archive **localised** the residual and did **not** remove it — the pre-committed
+**O1** branch — on three independent legs:
+
+- **E-R13b** (diffuser decomposition, computed during the residual-tool build): the residual sits in
+  the **vaned diffuser**; the impeller is within band.
+- **E-R13c** (P4, `../findings/13-p4-er13c-result.md`): the *same impeller* behind two diffusers — the
+  vaned−vaneless PR delta is **over-predicted ≈1.40×, in the diffuser-shaped direction** ("right
+  impeller, wrong diffuser"). The 90° bend did **not** rescue the model, exactly as pre-registered.
+- **E-R13d** (`../findings/17-er13d-result.md`): the clearance slope reproduces the **committed blind
+  sign** `d(PR)/d(clearance) < 0`, but its **magnitude is too shallow (D3)** — model ≈ **0.54–0.55×**
+  the measured slope, 95 % CIs non-overlapping. **Locked caveat:** with no torque channel this scores
+  the clearance-loss **+ leakage SUM** only, and attributes to **neither** mechanism alone.
+
+**HECC did not cross zero.** The pre-committed *withdrawal* wording — *"a model that matches after four
+input changes … has been fitted through a side channel"* — is therefore **not invoked**; it stands as
+the commitment it was, unused because the outcome it guards against did not occur.
+
+So the claim **strengthens and sharpens**, as pre-committed: "structural but unlocalised" becomes
+**"structural, and it lives in the diffuser"** — with the near-design clearance-SUM response shown,
+independently, to be **too shallow**.
+
+**The verdict, folded in.** HECC's falsification leg remains **SUSPENDED** (G0, input-side): the
+Phase-0 geometry verdict closed *against* us — NASA's design-intent-vs-as-manufactured figure is a
+real CFD result (≈2.3 % of stage PR, commensurate with the residual), so the anchor may itself carry
+design intent (assumption 3 / `01` F2). P0–P4 **localise and corroborate** the residual; they do
+**not** re-open the three-machine sign-split claim. That claim stays where the first paper's own
+record leaves it — **confounded** across machine class, Mach number, loading and Aungier's validity
+range, breakable only by a **fourth machine we do not hold**; R12 already **refuted slip** as the
+cause. What survives — and what this paper reports — is a **localised, thrice-corroborated structural
+residual on HECC**, denominated for the first time in **measured** inputs: not a clean falsification,
+and honestly not a vindication.
 
 ---
 

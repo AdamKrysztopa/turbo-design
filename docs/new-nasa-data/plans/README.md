@@ -1,0 +1,109 @@
+# `plans/` — the tracker: what's left to make the HECC campaign "closed"
+
+**Scope:** the forward work only. Phases **P0 → P4 are done** (see `../README.md` §3 and the
+`../findings/` result docs). What remains is **P5 · STUDIES** and **P6 · VERDICT**
+(`06-campaign-design.md` §4). This file is the live checklist — tick items as they land, and move
+any resulting numbers into the `../findings/` result docs, **never type a result here**
+(`../README.md` §6, CLAUDE.md "NEVER TYPE A NUMBER").
+
+> ### What "closed / ready to go" means
+> 1. Every pre-registered **E-R13** leg is **scored** — not merely runnable (`03-prereg-r13.md`).
+> 2. The remaining **P5 studies** (clearance sweep, seal-ΔP, TD00-vs-TD01 inlet) have reported under
+>    the **train/test separation declared in advance** (`06-campaign-design.md` §4, §6.2).
+> 3. The **"how every config was modelled" provenance table (I1)** exists and is auditable (`IDEAS.md`).
+> 4. The short paper's **§4** is filled from those results, and §1–3 are untouched by it
+>    (`04-paper-outline.md`).
+> 5. All of the above under the standing rule: **one coefficient set, all machines, no per-machine
+>    retuning** — failures reported, never tuned away.
+
+---
+
+## The single headline
+
+- [x] **[P5] Run and score E-R13d — the clearance sweep.** → SCORED, outcome **D3** (`../findings/17-er13d-result.md`). This is the **only pre-registered
+  experimental leg still genuinely blind** (`03-prereg-r13.md` STATUS + §E-R13d). The sign is
+  committed blind: `d(PR)/d(clearance) < 0`; the **falsifiable quantity is the slope magnitude**
+  (ΔPR per mil), model vs measured, on the `TD00_allClearance` sweep at **matched corrected flow and
+  speed**. Caveat locked in the prereg: clearance and seal-ΔP cannot be separated, so E-R13d tests
+  the **sum** and must be written up as such (`03-prereg-r13.md` §E-R13d, `02-what-it-cannot-do.md` §3).
+
+Everything below is either a prerequisite for that, a second-order study, or the write-up that
+consumes the results.
+
+---
+
+## 1. Model / code updates
+
+- [x] **TTR channel −1.0 offset.** ✅ `_model_ttr30/70` now report `T0_exit/T0_in − 1` (physics-approved, diagnostic-only). The archive `TTR30`/`TTR70` are temperature-**rise** ratios; the
+  model reports the full `T0_exit/T0_in`. Fix `scorecard_data.py::_model_ttr30/_model_ttr70` to report
+  `T0_exit/T0_in − 1`. **Diagnostic-only** (TTR carries no band, is never scored) — it changes no
+  result, but the scorecard's TTR panel is meaningless until fixed (`../README.md` §5a).
+- [x] **Bend curvature / secondary-flow loss — DECIDE, do not drift.** → DECIDED: friction-only is FINAL (`../findings/14-p5-decisions.md` D1). The 90° bend is **friction-only**
+  (a *lower bound*); the dedicated curvature law is in the **un-held Aungier 1993** and is omitted
+  (`../findings/13-p4-er13c-result.md`, `../../DO-NOT-FIT.md` rule 8). Two admissible closes, pick one:
+  - [ ] acquire Aungier 1993, add the curvature term as a **sourced, independently validated** model
+    (its own worked-example test), then re-run E-R13c; **or**
+  - [x] formally accept friction-only as final and record it as a stated limitation. → `../findings/14-p5-decisions.md`
+  - 🛑 **Forbidden:** shortening the bend arc or inventing a curvature term **to close the E-R13c delta**
+    (`../../DO-NOT-FIT.md` rule 8). The delta is reported with its bend-length sensitivity as a *limit*.
+- [x] **TD00/TD01 S-duct inlet — DECIDE.** → DECIDED: keep as documented limitation (`../findings/14-p5-decisions.md` D2). The transition-duct **inlet** (upstream of the impeller eye)
+  is not modelled; tduct configs reuse the shared downstream chain (`../findings/13-p4-er13c-result.md`
+  §3–5, `IDEAS.md` I1). Either model the S-duct inlet **or** keep it a documented limitation and say so
+  wherever TD00/TD01 absolute levels are shown.
+
+## 2. Validation
+
+- [x] **[P5] E-R13d clearance-slope** → D3, sign confirmed / magnitude too shallow (`../findings/17-er13d-result.md`). — the headline above. Compute the slope at matched conditions
+  (not the mixed-speed reading the prereg explicitly excludes) and score against the blind sign +
+  the pre-committed outcome table (`03-prereg-r13.md` §E-R13d).
+- [x] **[P5] Seal-ΔP (`CLSDP`) study.** → located, no resolvable PR effect; PROPOSE(weak)/HOLD-OUT/not-adopted (`../findings/18-seal-dp-study.md`). Currently "not modelled" (`06-campaign-design.md` §2, §5).
+  Locate its effect using the `CLSDP0` vs `CLSDP0.5` files; **propose/validate/hold out**, never adopt.
+- [x] **[P5] TD00-vs-TD01 inlet study.** → measured ~0.3–0.5% η delta sits inside the inlet-not-modelled limitation (`../findings/19-td-inlet-study.md`). The two transition-duct inlets at matched clearance — what
+  moves, and does it sit inside the inlet-not-modelled limitation above (`06-campaign-design.md` §4).
+- [x] **E-R13a map-swap compatibility pass.** → DONE: RISKY, 6 consumers, migration checklist recorded; swap deferred, NOT performed (`../findings/15-er13a-compat.md`). `data/hecc/map_vaned.csv` (20 digitised rows) has **5
+  `my_scripts` consumers** — the prereg premise "zero code reads it" is **false**, so a mechanical
+  replace risks breaking them. Do the compat pass **before** swapping digitised → instrument readings
+  (`03-prereg-r13.md` §E-R13a, `../findings/11-p3-baseline-result.md` §5, `../README.md` §5b).
+- [x] **Steady-state segmentation is enforced.** → settled-tail (DFLAG=1) confirmed, UFLAG unused; benign campaign-seg gap noted (`../findings/16-steady-audit.md`). Confirm only the **settled tail** of each speed's
+  dwell is scored, segmented **per continuous test session** (the vaned map is two campaigns 18 months
+  apart) — and that `UFLAG` is **not** used as the settling flag (CLAUDE.md rule 7b,
+  `../inputs/08-design-space.md`).
+- [x] **Aungier validity-range guard is live.** → warn-only PR>3.5 guard in `solver.py` (byte-identical output verified). HECC is outside Aungier's published `PR ≤ ~3.5` on one
+  machine; confirm the code **warns/guards** rather than silently extrapolating (CLAUDE.md Conventions).
+- [x] **Overfitting audit before any "closed" claim.** → CLEAN: no coefficient moved, frozen set intact, upstream untouched. Run the `validation-auditor` pass: verify **no
+  coefficient was changed to fit**, and that any change that did happen is logged in `data/coefficients.md`
+  with its justification and the cases it was validated against.
+
+## 3. Write-up & verdict (P6)
+
+- [x] **[P6] Build the I1 "how every config was modelled" table.** → `../findings/20-config-provenance.md`. Consolidate the four configs
+  (`vaned`, `vaneless-BMI`, `vaneless-TD00`, `vaneless-TD01`) — component chain, per-config geometry,
+  rating plane, runnable/blocked — as one auditable provenance table. The seed is in `IDEAS.md` I1.
+  **Do not start until the results it consolidates exist.**
+- [x] **[P6] Fill paper §4** → filled, outcome O1 (`04-paper-outline.md` §4); §1–3 unchanged. (`04-paper-outline.md`) — **BLANK BY CONSTRUCTION until E-R13 has run**,
+  and **not one word before P5 reports** (`06-campaign-design.md` §4). §4 must never edit §1–3; if it
+  needs to, that is itself a finding.
+- [x] **[P6] Fold the verdict in.** → folded into `04-paper-outline.md` §4: falsification leg stays SUSPENDED (G0). Withdraw the sign-split to whatever survives, per the pre-committed
+  withdrawal wording (`04-paper-outline.md`, `03-prereg-r13.md` §4). HECC's falsification leg stays
+  **SUSPENDED** (G0, input-side) — P0–P4 localise and corroborate; they do not re-open the sign claim.
+
+## 4. Release hygiene (do before calling it done)
+
+- [ ] Regenerate `docs/paper/CURRENT-NUMBERS.md` and the figures; `test_paper_numbers` green.
+- [x] `git diff --stat turbodesign/` is **empty** (upstream untouched — verified; only `turbodesign/centrifugal/solver.py` changed, which is ours).
+- [ ] Full suite green (`uv run pytest -q`), and `scorecard.html` regenerated from the current model.
+
+---
+
+## Note on E-R13 leg status (why E-R13d is the whole game)
+
+| leg | what | status |
+|---|---|---|
+| **E-R13a** | replace the digitised map | housekeeping, **not an experiment** — needs the compat pass (§2) |
+| **E-R13b** | decomposition: where the residual lives | **COMPUTED** (O1, vaned diffuser) — recorded as computed, not blind |
+| **E-R13c** | vaned-vs-vaneless differential | **SCORED in P4** (delta wrong in the diffuser direction, O1 again) |
+| **E-R13d** | clearance sweep `d(PR)/d(clearance)` | **BLIND — NOT YET COMPUTED.** ⟵ the open leg |
+| **E-R13e** | flow convention | **RETRACTED** — was an instrument bug, now fixed |
+
+Source: `03-prereg-r13.md` (signed 2026-07-17). Statuses here are pointers; the authoritative record
+is the prereg and the `../findings/` result docs.
