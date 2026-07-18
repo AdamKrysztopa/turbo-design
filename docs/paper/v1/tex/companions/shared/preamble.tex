@@ -1,0 +1,109 @@
+% =====================================================================
+%  SHARED PREAMBLE — the three companion documents (C1, C2, C3).
+%
+%  *** NEVER TYPE A NUMBER IN A COMPANION EITHER. ***
+%  ../../generated/numbers.tex is the single source of every derived
+%  number, re-solved from the model and guarded by
+%  tests/validation/test_paper_numbers_tex.py. A literal you type can go
+%  stale. A macro cannot.
+%
+%  Used by:  companions/C{1,2,3}-*/main.tex  via  \input{../shared/preamble}
+% =====================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{gensymb}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage[margin=0.85in,top=0.85in,bottom=0.9in]{geometry}   % HOUSE STYLE (see below)
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{pdflscape}      % landscape tables — still in their own section
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+% ---- FIGURES LIVE IN TWO PLACES: the companions' own, and the paper's.
+\graphicspath{{../figures/}{../../figures/}{figures/}}
+
+% ---- FLOATS STAY WITH THE ARGUMENT THEY BELONG TO.
+% A table the reader meets four pages after the sentence it supports is a table
+% the reader does not read. placeins puts a hard barrier at each section boundary.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+% ---- AND NO TABLE MAY RUN OFF THE PAGE.
+% Wrap every wide tabular in \adjustbox{max width=\textwidth}{...}: it shrinks a
+% table ONLY if it would otherwise overflow, and leaves narrow ones untouched.
+% Fixed-width ragged-right column for prose-heavy audit cells: they must WRAP.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---- THE VERDICT MARKS. C1's audit table turns on these; they must be
+% unmissable and mean exactly one thing each.
+\newcommand{\Used}{\textcolor[HTML]{1B7837}{\textbf{USED}}}
+\newcommand{\NotUsed}{\textcolor[HTML]{8C6D1F}{\textbf{NOT USED}}}
+\newcommand{\Unreachable}{\textcolor[HTML]{B2182B}{\textbf{DEAD}}}
+\newcommand{\Rejected}{\textcolor[HTML]{762A83}{\textbf{REJECTED}}}
+
+% ---- PROVENANCE MARKS. Every coefficient carries one.
+% The PROVENANCE hues must not collide with the VERDICT hues above: a red
+% \Unverified in the Status column and a red \Unreachable (DEAD) in the Verdict
+% column are unrelated meanings, and they were the same ink (B2182B). \Unverified
+% is now orange (B35806, ColorBrewer PuOr-dark) -- distinct from DEAD's red, from
+% REJECTED's purple, and from NOT USED / PROXY's olive. All four verdict marks
+% still carry their meaning in WORDS, so greyscale printing survives.
+\newcommand{\Verbatim}{\textsc{verbatim}}
+\newcommand{\Derived}{\textsc{derived}}
+\newcommand{\Unverified}{\textcolor[HTML]{B35806}{\textsc{unverified}}}
+\newcommand{\Proxy}{\textcolor[HTML]{8C6D1F}{\textsc{proxy}}}
+
+% ---- SYMBOLS USED ACROSS ALL THREE.
+\newcommand{\Vt}{V_{\theta}}
+\newcommand{\Vm}{V_{m}}
+\newcommand{\Ma}{\mathrm{Ma}}
+\newcommand{\Rey}{\mathrm{Re}}
+\renewcommand{\dh}{\Delta h}   % T1 fontenc already defines \dh (eth); we own it here
+\newcommand{\dhint}{\dh_{\mathrm{int}}}
+\newcommand{\dhpar}{\dh_{\mathrm{par}}}
+\newcommand{\dhE}{\dh_{\mathrm{Euler}}}
+
+\sisetup{detect-all, per-mode=symbol, group-separator={,}}
+
+% =====================================================================
+%  HOUSE STYLE FOR THE COMPANION SET.  C1, C2 and C3 must look like one
+%  document, and all three are dense reference material on a hard page
+%  budget.  These three settings used to be duplicated (or missing) in the
+%  individual mains; they now live here ONCE.
+%    - the geometry above: 0.85in margins, not 1in;
+%    - the body set one step down from 11pt;
+%    - one title-to-body gap, \aftertitle, used by all three.
+%  Changing any of them changes ALL THREE companions.  Rebuild all three.
+% =====================================================================
+\AtBeginDocument{\small}
+
+% Long unbreakable tokens (\texttt{ClassNames}, file paths) overfull the line at this
+% measure.  \emergencystretch gives TeX a last-resort stretch instead of letting the box
+% run into the margin.  Preamble-level, so all three companions get it.
+\setlength{\emergencystretch}{3em}
+\newcommand{\aftertitle}{\vspace{-3.2em}}
+
+% Annotated bibliographies: the refs.bib note fields are long and are reference
+% material, not prose.  8pt, tight.
+\renewcommand{\bibfont}{\fontsize{8}{9.4}\selectfont\raggedright}
+\setlength{\bibsep}{1pt plus 0.3pt}
+
+% ---- THE NUMBERS. GENERATED. DO NOT EDIT.
+\input{../../generated/numbers}

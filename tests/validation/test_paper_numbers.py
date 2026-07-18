@@ -98,11 +98,13 @@ ROLES: dict[str, str] = {
     #    value would destroy the record. They must declare themselves non-canonical.
     "02-experiment-register.md": RECORD,
     "03-phase-b-findings.md": RECORD,
-    # -- BRIEF: task prompts handed to agents. Superseded by their own result documents.
-    "PHASE-C-PROMPT.md": BRIEF,
-    "PHASE-D-PROMPT.md": BRIEF,
-    "PHASE-E-PROMPT.md": BRIEF,
-    "PHASE-F-PROMPT.md": BRIEF,
+    # -- BRIEF: task prompts / plans handed to agents. Not paper text; never quoted in the
+    #    paper. PAPERS-V2-PLAN.md is the v2 rewrite plan (git-excluded, on disk only); its
+    #    numbers are references to values the plan asks a generator to emit, not model claims.
+    #    (The PHASE-{C,D,E,F}-PROMPT.md briefs were archived to docs/paper/v1/ on 2026-07-18;
+    #    ROLES only classifies TOP-LEVEL docs/paper/*.md, so their entries were removed here to
+    #    keep test_every_paper_source_is_classified honest -- a subdir file is never globbed.)
+    "PAPERS-V2-PLAN.md": BRIEF,
 }
 
 # A RECORD must carry this, verbatim, so no reader (human or agent) mistakes it for status.
