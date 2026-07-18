@@ -1,0 +1,257 @@
+\section{Flow-resolved anatomy of the residual: an exploratory study}
+\label{sec:anatomy}
+
+\subsection{Status of this section: post-hoc, not pre-registered}
+\label{sec:anatomy-status}
+
+\textbf{Everything in this section is exploratory. It was produced after the campaign of
+Sections~\ref{sec:campaign}--\ref{sec:results} had closed, after we had inspected the measured map,
+and it carries no blind commitment, no locked prediction, and no withdrawal clause.} The
+credibility that the rest of this paper draws from pre-registration does not extend to it, and we
+state that here, in the body, rather than in a footnote. What follows amends no verdict above: it
+adds a flow coordinate and a mechanism to outcome O1, and it does not soften the falsification of
+Section~\ref{sec:results-signsplit}. Every number below is regenerated from a live re-solve of the
+committed archive rows through the same frozen coefficient set; nothing was fitted, and no
+coefficient, correlation, or area was changed to produce any figure in this section.
+
+Because the analysis postdates the campaign, its method is stated here rather than in
+Section~\ref{sec:methods}. Three inlet-normalised total-pressure ratios split the HECC vaned stage
+at its natively measured planes: $\mathrm{TPR30} = P_{03}/P_{00}$, closing on the impeller and the
+vaneless space; $\mathrm{TPR60} = P_{06}/P_{00}$, adding the vaned diffuser and the $90^\circ$
+bend; and $\mathrm{TPR70} = P_{07}/P_{00}$, adding the exit guide vane row to make the whole stage.
+Normalising on the inlet total divides out the difference between the rig's reduced plenum and the
+model's standard-day inlet. The residual convention is
+$\Delta = (\text{measured} - \text{model})/\text{measured}$, so a \emph{negative} residual means
+the model over-predicts the pressure ratio. \textbf{This is the opposite sign convention to
+Section~\ref{sec:results}}, where the error is reported as
+$100\,(\mathrm{model}/\mathrm{rig}-1)$ and a \emph{positive} value means over-prediction. We keep
+each section in the convention native to the pipeline that produced it rather than silently
+re-signing one of them, and every figure and every residual below is labelled with its own
+direction; a value carried across the two sections must be re-signed. Rows are the steady settled rows the existing pipeline
+selects, and the flow coordinate is $\phi = \dot{m}_c / \dot{m}_{c,\max}$, each speedline
+normalised on its own maximum settled corrected flow, which is what makes speedlines commensurable.
+
+One measurand caveat governs every number in this section and is repeated where it bites.
+\textbf{None of the agreement reported here is a passed band test.} The impeller-exit channel is
+flagged diagnostic-only on every scored row---no band is stated for it anywhere in the sources---and
+the stage channel is unbanded on every row but the single vaned design point. No $k$--$\sigma$,
+``within uncertainty'', or pass/fail language may therefore attach to any residual below; the
+spreads quoted are descriptive spreads, not tolerance results.
+
+\subsection{The residual is downstream-only}
+\label{sec:anatomy-downstream}
+
+Over \AnatNRows\ steady settled rows on \AnatNSpeedlines\ speedlines of the HECC vaned build, the
+same solve compared at two different planes behaves in two different ways
+(Figure~\ref{fig:map}). At the impeller-exit plane the residual has median
+\AnatTPRthirtyMedian\ and spans \AnatTPRthirtyMin\ to \AnatTPRthirtyMax, with mean absolute value
+\AnatTPRthirtyMeanAbs. At the stage plane, on the same rows, the median is \AnatTPRseventyMedian\
+and the span runs from \AnatTPRseventyMin\ to \AnatTPRseventyMax. On the single worst row, at
+\AnatWorstNc\,\% corrected speed, the stage residual is \AnatWorstTPRseventy\ while the
+impeller-exit residual on that same row is \AnatWorstTPRthirty.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figv2_map.pdf}
+  \caption{The HECC vaned map, measured against modelled, at two comparison planes. Left panel:
+    the impeller-exit channel $\mathrm{TPR30} = P_{03}/P_{00}$, closing on the impeller and the
+    vaneless space. Right panel: the same rows, the same solve and the same frozen coefficient set,
+    carried through to the stage-exit channel $\mathrm{TPR70} = P_{07}/P_{00}$. The only difference
+    between the panels is where in the machine the comparison is taken, which is what localises the
+    defect downstream of the impeller exit. Filled discs are measured rows; open rings are the
+    model at the same operating point. Colour runs light to dark with shaft speed and each
+    speedline is additionally labelled directly, so the encoding survives greyscale printing. The
+    solid grey outline is the convex hull of the measured points and the dashed red outline the
+    convex hull of the modelled points, both computed by the monotone-chain routine on the points
+    actually reached: neither is smoothed, padded, nor extrapolated toward completeness, so where
+    the model reached less of the map its hull is drawn smaller. The boxed annotation in each panel
+    is that panel's mean and worst signed relative residual, $(\text{rig} - \text{model})/\text{rig}$,
+    for which negative means the model over-predicts. Both channels are diagnostic-only in the
+    sources, with no stated per-row uncertainty band, so no band is drawn; the figure compares the
+    two channels to each other, which is what the localisation rests on. All values are read at run
+    time from the campaign payload; no number on the figure is typed. \textbf{Exploratory,
+    post-hoc: not pre-registered.}}
+  \label{fig:map}
+\end{figure}
+
+Walking downstream plane by plane locates the interval in which the residual appears
+(Figure~\ref{fig:stationsummary}). It is small at the impeller-exit plane, large at the
+diffuser-exit plane, and no larger again at the stage exit. \textbf{The step is between station~3
+and station~6, and that interval contains both the vaned diffuser and the $90^\circ$ bend. This
+evidence localises the residual to the interval and cannot separate the two components inside
+it}---outcome O1 names the diffuser on the strength of the pre-registered legs of
+Section~\ref{sec:results-o1}, not on the strength of this figure. Resolving the same rows across
+the exit guide vane row confirms the other end of the localisation: the residual is already fully
+developed at the diffuser exit and does not grow across the guide vanes
+(Figure~\ref{fig:stationresidual}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figv2_station_summary.pdf}
+  \caption{Where the residual enters the machine: one panel per measurement plane, walking
+    downstream, on one shared vertical scale. Station~3 ($\mathrm{TPR30}$) closes on the impeller
+    and the vaneless space; station~6 ($\mathrm{TPR60}$) adds the vaned diffuser and the
+    $90^\circ$ bend; station~7 ($\mathrm{TPR70}$) adds the exit guide vane row. The plotted
+    quantity is the relative residual $100\,(\text{rig} - \text{model})/\text{rig}$, negative where
+    the model over-predicts; it is relative rather than absolute because the three planes sit at
+    different absolute pressure ratios and an absolute difference would make the downstream panels
+    look worse merely because their numbers are larger. The shared vertical scale is load-bearing:
+    it is what makes the three panels comparable by construction, and it is why the figure can
+    answer the only question it asks---between which two planes does the residual appear? Colour
+    runs light to dark with shaft speed; the dashed rule is perfect agreement. \textbf{The
+    $3\rightarrow6$ interval contains both the vaned diffuser and the bend, and this figure cannot
+    separate them.} No uncertainty band is drawn because none is stated for any of the three
+    channels anywhere in the sources. All values are read at run time from the campaign payload.
+    \textbf{Exploratory, post-hoc: not pre-registered.}}
+  \label{fig:stationsummary}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figv2_station_residual.pdf}
+  \caption{The two station channels that bracket the exit guide vane row, drawn as value over
+    residual on a shared flow axis. Left column: $\mathrm{TPR60} = P_{06}/P_{00}$ at the guide-vane
+    leading edge, which closes on everything upstream of the guide vanes---impeller, vaneless
+    space, vaned diffuser and bend. Right column: $\mathrm{TPR70} = P_{07}/P_{00}$ at stage exit,
+    the same chain plus the guide vane row. The difference between the columns is exactly the guide
+    vane row. In each column the upper panel carries the measured and modelled values and the lower
+    panel their signed difference $\Delta = \text{rig} - \text{model}$, negative where the model
+    over-predicts, with zero drawn as a rule. The layout is deliberate: the obvious rendering
+    places values and residual on twin vertical axes, but a twin-axis chart lets the author choose
+    the crossing point and therefore the apparent degree of agreement, so the same information is
+    carried here by two panels sharing one horizontal axis, with nothing decided by a choice of
+    scale. Read the lower panels across: the residual is already present at station~6 and does not
+    grow across the guide vanes. Both channels are diagnostic-only in the sources, with no stated
+    per-row band, so no band is drawn. \textbf{Exploratory, post-hoc: not pre-registered.}}
+  \label{fig:stationresidual}
+\end{figure}
+
+The departure is governed by flow, not by speed. The measured droop sets in at
+$\phi = \AnatPhiOnsetLo$ to \AnatPhiOnsetHi\ across all \AnatNSpeedlines\ speedlines, median
+\AnatPhiOnsetMedian, and \AnatNAboveOnset\ of the \AnatNRows\ settled rows---\AnatFracAboveOnset\
+of the vaned map---lie above that onset. Over the top flow band the measured stage channel drops
+\AnatDropSeventyMeasLo\ to \AnatDropSeventyMeasHi\ of its own maximum while the model drops
+\AnatDropSeventyModelLo\ to \AnatDropSeventyModelHi, a factor of \AnatDropSeventyRatioLo\ to
+\AnatDropSeventyRatioHi. Over the same rows the impeller-exit channel measures a drop of
+\AnatDropThirtyMeasLo\ to \AnatDropThirtyMeasHi\ against a modelled \AnatDropThirtyModelLo\ to
+\AnatDropThirtyModelHi, agreeing to within \AnatDropThirtyRatioMax\ at worst. The vertical extent
+of the speedline over its top band is used here in place of a slope because the corrected flow
+saturates there and the measured slope changes sign between speedlines; a slope is the wrong
+instrument on a vertical line.
+
+The clearest single demonstration is at \AnatTightNc\,\% corrected speed. Within a flow window of
+\AnatTightFlowWindow, across \AnatTightNRows\ settled rows, the impeller-exit residual is flat to
+\AnatTightTPRthirtySpan\ points while the stage residual spans \AnatTightTPRseventySpan\ points.
+The corrected flow is pinned and the stage exit pressure is not; a model that returns one pressure
+ratio per speed-and-flow pair cannot represent a vertical throttle line by construction.
+
+\subsection{A tap caveat carried by the intermediate plane}
+\label{sec:anatomy-tap}
+
+Segmenting the vaned map by test campaign exposed a defect in the station-6 tap. In one campaign
+that tap reads below the stage-exit tap in \AnatPsixBelowOneFrac\ of its rows, which would mean
+total pressure rising across a stationary blade row and is physically impossible. The consequence
+is bounded and is stated rather than absorbed: the localisation of the residual to
+\emph{downstream of station~3} survives the campaign split, the two campaign medians of the
+total downstream recovery agreeing to \AnatLtotCampaignGap\ points, whereas the apportionment
+\emph{between} the diffuser and the guide vanes moves by \AnatLdiffCampaignGap\ points between
+campaigns. \textbf{The leg split survives; its level does not, and the diffuser-versus-guide-vane
+apportionment must not be quoted more tightly than that campaign gap.} This is why
+Section~\ref{sec:anatomy-downstream} rests its statement on the interval rather than on the
+apportioned level.
+
+\subsection{The model's choke mechanism exists, is correctly formulated, and fires late}
+\label{sec:anatomy-choke}
+
+The empirical anatomy above and the mechanism reported here are \textbf{two views of one defect,
+not two results.} They corroborate each other and they do not add up; no quantity from this
+subsection may be combined with a quantity from Section~\ref{sec:anatomy-downstream} as though the
+two were independent evidence.
+
+An audit of the solver found seven choke mechanisms on the centrifugal path, spanning the inducer
+throat, the impeller exit, the vaneless space, and the bladed diffuser row. Every one of them is
+posed on a mass-flux peak rather than on a raw absolute Mach number, which is the correct
+formulation for a radial machine, where the absolute Mach number at the impeller exit routinely
+exceeds unity without the passage choking. The audit found no instance of a choke test written on
+the absolute Mach number.
+
+On the scored map the mechanism does not fire. Of \ChokeNRowsScored\ rows, \ChokeNConverged\
+converged and \ChokeNChoked\ choked. \textbf{The flat modelled speedline is therefore a genuine
+prediction and not an artefact of dropped points}: no row is missing from the map and no plot is
+truncated. Driven past the last flow the rig ever ran, the model produces a violent collapse of the
+same character as the measured one: at design speed the stage pressure ratio falls from
+\ChokeCollapseTPRseventyHi\ to \ChokeCollapseTPRseventyLo, a change of \ChokeCollapsePct, before
+the solver reports choke at \ChokeModelRefusedMdot~kg/s against a last measured settled row at
+\ChokeMeasEndMdot~kg/s---a displacement of \ChokeDisplacement\ in mass flow, landing beyond the
+right-hand edge of the measured map. The limiting station changes with speed: at design speed it is
+the \ChokeStationHundred, and at the top speed it is the \ChokeStationOhFive. The failure is one of
+placement, not of absence, and \textbf{any statement that this model has no choke mechanism, or
+cannot choke, would be false.}
+
+The reason the mechanism fires late is a pressure defect upstream of it. At the highest settled row
+of the top two speedlines---the very points at which the rig is choking---the modelled diffuser
+throat is comfortably open, at Mach \ChokeThroatMachHundred\ with \ChokeCapMarginHundred\ of
+capacity margin at design speed and Mach \ChokeThroatMachOhFive\ with \ChokeCapMarginOhFive\ margin
+at the top speed, computed with unit discharge coefficient and no fitted blockage. Because sonic
+capacity is linear in total pressure, those margins are exactly the factor by which the modelled
+diffuser-inlet total pressure exceeds the value that would just choke the geometric throat at that
+flow: \ChokePzeroThreeExcessHundred\ and \ChokePzeroThreeExcessOhFive\ respectively. The choke
+defect is a symptom of the pressure defect rather than an independent fault.
+
+A structural wiring defect sits alongside it, and \textbf{we report it rather than fix it}. The
+vaned diffuser's geometric throat area, \ChokeThroatArea~m$^2$, is consumed only inside the
+choke-loss term, while the continuity solve is bracketed on the diffuser exit annulus,
+\ChokeAnnulusArea~m$^2$, which is \ChokeAreaRatio\ larger. \textbf{Both halves of the finding must
+travel together: the defect is real, and correcting it alone does not move the choke point
+materially, so it is not the cause of the late choke.} A separate property of the same term
+explains why it cannot produce a collapse as shipped: the loss is documented as rising with a high
+power of its onset variable, but the linear and high-power branches reach parity only at
+\ChokeXParity, and the largest onset variable anywhere on the map is \ChokeXMax. The term never
+leaves its linear regime, and at the top speed it goes inert.
+
+Quantified over the whole map, the modelled stage droop from the peak of each speedline to its
+highest-flow settled row is short of the measured droop by a factor of \ChokeDroopDeficitLo\ to
+\ChokeDroopDeficitHi, the deficit growing monotonically with speed. Decomposing that droop at the
+impeller-exit plane isolates it: the downstream section---vaned diffuser, bend, and guide vanes
+together---loses \ChokeDownstreamMeasLo\ to \ChokeDownstreamMeasHi\ of its recovery ratio across
+every measured speedline, and the model reproduces \ChokeDownstreamModelLo\ to
+\ChokeDownstreamModelHi\ of it, a shortfall of \ChokeDownstreamFactorLo\ to
+\ChokeDownstreamFactorHi\ over the six speedlines on which the model at least has the correct sign.
+
+\textbf{At \ChokeDownstreamSignFlipNc\,\% corrected speed the model does not have the correct
+sign, and that is a separate result, reported separately because a measured-to-modelled ratio
+across a sign inversion is meaningless.} There the modelled downstream section \emph{improves} by
+\ChokeDownstreamSignFlipModel\ while the measured one collapses by
+\ChokeDownstreamSignFlipMeas. That speedline is excluded from the shortfall factor above rather
+than absorbed into an inflated upper bound.
+
+\subsection{The bounded envelope across \EnvNBuilds\ builds}
+\label{sec:anatomy-envelope}
+
+The archive scores \EnvNBuilds\ physical HECC builds: the vaned build, a vaneless build of the same
+impeller, and six transition-duct builds spanning a four-step clearance ladder and a
+near-zero seal-$\Delta P$ condition. Comparing all eight on the same two channels, with the same
+metrics, places a boundary on the residual in flow rather than in architecture.
+
+Below a flow coefficient of \AnatPhiOnsetMedian, on all \EnvNBuilds\ builds and at both channels, the
+residual lies within \EnvBoundLo\ to \EnvBoundHi\ over \EnvNBelowOnset\ settled rows. \emph{On those builds, at
+those two planes, over that flow range, the residual is small}---and that statement is an envelope,
+not a verdict. It is not a vindication of the model, it does not soften outcome O1, and it does not
+soften the falsification of Section~\ref{sec:results-signsplit}, which stands on the map as a
+whole. Above that flow coefficient the \EnvNBuilds\ builds separate: the split between the two channels,
+measured as the ratio of the stage-channel spread to the impeller-exit spread on the same rows, is
+\EnvSplitVaned\ on the vaned build against \EnvSplitOtherLo\ to \EnvSplitOtherHi\ on the other seven, with no intermediate case. The
+impeller-right-and-stage-wrong signature is specific to the build that has a vaned diffuser.
+
+Two limits govern that comparison and must be stated together with it. \textbf{First, the exposure
+is asymmetric.} The vaned campaign dwells on the near-vertical throttle line, spending
+\EnvFracTopBandVaned\ of its rows there, while the
+other seven builds place only one to four points there per speedline. Two readings are
+simultaneously true. On the physics reading, a vaned diffuser has a throat and a vaneless one does
+not, so a phenomenon that is absent from the vaneless maps is what one would expect if the vaned
+diffuser causes it. On the exposure reading, the model's downstream physics is barely exercised in
+that regime on the other builds, so their clean split is partly ``not tested there'' rather than
+``handled correctly there'', and an absence of failure in a regime that was barely visited is weak
+evidence. \textbf{Second, none of this agreement is a passed band test}, for the reason given in
+Section~\ref{sec:anatomy-status}: the impeller-exit channel is diagnostic-only on all \EnvNBuilds\ builds
+and the stage channel is unbanded on every row but one.

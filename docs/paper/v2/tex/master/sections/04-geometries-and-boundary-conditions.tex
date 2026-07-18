@@ -1,0 +1,172 @@
+% SECTION 4 -- GEOMETRIES, BOUNDARY CONDITIONS, AND THE ARCHIVE'S DATA DISCIPLINE.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Analysed geometries and boundary conditions}
+\label{sec:04}
+
+We tested the model against \textbf{Eckardt Rotor~O} (DLR), \textbf{NASA HECC} and \textbf{NASA
+CC3}. This section says, for each one, where its geometry came from, where its performance was
+actually measured, and what boundary condition the model imposes; and it gives the archive's data
+discipline --- which rows are scoreable, which are not, and why --- together with the Phase-0
+geometry verdict that governs how every HECC number in this record must be read.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig01_geometry}
+\caption{The meridional passage each solver actually reads, for all three machines. Every scalar is
+imported from the driver that solves the machine, and every wall is read from the same file handed
+to the solver, so the figure and the model cannot disagree. $b_2$ is drawn as an arrow along $x$: at
+a radial station hub and shroud share the radius and are separated in $x$. An earlier version of
+this passage self-intersected --- hub outboard of shroud, negative area --- and survived the entire
+test suite and four audit passes; a human being looking at this plot found it.}
+\label{fig:geometry}
+\end{figure}
+
+\subsection{The three rigs}
+\label{sec:04:rigs}
+
+\paragraph{Eckardt Rotor~O.} A radial-bladed, unsplittered impeller discharging into a vaneless
+diffuser, geometry from \citet{kovar2021} cross-checked against \citet{eckardt1978}. Its measured,
+total-to-total, impeller-only pressure ratios are tabulated numbers at a rating radius of
+\RthreeRtwoEck\ impeller-exit radii --- essentially at the lip.
+
+\paragraph{NASA HECC.} A splittered impeller in a complete stage --- vaneless space, vaned diffuser,
+$90^\circ$ bend, exit guide vane --- rated at \RthreeRtwoHecc\ impeller-exit radii for the
+impeller-only channel and at the EGV-exit plane for the stage. The first edition of this record ran
+the design-intent ``hot'' coordinates of \citet{medic2014}, the only geometry then published. The
+archive changed that, and Section~\ref{sec:04:phase0} is the consequence.
+
+\paragraph{NASA CC3.} A splittered impeller in its vaneless configuration, geometry from
+\citet{kulkarni2014} and \citet{mckain1997}, rated at \RthreeRtwoCthree\ impeller-exit radii ---
+markedly further out than Eckardt. Its measured point is digitised from a published figure; its band
+is a digitisation floor; CC3 can only fail or be inconclusive, never pass. The station difference
+across the three machines is real and measured --- re-scoring CC3 at Eckardt's station moves its
+error by \StationShiftCthree\ percentage points, to \StationErrCthreeAtEck\ --- and it is far too
+small to flip a sign: the opposite-signed spread is not a measurand artefact.
+
+\subsection{The Phase-0 geometry verdict: design intent versus as-manufactured}
+\label{sec:04:phase0}
+
+The archive ships three coordinate sets --- design-intent hot, as-manufactured cold (a
+coordinate-measuring-machine-confirmed scan), and as-manufactured hot (a later finite-element
+transformation) --- and NASA's own published comparison states that the design-intent stage pressure
+ratio and efficiency are higher than the as-manufactured by an amount of order our entire HECC
+residual. Two independent arbiters, given identical briefs and different models, adjudicated that
+comparison from the coordinates themselves, and both reached the same verdict:
+
+\begin{itemize}
+  \item NASA's figure is a \emph{real CFD-versus-CFD result} --- two converged simulations differing
+        only in impeller coordinates --- not a table-reading artefact;
+  \item but it was computed \emph{across thermal states}: design-intent \emph{hot} against
+        as-manufactured \emph{cold}, as NASA's own recommendation for future work concedes. The
+        stated trailing-edge radius gap reproduces only against the cold coordinates and is almost
+        entirely thermal growth; like-for-like, hot against hot, the manufacturing effect on the
+        exit radius is nil;
+  \item and the geometry question does not die --- it \emph{relocates}. Most of NASA's figure
+        survives thermal correction, dominated by a genuine splitter leading-edge placement
+        difference an order of magnitude larger than thermal growth can explain, which NASA
+        identifies as driving positive splitter incidence in the as-manufactured hardware. The
+        thermally corrected genuine effect remains commensurate with our residual.
+\end{itemize}
+
+Two consequences follow, and both are carried through this record. First, the input decision,
+recorded before any model was run against it: keep the design-intent hot flowpath and trailing-edge
+radius (the as-manufactured hot values agree with it to within measurement noise; the cold scan
+describes a machine that does not exist at speed), adopt the as-manufactured splitter leading edge
+and fillet blockage where the model can see them, and never solve a cold geometry. Second, and
+decisively: \textbf{a residual cannot be declared beyond the instrument while a published,
+unexcluded input effect of the residual's own size sits in the inputs.} The HECC falsification leg
+is therefore \emph{suspended} --- Section~\ref{sec:08:suspended} states exactly what that does and
+does not mean. We note also that the meanline method is structurally limited here: the model carries
+no splitter leading-edge station, and NASA's mechanism changes measured \emph{work} as well as
+pressure --- a channel no incidence loss can move, because incidence is internal
+(Eq.~\eqref{eq:split}). Every meanline channel that could represent NASA's stated mechanism is
+either refuted (slip, by R12) or structurally absent. That is a statement about meanline methods,
+not only about this implementation.
+
+\subsection{The measured-archive upgrade}
+\label{sec:04:archive}
+
+The archive replaced six assumptions of the first edition with instrument readings, and we record
+the exchange against ourselves where it belongs:
+
+\begin{enumerate}
+  \item \emph{Design-intent geometry} $\rightarrow$ as-manufactured (hot, filleted) coordinates plus
+        two inspection reports, adjudicated as above.
+  \item \emph{A nominal exit clearance} $\rightarrow$ as-built clearance readings --- with a
+        recorded setpoint-versus-measurement discrepancy, and three distinct ``design clearance''
+        conventions across the builds, which the case manifest records per row rather than
+        averaging.
+  \item \emph{An anchor of unverified provenance} $\rightarrow$ the anchor confirmed \emph{measured}
+        (a reduced steady point with a stated band), checkable against its own instrument.
+  \item \emph{Design-intent inlet conditions} $\rightarrow$ test-day inlet readings per row.
+  \item \emph{Seal leakage assumed negligible} $\rightarrow$ backface labyrinth-seal $\Delta P$
+        channels, including a matched configuration at essentially zero seal $\Delta P$
+        (Section~\ref{sec:07:seal}).
+  \item \emph{A stage-only measurand} $\rightarrow$ impeller-only readings (\texttt{TPR30},
+        \texttt{ETA30}) on every row. The stage-versus-impeller confound the first edition had to
+        argue around is \emph{retired}.
+\end{enumerate}
+
+\paragraph{The map swap, reported against ourselves.} The vaned map we had carried was a plot
+digitisation: twenty rows, no provenance, at a nominal speed attained by no real reading. It agreed
+with the instrument far more closely than a digitisation is entitled to, it was load-bearing for
+nothing, and that was luck. The archive's map --- one hundred and forty-seven provenanced rows
+across seven speeds --- replaces it. The mechanical file swap itself (E-R13a) was \emph{deferred}
+after a compatibility audit found six downstream consumers a naive replacement would silently
+corrupt; the migration checklist is recorded, and no result in this record depends on the legacy
+file.
+
+\paragraph{Steady points only, and the two-campaign caveat.} A steady-state meanline model may be
+compared only against settled readings. An audit of the scoring pipeline confirmed: every scored row
+is a NASA-reduced steady speedline recording (the archive's own steady flag on all rows scored, each
+row a dwell-averaged settled point), the surveys never enter the scored set, and the one
+campaign-correlated flag in the archive is deliberately unused --- it tracks campaign, not settling.
+One latent gap is recorded honestly: the vaned map spans two test campaigns roughly eighteen months
+apart, no cross-campaign aggregation exists in the code today, but the manifest carries no campaign
+field, so the segmentation rule is presently moot rather than enforced. Nothing scored in this
+record crosses the rebuild; a future vaned-map aggregation would need the guard first.
+
+\paragraph{The surveys are excluded --- and why.} The archive's traverse-survey files publish a
+``mean'' row that reproduces the \emph{unweighted arithmetic} mean of the traverse points --- not an
+area average, not a mass average --- over immersions that never reach the hub and overshoot the
+shroud. Our meanline state sits at the root-mean-square radius, which \emph{is} the mass-averaged
+station for uniform axial inflow, and at HECC's hub-to-tip ratio the two stations are far apart. The
+difference cancels neither in a level nor in a slope. The surveys therefore enter the case matrix as
+\emph{not meanline-comparable}: they are not scored, and they are not silently dropped.
+
+\paragraph{What is scoreable is thinner than it looks.} The design-point stage pressure ratio is the
+one channel with a stated band (\PRmeasHecc\ $\pm$\PRBandHecc; no coverage factor is declared on the
+propagated band, Section~\ref{sec:06:bands}); the other
+map rows carry no per-row band; \texttt{TPR30} is diagnostic (no stated band anywhere);
+\texttt{ETA30} is \emph{derived} from \texttt{TPR30} and the temperature ratio, so scoring it
+alongside \texttt{TPR30} would double-count; the vaneless efficiencies carry bands far too wide to
+score, with a spread NASA attributes to heat transfer; and \emph{slopes} --- the clearance
+sensitivity of Section~\ref{sec:07:o1} --- are the good channel, bias-immune at matched corrected
+flow and speed because the shared hardware and boundary conditions cancel.
+
+\subsection{No torque channel, anywhere}
+\label{sec:04:torque}
+
+One limitation is shared by all three machines and is decisive for the interpretation of every loss
+result in this record: \emph{there is no torque (shaft-power) channel anywhere in the set.} Without
+a measured input work, the parasitic work-adding losses of Eq.~\eqref{eq:split} cannot be separated
+from the internal pressure-destroying losses by measurement. Any experiment that moves both --- the
+clearance sweep above all --- can score only their \emph{sum}, attributing to neither mechanism
+alone. The internal/parasitic split stands on its sourced physics, unaided by data, and we say so
+wherever it bears on a result.
+
+\subsection{Boundary conditions: the model has none at exit}
+\label{sec:04:bc}
+
+The model imposes no exit boundary condition: mass flow is specified, the stationary rows solve
+one-way, and deleting the entire downstream flow path returns a bit-identical impeller solution.
+That assumption is realised in steel on exactly one of the three rigs --- Eckardt choked his own
+throttle ring so that ``downstream disturbances cannot react on the bladeless diffuser'' --- and not
+on the two machines carrying the positive error sign. That alignment is a lead, not a mechanism; it
+has no probe, and it must never be quoted without this qualifier. On the archive, all cases are run
+under a self-consistent corrected-flow convention --- corrected flow and corrected speed at
+standard-day inlet --- adopted when the P2 audit found the driver feeding corrected flow at
+rig-actual inlet conditions and thereby fabricating spurious chokes (a driver defect, repaired and
+retracted as E-R13e). Absolute cross-section pressures are displayed rig-inlet-scaled by
+convention; ratios need no scaling.

@@ -6,12 +6,14 @@ thermodynamic state chain, geometry, slip model, and loss suite, and shares no c
 turbomachinery paths it sits alongside, because those paths assume a straight-through machine
 ($U_1 = U_2$, zero meridional inclination) and a centrifugal stage violates both assumptions. The
 host library supplied no centrifugal capability of any kind: every component in the chain modelled
-here---the impeller, the vaneless space downstream of it, the \SI{90}{\degree} bend, the vaned
+here---the impeller, the vaneless space downstream of it, the $90^\circ$ bend, the vaned
 diffuser, and the exit guide vane row---was implemented for this study, as was the slip model, which
 the library does not ship. Attributing any part of the centrifugal physics reported below to the
 upstream library would therefore be a misreading: what is validated here is our model, and what is
-falsified here is our model. This section states the physics the solver enforces; the frozen
-coefficient set and its provenance are given in Section~\ref{sec:results} and its supporting table.
+falsified here is our model. This section states the physics the solver enforces. The frozen
+coefficient set itself---every correlation, the published value of each coefficient, and the
+primary source it is traceable to---is too long to reproduce here and is given in full in the
+accompanying equations companion; Section~\ref{sec:results} reports what that set predicts.
 
 \subsection{State chain and frame discipline}
 

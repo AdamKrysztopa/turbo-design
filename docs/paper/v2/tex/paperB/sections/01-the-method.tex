@@ -131,10 +131,13 @@ $\dh_{\mathrm{stat}}$ subtracted in the numerator. Lumping everything into one l
 the efficiency rollover impossible to reproduce at any single coefficient value. The solver keeps the
 split structural: \texttt{OperatingPoint.losses} is an \texttt{EvaluatedLosses} object with separate
 \texttt{internal} and \texttt{parasitic} dictionaries and their totals, and \texttt{work\_actual}
-equals the Euler work plus the parasitic total, exactly. Of the module's parasitic channels, four of
-the sixteen catalogued centrifugal loss mechanisms are parasitic (disc friction, both recirculation
-forms, leakage); wiring them into a single pressure-loss coefficient would violate
-Eq.~\eqref{eq:eta}.
+equals the Euler work plus the parasitic total, exactly. The impeller loss suite this tutorial
+drives (\texttt{centrifugal/losses.py}) carries \NImpellerLossModels\ models:
+\NImpellerInternal\ internal --- skin friction, incidence, blade loading, clearance, mixing, choke,
+and entrance diffusion --- and \NImpellerParasitic\ parasitic --- disc friction, recirculation, and
+leakage. The authoritative split is the \texttt{kind} field each model declares, which is what
+\texttt{LossSet} sorts on, and which the counts quoted here are read from. Wiring the parasitic
+channels into a single pressure-loss coefficient would violate Eq.~\eqref{eq:eta}.
 
 \subsection{One frozen coefficient set}
 

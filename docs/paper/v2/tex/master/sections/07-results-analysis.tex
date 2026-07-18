@@ -1,0 +1,241 @@
+% SECTION 7 -- RESULTS. Every number is a macro, re-solved, never recalled.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+% Traps: three band multiples are NOT like-for-like; the gap restatement is
+% NOT independent corroboration; the parasitic gate is an implementation
+% check; efficiency has NO band; E-R13c is a sign+direction result.
+
+\section{Results analysis}
+\label{sec:07}
+
+All numbers in this section are regenerated from the frozen coefficient set; none was tuned. The
+section reports outcomes; interpretation is reserved for Section~\ref{sec:08}.
+
+\subsection{The three-machine sign split}
+\label{sec:07:signsplit}
+
+Held to one coefficient set, the model's signed stage total-pressure-ratio errors are \PREck\ on
+Eckardt Rotor~O, \PRHecc\ on HECC, and \PRCthree\ on CC3 (Table~\ref{tab:signsplit}). They do not
+share a sign, and they do not share a magnitude. Expressed each as a multiple of its own measurement
+band they are \KPREck, \KPRHecc\ and \KPRCthree\ --- but the three multiples are three different
+kinds of denominator and must never be read as a like-for-like ranking: Eckardt's and HECC's are
+STATED instrument bands (each without a declared coverage factor,
+Section~\ref{sec:06:bands}), while CC3's is the digitisation floor we adopted, so \KPRCthree\ bounds
+our own confidence and measures nothing about CC3. A single offset applied to the whole fleet cannot
+reconcile errors of opposite sign; every repair \emph{within the loss set} is a missing internal
+loss, which is non-negative and can only push predicted pressure down, so no added loss term lifts
+the low machine back up. The residual is structural, not a tuning offset.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Signed stage total-pressure-ratio error under one frozen coefficient set. The errors
+    disagree in sign, so no coefficient offset reconciles the fleet. The band tiers differ by row
+    (Section~\ref{sec:06:bands}) and the multiples are not like-for-like.}
+  \label{tab:signsplit}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    Machine & Model PR & Measured PR & Signed error & Error / band & Band tier \\
+    \midrule
+    Eckardt Rotor~O & \PRmodelEck    & \PRmeasEck    & \PREck    & \KPREck    & STATED \\
+    NASA HECC       & \PRmodelHecc   & \PRmeasHecc   & \PRHecc   & \KPRHecc   & STATED \\
+    NASA CC3        & \PRmodelCthree & \PRmeasCthree & \PRCthree & \KPRCthree & SCALED \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{The internal-loss budget, and the parasitic gate}
+\label{sec:07:budget}
+
+The same errors can be restated as the internal-loss increment the measured pressure would demand:
+\GapIntKjEck~kJ\,kg$^{-1}$ on Eckardt, \GapIntKjHecc~kJ\,kg$^{-1}$ on HECC,
+\GapIntKjCthree~kJ\,kg$^{-1}$ on CC3 --- or \GapIntRelEck, \GapIntRelHecc\ and \GapIntRelCthree\ of
+the internal loss the frozen set supplies. Eckardt demands \emph{less} internal loss than the model
+supplies; HECC and CC3 demand \emph{more}. \textbf{This restatement is not a second result}: the
+algebra collapses to $\mathrm{gap} = R\,T_2\,\ln(\mathrm{PR_{model}}/\mathrm{PR_{meas}})$, so its
+sign is identically the sign of the pressure error. It is the same finding in the currency a loss
+modeller can act in, and we do not count it twice. Within the budget, the dominant internal channel
+is Coppage's blade-loading loss (\CoppageShareEck, \CoppageShareHecc, \CoppageShareCthree\ of the
+internal totals), and the mixing loss is negligible at the scored points (\DhMixEck, \DhMixHecc,
+\DhMixCthree~J\,kg$^{-1}$).
+
+The parasitic channels are barred from explaining the pressure residual \emph{by construction}, and
+the deletion gate verifies the construction: deleting Oh's recirculation entirely removes
+\ParaGateShareHecc\ of HECC's parasitic work, collapses the work coefficient by \ParaGateDPsiHecc,
+and moves the stage pressure ratio by only \ParaGateDPRHecc. The deleted share is a property of the
+machine, not of the term --- \ParaGateShareCthree\ on CC3 but only \ParaGateShareEck\ on Eckardt,
+where the pressure ratio does not move at all (\ParaGateDPREck, the construction showing through) ---
+and it is never to be generalised. What the gate establishes is narrow: within this model, a
+parasitic term cannot move impeller pressure at any coefficient value, so the out-of-range
+$\alpha_2$ in Oh's recirculation, however far past anything he sanctioned, cannot be the pressure
+defect. What it does not do is refute the physical hypothesis that the internal/parasitic split is
+drawn in the wrong place --- a model cannot refute a mechanism it was built to exclude.
+
+\subsection{The HECC anchor, and the bend update}
+\label{sec:07:anchor}
+
+The archive confirmed the anchor is a measurement, and the model is falsified at it: the P3 baseline
+scored the design-point stage pressure ratio outside its stated band by an order of magnitude in
+band-multiples, and after the P4 bend the anchor stands at \PRmodelHecc\ against \PRmeasHecc\ ---
+\PRHecc, which is \KPRHecc\ the stated $\pm$\PRBandHecc\ band. Adding the bend to the vaned build
+(the physically faithful choice --- both builds have one) slightly reduced the over-prediction,
+because the vaned diffuser has already slowed the flow and the bend's cubic-in-velocity friction is
+small there. \textbf{This is added missing physics, not un-falsification}: the coefficient is
+sourced and frozen, the anchor remains many band-multiples outside its instrument, and the residual
+stands. It is reported under the prereg's standing rule that a model made to look better by a change
+whose sign we could predict has not been vindicated.
+
+Beside the pressure: the work factor sits at \PsiHecc\ against a measured \PsiMeasHecc\ --- \KPsi\
+a band we \emph{derived} ourselves, corroborating in direction but never a falsification on its own;
+and the polytropic efficiency cannot be scored at all --- the model returns \EtaHecc\ against a
+measured \EtaMeasHecc\ (a residual of \EtaErrHecc\ points), and the source publishes that value with
+\EtaBandHecc, so there is no scale to read the residual against. One reduction defect of our own
+belongs here, found and repaired during the archive work: scoring the work factor with a constant
+$c_p$ rather than the real-gas mean inflates the apparent efficiency by about \ConstCpEtaInflation\
+points --- the superseded constant-$c_p$ work-factor comparison sat at \PsiHeccConstCp\
+(\KPsiConstCp) and is reported only so the error has a name. Only the pressure ratio is falsified
+beyond an instrument.
+
+\subsection{The map diagnostic}
+\label{sec:07:map}
+
+Under the corrected-flow convention every archive map row converges --- the vaned, vaneless and
+transition-duct builds alike --- so the diagnostic surface is the full map, not a scatter. Its
+reading is uniform: the impeller-only channel (\texttt{TPR30}) is reproduced within a percent or two
+at every speed and configuration, while the full-stage vaned channel (\texttt{TPR70}) is
+over-predicted, worsening toward design speed. The front of the machine is right; the error
+accumulates behind the impeller. The earlier reading that the model choked far below the measured
+flow is retracted (E-R13e): it was an artefact of the driver's flow-convention bug, not physics. The
+design-intent choke comparison of the first edition stands where it stood --- the model chokes at
+\ChokeModel~kg\,s$^{-1}$ against NASA's \ChokeNasa\ (\ChokeErr), on the wrong section (the diffuser
+exit annulus, downstream of the over-predicted impeller pressure), so choke is one defect with two
+signatures and is not counted as a second falsification.
+
+\subsection{Localising the HECC residual to the vaned diffuser (outcome O1)}
+\label{sec:07:o1}
+
+Three independent legs place the surviving HECC residual in the vaned diffuser. This is the
+archive's headline contribution: ``structural but unlocalised'' becomes ``structural, and it lives
+in the diffuser.''
+
+\paragraph{E-R13b --- the decomposition.} Split at the two natively measured planes with zero
+cross-plane propagation, the \{impeller + vaneless-space\} bucket falls within its band while the
+\{vaned-diffuser + bend + exit\} bucket carries the full stage over-prediction. The impeller is not
+where the error lives. (Recorded as a computed result, not a blind prediction: it was calculated
+during the residual-tool build.)
+
+\paragraph{E-R13c --- the vaned-versus-vaneless differential.} The same impeller behind two
+diffusers, scored as the vaned-minus-vaneless stage-PR delta (Table~\ref{tab:erc}). The model
+over-predicts the delta: \ERcDeltaModel\ modelled against \ERcDeltaMeas\ measured, a ratio of
+\ERcDeltaRatio. The vaneless impeller-only pressure ratio, read upstream of the bend, is reproduced
+--- \ERcVanelessImpModel\ against \ERcVanelessImpMeas\ --- so the impeller is right and the delta is
+missed in the diffuser-shaped direction: \textbf{right impeller, wrong diffuser}. A wrong-impeller
+model would have missed both levels; it did not. The $90^\circ$ bend did not rescue the model,
+exactly as pre-registered. One honest limit governs how this leg is quoted: the delta's
+\emph{magnitude} is sensitive to the one geometry input estimated from the flowpath (the bend's
+meridional arc length) --- across the plausible range of that arc the ratio runs from near unity to
+well above the central value, while the \emph{direction} (delta over-predicted, impeller right) is
+robust everywhere. E-R13c is therefore reported as a \textbf{sign-and-direction result, not a tight
+band-multiple}, and the flowpath-central arc length is used; a shorter, delta-closing length was not
+chosen, because that would be tuning.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{E-R13c: one impeller, two diffusion systems. The vaneless impeller-only value is read at
+    the rating radius, upstream of the bend. The delta ratio is quoted as sign and direction only
+    (bend-arc-length-sensitive; see text).}
+  \label{tab:erc}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lccc}
+    \toprule
+    quantity & model & measured & reading \\
+    \midrule
+    vaned stage PR              & \PRmodelHecc        & \PRmeasHecc        & over-predicted (\PRHecc) \\
+    vaneless stage PR           & \ERcVanelessPRmodel & \ERcVanelessPRmeas & over-predicted, less \\
+    vaneless impeller-only PR   & \ERcVanelessImpModel& \ERcVanelessImpMeas& right impeller \\
+    delta (vaned $-$ vaneless)  & \ERcDeltaModel      & \ERcDeltaMeas      & over-predicted, \ERcDeltaRatio \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{E-R13d --- the clearance sweep.} The pre-registered blind leg: the sign of
+$d(\mathrm{PR})/d(\mathrm{clearance})$ was committed before any slope was computed, and the slope
+magnitude was the falsifiable quantity, scored on the single-campaign transition-duct sweep at
+matched corrected flow and speed --- the bias-immune channel --- across four clearance settings
+spanning design to two-and-a-half times design clearance. The model \textbf{reproduces the committed
+blind sign} (pressure falls as the gap opens, on both the impeller-only and full-stage planes), but
+its slope is too shallow: \ERdModelSlope~\%/mil modelled against \ERdMeasSlope~\%/mil measured on
+\texttt{TPR30}, a model-to-measured ratio of \ERdSlopeRatio, with non-overlapping ninety-five
+percent confidence intervals and the full-stage plane agreeing. The pre-committed outcome bucket is
+D3: correct sign, under-stated magnitude --- the model under-penalises opening clearance by roughly
+a factor of two. The locked caveat travels with the number wherever it is quoted: clearance moves
+\emph{both} an internal loss (Jansen clearance) \emph{and} a parasitic, work-adding leakage, and
+with no torque channel (Section~\ref{sec:04:torque}) this sweep scores the
+clearance-loss-plus-leakage \textbf{sum} only. D3 is never a validation, or a falsification, of
+either mechanism alone --- and the honest response to a shallow sum is not to scale a clearance
+coefficient, which would fit the very sweep meant to falsify. The frozen set stayed frozen.
+
+\subsection{The backface seal-$\Delta P$ null --- held out}
+\label{sec:07:seal}
+
+The archive supplies a purpose-built matched pair: two transition-duct configurations identical in
+hardware, clearance and inlet, differing only in backface seal $\Delta P$ (one set at roughly half a
+psid, one at essentially zero). The model never sees the seal channel, so for point-pairs matched on
+corrected flow, speed and clearance the seal isolate is the difference of residuals. The result is a
+null: the pairs carry a small systematic corrected-flow offset which the model --- from the flow it
+\emph{does} see --- already reproduces as almost the entire raw measured pressure difference, and
+what remains, the seal isolate on impeller pressure ratio, has mean \SealResMean\ with standard
+error \SealResSEM\ --- a mean-to-standard-error ratio of \SealResMeanSEM, buried in the point
+scatter and roughly two orders of magnitude below the structural residual this campaign chases.
+There is no resolvable seal-$\Delta P$ effect on pressure ratio to model, which confirms the
+``not modelled'' decision is safe for the map. A small, sign-consistent measured efficiency shift
+(of order a tenth of a point) does ride with seal $\Delta P$, but it is non-scoreable (the
+efficiency bands are far wider), model-uncomparable, flow-confounded, and --- with no torque channel
+--- parasitic-versus-internal-inseparable. It is recorded as a weak \emph{proposal} for future
+validation under declared train/test separation, and \textbf{held out}: nothing was adopted, and
+nothing entered the model.
+
+\subsection{The transition-duct inlet bound --- a documented limitation}
+\label{sec:07:inlet}
+
+At matched corrected flow, speed and clearance, the two transition-duct inlet builds differ in
+measured stage pressure ratio by an amount the shared, inlet-free model reproduces as essentially
+zero. The measured difference therefore falls inside the documented inlet-not-modelled limitation:
+it is a measured \emph{bound} on what the unmodelled S-duct inlet contributes, not a residual the
+model can attribute, and we report it as such rather than close it by inventing an inlet loss the
+identical downstream chain cannot constrain. Held out, like the seal.
+
+\subsection{The gates, briefly}
+\label{sec:07:gates}
+
+The first-campaign gates stand as reported. The \emph{geometry gate}: perturbing every geometric
+input the solver reads within its published band flips no sign; the observed error exceeds the RSS
+geometric band by \GeomGateRatioEck\ on Eckardt, \GeomGateRatioHecc\ on HECC and
+\GeomGateRatioCthree\ on CC3, against a bar of \GeomGateBar\ that is \emph{ours} --- no source sets
+it --- and HECC clears it by the narrowest margin of the three. Combining each geometric band with
+its measurement band in quadrature gives \KCombEck, \KCombHecc\ and \KCombCthree: HECC, the anchor,
+lands at \KCombHecc\ --- \emph{below} our own bar under the combined denominator, and we print that
+sentence ourselves rather than have it printed for us. (The Phase-0 verdict of
+Section~\ref{sec:04:phase0} supersedes the geometry gate's comfort in any case: the gate perturbed
+published tolerances, and the unexcluded input effect is a geometry \emph{difference} outside that
+tolerance set.) The \emph{matched-Mach comparison} --- Eckardt re-solved at \MachGateRpmEck~rpm,
+where its shroud relative Mach (\MachGateMwisEck) matches HECC's, error \MachGatePREck\ against
+\PRHecc\ --- stands as a consistency check only: with both machines subsonic a shock term is near
+zero at both, so the test could not have failed, and an earlier draft's use of it as a refutation is
+withdrawn. The \emph{diffusion-system gate} (impeller-only scoring on all three machines) left the
+opposite-signed spread intact; on HECC the impeller-only error across NASA's measured flows is
+\ImpOnlyErrHecc\ at the like-for-like plane asserted in code --- far inside the stage miss, the
+first edition's hint of what the archive later proved.
+
+\subsection{What this section claims, and what it does not}
+\label{sec:07:claims}
+
+Claimed: the model is falsified on the map under one coefficient set (\PREck, \PRHecc, \PRCthree,
+signs opposed); the HECC anchor is outside its stated band by \KPRHecc\ (with the coverage caveat of
+Section~\ref{sec:06:bands} and the input-side suspension of Section~\ref{sec:08:suspended}); the
+HECC residual is localised to the vaned diffuser on three independent legs; the clearance
+sensitivity is under-predicted at \ERdSlopeRatio\ of the measured slope, as a sum; the seal isolate
+is a null; and the inlet difference is a bound. Not claimed: that the mechanism inside the diffuser
+is identified; that the required-loss gap or the choke error are additional falsifications; that
+efficiency or the work factor falsify anything; that the parasitic gate measures physics; that CC3
+could ever pass; or that any of P0--P6 re-opens the three-machine sign-split claim --- the archive
+localises and corroborates, and it is more HECC, not a fourth machine.

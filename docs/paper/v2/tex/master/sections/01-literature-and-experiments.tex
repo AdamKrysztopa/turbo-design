@@ -1,0 +1,166 @@
+% SECTION 1 -- LITERATURE AND EXPERIMENTS.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Literature and experiments review}
+\label{sec:01}
+
+Before writing any code we read the correlations we intended to use. This section reports what we
+found: where each correlation came from, what its author actually fitted it to, what validity range
+(if any) he published, and which measured machines exist to test the assembled set against ---
+including the machines we rejected, and why, and the data archive that arrived mid-programme and
+changed what could be tested. It contains no result from our model; results begin in
+Section~\ref{sec:07}.
+
+The correlations are not one body of work. They were assembled over seven decades from cascade
+experiments, rotating-disk experiments, inviscid potential theory and plain curve-fits, and later
+authors combined them into ``sets'' without re-deriving them. We wanted to know what we were
+inheriting.
+
+\subsection{The internal-loss lineage}
+\label{sec:01:internal}
+
+\paragraph{Coppage \citep{coppage1956} --- diffusion and blade loading.} The largest internal loss
+on all three of our machines (\CoppageShareEck, \CoppageShareHecc\ and \CoppageShareCthree\ of the
+internal budget on Eckardt Rotor~O, HECC and CC3 respectively) descends from a Wright Air
+Development Center report on supersonic radial compressors. \textbf{We cannot read it.} Our copy of
+WADC TR~55-257 is a truncated, image-only download that renders zero pages under two independent
+tools; this record's rule is that a quotation is verified against the rendered page image or it does
+not ship, and we apply that rule to ourselves. What survives is what the held, opened secondary
+sources say: the coefficient \CoppageK\ is restated verbatim by \citet{galvas1973} and again by
+\citet{oh1997}, so the \emph{number} in our model is not at risk --- but no held source attaches a
+supporting figure, a fitted dataset, or a validity range to it. The largest internal loss on all
+three machines is a coefficient with no published range, taken on trust from a primary we have never
+read.
+
+\paragraph{Jansen \citep{jansen1970} --- skin friction and clearance.} Two of the three surviving
+internal terms trace to an IMechE conference paper we do not hold, whose canonical citation is
+mis-attributed throughout the literature. We make no claim about what Jansen fitted his coefficients
+to, because we have not read him. The skin-friction coefficient our set actually runs,
+$C_f=\JansenCf$, comes from \citet{galvas1973}, which we hold and have opened.
+
+\paragraph{Aungier \citep{aungier1995} --- mixing, choke, entrance diffusion, leakage, and $f_c$.}
+Aungier's is the only validated model in the set --- over a hundred stages, stated in his abstract
+and conclusions --- and he is the only author who says where his model stops
+(Section~\ref{sec:01:ranges}). His loss models are adiabatic head losses ``imposed at the impeller
+tip,'' which he says is ``strictly valid for incompressible flow, only,'' with ``a deterioration in
+prediction accuracy as rotational Mach number (or pressure ratio) increases''; he wrote the
+compressibility correction $f_c$ to arrest exactly that.
+
+\paragraph{Lieblein --- the equivalent-diffusion stall threshold.} The switch that turns the mixing
+loss on is Lieblein's stall limit at $D_{eq}=\LiebleinDeqLimit$. It is not a measurement: his own
+word is that stall was \emph{taken} to occur there, and he records that ``considerably larger
+values'' occur \citep{lieblein1957rm}. The experiment behind it is a low-speed two-dimensional
+\emph{axial} cascade; Aungier moved it into radial machines by assertion. Our three machines sit at
+\DeqEck\ (Eckardt), \DeqHecc\ (HECC) and \DeqCthree\ (CC3), so Eckardt is on the stalled branch of a
+threshold that was a calculation choice in a different machine class.
+
+\subsection{The parasitic lineage}
+\label{sec:01:parasitic}
+
+Parasitic losses add work without adding pressure; internal losses destroy total pressure without
+adding work. The split is Oh's algebra \citep{oh1997}, adopted here, and it constrains everything
+that follows. \emph{Disc friction} comes from Daily \& Nece \citep{dailynece1960} --- an experiment
+on \emph{enclosed} rotating disks, applied to the open back-face of an unshrouded impeller.
+\emph{Recirculation} is Oh's own curve-fit, justified in two sentences, with no derivation, no fit
+statistic, and no bound on the exit flow angle $\alpha_2$ anywhere in the paper --- an angle that
+enters cubed, inside a hyperbolic sine, and that our machines run at \AlphaTwoEck, \AlphaTwoHecc\
+and \AlphaTwoCthree. Under the internal/parasitic split this term cannot move pressure ratio, and we
+never offer it as an explanation of the pressure error. \emph{Leakage} is Aungier's
+\citep{aungier1995}; Oh's table prints it too, but credits it to Aungier --- one primary, printed
+twice, not two.
+
+\subsection{Slip and deviation}
+\label{sec:01:slip}
+
+Slip closes the impeller-exit velocity triangle, so it is the Euler work. Our default, and Oh's, is
+Wiesner \citep{wiesner1967} --- a curve-fit not to data but to Busemann's inviscid, two-dimensional,
+\emph{no-splitter} solution. The blade count the fit consumes is therefore undefined for a
+splittered impeller. Eckardt Rotor~O is unsplittered and its count is a count (\ZeffEck); HECC and
+CC3 are splittered, and the effective counts we feed Wiesner --- \ZeffHecc\ and \ZeffCthree\ --- are
+a convention we chose, not a measurement. The exit angle of the stationary radial rows is set by
+Carter's rule \citep{carter1950}, at exponent \CarterM\ --- again a low-speed axial cascade with no
+stated range for radial use. Section~\ref{sec:02:r12} reports the dedicated experiment (R12) that
+tested, and refuted, slip as the cause of the residual this record ends with.
+
+\subsection{Exactly one author published a validity range}
+\label{sec:01:ranges}
+
+Of the \NCorrelations\ correlations in the frozen set, \NCorrelationsWithRange\ carry a numeric
+validity range --- and all \NCorrelationsWithRange\ inherit the same range from the same man. The
+count of \emph{authors} who published one is \NWithPublishedRange: Aungier \citep{aungier1995},
+who states it twice, as stage flow coefficients from \AungierPhiMin\ to \AungierPhiMax\ and pressure
+ratios up to about \AungierPRMax\ (turbocharger data as far as \AungierPRTurbo, ``but with test
+uncertainty much greater''). Everything else states nothing: \citet{oh1997} validated against
+\OhNImpellers\ impellers --- three of them Eckardt's --- topping out near \OhPRMax, all vaneless,
+with no Mach number printed anywhere in the paper; Coppage, Jansen, Daily \& Nece, Wiesner, Lieblein
+and Carter publish no range for the use we make of them. A designer running this set on a modern
+high-pressure-ratio, splittered machine is extrapolating on nearly every term and cannot know it
+from the sources. On the six terms that do carry a range, \NOutOfRangeOnAllSix.
+
+One caution, cutting against the easy version of our own argument: we may not claim that Aungier's
+calibration set contained no splitters or no transonic inducers. He never says. The honest claim is
+that he never published the information that would tell you whether your machine resembles his ---
+and his is the best-documented correlation in the set.
+
+\subsection{The experimental datasets, and why three}
+\label{sec:01:experiments}
+
+We wanted to test one frozen coefficient set against machines that differ in loading, tip Mach
+number, blade configuration and rig, with no per-machine retuning. We selected three.
+
+\paragraph{Eckardt Rotor~O \citep{eckardt1976,eckardt1978}.} Impeller-only, measured, unsplittered,
+subsonic, and inside Aungier's published range at \PRmeasEck. Its rig cannot confound the test: the
+throttle ring was choked by design so that ``downstream disturbances cannot react on the bladeless
+diffuser.'' Its band, \EckBand, is \textbf{STATED} --- as an ``estimated, mean relative measurement
+error,'' with no coverage factor, a defect Section~\ref{sec:06:bands} carries in full.
+
+\paragraph{NASA HECC \citep{braunscheidel2014,medic2014}.} A complete stage --- splittered impeller,
+vaned diffuser, bend, exit guide vane --- and the only machine in the matrix whose source propagates
+a measurement uncertainty onto the stage total-pressure ratio itself: $\pm$\PRBandHecc\ on the exact
+quantity we score (again with no declared coverage factor on the propagated band). At \PRmeasHecc\
+it sits outside Aungier's stated bound, beyond even his turbocharger bracket, at a tip-speed Mach
+number (\MuHecc) no correlation in the set was shown.
+
+\paragraph{The HECC archive.} Mid-programme, in response to a written request that predates every
+number in Sections~\ref{sec:07}--\ref{sec:08}, NASA supplied the HECC data archive: the
+as-manufactured (hot, filleted) impeller coordinates with inspection reports; the measured vaned map
+--- one hundred and forty-seven provenanced rows across seven speeds, replacing the twenty-row plot
+digitisation we had been carrying; impeller-only readings (\texttt{TPR30}, \texttt{ETA30}) on every
+row, which retire the stage-versus-impeller confound the first edition of this record had to argue
+around; stage inlet flow-angle surveys; backface labyrinth-seal $\Delta P$ channels including a set
+at essentially zero seal $\Delta P$; and a \emph{vaneless} build of the \emph{same} impeller
+\citep{harrison2023} --- a second, independent stage-level measurement of one impeller behind a
+different diffusion system. What the archive is \emph{not} is a fourth machine: it is more HECC, and
+not one confounded variable moves. Sections~\ref{sec:04} and~\ref{sec:06} describe its data
+discipline; Section~\ref{sec:07} reports what it did to the result.
+
+\paragraph{NASA CC3 \citep{kulkarni2014,mckain1997}.} Impeller-only, splittered, high tip Mach
+(\MuCthree), with a measured speedline digitised from a published figure. Its limits are stated up
+front: no measurement uncertainty is published for it anywhere we hold, so its band (\CthreeBand)
+is a digitisation floor we adopted, and CC3 can only fail or be inconclusive --- it can never
+constitute a validation pass.
+
+\paragraph{What we considered and rejected.} \emph{NASA LSCC} \citep{hathaway1991} publishes no
+measured pressure ratio at all --- its headline figures are labelled ``Estimated.'' \emph{The LUT
+stage} \citep{lut2023} publishes only total-to-static quantities past a volute this code does not
+model, with its stated bands attached to total-to-total values the paper never prints. \emph{SRV2}
+\citep{srv2gt2011} is transonic with no stated uncertainty and no shock path in this model.
+\emph{Eckardt Rotor~A} has no measured map in any held source, and the backsweep axis of the matrix
+was cancelled with it. \emph{RADIVER} is licence-gated; it returned, and was terminally adjudicated,
+in the fourth-machine search (Section~\ref{sec:08:m4}). None of these machines is cited anywhere in
+this record as authority for a value; each is cited for its rejection.
+
+\subsection{Prior validations, and what they measure}
+\label{sec:01:prior}
+
+Our finding does not conflict with the strong agreement reported by studies that calibrate loss
+coefficients per machine, often with an optimiser \citep{kovar2021,yang2023,du2018}; it is a
+different measurement. Those studies fit a machine and score it, demonstrating that the correlation
+family is \emph{flexible enough} to represent a given stage once its coefficients are free ---
+\citet{yang2023}, for instance, publishes per-machine loss multipliers spanning more than an order
+of magnitude and concedes that ``the existing loss models lack generality.'' We hold the
+coefficients fixed across machines and ask whether the family \emph{predicts}. The two results are
+complementary: sufficient free parameters reproduce any one point, which is precisely why
+reproducing one point cannot be evidence of predictive physics, and why a frozen-coefficient test
+across machines is the more demanding one. \citet{meroni2018} and \citet{agromayor2019} are the two
+held codes closest to ours in discipline, and Companion C3 carries the systematic comparison.

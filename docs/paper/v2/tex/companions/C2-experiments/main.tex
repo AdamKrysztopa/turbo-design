@@ -1,0 +1,1024 @@
+% =====================================================================
+%  COMPANION C2 (v2) — THE EXPERIMENTS
+%  Every machine the validation leaned on, at rig-and-instrument level.
+%  Written from the primary reports, the NASA HECC Data Archive census
+%  (docs/new-nasa-data/), and data/. NOT from the paper.
+%
+%  v2 changes vs v1: the HECC section is rewritten around the measured
+%  archive (147-row vaned map, impeller-only TPR30/ETA30 per row, the
+%  vaneless build, the clearance sweep, the seal-dP pair, the steady-state
+%  audit, the Phase-0 geometry caveat); the fourth-machine story is closed
+%  (M4 terminal ceiling); the cross-machine table and "what this database
+%  cannot do" are updated to the v2 state.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+
+% ---- C2-local additions the v2 shared preamble does not carry.
+\usepackage{pdflscape}   % the side-by-side machine table is landscape
+\usepackage{multicol}    % two-column annotated bibliography
+\AtBeginDocument{\small} % dense reference material on a hard page budget
+\setlength{\emergencystretch}{3em}
+\newcommand{\aftertitle}{\vspace{-3.2em}}
+\renewcommand{\bibfont}{\fontsize{6.3}{7.2}\selectfont\raggedright}
+\setlength{\bibsep}{0.5pt}
+
+% C2-local caption/float spacing and compact headings (house style carried
+% over from v1's C2 unchanged).
+\captionsetup{font=footnotesize,skip=3pt}
+\linespread{0.94}\selectfont
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}{0.9ex \@plus.2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.8ex \@plus -0.5ex \@minus -.2ex}{0.6ex \@plus.2ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {1.1ex \@plus0.3ex \@minus.2ex}{-0.55em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\title{\textbf{The Experiments}\\[2pt]
+\large Companion C2 (v2): six centrifugal compressors and one measured archive,
+at rig-and-instrument level}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+% A [t] float on page 1 is typeset ABOVE the \maketitle block -- Figure 1 was landing on top
+% of the title. \suppressfloats[t] bars top-floats from THIS page only; the figure falls back
+% to section 2, where Eckardt is actually argued.
+\suppressfloats[t]
+\aftertitle
+
+\noindent\rule{\textwidth}{0.4pt}
+\noindent A reference, not an argument: what each candidate machine physically was, what was measured
+with what instrument, and --- bluntly --- what the source does \emph{not} state. Every number is
+printed in a primary report (cited), computed by the archive census in
+\texttt{docs/new-nasa-data/} (cited by filename), or tagged \Derived; our model outputs enter only
+through generated macros. This v2 supersedes the v1 companion: the rig descriptions carry over,
+the NASA HECC section is rewritten around the measured data archive, and the fourth-machine search
+is closed. Companion to \emph{Paper~A} (the falsification study) and \emph{Paper~B} (the tutorial)
+of the v2 set; C1 (the equations), C3 (the limitations audit) and the master monograph
+(in preparation) complete it.
+
+\vspace{-0.4em}
+\noindent\rule{\textwidth}{0.4pt}
+
+\FloatBarrier
+% =====================================================================
+\section{What a validation machine has to provide}
+% =====================================================================
+
+A meanline code is scored by predicting a measured number from a geometry and a boundary
+condition. A machine is usable for validation only if it supplies \emph{all four} of the following.
+Three out of four is not partial credit; it is a non-entry.
+
+\begin{enumerate}[leftmargin=2.0em,itemsep=0pt,topsep=1pt]
+  \item[\textbf{G}] \textbf{Geometry sufficient to build it} --- radii, blade heights, blade and
+        splitter counts, LE and TE blade angles, tip clearance. Not a picture: numbers.
+  \item[\textbf{B}] \textbf{A boundary condition to run it at} --- the inlet total state
+        \emph{as tested} (not as designed, not as CFD'd), the speed, the mass flow.
+  \item[\textbf{M}] \textbf{A measured channel to score against}, with its rating station stated.
+        A pressure ratio is meaningless until you know the radius it was taken at and whether it is
+        total-to-total or total-to-static.
+  \item[\textbf{U}] \textbf{An uncertainty on that channel}, with a coverage factor. A band without
+        one is half a band: $\pm1.5\,\%$ at $1\sigma$ and at $2\sigma$ license entirely different
+        conclusions.
+\end{enumerate}
+
+Applied without mercy (a bar marks a failed criterion): \textbf{Eckardt~O} $=$ G\,B\,M\,U$^{\dagger}$
+($\dagger$ = missing coverage factor, \S\ref{sec:cannot}a); \textbf{HECC} $=$ G\,B\,M\,U ---
+and, since the archive arrived, B and M hold \emph{per measured row}, not per digitised plot point
+(\S\ref{sec:heccarchive}); \textbf{CC3} $=$ G\,B\,M\,$\overline{\text{U}}$; \textbf{Eckardt~A} $=$
+G only; \textbf{LSCC} $=$ G\,B\,$\overline{\text{M}}$\,U (a band attached to a PR never measured);
+\textbf{SRV2} $=$ G\,$\overline{\text{B}}$\,M\,$\overline{\text{U}}$. Three pass; three were
+cancelled. The same four letters, hardened into a locked five-gate rubric, were then applied to
+seven further candidates in the fourth-machine search --- and none passed
+(\S\ref{sec:m4}).
+
+\FloatBarrier
+% =====================================================================
+\section{Eckardt Rotor O --- DFVLR Cologne}
+% =====================================================================
+
+% NO `!` HERE. A `!` placement overrides \suppressfloats[t] and this figure lands
+% ABOVE the \maketitle block on page 1. Plain [tb] respects the suppression.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{rig_eckardt_redrawn.png}
+  \caption{Eckardt Rotor O. \textbf{(a) Meridional section.} Stations: 0, intake reference; 2, blade
+  TE; \textbf{3 at $R/R_2 = \RthreeRtwoEck$} --- 3.4\,mm past the TE, the plane at which the scored
+  $\Pi_{t,30}$ is rated. Traverse planes II, III, IV lie at $R/R_2 = 1.039$, $1.089$, $1.151$. Named
+  but not drawn: station~4 at $R/R_2 = 1.687$, where $T_t$ is \emph{directly} measured; the annular
+  throttle ring at $R/R_2 = 1.91$; station~5, compressor outlet. The five L2F measuring areas I--V
+  sit at $x/s_m = 0.08$, $0.43$, $0.59$, $0.87$, $1.01$, each plane normal to the shroud contour.
+  \textbf{The $b_2$ discrepancy:} the reconstruction measures $b_2 = 26$\,mm \emph{along $x$}, as the
+  $b_2$ rule requires at a radial station; TM-75232 Fig.~4.2 prints 26.7\,mm. The 2.6\,\% gap is
+  unresolved; the driver uses 26\,mm unmodified. \textbf{(b) Test-stand circuit.} \emph{Original
+  artwork, redrawn by the authors} from the geometry and station tables of TM-75232 Figs.~4.1--4.3
+  \citep{eckardt1978} and \citet{eckardt1976} --- both third-party copyright; \emph{no figure of
+  theirs is reproduced}.}
+  \label{fig:eckardt}
+\end{figure}
+
+\paragraph{The rig.} DFVLR (now DLR) Institut f\"ur Luftstrahlantriebe, Cologne. The stage was
+designed by Daimler-Benz A.-G.\ under the FVV ``Centrifugal Compressor'' programme (Cost Study
+Report 314/69, 1969) and built as a \emph{research} article: the diffuser is unbladed, so the
+impeller discharge can be analysed unfalsified, and the stage is deliberately oversized relative
+to the probes \citep[\S4.2]{eckardt1978}. Hence the cleanest impeller-only case available.
+
+\begin{table}[htbp]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}L{2.0cm} L{14.6cm}@{}}
+\toprule
+\textbf{Drive} & two coupled, separately excited DC motors, $2\times750$\,kW $= 1{,}500$\,kW, continuously variable 0--3000\,rpm, \emph{mounted in pendulum bearings} so shaft torque is read directly on a calibrated torque scale; 1:9 planetary gearing (TM-75232 Fig.~4.3 legend, PDF pp.~53--54). Speed ``continuously varied up to 27,000\,rpm, corresponding to a stage stagnation pressure ratio PR $= 7$'' \citep[p.~2]{eckardt1976} \\
+\textbf{Circuit} & \emph{open}. A closed circuit (sub-atmospheric intake, recooled discharge) exists and is needed only above $\approx$22{,}000\,rpm. \S4.2 states verbatim that \emph{all} experiments up to 18{,}000\,rpm --- every point we score --- were run open \\
+\textbf{Inlet path} & NW\,800 intake line with a dust filter (particles $>1\,\mu$m; the source gives this as a precondition for the \emph{hot-wire} anemometry, not the optical work); straightening vanes and turbulence screens $\approx$6\,m upstream; straight axial inlet pipe $\varnothing\approx281$\,mm \\
+\textbf{Metering} & standard built-in short Venturi tube, NW\,500 \\
+\textbf{Downstream} & constant-area vaneless diffuser to $R/R_2 = 2$; annular throttle ring at $R/R_2 = 1.91$; 90\degree\ bend into an annular collector; tangential discharge; NW\,300 throttle slide; pneumatic membrane valve \\
+\textbf{Inlet state} & $p_{t0,N} = 1.0133$\,bar, $T_{t0,N} = 288.1$\,K (Table 4.1 footnote). \textbf{No Reynolds number is published} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{The machine.} 20 radially ending blades, \emph{no splitters}, backsweep
+$\beta_{2b} = 0\degree$; milled from an AlCuMg2F45 aluminium block. $r_2 = 0.200$\,m (cross-checked
+exactly: Table 4.1's $U_2 = 377.0$\,m/s at 18{,}000\,rpm $\Rightarrow r_2 = 0.20000$\,m);
+$r_{1h}/r_{1s} = 0.045/0.140$\,m; inlet blade angles $31.7\degree/55.0\degree/62.6\degree$
+(hub/mean/shroud); tip clearance 0.5\,mm; axial length 0.130\,m. Driver geometry is Kov\'a\v{r}
+et al.\ Table 1, Rotor-O column \citep{kovar2021}, giving $b_2 = 0.026$\,m --- \textbf{TM-75232
+Fig.~4.2 says 26.7\,mm ($+2.6\,\%$); reported, not averaged.}
+
+\paragraph{\textsc{Table 4.1 is a design table, not a measurement.}} Its caption reads ``DESIGN DATA
+\ldots ACCORDING TO [4.1]'', and [4.1] is the 1969 Daimler-Benz design-code report --- eight years
+before the machine was measured. Its $\Pi_{t,05} = 2.683$, $\eta_{i,05} = 0.80$, $\Pi_{t,02} = 3.014$,
+$\eta_{i,02} = 0.91$ are design intent. \textbf{None may be scored.}
+
+\paragraph{Instrumentation and stated uncertainty} (TM-75232 \S5.6 and Table 5.1;
+optical and mass-flow figures from \citet{eckardt1976}).
+
+\begin{table}[htbp]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}L{3.3cm} L{5.2cm} L{2.0cm} L{4.4cm}@{}}
+\toprule
+\textbf{Channel} & \textbf{Instrument} & \textbf{Station} & \textbf{Stated uncertainty} \\
+\midrule
+Shaft speed & once-per-rev; DC speed control & --- & $\pm0.03\,\%$ \\
+Mass flow & Venturi NW\,500 & intake & $<\pm1\,\%$ \citep{eckardt1978}; $\pm1.5\,\%$ \citep{eckardt1976} \\
+Static pressure $p_3$ & unsteady miniature transducers & $R/R_2 = 1.017$ & $\pm0.5$--$1\,\%$ \\
+\textbf{Total pressure $p_{t3}$} & unsteady probe, mass-averaged (Eq.~5.41) & $\mathbf{R/R_2 = 1.017}$ & $\pm0.5$--$\mathbf{1.5\,\%}$ \ \textbf{$\leftarrow$ the scored channel} \\
+Total temperature $T_{t3}$ & \textbf{not measured} --- computed from the Euler moment-of-momentum equation (Eq.~5.8) & $R/R_2 = 1.017$ & $\pm0.5$--$1.5\,\%$ (stated in Table 5.1, on a quantity that was \emph{derived}, not measured) \\
+Total temperature $T_{t4}$ & directly measured & $R/R_2 = 1.687$ & not stated \\
+Flow angle $\alpha_3$ & probe & $R/R_2 = 1.017$ & up to $\pm8\degree$ \\
+Absolute velocity $c_3$ / relative $w_3$ & derived & $R/R_2 = 1.017$ & up to $\pm3.5\,\%$ / $\pm13\,\%$ \\
+Probe positioning & traverse gear & --- & $\pm0.2$\,mm, $\pm0.2\degree$ \\
+\textbf{Internal flow field} & \textbf{Laser-2-Focus velocimeter} (Schodl, DFVLR): back-scatter, two focused beams $\sim$5--10\,\textmu m dia., 0.5\,mm apart; blade-triggered, gated to 5\,\% of blade pitch; 5 measuring areas I--V at $x/s_m = 0.08/0.43/0.59/0.87/1.01$ & inducer inlet $\rightarrow$ impeller discharge & mean velocity $\pm1\,\%$; $\Delta c$ better than $\pm3\,\%$; angle better than $\pm1\degree$. Extreme (wake/wall) cases: $\pm5\,\%$, $\pm10\,\%$, $\pm5\degree$. L2F--Venturi mass-flow balance closes to $\pm4\,\%$ \\
+Torque / power & pendulum motors + calibrated torque scale & shaft & \textbf{not stated} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Eckardt Rotor O instrumentation. The L2F figures are from \citet{eckardt1976};
+the probe figures from TM-75232 Table 5.1 \citep{eckardt1978}.}
+\end{table}
+
+\paragraph{Test points.} A performance map exists (Fig.~4.9: four throttle levels $\times$ five
+speeds, 10{,}000--18{,}000\,rpm) but is \emph{plotted only} --- those $\approx$20 numbers are never
+printed. The only \emph{tabulated, measured} performance in the report is Table~6.1, caption ending
+``\ldots OPERATING POINTS MEASURED'':
+
+\begin{table}[htbp]\centering\scriptsize
+\begin{tabular}{@{}r r c c c c c c@{}}
+\toprule
+$n$ [rpm] & $\dot m$ [kg/s] & $\Pi_{t,30}$ \textbf{(measured)} & $\eta_{t,s}$ & $\eta_s$ & $\eta_p$ & $M_{c3}$ & $\alpha_3$ [\degree] \\
+\midrule
+10{,}000 & 3.81 & 1.529 & 0.944 & 0.904 & 0.907 & 0.552 & 27.6 \\
+14{,}000 & 6.07 & 2.218 & 0.962 & 0.926 & 0.931 & 0.776 & 29.3 \\
+\textbf{14{,}000} & \textbf{5.31} & \textbf{\PRmeasEck} & 0.954 & 0.920 & 0.925 & 0.750 & 25.3 \\
+14{,}000 & 4.53 & 2.209 & 0.936 & 0.881 & 0.888 & 0.729 & 21.5 \\
+18{,}000 & 7.40 & 3.449 & 0.949 & 0.925 & 0.932 & 0.926 & 22.9 \\
+\bottomrule
+\end{tabular}
+\caption{TM-75232 Table 6.1, transcribed \citep{eckardt1978}. The 14{,}000\,rpm / 5.31\,kg/s row is
+the scored point --- the point Kov\'a\v{r} et al.\ \citep{kovar2021} selected their loss set against.}
+\end{table}
+
+\paragraph{What we take as truth.} $\Pi_{t,30}$ \emph{only}: impeller-only, total-to-total, station
+0 $\rightarrow$ 3 at $R/R_2 = \RthreeRtwoEck$, gated at $\pm\EckBand$ --- the wide end of the stated
+band, since an uncertainty may widen but never narrow. $\eta_{t,s}$ is \emph{not} scored: $T_{t3}$ is
+Euler-derived, so gating on it would gate partly on an assumed work input. Kov\'a\v{r}'s $D_3 =
+676$\,mm is Eckardt's station~4, past the whole vaneless diffuser, and is never used --- Eckardt
+notes that $\approx$2/3 of the stage losses first occur \emph{after} the impeller outlet.
+
+\FloatBarrier
+% =====================================================================
+\section{NASA HECC --- High Efficiency Centrifugal Compressor, GRC CE-18}
+\label{sec:hecc}
+% =====================================================================
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.555\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{rig_hecc_rig_cross_section.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.320\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{rig_hecc_impeller.png}
+  \end{minipage}
+  \caption{\textbf{Left:} cutaway of the HECC rig --- inlet case, impeller and shroud, diffuser and
+  EGV assemblies, exit case, forward bearing compartment, tie-bolt, stub shaft. \textbf{Parts shaded
+  blue are carried over unchanged from the CC3 rig} (\S\ref{sec:cannot}c). Medic et al.,
+  NASA/CR--2014-218114/REV1, Fig.~56, PDF p.~67 \citep{medic2014}. \textbf{Right:} the finished
+  titanium HECC impeller, 15 main $+$ 15 splitter blades. Same report, Fig.~79, PDF p.~82. NASA
+  Contractor Report --- public domain.}
+  \label{fig:hecc-rig}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{rig_hecc_facility_ce18_alt.png}
+  \caption{NASA Glenn Small Engine Components Test Facility, cell CE-18, with the HECC article
+  installed: inlet and exhaust ducting, ASME mass-flow orifice, coarse and fine inlet control valves,
+  plenum, and an inset of the instrumented test article. The printed facility envelope (6000\,hp,
+  60{,}000\,rpm, 30:1 PR, max 20\,in.\ diameter, inlet 2--45\,psia, 60\,lbm/s) is legible on the
+  figure. Medic et al., NASA/CR--2014-218114/REV1, Fig.~101, PDF p.~98 \citep{medic2014}; NASA
+  Contractor Report --- public domain.}
+  \label{fig:hecc-facility}
+\end{figure}
+
+\paragraph{The rig.} Open circuit: atmospheric intake and exhaust. Drive: a 6000\,hp
+variable-frequency motor through a dual gearbox, configurable to 60{,}000\,rpm; motor speed held to
+$\pm1$\,rpm, which the gear ratio turns into $\pm17$\,rpm ($\pm0.078\,\%$) at the compressor.
+Throttling is by a circumferentially rotating sleeve valve on a hydro-electric actuator; mass flow is
+metered by an ASME-standard orifice plate upstream of the inlet control valves; the inlet reference is
+Station~0, the plenum \citep[\S III]{braunscheidel2014}. Backplate leakage is controlled by buffer air
+injected into a multi-row labyrinth seal at the impeller base, servo-matched continuously to the
+measured backplate static pressure --- the seal $\Delta P$ that the archive later varied on purpose
+(\S\ref{sec:sealdp}).
+
+\paragraph{The inlet condition --- and the trap in the report.} HECC runs a
+\textbf{suppressed inlet}: $p_{0,0} \approx 11$\,psia $= 75{,}842$\,Pa at 100\,\% $N_c$,
+forced by the rig's axial-thrust-balance limit. The suppression is speed-dependent,
+$P_{0,1}/P_{\mathrm{atm}} \approx 0.95$ at 70\,\% $N_c$ falling to $\approx 0.70$ at
+105\,\% $N_c$ \citep[\S8.1, \S9.2, Fig.~106]{medic2014}. The 14.7\,psia that appears in the CR
+is the \emph{mechanical-design target table} and the CFD boundary condition --- not the test
+condition; anyone grepping for ``inlet total pressure'' lands on it first. \textbf{No held HECC
+source publishes a Reynolds number.} What has changed in v2: the archive carries the measured
+$P_{00}$, $T_{00}$, speed, humidity and clearance \emph{per reading}, so every scored row now runs
+at its own measured boundary condition rather than a nominal one (\S\ref{sec:heccarchive}).
+
+\paragraph{The machine} \citep[Table 2]{braunscheidel2014}, printed in inches: 15 main $+$ 15
+splitter blades; blade inlet diameter 3.19\,/\,8.479\,in (hub/shroud) $\Rightarrow r_{1h} =
+0.0405$\,m, $r_{1s} = 0.1077$\,m; splitter inlet 5.315\,/\,9.474\,in; exit diameter
+16.988\,/\,16.998\,in $\Rightarrow r_2 = 0.21581$\,m; $b_2 = 0.609$\,in $= 0.01547$\,m; blade LE/TE
+axial lean $-2\degree$\,/\,$-29\degree$; tip clearance 0.012\,in $= 0.305$\,mm; backsweep
+\emph{spanwise-varying}, 32\degree--42\degree\ from radial (Medic: nominal 30\degree). Downstream: a
+vaned diffuser of 20 vane/splitter pairs (inlet/exit diameter 18.309\,/\,22.398\,in, channel height
+0.559\,in), a 90\degree\ bend, 60 EGV cascade airfoils. Design corrected speed 21{,}789\,rpm,
+$U_2 = 1615$\,ft/s $= 492$\,m/s. The archive corroborates the held geometry directly: our hub and
+shroud flowpath files match the archive's design-intent hot flowpath coordinate-for-coordinate
+(350/350 and 310/310 points at seven decimal places), and $B2 = 0.6090$\,in is \emph{stated} in the
+channel dictionaries --- so the $b_2$ rule stops being a derivation we could get backwards
+(\texttt{docs/new-nasa-data/inputs/00-what-arrived.md}). Only ``hot'' (running) design-intent
+coordinates are printed in the CR; the archive adds the as-manufactured impeller in \emph{both}
+thermal states, which is what makes \S\ref{sec:phase0} possible at all.
+
+\paragraph{Instrumentation.} \textbf{The only HECC source with a rig measurement-uncertainty
+analysis is Braunscheidel et al.} \citep{braunscheidel2014}. Medic's CR has extensive
+\emph{CFD} uncertainty (turbulence-model spread, \S9.6) and none for the rig.
+
+\begin{table}[htbp]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}L{3.2cm} L{6.0cm} L{6.0cm}@{}}
+\toprule
+\textbf{Channel / station} & \textbf{Instrument} & \textbf{Stated uncertainty} \\
+\midrule
+\textbf{Stage $PR_{tt}$} ($p_{0,3}/p_{0,0}$) & rating planes, plenum $\rightarrow$ Station 3.0 & $\pm0.0074$ on 4.68 $=$ \textbf{$\pm\PRBandHecc$ relative} (Table 5) \\
+\textbf{Stage $\eta_{tt}$} & --- & $\pm0.011 = \pm1.1$ percentage points (Table 5) \\
+Stage $\eta_{p,tt}$ (polytropic) & --- & \textbf{the Table 5 cell is BLANK --- not stated} \\
+Inlet corrected mass flow & ASME orifice & $\pm0.1$\,lbm/s on 10.85 $= \pm0.92\,\%$; day-to-day repeatability $\pm0.05$\,lbm/s \\
+Rotational speed & once-per-rev pickup aft of the impeller & motor $\pm1$\,rpm $\Rightarrow \pm17$\,rpm \\
+Total temperature & isothermal reference block & $\pm2.3$\,R (1.28\,K) inlet, $\pm2.5$\,R (1.39\,K) exit --- \textbf{explicitly $2\sigma$/95\,\%} \\
+Pressure scanning system & all rake and wall-static taps & $\pm0.07\,\%$ of transducer FS ($\pm0.011$\,psi inlet, $\pm0.06$\,psi exit) --- \textbf{$2\sigma$/95\,\%} \\
+\midrule
+\textbf{Sta.\ 2.2}, impeller exit, $r/r_2 = 1.047$ & single 3-port cobra probe, shroud$\rightarrow$hub, manually nulled; calibrated in a laminar free jet, $M$ 0.3--0.84, $\pm20\degree$ & nulled to $\pm2\degree$; calibration $\pm1.0\degree$; probe pressure $\pm0.1\,\%$. \textbf{NASA judged this station too uncertain for quantitative use --- ``used only for qualitative assessments''} \\
+\textbf{Sta.\ 2.4}, diffuser vane LE & 2 instrumented vanes, each 7 Kiel-head total-pressure ports on equal-area centroids; calibrated $M$ 0.3--0.75, $\pm20\degree$ & within $\pm10\degree$ incidence, effect on $p_0 \approx \pm0.25\,\%$. \textbf{Test Mach at this station exceeds the 0.75 calibration ceiling} \\
+\textbf{Sta.\ 2.7}, diffuser exit, $r/r_2 = 1.368$ & the same cobra probe one port at a time; plus 6 simultaneous miniature cobra probes at 15/25/50/75/85\,\% span; calibrated $M$ 0.4 & yaw $\pm3\degree$ (the paper's word is ``estimated''); immersion $\pm0.02$\,in $= \pm3\,\%$ of span \\
+\textbf{Sta.\ 2.8}, EGV LE & Kiel-head ports on 3 adjacent EGVs at 25/50/75\,\% span & \textbf{no EGV-specific calibration performed} \\
+\textbf{Sta.\ 3.0}, exit rating plane ($\approx$0.13 EGV chords aft of the EGV TE) & \textbf{12 exit rakes}, each 3 Kiel-head total-pressure elements (10/50/92\,\% height) $+$ 2 Kiel-head total-temperature elements (30/70\,\%); rakes yawed 15\degree\ from axial to match design swirl & Kiel acceptance angle $>\pm20\degree$, so \textbf{no yaw correction is applied} \\
+Tip clearance & capacitance (rub) probes at inlet, knee and exit, axes normal to the local blade tip & $\pm0.001$\,in on a nominal 0.012\,in $= \pm8.3\,\%$ relative \\
+Work factor $\psi$ & --- & \textbf{not stated anywhere, in any HECC source} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{HECC instrumentation and uncertainty \citep[\S III--\S IV, Table 5]{braunscheidel2014}.
+Data system: 1\,Hz scan; each point is the mean of 20 consecutive scans; thermal equilibrium enforced
+by holding tip clearance constant over a 15-minute window; 2-minute minimum dwell after any change of
+operating point. \textbf{Coverage-factor honesty:} the $2\sigma$/95\,\% convention is stated
+\emph{once} (\S III.B), and it is attached to the \emph{instruments} --- the scanning-pressure system
+and the isothermal reference block --- \emph{not} to the propagated Table-5 quantities, whose column
+is headed only ``$\pm$Uncertainty''. The coverage of the scored PR band is therefore
+\textbf{\HeccBandCoverage{}}. Neither this machine nor Eckardt publishes a coverage factor on the
+band we score against; the asymmetry is one of magnitude, not provenance (\S\ref{sec:cannot}a).}
+\end{table}
+
+% =====================================================================
+\subsection{The data archive --- what NASA sent}
+\label{sec:heccarchive}
+% =====================================================================
+
+The archive \citep{heccarchive2025} is the answer to an email we sent: we asked NASA GRC for the
+\textbf{as-manufactured impeller coordinates} and the \textbf{vaneless-diffuser data set}, because
+the only way to validate the impeller in isolation is the vaneless build --- same impeller, diffuser
+% <!-- numbers:exempt START -- archive inventory census, computed in docs/new-nasa-data/inputs/00-what-arrived.md and README.md (226 files, 180 MB); not model output -->
+swapped. Both arrived: 226 files, 180\,MB --- vaned and vaneless configuration data, three
+% <!-- numbers:exempt END -->
+coordinate sets, STEP models, blade and diffuser inspection reports, six publications
+\citep{braunscheidel2014,harrison2023,roblesvega2024part1,roblesvega2024part2,harrison2024part3},
+and a Read-Me (REV1, 2025-03-04). Three channel dictionaries (417--478 channels each) carry the
+\emph{physical location of every probe} ($R/\Theta/Z$/span), which is what lets channels be mapped
+onto meanline stations at all. Every count in this section is computed from the archive by the
+census in \texttt{docs/new-nasa-data/inputs/00-what-arrived.md} and
+\texttt{inputs/08-design-space.md} --- computed, not recalled.
+
+\textbf{One line of perspective, before the detail.} The archive is \emph{more HECC}: it localises
+and corroborates, and it converts plot-readings into instrument readings --- which makes every test
+\emph{harder}, not easier. It is \textbf{not} the fourth machine, and it cannot de-confound the
+three-machine sign split: not one confounded variable (machine class, Mach, loading, Aungier's
+validity range) moves (\S\ref{sec:m4}).
+
+\begin{table}[htbp]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}L{0.6cm} L{3.2cm} L{5.9cm} L{5.4cm}@{}}
+\toprule
+\# & \textbf{sweep} & \textbf{extent} & \textbf{confounded with} \\
+\midrule
+1 & Speed & 70/75/85/90/95/100/105\,\% $N_c$ --- \textbf{147 vaned rows}; tduct 75--100; BMI 85--100 & --- (70 and 105\,\% exist \emph{vaned only}) \\
+2 & Throttle & surge $\rightarrow$ hard choke, 10--29 points per line & --- \\
+3 & Exit clearance & \textbf{12/18/24/30\,mil, 193 rows} & \textbf{vaneless only} --- no vaned clearance sweep exists, so clearance is confounded with diffuser type \\
+% <!-- numbers:exempt START -- seal-dP row census (64 + 54 = 118), docs/new-nasa-data/inputs/08-design-space.md and findings/18-seal-dp-study.md -->
+4 & Seal $\Delta P$ & $\approx$0.5 vs $\approx$0.0\,psid, 118 rows & tduct / 12\,mil only \\
+% <!-- numbers:exempt END -->
+5 & Diffuser type & vaned vs vaneless, \textbf{same impeller} & inlet hardware differs too \\
+6 & Inlet hardware & baseline metal (BMI) vs transition duct (TD) & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{The sweeps that genuinely exist in the archive
+(\texttt{docs/new-nasa-data/inputs/00-what-arrived.md} \S2). Sweeps 3 and 4 are confounded with
+diffuser type: no clearance or seal-$\Delta P$ result transfers, on the archive's own evidence, to
+the vaned configuration the anchor is measured on.}
+\label{tab:sweeps}
+\end{table}
+
+% <!-- numbers:exempt START -- vaned-map row census (147 rows), computed in docs/new-nasa-data/inputs/08-design-space.md and inputs/appendix-design-space.md -->
+\paragraph{The measured vaned map --- 147 rows, 7 speeds.} Every map row is a NASA-reduced steady
+% <!-- numbers:exempt END -->
+point with its own reading number (RDG), measured boundary conditions, and both stage and
+impeller-only channels. This \textbf{supersedes what v1 scored}: v1's 20-row vaned map was a
+\emph{plot digitisation} with no provenance header --- against the archive, 0 of its 20 rows are
+reproducible, and its nominal $\mathrm{rpm} = 21{,}789$ is attained by \emph{no} archive row (real
+% <!-- numbers:exempt START -- archive NCRPM range on that speedline, computed in docs/new-nasa-data/inputs/appendix-inventory.md and findings/01-integrity-findings.md -->
+range 21{,}747.0--21{,}787.2) --- and v1's 121-point seven-speed map was a vector extraction of
+% <!-- numbers:exempt END -->
+Braunscheidel's Figs.~9--10, a digitisation of a figure of the same data. \textbf{The geometry was
+sourced; the map was drawn. That contrast is the finding}
+(\texttt{docs/new-nasa-data/inputs/00-what-arrived.md} \S5), and it is why v2 scores the archive.
+The scored design-point anchor is unchanged in identity --- stage $PR_{tt} = \PRmeasHecc$ at
+$\pm\PRBandHecc$ \citep[Table 5]{braunscheidel2014} --- but it is now an instrument reading in a
+% <!-- numbers:exempt START -- vaned-map row census (147 rows; the 146 non-anchor rows), docs/new-nasa-data/inputs/08-design-space.md -->
+147-row measured context, and the frozen model misses it by \PRHecc\ ($\KPRHecc$ the band).
+\textbf{The band caveat:} that $\pm\PRBandHecc$ is quoted \emph{for the design point}, not per row;
+the other 146 rows carry no published band and are context, not independent gates.
+% <!-- numbers:exempt END -->
+
+\paragraph{Impeller-only on every row --- the stage-vs-impeller confound retired.} Every one of
+% <!-- numbers:exempt START -- vaned-row census (147) and the archive channel-dictionary probe radius R = 9.108 in, both recorded in docs/new-nasa-data/inputs/12-station-map.md and inputs/appendix-design-space.md -->
+the 147 vaned rows carries \emph{both} \texttt{TPR70}/\texttt{ETA70} (stage, plenum
+$\rightarrow$ station 3.0) \emph{and} \texttt{TPR30}/\texttt{ETA30} (impeller-only, split at
+$R = 9.108$\,in). Same rig, same instrumentation, same run. v1 had to argue around a
+stage-vs-impeller-only confound on HECC --- its impeller-only table (Medic A.5(b)) existed at a
+handful of survey points, at a radius two sources disagreed about by 0.5\,\%. The archive settles
+both: the channel dictionaries place the impeller-exit modular-vane probes at $R = 9.108$\,in,
+giving $r/r_2 = \RthreeRtwoHecc$ --- the value our driver uses --- on \emph{every} row of the map.
+Three cautions stand. \textbf{(i)} $R = 9.108$\,in is \emph{not} the impeller trailing edge: a
+short arc of vaneless space sits between the TE and this plane, so scoring \texttt{TPR30} still
+involves the swirl-decay model over that arc. \textbf{(ii)} \texttt{TPR30} carries \textbf{no
+stated band anywhere} --- it is diagnostic, never a pass/fail gate. \textbf{(iii)} \texttt{ETA30}
+is \emph{derived}: it reproduces numerically from \texttt{TPR30} and the stage temperature rise,
+so scoring it beside \texttt{TPR30} double-counts one measurement
+(\texttt{docs/new-nasa-data/inputs/08-design-space.md} \S5).
+% <!-- numbers:exempt END -->
+
+\paragraph{The vaneless build --- same impeller, diffuser swapped.} The 2023 vaneless
+configuration \citep{harrison2023} replaces the vaned diffuser, bend and EGVs with a vaneless
+diffuser, tested with a baseline metal inlet (BMI, 50 rows) and additively manufactured transition
+% <!-- numbers:exempt START -- tduct row census (union 314, not the naive sum 377), computed in docs/new-nasa-data/inputs/08-design-space.md and inputs/appendix-design-space.md -->
+ducts (TD00/TD01, 314 unique rows). v1 could quote no PR value from it --- the tabulated speedline
+% <!-- numbers:exempt END -->
+sat behind an HTTP 403 archive. \textbf{That sentence is obsolete: the archive ships the
+speedlines.} This build is what makes the vaned-vs-vaneless differential (E-R13c) possible: with
+one frozen coefficient set, the model's vaneless stage PR is \ERcVanelessPRmodel\ against a
+measured \ERcVanelessPRmeas, and its vaneless impeller-only PR \ERcVanelessImpModel\ against
+\ERcVanelessImpMeas\ --- the impeller is right --- while the vaned$-$vaneless stage-PR delta is
+\ERcDeltaModel\ modelled against \ERcDeltaMeas\ measured: \textbf{over-predicted by
+\ERcDeltaRatio} (\texttt{docs/new-nasa-data/findings/13-p4-er13c-result.md}). Right impeller,
+wrong diffuser --- the residual localises to the vaned diffuser, on the same impeller, without a
+second machine. What the vaneless build still cannot provide: efficiency. Its published relative
+uncertainty in $\eta$ is 5.3--6.2\,\% at 100\,\% $N_c$, approaching $\approx$10\,\% off-design
+\citep{harrison2023} --- unusable for efficiency validation. Both tested inlet ducts are
+axisymmetric, swirl-free contractions; the planned inlet-guide-vane and rotating-rake
+configurations were cancelled (Covid-19) and never tested \citep{harrison2023}.
+
+\paragraph{The clearance sweep (E-R13d).}
+\label{sec:clearance}
+The TD00 build was run at four exit-clearance settings --- \textbf{12/18/24/30\,mil, 193 rows}
+--- set by a stepper that axially traverses the impeller \citep{harrison2024part3}. This is the
+archive's one deliberate loss-channel experiment, and the pre-registered E-R13d scored it: the
+model \textbf{reproduces the blind-committed sign} $\mathrm{d}(PR)/\mathrm{d}(\text{clearance}) <
+0$, but the magnitude is too shallow --- model slope \ERdModelSlope\,\%/mil on \texttt{TPR30}
+against a measured \ERdMeasSlope\,\%/mil, a ratio of \ERdSlopeRatio, with non-overlapping 95\,\%
+confidence intervals (verdict D3, \texttt{docs/new-nasa-data/findings/17-er13d-result.md}). Four
+caveats are part of the record, not footnotes. \textbf{(i) Vaneless only:} no vaned clearance
+sweep exists (Table~\ref{tab:sweeps}), so nothing here transfers directly to the configuration the
+anchor is measured on. \textbf{(ii) One knob, two gaps:} the stepper moves \emph{both} clearances
+% <!-- numbers:exempt START -- measured inducer-gap travel across the clearance sweep, recorded in docs/new-nasa-data/inputs/08-design-space.md and inputs/appendix-tduct-runnable.md -->
+--- the inducer gap grows from $\approx$9.3 to 13.0\,mil while the exducer goes 12 to 30 --- and
+% <!-- numbers:exempt END -->
+the model ingests a single scalar; we model one of two changes. \textbf{(iii) An unmodelled step:}
+the traverse produces ``a variable forward facing step'' at the impeller-hub/diffuser junction
+whose impact NASA states ``is not considered'' \citep{harrison2024part3}; it is collinear with
+clearance, and a Borda--Carnot bound puts it two orders below the signal --- plausible, not
+rigorous. \textbf{(iv) The SUM caveat:} with \textbf{no torque channel anywhere in the archive},
+parasitic work cannot be separated from internal loss by measurement, so E-R13d scores the
+\emph{clearance-loss $+$ leakage sum}, attributing the shortfall to neither term alone. Rule 6
+(internal vs parasitic are different physics) stands unaided by this data.
+
+\paragraph{The seal-$\Delta P$ pair.}
+\label{sec:sealdp}
+The archive contains a purpose-built matched pair: 64 TD00/12-mil rows at backface seal
+$\Delta P \approx 0.5$\,psid against 54 rows at $\approx 0$\,psid --- byte-identical file headers,
+same clearance, same inlet, same impeller
+(\texttt{docs/new-nasa-data/findings/18-seal-dp-study.md}). The meanline never ingests the seal
+$\Delta P$, so pairing the two sets at matched flow and speed (43 pairs) isolates what the model
+cannot see. Result: on impeller PR the seal isolate is \SealResMean\ with SEM \SealResSEM\ ---
+mean/SEM $=$ \SealResMeanSEM, \textbf{not resolvable}; ``seal $\Delta P$ not modelled'' is
+confirmed safe for the map. A small, sign-consistent efficiency shift does ride with the seal, but
+that channel is non-scoreable (the vaneless $\eta$ band above), model-uncomparable, and --- with
+no torque channel --- parasitic-vs-internal-inseparable. Located, reported, \textbf{held out; not
+adopted}.
+
+\paragraph{Steady-state integrity --- what is scored and what is excluded.}
+\label{sec:steady}
+A steady-state meanline model may only be compared to settled points (pressure instrumentation
+lags; an early-dwell reading is a value the instrument had not yet reached). The audit
+(\texttt{docs/new-nasa-data/findings/16-steady-audit.md}) verified this in the code that scores,
+not in prose:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+% <!-- numbers:exempt START -- scored-row census (574 manifest rows), computed in docs/new-nasa-data/inputs/08-design-space.md and findings/16-steady-audit.md -->
+  \item \textbf{All 574 scored map rows carry \texttt{DFLAG}=1} --- NASA's ``steady-state
+% <!-- numbers:exempt END -->
+        speedline recording'' flag --- verified row-by-row against the archive. Each RDG is one
+        already-reduced settled point (2-minute minimum dwell, mean of 20 consecutive scans
+        \citep{braunscheidel2014}); the archive ships only the settled value per throttle setting,
+        so ``score the dwell tail'' is satisfied upstream, by NASA at reduction time.
+% <!-- numbers:exempt START -- survey-file census (73 files; 634 of 636 columns matching the arithmetic mean), computed in docs/new-nasa-data/inputs/08-design-space.md -->
+  \item \textbf{The 73 survey files are excluded} --- and not for convenience: row 1 of every
+        survey file is an \emph{unweighted arithmetic} mean of the traverse (634 of 636 columns
+% <!-- numbers:exempt END -->
+        match it to $<10^{-9}$), with immersions biased toward the endwalls. A meanline state is a
+        \emph{mass-averaged} quantity (the RMS radius is the equal-area, mass-averaged station for
+        uniform axial inflow); an arithmetic probe-mean is neither, and the difference cancels in
+        neither a level nor a slope. The surveys enter the matrix as \textsc{not comparable}; they
+        are not scored, and not silently dropped
+        (\texttt{docs/new-nasa-data/inputs/08-design-space.md} \S4).
+  \item \textbf{\texttt{UFLAG} is campaign, NOT settling.} It is read by no executable statement
+        in the codebase --- comments and documentation only. Using it as a steady flag would be
+        wrong twice over: it does not mark settling, and it \emph{does} correlate with campaign.
+  \item \textbf{The vaned map is two campaigns $\approx$18 months apart} (a rig rebuild between
+        them); it is the only archive file whose \texttt{UFLAG} varies. No scored comparison
+        crosses the rebuild today --- every row is scored self-contained, and the one cross-row
+        fit (the clearance slope) is hard-restricted to the single-campaign tduct sweep --- but
+        the audit is explicit that this holds \emph{by the absence of any cross-campaign
+        aggregation, not by an enforced guard}: the manifest carries no campaign field. A latent
+        gap, recorded, not yet exercised.
+\end{itemize}
+
+\noindent\textbf{Traps, for anyone who opens the archive next} (all verified computationally,
+\texttt{docs/new-nasa-data/inputs/00-what-arrived.md} \S4): the survey filename token
+\texttt{TPR} means impeller \texttt{TPR30}, \emph{not} stage \texttt{TPR70} --- confusing them is
+worth up to 26\,\%; \texttt{TCEXSET} $-$ \texttt{TCEX1} $= +3.000$\,mil \emph{exactly} on the
+vaned and vaneless-BMI files, so three different real gaps share the label ``12\,mil'' across the
+% <!-- numbers:exempt START -- shared-RDG census (63 overlapping readings), computed in docs/new-nasa-data/inputs/08-design-space.md -->
+three builds; two tduct files overlap in 63 RDGs whose temperature-derived station-30 columns
+% <!-- numbers:exempt END -->
+disagree (two reductions of the same readings --- the manifest key must be
+\texttt{(source\_file, RDG)}, never \texttt{RDG} alone); and \textbf{no torque channel exists in
+any channel dictionary}.
+
+\paragraph{CFD hygiene.} Medic's Appendix-A Tables A.3, A.16, A.17 span 85--105\,\% $N_c$ with
+PR and $\eta$ columns and look exactly like data. Every one is CFD; none entered our dataset. The
+archive's publications add post-test CFD \citep{roblesvega2024part1}; it is used here only for the
+geometry pricing below, never as a measured channel.
+
+% =====================================================================
+\subsection{The Phase-0 geometry caveat --- why HECC's falsification leg is SUSPENDED}
+\label{sec:phase0}
+% =====================================================================
+
+The archive ships three impeller coordinate sets: design-intent (hot), as-manufactured (cold ---
+the 2023 CAD, CMM-confirmed against the hardware), and as-manufactured (hot --- a later FSI
+transform documented in the Read-Me). NASA's own geometry review \citep{roblesvega2024part2} ran
+CFD speedlines differing \emph{only} in impeller coordinates and reports, verbatim, that at the
+design point ``the Design-Intent stage pressure ratio and stage efficiency are approximately 0.1
+and 1\,\% higher than the As-Manufactured, respectively.'' Two facts about that number, both from
+the primary sources (\texttt{docs/new-nasa-data/findings/05-phase0-geometry-verdict.md}):
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item \textbf{It is a cross-thermal-state comparison.} The design-intent geometry is hot; the
+        as-manufactured geometry NASA used is the \emph{cold} CAD --- Part 2's own conclusion
+        recommends ``the completion of a cold-to-hot transformation of the As-Manufactured
+        geometry'' as future work \citep{roblesvega2024part2}. Coordinate forensics against the
+        archive's own sets confirm it: NASA's stated trailing-edge radius gap reproduces only
+        against the cold coordinates and is almost entirely thermal growth; hot-vs-hot, the
+        manufacturing effect on $r_2$ is nil.
+  \item \textbf{But the greater part of the figure survives thermal correction.} The dominant
+        component is the \emph{splitter leading edge} --- a placement difference an order of
+        magnitude beyond thermal movement, i.e.\ genuine manufacture --- and NASA names the
+        mechanism: ``a positive incidence on the splitter in the As-Manufactured geometry is the
+        most notable driver of performance deficit'' \citep{roblesvega2024part2}. The surviving,
+        genuine design-intent-vs-as-manufactured effect is \textbf{commensurate with our whole
+        HECC residual}.
+\end{enumerate}
+
+We model design-intent geometry. So the anchor comparison may itself carry design intent: a known,
+published, unexcluded input effect of the residual's own size sits in our inputs, and a residual
+cannot be claimed ``beyond the instrument'' while that is in print. Nor can the effect simply be
+modelled in: the meanline carries no splitter-LE station (splitters enter only as a count and a
+length ratio), and the \emph{work} half of NASA's mechanism is structurally out of reach of any
+incidence term --- incidence is an internal loss and moves no work, while NASA reports the
+design-intent geometry higher in temperature rise as well as pressure ratio
+(\texttt{docs/new-nasa-data/findings/05-phase0-geometry-verdict.md} \S5.1). Therefore:
+
+\begin{center}
+\fbox{\parbox{0.95\textwidth}{\textbf{The HECC falsification leg is SUSPENDED (G0, input-side).}
+The archive campaign's results on HECC --- the diffuser localisation, the vaned-vs-vaneless
+differential, the clearance slope --- \emph{localise and corroborate}; they do not re-open the
+three-machine sign-split claim, and HECC's leg of it is not load-bearing. Eckardt and CC3 are
+untouched by this. The strongest permitted statement on HECC is: a localised, thrice-corroborated
+structural residual, denominated for the first time in measured inputs --- not a clean
+falsification, and not a vindication.}}
+\end{center}
+
+\paragraph{What is scoreable on HECC --- thinner than it looks}
+(\texttt{docs/new-nasa-data/inputs/08-design-space.md} \S5): stage \texttt{TPR70} at the design
+point (the one row with a published band); stage \texttt{TPR70} elsewhere and impeller
+\texttt{TPR30} everywhere, \emph{diagnostic only} (no per-row band; no \texttt{TPR30} band at
+all); \textbf{slopes} --- the good one, being immune to any bias common across a
+single-configuration sweep; \texttt{ETA30} never (derived; double-counts); vaneless $\eta$ never
+($\pm$5--10\,\%); survey means never (\S\ref{sec:steady}).
+
+\FloatBarrier
+% =====================================================================
+\section{NASA CC3 --- 4:1 pressure-ratio centrifugal compressor}
+% =====================================================================
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.550\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{rig_cc3_meridional_redrawn.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.350\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{rig_cc3_impeller.png}
+  \end{minipage}
+  \caption{\textbf{Left: CC3 in its \emph{vaneless} diffuser configuration --- the build we score.
+  \emph{Original artwork, drawn by the authors}} from the McKain \& Holbrook flow-path coordinates
+  \citep{mckain1997}. Stations lettered as in the source figure: \textbf{A}, exit rating station,
+  $R/R_{TE} = \RthreeRtwoCthree$; \textbf{B}, main-blade LE; \textbf{C}, splitter LE, at 30\,\%
+  meridional distance --- where McKain's splitter table begins; \textbf{E}, impeller TE. The
+  source's \textbf{D} (support-strut LE) is \emph{not} drawn: its axial location is not in the
+  coordinates we hold, and we do not invent it. \emph{Why redrawn, not reproduced:} Kulkarni's Fig.~3
+  credits his ref.~7 --- Skoch et al., ASME 97-GT-342 --- so the drawing traces to an \textbf{ASME}
+  paper, not to NASA, and its rights cannot be assumed. \textbf{Right:} CC3 hardware --- the 15 main
+  / 15 splitter impeller in its 24-vane wedge diffuser ring (the \emph{other}, vaned configuration).
+  Medic et al., NASA/CR--2014-218114/REV1, Fig.~1, PDF p.~23 \citep{medic2014}; NASA Contractor
+  Report --- public domain.}
+  \label{fig:cc3}
+\end{figure}
+
+\paragraph{The rig --- and what is missing from it.} \textbf{NASA Glenn, cell CE-18} --- the same
+cell as HECC, and this is \emph{stated}, not inferred: \emph{``Previously the CC3 Centrifugal
+Compressor Stage was tested in the same test cell''} \citep[\S8.1]{medic2014}, that cell being the
+Small Engine Component Test Facility, CE-18. The sourced fact cuts both ways: it licenses scaling
+CC3's uncertainty band from HECC's, and it is exactly why the two cannot arbitrate rig bias against
+each other (\S\ref{sec:cannot}c). CC3 was designed by the Allison Engine Company as an exact
+geometric scale-up of a 1.658\,kg/s 404-III engine compressor to a 4.54\,kg/s rig ---
+\emph{exact for the impeller only}: a true-scale diffuser exit radius of 16.306\,in exceeded the rig
+constraints and was cut to 14.3\,in \citep[printed p.~2]{mckain1997}. The rig runs a
+\textbf{suppressed inlet at a plenum pressure of 85{,}360\,Pa} (``the data have been normalized by
+the plenum pressure of 85{,}360\,Pa'', \citealp[\S IV]{kulkarni2014}; the same paper elsewhere
+rounds it to ``approximately 86{,}000\,Pa'' and ``on the order of 85{,}500\,Pa''), with inlet total
+temperature \emph{assumed} constant at 288.15\,K. The 101{,}325\,Pa in the paper is the \emph{CFD}
+reference; the 14.7\,psia in McKain is the \emph{design basis}. Neither is the test condition.
+What \emph{is} missing: \textbf{no held CC3 source describes the drive, the circuit, or how the mass
+flow was set} --- Kulkarni describes only how the \emph{CFD} was throttled. Reynolds sensitivity is
+explicitly deferred to future work.
+
+\paragraph{The machine} \citep[Table 1]{kulkarni2014}: 15 main $+$ 15 splitter blades; design
+corrected speed 21{,}789\,rpm and $U_2 = 492$\,m/s --- \emph{identical to HECC}; design corrected flow
+4.54\,kg/s; $r_{1s} = 0.105$\,m; inlet blade height 0.064\,m ($r_{1h} = 0.041$\,m is \Derived,
+confirmed by three independent routes to $<0.5$\,mm); $r_2 = 0.2155$\,m; $b_2 = 0.017$\,m; backsweep
+\textbf{50\degree\ from radial} --- and all three
+primaries agree: Kulkarni Table 1; McKain printed p.~2 (``high back curvature (50\degree)''); and
+Medic, \emph{``The impeller blades have constant backsweep angle of 50\degree\ from radial''}
+\citep[\S3.1]{medic2014}. (Medic's ``approximately 47\degree'' is a \emph{different quantity in a
+different section} --- CC3's trailing-edge \emph{metal angle} in a geometry-comparison figure against
+the new HECC blade, not a competing backsweep value. An earlier draft of ours reported a disagreement
+that does not exist.) Measured minimum tip clearance at design speed is a genuine $4\times$ schedule:
+\textbf{0.152\,mm LE, 0.610\,mm knee, 0.203\,mm TE}. Three inlet struts sit upstream. Config~A is the
+\textbf{vaneless} diffuser, exit rating plane at $R/R_{TE} = \RthreeRtwoCthree$ ($r = 0.2543$\,m);
+config~B is the \textbf{24-vane wedge diffuser}, LE at $R_3/R_2 = 1.078$ --- both stated by
+\citet[\S3.1]{medic2014}, so sourced geometry, not design intent.
+
+\paragraph{Instrumentation.} Inlet total pressure from a spanwise-surveying probe 2.54\,cm
+upstream of the main-blade LE. Exit total pressure from \textbf{8 rakes}, evenly spaced
+circumferentially, 4 elements each at 19.2\slash 43.4\slash 68.2\slash 93.1\,\% span, at
+$R/R_{TE} = \RthreeRtwoCthree$ --- \emph{inside the vaneless diffuser}; exit total temperature from
+8 rakes, 3 elements each at 23.1\slash 55.9\slash 88.9\,\% span, same station. Performance is computed from
+\emph{arithmetic} averages of the rake elements. A constant-blockage probe surveys the span at
+$R/R_{TE} = 1.10$.
+
+\begin{center}
+\fbox{\parbox{0.95\textwidth}{\textbf{CC3 publishes no measurement uncertainty for $PR$, $\dot m$,
+$\eta$ or $\psi$. At all.} Kulkarni's full text yields exactly one hit for
+\texttt{uncertain$\vert$error band$\vert$confidence$\vert$95\%$\vert$2-sigma}: an informal aside that
+``the uncertainty of the measured flow angle is not obvious, so measured flow angles are shown with
+both $\pm1\degree$ and $\pm3\degree$ error bars for reference.'' McKain CR-204134 yields zero --- a
+pre-test design report has no test data to carry an uncertainty. \textbf{So CC3's band in our driver
+is \emph{scaled} from HECC, and a scaled band may never buy a pass: CC3 can fail or be inconclusive.
+It can never pass.} The best route to a real CC3 number is Skoch et al., ASME 97-GT-342 (1997) ---
+Kulkarni's ref.~7, source of both his rig cross-section and his clearance schedule, and the likeliest
+holder of a \emph{tabulated} measured point. \textbf{We do not hold it.}}}
+\end{center}
+
+\paragraph{Test points.} \textbf{One speed only} --- ``design speed'' (even the label 100\,\% $N_c$
+is our inference; neither figure prints it). No multi-speed CC3 map exists in any held source. What
+we hold, both digitized from Kulkarni:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=1pt]
+  \item \textbf{Vaneless, 16 points, $PR_{tt}$ and $\eta_{tt}$}, from Fig.~8's black ``Data''
+        series, $\pm1$--2\,\%. The paper's own filled near-peak-efficiency symbol: $\dot m =
+        4.563$\,kg/s, $PR_{tt} = \PRmeasCthree$, $\eta_{tt} = 0.8664$. \textbf{The scored channel},
+        gated at $\pm\CthreeBand$ --- the \emph{digitization} floor, which dominates the scaled
+        instrument band by an order of magnitude.
+  \item \textbf{Vaned, 13 points, $PR_{ts}$} --- \emph{total-to-static}, no efficiency, from Fig.~2.
+        \textbf{Excluded:} the vaned rating station is never stated, and the quantity is
+        total-to-static, not total-to-total.
+\end{itemize}
+
+CFD hygiene: most curves on both figures are CFD (Fig.~8: baseline and refined $k$-$\varepsilon$,
+$k$-$\omega$; Fig.~2: TURBO); only the ``Data'' series was extracted --- and the paper's refined
+$k$-$\varepsilon$ curve is ``8.3 points lower in efficiency and 8\,\% lower in total pressure ratio
+than the data,'' which is what mixing them would have cost.
+
+\FloatBarrier
+% =====================================================================
+\section{The three we did not run}
+\label{sec:notrun}
+% =====================================================================
+
+\subsection{Eckardt Rotor A --- the backsweep twin}
+
+Same DFVLR stand, same $r_2 = 0.200$\,m, same $b_2$, same 20 full blades, same 0.5\,mm clearance ---
+and \textbf{30\degree\ of backsweep instead of 0\degree}. O-and-A is the classic same-rig,
+backsweep-only pair, and the whole reason the matrix had a backsweep axis.
+
+\textbf{Held:} geometry \emph{and an operating point}, both from Kov\'a\v{r} et al.\ Table 1
+\citep{kovar2021} --- $r_{1h} = 0.060$\,m, $r_{1\xi} = 0.1077$\,m, $r_{1s} = 0.140$\,m, inlet blade
+angles $39.3\degree/56.0\degree/62.6\degree$, $t_1 = 3.4$\,mm, and, in the same table's Type-A
+column, \textbf{14{,}000\,rpm at 4.54\,kg/s}. (An earlier draft of ours said no speed or flow was
+held; the table we were already quoting prints both, one column left. Note also that
+\texttt{data/eckardt/rotor\_A.yaml} still tags those two values \texttt{unverified} on
+secondary-literature grounds --- \textbf{that tag is now stale}: they are in a primary table.)
+
+\textbf{Missing:} \emph{everything measured.} \textbf{No measured PR, no efficiency, no map, no
+uncertainty statement} --- TM-75232 is Rotor~O only and contains zero occurrences of ``backsweep''
+or any blade exit angle other than 90\degree. A speed and a flow do not make a scoreable machine;
+a measured channel does, and there is none. Kov\'a\v{r} calibrated against a Rotor-A speedline
+(14{,}000\,rpm, $\dot m \in \langle 3.78, 6.75\rangle$\,kg/s) but \emph{prints no measured PR or
+$\eta$ for either rotor}: they exist only as markers on his figures --- themselves a digitization of
+Eckardt's plotted maps. A digitization of a digitization.
+
+\textbf{Cancelled}: the measured data lives in Eckardt (1980), ``Flow Field Analysis of Radial and
+Backswept Centrifugal Compressor Impellers, Part 1,'' 25th ASME Int.\ Gas Turbine Conf.\ ---
+\textbf{paywalled, not held} (\texttt{docs/BLOCKED.md} \S3f). \textbf{The cost: no clean backsweep
+axis.}
+
+\subsection{NASA LSCC --- the best-instrumented rig here, and it published nothing scoreable}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.550\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{rig_lscc_facility.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.350\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{rig_srv2_meridional.png}
+  \end{minipage}
+  \caption{\textbf{Left: NASA LSCC.} Plenum and bellmouth inlet, compressor assembly, volute
+  collector, throttle valve, altitude exhaust, torque sensor, gearbox, slip-ring assemblies, and the
+  1\,MW variable-speed drive motor; the 2.4\,m dimension gives the scale. Hathaway, Wood \&
+  Wasserbauer, NASA TM-103710, Fig.~1, PDF p.~3 \citep{hathaway1991}; NASA Technical Memorandum ---
+  public domain. \textbf{Right: DLR SRV2 meridional geometry --- \emph{our reconstruction}} from the
+  rotor coordinates and design table of \citet{srv2gt2011}. It is not a rig drawing and is not
+  offered as one: \textbf{no rig cross-section and no facility schematic exists in any held SRV2
+  source} (\S\ref{sec:srv2}).}
+  \label{fig:lscc-srv2}
+\end{figure}
+
+LSCC was built as a CFD-code-assessment and flow-physics rig, not a performance rig, and it shows in
+both directions. It is enormous and slow --- $r_2 = 0.762$\,m, $b_2 = 0.1374$\,m, 20 full blades,
+55\degree\ backsweep, $U_2 = 153.2$\,m/s, inlet tip relative Mach \textbf{0.31} --- which would have
+made it the low-Mach anchor of the matrix. Open circuit: roof vent past steam pipes and louvers
+holding air temperature to $\pm1\,\degree$F, then plenum, straighteners, bellmouth, compressor,
+volute, throttle valve, altitude exhaust. It is the \emph{only} machine here publishing a Reynolds
+number ($\Rey = U_2 D_2/\nu = 16\times10^{6}$, Table 1), and the only one with a \textbf{torque
+meter} and \textbf{rotating-frame total-pressure and total-temperature rakes} (impeller inlet, knee,
+exit). Its uncertainty table (TM-103710 Table 4, 95\,\% CI) is the most complete in the corpus:
+pressure $\pm0.034\,\%$, temperature $\pm0.4\,\%$, swirl $\pm1.4\,\%$, pitch $\pm3.0\,\%$, velocity
+$\pm0.25\,\%$, mass flow $\pm0.3\,\%$, pressure ratio $\pm0.042\,\%$ \citep{hathaway1991}.
+
+\textbf{And there is nothing to score.} TM-103710 Table 1 is a \emph{design} table: its efficiency
+rows are printed, in the source's own words, as \textbf{``Estimated efficiency''} (0.90 stage, 0.934
+rotor), while its pressure-ratio rows (1.166 stage, 1.173 rotor) are printed as plain ``Total pressure
+ratio''. \textbf{The word ``Estimated'' is on the efficiencies \emph{only}; an earlier draft of ours
+--- and \texttt{docs/BLOCKED.md} \S3f, now corrected --- wrongly extended it to the pressure ratios.}
+That does not rescue LSCC: nothing in the table is labelled as measured, and no measured integral value
+appears anywhere in the report. The torque meter is described and \emph{no torque value is ever
+printed}; the rotating-frame temperature rakes are described and \emph{no temperature rise is ever
+printed}; the impeller-exit swirl angle carries an uncertainty in Table 4, but its \emph{values are
+never tabulated or plotted}. There is no measured $V_{\theta2}$ --- hence no measured slip factor and
+no measured Euler work. The flow-field reports (TM-4481, TM-106421) contain \emph{zero} numbered
+tables; every result is a contour or vector plot. \textbf{Cancelled:} the $\pm0.042\,\%$ band is quoted
+against a \emph{nominal} PR of 1.13 --- not even Table 1's 1.166, and never printed as a measurement.
+LSCC is a flow-field source, not a meanline validation case.
+
+\subsection{DLR SRV2 --- transonic, and evidentially the weakest}
+\label{sec:srv2}
+
+13 main $+$ 13 splitter blades, 52\degree\ backsweep, $r_2 = 0.112$\,m, $b_2 = 0.0087$\,m, inducer
+tip blade angle 26.5\degree, tip clearance 0.5\,mm tapering to 0.3\,mm, Ti-6Al-4V, 50{,}000\,rpm,
+2.55\,kg/s, $U_2 = 586$\,m/s, rotor PR 6.2:1 \citep[Table 1]{srv2gt2011}. Its geometry table is the
+best here --- the only one handing over the inducer tip blade angle directly, no derivation, no OCR.
+
+\textbf{What is missing:} GT2011-46505 is a design/CFD paper. It contains \emph{no rig cross-section
+and no facility schematic at all}, and describes \emph{no facility, no drive, no circuit, no inlet
+total state, no Reynolds number, no measurement uncertainty, and no absolute efficiency} --- only a
+\emph{relative} gain of the inverse-designed impeller over the SRV2AB baseline (``higher by 2.5
+points at 100\,\% speed''). The experimental primaries (Krain \& Hofmann 1998; Eisenlohr et al.\
+2002; Krain et al.\ 2007) are all paywalled. We hold 31 digitized $PR_{tt}$ points at
+30k/40k/50k\,rpm from Fig.~4's ``Exp'' series ($\pm2\,\%$), efficiency empty on every row ---
+correctly so: the source plots none.
+
+Two traps. The digitized 100\,\% line peaks at $PR_{tt} \approx 5.70$ --- the \emph{stage}; Table 1's
+6.2 is the \emph{rotor}. And Figs.~14--15 look like an efficiency map but are
+\textbf{CFD-versus-CFD}: both captions say ``predicted'', and the text confirms they compare the
+inverse-designed impeller's prediction against the original's. Digitizing Fig.~14 would have yielded
+a plausible ``measured efficiency map'' that is pure CFD.
+
+\textbf{Not run} (\texttt{docs/BLOCKED.md} \S3f): ``No stated uncertainty; no inlet $P_0/T_0$ in any
+held source; transonic inducer with no validated shock/choke path in this codebase. \emph{Would
+confound, not discriminate.}'' An SRV2 miss is uninterpretable --- missing shock model, or the
+residual under test? Oh's loss set \citep{oh1997} sidestepped exactly this by calibrating only on
+Eckardt's subsonic machines. SRV2 is retained as a qualitative Mach-axis stress case: direction,
+never a number.
+
+\FloatBarrier
+% =====================================================================
+\section{The fourth machine --- searched for, and not accessible}
+\label{sec:m4}
+% =====================================================================
+
+v1 framed the machines above as future work. v2 closes the question. The three run machines lock
+\textbf{blade class} to \textbf{PR / Mach / Aungier-validity-range}: Eckardt (splitter-free,
+low-PR, inside Aungier's $PR \leq \AungierPRMax$ range) sits alone against \{HECC, CC3\}
+(splittered, high-PR, outside it) on \emph{every} axis at once. Breaking that confound needs a
+machine in one of two empty quadrants --- \textbf{Q$_A$}: splitter-free \emph{and} high-PR, or
+\textbf{Q$_B$}: splittered \emph{and} low-PR. The M4 search for that machine ran against a
+\textbf{five-gate acceptance rubric, locked and dated before the literature search}
+(\texttt{docs/new-nasa-data/findings/21-m4-acceptance-gate.md}): G0 de-confounding position; G1
+\emph{measured} integral performance (not design, not estimated, not CFD); G2 traceable geometry
+(cited, not invented); G3 a real published uncertainty band (not scaled, not borrowed); G4 inside
+code capability, same measurand. Each gate names the trap it exists to catch --- the LSCC design
+table, the CC3 scaled band, the SRV2 invented inlet state, the volute-only measurand. \textbf{The
+gate does not move for a candidate}, and ``not found'' was pre-committed as a legitimate terminal
+outcome.
+
+The search (\texttt{docs/new-nasa-data/findings/22-m4-candidate-search.md}) surfaced \textbf{seven
+candidates}; the triage
+(\texttt{docs/new-nasa-data/findings/23-m4-terminal-ceiling.md}) is deterministic:
+
+\begin{table}[htbp]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}L{4.2cm} L{2.4cm} L{8.6cm}@{}}
+\toprule
+\textbf{candidate} & \textbf{first failing gate} & \textbf{cause} \\
+\midrule
+Creare 8:1 (NASA CR-134782) & G1 & design/fabrication report; only a \emph{calculated} total-to-static --- no measured integral (the LSCC defect class) \\
+% <!-- numbers:exempt START -- candidate machine DESIGNATION (NASA 13.65-cm tandem, NTRS 19780003059), as listed in docs/new-nasa-data/findings/22-m4-candidate-search.md and findings/23-m4-terminal-ceiling.md -->
+NASA 13.65-cm tandem & G0 & tandem is a \emph{third} blade class
+% <!-- numbers:exempt END --> --- fills no target quadrant, confounds the isolated axis \\
+PoliMi GT2011-46223 & G0 ($+$G4) & duplicates Eckardt's occupied quadrant; discharges to a volute \\
+RWTH/MAN ETC2015-084 & G0 & duplicates Eckardt's quadrant; full-stage return-channel headline \\
+Krain SRV2/SRV4 & G0 ($+$prior) & occupied HECC/CC3 quadrant; previously rejected (\S\ref{sec:srv2}) \\
+CFD-only (arXiv / Energies) & G1 & RANS predictions; no physical rig \\
+\textbf{RADIVER} (RWTH Aachen) & --- & \textbf{G0 PASS}; data gates adjudicated below \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{M4-2 triage of the seven candidates against the locked gate
+(\texttt{docs/new-nasa-data/findings/23-m4-terminal-ceiling.md}). \textbf{Q$_B$ is completely
+empty}: every low-PR machine found is splitter-free (re-occupying Eckardt's quadrant); every
+splittered machine found is the already-held high-PR pair, Krain's, or CFD-only.}
+\label{tab:m4}
+\end{table}
+
+\paragraph{RADIVER --- the sole Q$_A$ survivor, and why it fails.} The RADIVER stage (RWTH Aachen;
+primary papers Ziegler et al., \emph{ASME J.\ Turbomach.} 125(1), 2003, Parts I--II ---
+\textbf{not held}; pre-screened from the open record without signing the data license) is
+splitter-free, high-PR, out of Aungier's range: the right quadrant. The license-free provenance
+pre-screen --- which lowered no gate, fitted nothing, and spent nothing --- found the failure does
+not depend on what is behind the license: \textbf{G3 fails on the public record} (the only
+quantified experimental band anywhere in the open literature is on mass flow; \emph{no numeric
+uncertainty band on PR or $\eta$ exists to be disclosed}), and \textbf{G4 fails on the measurand
+RADIVER actually publishes} (the one clean, measured headline quantity runs inlet through a
+23-vane wedge diffuser to a downstream plane --- full-stage-through-a-vaned-diffuser, requiring a
+vaned-diffuser capability this code does not have and the gate forbids adding as a knob). The
+impeller-exit plane, the \emph{right} measurand, is interrogated by L2F velocimetry --- velocity,
+not total pressure --- and its total-to-total provenance is not stated openly: the exact shape of
+the ``physically taken and never printed'' rejection already on this programme's record. Even the
+best license outcome still fails G3.
+
+\begin{center}
+\fbox{\parbox{0.95\textwidth}{\textbf{Terminal finding (M4, closed):} \emph{the de-confounding
+machine is not accessible with adequate provenance.} Q$_B$ is empty; Q$_A$'s sole lead fails G3
+and G4 on the open record. The class\,$\leftrightarrow$\,PR/Mach/validity-range confound cannot be
+broken with data obtainable under this programme's integrity rules; the three-machine sign split
+stands as a structural, unattributed residual. This is the \textbf{pre-committed terminal outcome}
+of a locked gate --- a declared limit of the study, not a failure to be tuned away and not a
+licence to lower the gates. No coefficient was changed, no gate was softened, no license was
+signed, and nothing was un-falsified on the way to it.}}
+\end{center}
+
+\FloatBarrier
+% =====================================================================
+\begin{landscape}
+\section{The six machines side by side}
+% =====================================================================
+
+\noindent Table~\ref{tab:cross} is the whole database on one page. Its last four rows --- rating
+radius, stated uncertainty, data form, speeds --- are where the matrix thins out, and
+\S\ref{sec:cannot} argues from them. The v2 change is concentrated in the HECC column: measured
+archive rows replace digitised plots, and the machine now carries \emph{two} measured measurands
+--- stage and impeller-only --- on every vaned row.
+
+\begin{center}\scriptsize
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.78\textheight}
+\begin{tabular}{@{}L{3.0cm} L{3.2cm} L{2.2cm} L{4.0cm} L{3.2cm} L{3.2cm} L{2.8cm}@{}}
+\toprule
+ & \textbf{Eckardt O} & \textbf{Eckardt A} & \textbf{NASA HECC} & \textbf{NASA CC3} & \textbf{NASA LSCC} & \textbf{DLR SRV2} \\
+\midrule
+Rig / lab & DFVLR Cologne & DFVLR Cologne (same stand) & NASA GRC \textbf{CE-18} & NASA GRC (\textbf{cell not named}) & NASA Lewis LSCC & DLR Cologne \\
+Era (test) & 1976--77 & 1979--80 & 2012--14 (vaned, \textbf{two campaigns $\approx$18\,mo apart}); 2022--23 (vaneless) & 1990s rig; 2014 paper & 1991--94 & 1990s--2000s \\
+Design speed & 18{,}000\,rpm & not held & 21{,}789\,rpm & 21{,}789\,rpm & 1920\,rpm (tested at 1862.4) & 50{,}000\,rpm \\
+$U_2$ & 377\,m/s @18k; 293 @14k & 293\,m/s @14k (\textsc{der.}) & \textbf{492\,m/s} & \textbf{492\,m/s} & \textbf{153.2\,m/s} & \textbf{586\,m/s} \\
+$r_2$ / $b_2$ [m] & 0.200 / 0.026 & 0.200 / 0.026 & 0.2158 / 0.01547 & 0.2155 / 0.017 & 0.762 / 0.1374 & 0.112 / 0.0087 \\
+Specific speed $N_s$ (\Derived, unpublished) & 0.68 @14k & not computable & 0.57 & 0.59 & 0.82 (from an \emph{estimated} PR) & 0.80 (assumes an unpublished inlet state) \\
+Work factor $\psi$ & $\approx$0.90 (\textsc{der.}) & not held & \textbf{\PsiMeasHeccPrinted} (measured) & 0.60 (\emph{design requirement} --- never measured) & $\approx$0.62 (\textsc{der.}\ from an \emph{estimated} PR) & not held \\
+Backsweep & \textbf{0\degree} (radial) & \textbf{30\degree} & 32--42\degree\ spanwise & \textbf{50\degree} (Medic says $\sim$47\degree) & \textbf{55\degree} & \textbf{52\degree} \\
+Blades (full $+$ splitter) & 20 $+$ 0 & 20 $+$ 0 & 15 $+$ 15 & 15 $+$ 15 & 20 $+$ 0 & 13 $+$ 13 \\
+Inducer rel.\ Mach (tip) & 0.85 (design) & $\sim$same & not published & not published & \textbf{0.31} & \textbf{$>1$, transonic} \\
+Pressure ratio (and what kind) & \textbf{\PRmeasEck} measured, \emph{impeller} $0\!\to\!3$ & \textbf{not held} & \textbf{\PRmeasHecc} measured, \emph{stage} (plenum$\to$EGV exit); \textbf{plus measured impeller-only \texttt{TPR30} on every vaned row} & \textbf{\PRmeasCthree} digitized, \emph{impeller} $\to r/r_2\!=\!1.18$ & 1.166, from a \textbf{design} table & 6.2 \emph{rotor} (design); $\approx$5.70 stage (digitized) \\
+Efficiency & 0.954 $\eta_{t,s}$ --- but $T_{03}$ is \emph{Euler-derived} & not held & 0.8217 $\eta_{tt}$ / \EtaMeasHecc\ $\eta_{poly}$ (measured); vaneless $\eta$ band $\pm$5--10\,\% --- unusable & 0.8664 $\eta_{tt}$ (digitized) & 0.90, the source's word: \textbf{``Estimated''} & \textbf{not held} \\
+Diffuser & vaneless (const.\ area to $R/R_2\!=\!2$) $+$ throttle ring & vaneless & \textbf{vaned} (20 pairs) $+$ 90\degree\ bend $+$ 60 EGVs; \textbf{and a vaneless build of the same impeller} (archive) & \textbf{vaneless} (cfg.\ A, used); a 24-wedge cfg.\ B exists & vaned (23 wedges); vaneless for the LDV work & vaneless (SRV2AB-unb) \\
+Measurement technology & \textbf{L2F laser velocimeter} $+$ unsteady miniature transducers $+$ Venturi $+$ torque scale & (same rig) & cobra probes, Kiel-head rakes, capacitance clearance probes, ASME orifice, isothermal-block $T_0$; \textbf{no torque channel} & 8 total-$P$ $+$ 8 total-$T$ rakes; inlet probe; constant-blockage probe & five-hole probes, \textbf{rotating-frame $P$ and $T$ rakes}, LDV, \textbf{torque meter} & \textbf{L2F laser velocimetry} \\
+\textbf{Rating radius} & $r/r_2 = \RthreeRtwoEck$ & --- & \textbf{full stage}, plenum $\to$ EGV exit; \textbf{and impeller-only at $r/r_2 = \RthreeRtwoHecc$, measured on every vaned row} & $r/r_2 = \RthreeRtwoCthree$ & (none) & stage, vaneless exit \\
+\textbf{Stated uncertainty} & $p_t\ \pm0.5$--$1.5\,\%$; $\dot m\ \pm1\,\%$; $N\ \pm0.03\,\%$ --- \textbf{coverage factor \EckBandCoverage} & \textbf{none} & $PR\ \pm\PRBandHecc$ (design point only); $\eta_{tt}\ \pm1.1$\,pt; $\dot m\ \pm0.92\,\%$ ($2\sigma$ inferred); $\eta_{poly}$ \textbf{\EtaBandHecc}; \texttt{TPR30}: \textbf{no band anywhere} & \textbf{none} --- band is \emph{scaled} from HECC & $PR\ \pm0.042\,\%$, $\dot m\ \pm0.3\,\%$ (95\,\% CI) --- \emph{on a PR never measured} & \textbf{none} \\
+% <!-- numbers:exempt START -- archive row census (147 vaned; 50 + 314 = 364 vaneless/tduct), computed in docs/new-nasa-data/inputs/08-design-space.md and inputs/appendix-design-space.md -->
+Data form held & tabulated (Table 6.1) & \textbf{nothing} & \textbf{measured archive}: 147-row 7-speed vaned map $+$ 364 vaneless/tduct rows, per-row BCs and flags; tabulated A.4(a)/A.5(b) & digitized only (29 pts, 1 speed) & \textbf{nothing} (figures only) & digitized only (31 pts, $PR$ only) \\
+% <!-- numbers:exempt END -->
+Speeds measured & 5 (10k--18k\,rpm) & (14k per Kov\'a\v{r}) & \textbf{7} (70--105\,\% $N_c$) & \textbf{1} & \textbf{1} (97\,\% design) & 3 (60/80/100\,\%) \\
+\midrule
+\textbf{RUN?} & \textbf{RUN} --- decisive & \textbf{CANCELLED} & \textbf{RUN} --- anchor (vaned; falsification leg \textbf{SUSPENDED}, \S\ref{sec:phase0}); \textbf{vaneless RUN} (E-R13c) & \textbf{RUN} --- can only fail or be inconclusive & \textbf{CANCELLED} & \textbf{NOT RUN} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\captionof{table}{The six candidate machines, v2 state. Sources: \citet{eckardt1978} and
+\citet{kovar2021} (Eckardt O, A); \citet{braunscheidel2014}, \citet{medic2014},
+\citet{harrison2023} and the data archive \citep{heccarchive2025} (HECC); \citet{kulkarni2014}
+and \citet{mckain1997} (CC3); \citet{hathaway1991} (LSCC); \citet{srv2gt2011} (SRV2).
+\Derived\ marks a quantity computed by the authors from a published design point ---
+no source publishes a specific speed, and \emph{no machine in this table publishes a
+work-factor uncertainty}. The seven M4 candidates (Table~\ref{tab:m4}) are not columns here:
+none reached scoreability.}
+\label{tab:cross}
+\end{center}
+\end{landscape}
+
+\FloatBarrier
+% =====================================================================
+\section{What this database cannot do}
+\label{sec:cannot}
+% =====================================================================
+
+\paragraph{(a) Eckardt's uncertainty has no coverage factor --- the single most load-bearing weakness
+in the evidence.} TM-75232 Table 5.1 states $\pm0.5$--$1.5\,\%$ on total pressure, but not whether
+that is $1\sigma$, $2\sigma$, or worst-case: the coverage factor is \textbf{\EckBandCoverage}. We gate
+at $\pm\EckBand$ and treat it as $2\sigma$-like --- charitable to the machine, harsh on us.
+\textbf{If it is in fact $1\sigma$}, the Eckardt residual (\PREck) sits within $\approx$1.3 standard
+deviations of its instrument, and the Eckardt-versus-HECC \emph{sign split} --- $\PREck$ against
+$\PRHecc$, the observation on which rests the claim that no single rescaling of the loss coefficients
+can absorb both errors --- \textbf{is not statistically significant}. Everything downstream inherits
+that.
+
+\paragraph{(b) The three machines still do not measure the same object --- though HECC's own half of
+the problem is retired.} Three different physical measurands share one symbol, $PR_{tt}$.
+\textbf{Eckardt~O:} impeller-only, rated 3.4\,mm past the TE at $r/r_2 = \RthreeRtwoEck$ ---
+essentially no diffusion included. \textbf{CC3:} impeller-only, but rated at $r/r_2 =
+\RthreeRtwoCthree$, 18\,\% of a radius further out, deep inside a vaneless diffuser doing real work
+on the flow. \textbf{HECC:} the \emph{full stage} --- plenum to EGV exit, through a vaned diffuser,
+a 90\degree\ bend and 60 exit guide vanes. What v2 changes: the archive's per-row \texttt{TPR30}
+gives HECC a measured impeller-only channel at $r/r_2 = \RthreeRtwoHecc$ on every vaned row, so the
+\emph{within-HECC} stage-vs-impeller confound that v1 had to argue around is retired --- that is
+what let the residual be decomposed and localised to the vaned diffuser. What it does not change:
+the \emph{cross-machine} rating-radius spread ($\RthreeRtwoEck$ / $\RthreeRtwoHecc$ /
+$\RthreeRtwoCthree$) is still first-order --- moving CC3's rating plane to Eckardt's shifts the
+modelled pressure ratio by $\StationShiftCthree\,\%$ --- and \texttt{TPR30} carries no band, so the
+new channel localises without gating. Any cross-machine statement must survive that; ``we compared
+three centrifugal compressors'' quietly does not.
+
+\paragraph{(c) HECC and CC3 cannot arbitrate rig bias against each other.} They are not two
+independent samples. HECC's impeller tip diameter, rotational speed and inlet hub and shroud radii
+were \emph{fixed at CC3's values} by design \citep[\S II.A]{braunscheidel2014}; both ran in the
+\emph{same} GRC cell (\emph{``Previously the CC3 Centrifugal Compressor Stage was tested in the same
+test cell''} \citep[\S8.1]{medic2014}); and the blue parts of Fig.~\ref{fig:hecc-rig} are CC3 hardware
+carried into the HECC build. Any bias in that facility --- orifice, plenum reference, exit rakes ---
+is common to both.
+
+\paragraph{(d) Uncertainty coverage remains the corpus's weak floor --- the archive adds channels,
+not bands.} CC3: nothing, on any channel; its band is \emph{scaled} from HECC, and a scaled band may
+never buy a pass. SRV2: nothing. LSCC publishes the finest band in the corpus, $\pm0.042\,\%$ on
+pressure ratio --- attached to a nominal PR the rig never measured; a band on a quantity that does
+not exist is not evidence. And on HECC itself the archive multiplies measured rows, not bands: the
+stage-PR band exists at \emph{one} design point, \texttt{TPR30} has no band anywhere, and
+\texttt{ETA30} is derived. Instrument readings without instrument bands localise; they do not gate.
+
+\paragraph{(e) No torque channel, anywhere that matters.} The one machine with a torque meter
+(LSCC) printed no torque value; the HECC archive's three channel dictionaries contain no torque
+channel at all. Consequence: \textbf{parasitic work cannot be separated from internal loss by any
+measurement in this database.} The internal-vs-parasitic split (rule 6) stands on its published
+sources unaided; E-R13d could only score the clearance-loss $+$ leakage \emph{sum}; and the
+seal-$\Delta P$ efficiency shift cannot be attributed to its mechanism. A future seal or leakage
+model cannot be validated on PR/$\eta$ alone from this data.
+
+\paragraph{(f) The archive's own confounds.} The clearance sweep exists \emph{vaneless only}: no
+clearance result transfers to the vaned configuration the anchor is measured on. The seal-$\Delta P$
+% <!-- numbers:exempt START -- survey-file census (73 files), computed in docs/new-nasa-data/inputs/08-design-space.md -->
+pair exists in the tduct build only. The 73 surveys are arithmetic probe-means, not mass averages
+% <!-- numbers:exempt END -->
+--- excluded, not scored (\S\ref{sec:steady}). The vaned map spans two campaigns $\approx$18 months
+apart with no per-row campaign field carried in the manifest --- today no scored comparison crosses
+the rebuild, but nothing structural prevents a future one. And the anchor's own inputs carry the
+Phase-0 geometry question: a published, CFD-priced, thermally-corrected design-intent-vs-
+as-manufactured effect commensurate with the whole HECC residual --- the reason the falsification
+leg is SUSPENDED (\S\ref{sec:phase0}).
+
+\paragraph{(g) The structural holes are now proven, not merely suspected.} \textbf{No clean
+backsweep axis:} backsweep actually run is 0\degree\ (Eckardt~O) $\rightarrow$ 32--42\degree\
+(HECC) $\rightarrow$ 50\degree\ (CC3), but every step also changes the rig, era, blade count,
+splitter configuration and rating station; Rotor~A varied backsweep and \emph{nothing else}, and it
+is paywalled. \textbf{No low-Mach splittered machine, and none obtainable:} v1 could call this a
+gap in our shelf; v2 can call it a property of the accessible record, because the M4 search closed
+it --- Q$_B$ is empty and Q$_A$'s sole lead fails the data gates on the open record
+(\S\ref{sec:m4}). So \textbf{splitters remain confounded with Mach number, backsweep with rig
+family, and the measurand with the machine} --- and the de-confounding data does not exist to be
+had under this programme's integrity rules. That ceiling is a result of this database, stated as
+one.
+
+% The annotated bibliography is reference material, not prose: two columns, small.
+\begin{multicols}{2}
+\bibliographystyle{plainnat}
+\bibliography{../../shared/refs}
+\end{multicols}
+
+\end{document}

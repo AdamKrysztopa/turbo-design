@@ -1204,6 +1204,32 @@ def build() -> str:
     w(f"\\newcommand{{\\NCoefficients}}{{{len(FROZEN)}}}  % COUNTED from the ledger, not typed")
     w("\\newcommand{\\NExperiments}{72}  % docs/paper/02-experiment-register.md, the summary")
     # ==================================================================================
+    # IMPELLER LOSS-SUITE COUNTS -- COUNTED from the live OhLossSet, never typed.
+    #
+    # Paper B stated these in prose as "four of the SIXTEEN catalogued centrifugal loss
+    # mechanisms are parasitic (disc friction, BOTH recirculation forms, leakage)".
+    # All three figures were wrong for the code the tutorial teaches: 16 and 4 and "both
+    # recirculation forms" are the counts of the UPSTREAM, DEAD loss/compressor/otac.py
+    # suite (CLAUDE.md: declared LossType.Enthalpy, never consumed, contributes Yp = 0),
+    # which this branch does not call. Our suite is centrifugal/losses.py and it ships
+    # ONE recirculation model (ImpellerRecirculationOh).
+    #
+    # The counts below are introspected from OhLossSet() -- the set the solver actually
+    # runs -- so adding or removing a loss model moves the paper automatically. This is
+    # the same discipline as \NCoefficients (counted from FROZEN). Note by contrast that
+    # \NCorrelations above is still a hand-maintained literal; it is a wider scope
+    # (whole code, incl. diffusion + slip) and has no census behind it yet.
+    # ==================================================================================
+    _oh_kinds = [m.kind for m in OhLossSet().models]
+    _n_int = sum(1 for k in _oh_kinds if k == "internal")
+    _n_par = sum(1 for k in _oh_kinds if k == "parasitic")
+    assert _n_int + _n_par == len(_oh_kinds), (
+        f"OhLossSet carries a model whose kind is neither internal nor parasitic: {_oh_kinds}"
+    )
+    w(f"\\newcommand{{\\NImpellerLossModels}}{{{len(_oh_kinds)}}}  % COUNTED from OhLossSet()")
+    w(f"\\newcommand{{\\NImpellerInternal}}{{{_n_int}}}  % COUNTED, not typed")
+    w(f"\\newcommand{{\\NImpellerParasitic}}{{{_n_par}}}  % COUNTED, not typed")
+    # ==================================================================================
     # 🛑 "ONE OF 22 CORRELATIONS PUBLISHES A RANGE" WAS FALSE -- AND IN THE ABSTRACT.
     #
     # It conflated ONE AUTHOR with ONE CORRELATION. docs/ASSUMPTIONS-AND-CORRELATIONS.md

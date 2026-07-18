@@ -1,0 +1,135 @@
+% SECTION 5 -- THE CENTRIFUGAL ADDON, AND THE P4 BEND.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Aero model update: the centrifugal addon}
+\label{sec:05}
+
+The model evaluated in this record is a centrifugal meanline module written as an addon to NASA's
+open \texttt{turbo-design} library. This section says what we had to repair before a radial machine
+could be solved at all, what we built, the rules it is built on, the corrections adopted from the
+primary sources, and the one component added during the archive campaign. Every defect below is a
+formula that is correct for an axial machine, wrong for a radial one, and silent about it: none
+raised an error, and all returned plausible numbers.
+
+\subsection{Why a separate module, and not a patch}
+\label{sec:05:why}
+
+The host library's core encodes two assumptions everywhere without stating them: that the blade
+speed does not change across a blade row ($U_1 = U_2$), and that the meridional flow is axial
+($\varphi = 0$). Both are exactly true in the regime the library was written for, and exactly false
+at an impeller exit. We did not relax them in place, for two reasons: regression risk (quantified
+below --- two of the defects are \emph{not} invisible on a real axial machine), and the fact that a
+quietly generalised axial core is a core whose axial behaviour nobody has re-validated. The
+centrifugal work therefore lives in its own package (\texttt{turbodesign/centrifugal/}) with its own
+geometry, state, slip, loss, diffusion and solver modules, and the upstream library is untouched on
+this branch --- zero lines changed, checked before every commit.
+
+\subsection{The upstream defects, and why each one survived}
+\label{sec:05:defects}
+
+\paragraph{(A) The ideal exit relative total pressure was set equal to the inlet value.} The
+compressor closure computed $P_{0R2,\mathrm{is}} = P_{0R1}$ --- true if and only if $U_1 = U_2$. The
+correct relation is Eq.~\eqref{eq:p0r_ideal}, and on this class of machine the discarded factor is
+most of the pressure rise. The signature was an impeller that put in more work than the real machine
+and delivered less pressure, which no loss coefficient can produce. This defect is \emph{not}
+axial-invisible: a real axial compressor contracts its annulus, so $U_1 \ne U_2$ away from the
+meanline, and correcting it moves the library's own axial example at hub and shroud.
+
+\paragraph{(B) $V_r = W\sin\varphi$, where the meridional velocity was meant.} The radial velocity
+was built from the relative speed magnitude, which contains a tangential component. Because
+$\sin 0 = 0$, the defect is identically invisible in an axial machine; at an impeller exit it sets
+the radial velocity equal to the entire relative speed.
+
+\paragraph{(C) A band-area formula that added cubic metres to square metres.} A streamline band area
+summed a volume with an area --- dimensionally impossible, and it ran for years. The area routine is
+shared with the turbine solver, so its repair carries regression obligations upstream.
+
+\paragraph{(D) A complete centrifugal loss library that could not fire.} The host library ships a
+genuine radial loss suite whose every model declares an enthalpy-type loss the compressor solver's
+dispatch does not consume: attached to a rotor, the entire suite silently contributes zero, and the
+impeller solves loss-free and converged. ``Wire them all through'' would not have been the fix ---
+four of those models are parasitic, and routing a parasitic loss into a pressure-loss coefficient
+inverts its physics (rule~6 below). The models had to be classified, not uniformly connected.
+
+\paragraph{(E) The solver was not idempotent.} Calling \texttt{solve()} twice with the same inputs
+returned different answers --- an output field read back as an input --- under a scalar minimiser
+that assumed a function.
+
+\subsection{The rules the module is built on}
+\label{sec:05:rules}
+
+Seven normative rules, each of which exists because a defect violated it: (1)~dimensional
+homogeneity in every sum; (2)~frame discipline --- rotor losses live in the \emph{relative} frame,
+and the ideal exit relative total pressure is Eq.~\eqref{eq:p0r_ideal}, never $P_{0R1}$;
+(3)~rothalpy, not enthalpy, is conserved across the rotor; (4)~the $b_2$ rule --- at a radial
+station the passage height is measured along $x$, one area law $A = 2\pi r\,b\,(1-B)$ at any
+inclination, and no branch on ``does this station look axial''; (5)~choke on the \emph{meridional}
+Mach number; (6)~internal and parasitic losses are different physics, entering the efficiency on
+opposite sides of the fraction (Eq.~\eqref{eq:split}); and (7)~slip is a velocity deficit, never an
+additive angle, and never applied to a stationary row.
+
+\subsection{The module as built}
+\label{sec:05:module}
+
+The loss set is split by kind at the type level --- a model that declares neither internal nor
+parasitic raises, because a configured component that silently contributes nothing is exactly defect
+(D). Internal terms: incidence \citep{oh1997}, diffusion-and-blade-loading \citep{coppage1956}, skin
+friction and clearance (Jansen, with $C_f=\JansenCf$ from \citealp{galvas1973}), mixing, choke and
+entrance diffusion \citep{aungier1995}. Parasitic terms: disc friction \citep{dailynece1960},
+recirculation \citep{oh1997}, leakage \citep{aungier1995}. Slip: Wiesner \citep{wiesner1967} by
+default, with Stanitz, Busemann and Qiu available. The stationary path --- vaneless space, vaned
+diffuser, $90^\circ$ bend, exit guide vanes --- is solved in order, each component with its own
+continuity solve and loss closure. At the impeller exit the internal loss and continuity are solved
+together, bracketed on $C_{m2}$, with the physical mass-flux residual re-evaluated at the returned
+root; choke is detected on the meridional sonic condition and raised, not clipped.
+
+\subsection{Three corrections adopted from the primaries --- and what they cost}
+\label{sec:05:adoption}
+
+Opening the primaries, rather than the secondaries that transcribe them, produced
+\AdoptNCorrections\ corrections, each with \AdoptNFreeParams\ free parameters: the mixing-loss
+station (Aungier's own equation prints no inlet subscript; the widely used secondary transcription
+\citep{kovar2021} silently adds one, and our code had been byte-faithful to the secondary ---
+correcting it annihilates the term); the leakage factor (a $\times U_2$ that Aungier's own equation
+carries and dimensional analysis demands); and $f_c$ itself. Section~\ref{sec:06:adoption} tabulates
+what each did to each machine; here we record only that adopting them cannot be a fit --- there is
+nothing in any of them to tune --- and that they do not agree with each other: \AdoptNoneImproveAll\
+of them improves all three machines. Honest sourcing has moved this model away from the data
+\NHonestSourcingAway\ times, and we published it anyway.
+
+\subsection{The $90^\circ$ bend (P4)}
+\label{sec:05:bend}
+
+The archive's vaneless build shares the impeller, the radial-to-axial bend and the exit guide vane
+with the vaned build; only the diffuser is swapped. Making the vaneless build runnable as a full
+stage therefore required the one component the module did not carry: the stationary $90^\circ$ bend
+between the diffuser exit and the EGV inlet. As built, it does two things, both load-bearing: it
+turns and re-areas the flow (a total-to-static \emph{conversion}, not a loss --- the vaned and
+vaneless builds arrive at the bend at different velocities, and the bend converts them differently,
+which is what the E-R13c differential keys off), and it dissipates by wall friction, integrated
+along the meridional arc, with the same published friction-duct closure and the same frozen
+coefficient already used for the vaneless space \citep{agromayor2019} --- no new fitted constant.
+
+Two disciplines govern it. First, no held paper publishes a dedicated $90^\circ$-bend loss law (the
+real one lives in an Aungier paper we do not hold), so the curvature/secondary-flow loss is
+\emph{deliberately omitted} as unsourced: the bend is a friction-only lower bound on the true loss,
+marked \texttt{UNVERIFIED}, and the omission is a recorded do-not-fit rule --- re-opening it
+requires holding \emph{and} independently validating the source, not tuning a coefficient. Second,
+the bend was validated in isolation \emph{before} it scored anything: total temperature conserved
+exactly, the frictionless free-vortex analytic limit recovered, friction strictly degrading,
+internal-loss classification enforced, and an independent from-scratch oracle integration of the
+friction equation --- because new code written to make a downstream test pass is not evidence.
+
+\subsection{The verification apparatus}
+\label{sec:05:apparatus}
+
+Four registers are generated and test-guarded, each guarding a different face of the model: the
+coefficient ledger (inputs), the canonical-numbers file (outputs, regenerated by re-solving every
+machine), the source manifest (provenance, generated from the papers directory --- because a
+hand-maintained blocker register once listed as unavailable papers that were on the shelf), and the
+macro file behind this record's own numbers. Every derived number printed here is emitted by a live
+re-solve; a test fails if the macro file disagrees with the code. In this project a hand-typed
+number has gone stale at least \NStaleLiterals\ times --- including inside the file built to prevent
+stale numbers. A literal can rot; a macro cannot. (That count is about our process; the
+\NHonestSourcingAway\ above is about the physics of the published correlations. They happen to be
+the same word, and they are never the same thing.)

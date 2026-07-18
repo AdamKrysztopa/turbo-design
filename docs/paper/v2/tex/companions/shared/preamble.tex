@@ -1,0 +1,100 @@
+% =====================================================================
+%  SHARED PREAMBLE — v2 companions (C1: equations; C2: experiments;
+%                                   C3: limitations).
+%
+%  *** NEVER TYPE A NUMBER. ***
+%  docs/paper/tex/generated/numbers.tex is the single source of every
+%  derived number, re-solved from the live model and guarded by
+%  tests/validation/test_paper_numbers_tex.py. A literal you type can go
+%  stale (it has, ten times). A macro cannot. For a number that has no
+%  macro yet, use \TODOnum{describe it} — never a raw digit.
+%
+%  Used by:  v2/tex/companions/C*-*/main.tex  via  \input{../shared/preamble}
+%  The companions sit one level DEEPER than the papers
+%  (v2/tex/companions/C*/ vs v2/tex/paperX/), so every relative path here
+%  is one ../ longer than in v2/tex/shared/preamble.tex. LaTeX resolves
+%  \input and \graphicspath from the COMPILE directory, which is the
+%  companion's own directory.
+% =====================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{gensymb}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+% ---- FIGURES: v2's own (v2/tex/figures), the reused paper figures
+%      (docs/paper/figures), and the v1 companion figures carried forward
+%      (docs/paper/v1/tex/companions/figures).
+\graphicspath{{../../figures/}{../../../../figures/}{../../../../v1/tex/companions/figures/}}
+
+% ---- FLOATS STAY WITH THE ARGUMENT THEY BELONG TO.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+% ---- WIDE-TABLE HELPERS (wrap wide tabulars in \adjustbox{max width=\textwidth}).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% =====================================================================
+%  \TODOnum — the ONLY sanctioned way to write a number that has no macro
+%  yet. Loud on purpose: it must be impossible to miss in a draft, and the
+%  pre-submission scan greps for it. It is NOT a digit, so the numbers
+%  guard ignores it; it is a placeholder to be replaced by a real macro.
+% =====================================================================
+\newcommand{\TODOnum}[1]{{\bfseries\textcolor[HTML]{B2182B}{[TODO-NUM: #1]}}}
+
+% ---- PROVENANCE / VERDICT MARKS (C1's audit table and coefficient ledger
+%      use them; greyscale-safe because each says a word).
+\newcommand{\Used}{\textcolor[HTML]{1B7837}{\textbf{USED}}}
+\newcommand{\NotUsed}{\textcolor[HTML]{8C6D1F}{\textbf{NOT USED}}}
+\newcommand{\Unreachable}{\textcolor[HTML]{B2182B}{\textbf{DEAD}}}
+\newcommand{\Rejected}{\textcolor[HTML]{762A83}{\textbf{REJECTED}}}
+\newcommand{\Verbatim}{\textsc{verbatim}}
+\newcommand{\Derived}{\textsc{derived}}
+\newcommand{\Unverified}{\textcolor[HTML]{B35806}{\textsc{unverified}}}
+\newcommand{\Proxy}{\textcolor[HTML]{8C6D1F}{\textsc{proxy}}}
+
+% ---- SYMBOLS.
+\newcommand{\Vt}{V_{\theta}}
+\newcommand{\Vm}{V_{m}}
+\newcommand{\Ma}{\mathrm{Ma}}
+\newcommand{\Rey}{\mathrm{Re}}
+\renewcommand{\dh}{\Delta h}   % T1 fontenc defines \dh (eth); we own it here
+\newcommand{\dhint}{\dh_{\mathrm{int}}}
+\newcommand{\dhpar}{\dh_{\mathrm{par}}}
+\newcommand{\dhE}{\dh_{\mathrm{Euler}}}
+
+\sisetup{detect-all, per-mode=symbol, group-separator={,}}
+
+% ---- CODE LISTING STYLE.
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color[HTML]{1B7837}\bfseries,
+  commentstyle=\color[HTML]{8C6D1F}\itshape,
+  stringstyle=\color[HTML]{2166AC},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  language=Python,
+}
+
+% ---- THE NUMBERS. GENERATED, LIVE, GUARDED. DO NOT EDIT.
+%      Resolves to docs/paper/tex/generated/numbers.tex from any companion.
+\input{../../../../tex/generated/numbers}

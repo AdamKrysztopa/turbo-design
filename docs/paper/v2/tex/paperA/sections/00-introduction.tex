@@ -15,8 +15,10 @@ into modern loss sets \citep{oh1997,aungier2000}, and are still re-assessed agai
 fitted to past machines predicts the next one.
 
 That claim is rarely tested in the form in which it is used. A meanline model of a centrifugal
-stage carries of order a dozen loss correlations and a slip factor, and between them they expose
-enough free parameters to reproduce \emph{any single} measured design point. Hitting one point
+stage carries a stack of loss correlations and a slip factor---the model tested here carries
+\NCorrelations\ correlations and \NCoefficients\ coefficients---and between them they expose far
+more free parameters than a single operating point supplies constraints, enough to reproduce
+\emph{any single} measured design point. Hitting one point
 therefore proves nothing about the physics; it demonstrates only that the parameter count exceeds
 the constraint count. The literature is not blind to this---several recent studies fit or
 re-calibrate loss coefficients per machine, often with a genetic algorithm, and report close
@@ -41,7 +43,9 @@ falsification in \emph{measured} inputs rather than assumed ones, and to ask not
 error lives.
 
 This paper reports four things. First, under one coefficient set the model is falsified on the map:
-the signed pressure-ratio errors on three machines do not share a sign. Second, on HECC the
+the signed pressure-ratio errors on three machines do not share a sign---\PREck\ on Eckardt
+Rotor~O, \PRHecc\ on HECC, and \PRCthree\ on CC3, each outside its own measurement band---so no
+common offset reconciles them. Second, on HECC the
 surviving residual is localised to the vaned diffuser, corroborated three independent ways under a
 pre-registered campaign. Third---in a post-hoc, exploratory study that is labelled as such wherever
 it appears---the residual is resolved in flow: it is confined to the stationary passages downstream

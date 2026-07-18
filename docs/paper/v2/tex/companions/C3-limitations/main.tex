@@ -1,0 +1,559 @@
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+
+% =====================================================================
+%  C3 — THE LIMITATIONS (v2).  FULL REWRITE.
+%  v1's C3 closed on "structural but unlocalised", an open slip door, and
+%  a fourth machine as future work. Every one of those conclusions has
+%  been overturned by the HECC archive campaign (P0–P6) and the M4
+%  terminal search. The section ARC of v1 is kept; the verdicts are new.
+%  Governing brief: ../../FACT-BASE.md.  NEVER TYPE A NUMBER.
+% =====================================================================
+
+\title{\textbf{The Limitations}\\[2pt]\large Companion C3 (v2): what we tried, what came out, and
+where \texttt{turbo-design} structurally stops --- rewritten after the HECC archive, the
+localisation of the residual, and the terminal fourth-machine search}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\suppressfloats[t]   % a float must never be typeset ABOVE the title. v1's C2 hit exactly this.
+
+\paragraph{What this document is, and why it replaced its predecessor.}
+This is a full rewrite, not a revision. The first edition of this companion closed on three
+verdicts: that the structural residual had \emph{no identified location}; that the slip channel was
+a door we ``cannot see into''; and that the fourth machine needed to break the design-space confound
+was outstanding work. \textbf{All three are now overturned --- two by new measured data, one by a
+completed search that ended at a wall.} The residual is \emph{localised}, to the vaned diffuser,
+three independent ways. The slip door is \emph{shut}, by experiment R12. And the fourth machine is a
+\emph{declared terminal limit}: the search ran to its pre-committed stop condition and the machine
+does not exist in the accessible record with adequate provenance. The strongest statement this
+document is permitted to make --- and the strongest it will make --- is the campaign's own: what
+survives is \emph{a localised, thrice-corroborated structural residual on HECC, denominated for the
+first time in measured inputs --- not a clean falsification, and not a vindication.} The model
+remains \textbf{falsified on the map}. Nothing below softens that, and nothing below strengthens it
+into a claim the inputs cannot carry.
+
+\section{What we set out to do}\label{sec:aim}
+
+\texttt{turbo-design} is a meanline/throughflow library whose core was written for \emph{axial}
+machines. We set out to extend it to \emph{centrifugal} compressors and to validate the extension
+under one rule: \textbf{one coefficient set, all machines, no per-machine retuning.} The rule is not
+fastidiousness. A meanline code carrying $\sim$\NCorrelations{} correlations, \NCoefficients{} named
+coefficients and a slip model has enough free parameters to hit \emph{any single design point} by
+tuning; hitting one point therefore proves nothing. The coefficient set was frozen before any new
+machine ran, recorded byte-for-byte in a ledger, and guarded in both directions by a test that
+asserts ledger $\equiv$ code. Three machines were run to completion --- Eckardt Rotor~O
+\citep{eckardt1978}, NASA HECC \citep{braunscheidel2014,medic2014} and NASA CC3
+\citep{mckain1997,kulkarni2014} --- across \NExperiments{} registered experiments.
+
+Since the first edition of this document, one thing changed that changed everything downstream of
+it: \textbf{the NASA HECC data archive arrived} --- as-manufactured geometry, the measured vaned
+map, impeller-only pressure and temperature ratings, inlet surveys, backface seal-$\Delta P$
+configurations including a near-zero set, and \textbf{a vaneless build of the same impeller}. Every
+input this project had previously \emph{assumed} could now be \emph{replaced by a measurement}, and
+a second campaign (P0--P6, \texttt{docs/new-nasa-data/}) re-ran the validation against those
+measured inputs, followed by a terminal search (M4) for the fourth machine. \textbf{The first
+edition's account of what came out is superseded by \S\ref{sec:result}; its account of what the
+library lacks is superseded by \S\ref{sec:lacks}; its honest limits are superseded by
+\S\ref{sec:limits}.} What survives of it unchanged is the method --- and the method, as
+\S\ref{sec:prereg} argues, is itself a finding.
+
+\paragraph{Whose coefficient set? Ours --- and that is still the first thing a reader is owed.}
+The frozen set is a hybrid that no published paper ever validated \emph{as a set}: its spine is
+\citet{oh1997}'s optimum collection, with \citet{aungier1995}'s mixing, choke and entrance-diffusion
+terms substituted or added. Neither the substitution nor the union was ever validated by anybody,
+including us. Every term is primary-sourced and every coefficient sits at its published value; the
+\emph{assembly} is not. A reader may weigh the failure of a hybrid differently from the failure of a
+set its own author defended, and we do not ask them not to. What the hybrid does not explain is the
+sign split of \S\ref{sec:result}: deleting and substituting the non-Oh terms is precisely what the
+adoption variants of the first campaign did, and the signs survived every variant.
+
+\section{How we ran it: pre-registration, and why that is itself a finding}\label{sec:prereg}
+
+From the second experiment onward, \textbf{every experiment's hypothesis, falsifier and pass
+criterion was committed to git before the code was touched or the number computed}. Each
+pre-registration was required to name, in advance, the outcome that would kill the project's own
+central claim, and to commit to reporting that outcome as the headline. The result documents score
+the pre-registration row by row, \emph{including the misses}. We state the discipline as a finding
+because it repeatedly caught what nothing else caught, and because in the archive campaign it was
+exercised in both directions --- \textbf{once against the model, and once against us.}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{It caught a bug in the experiment, not in the library} (first campaign): a
+  compressibility probe reported pressure ratio \emph{rising} on all three machines, against a
+  locked prediction that it must fall --- which read as a mis-implementation, and was one (a wrapper
+  class collapsing eight losses into one dictionary key). The test suite could not see this; the
+  pre-registered sign could.
+  \item \textbf{It forced misses to be recorded as misses}, and exposed predictions that were
+  numerically right \emph{for the wrong reason} --- costing the project claims it liked. Five times,
+  a quantity this project called ``measured'' was not --- an estimate, a design prediction, a
+  total-to-static value taken past a volute, a design requirement table. Three candidate machines
+  were consequently never run, and that is reported as a result, not hidden as a gap.
+  \item \textbf{The E-R13d sign was committed blind} --- $d(\mathrm{PR})/d(\text{clearance}) < 0$,
+  written into the pre-registration before the clearance sweep was reduced --- so when the model
+  reproduced it (\S\ref{sec:localised}), the sign was a genuine prediction and is reported as one.
+  \item \textbf{And the discipline refused to launder a computed result into a blind one.} E-R13b,
+  the decomposition, had already been computed during the residual-tool build before the
+  pre-registration was signed. The signing records it as a \emph{computed} result, explicitly
+  \emph{not} blind. E-R13c and E-R13d, which had not been run, retained blind status. A discipline
+  that cannot tell those two states apart is theatre; this one wrote the difference down.
+  \item \textbf{The gate that closed against us was pre-committed --- before we knew it would.} The
+  paper outline, written before the archive was opened, named the outcome ``the falsification was
+  contingent on inputs we had assumed rather than measured'' as a publishable verdict. Phase~0
+  delivered exactly that verdict (\S\ref{sec:suspended}), and it was reported as the headline of its
+  phase, not buried.
+  \item \textbf{The fourth-machine search carried its own stop condition, written first.} The M4
+  acceptance gate fixed five gates and a scoring rubric --- including the terminal outcome ``no
+  accessible machine fills an empty quadrant and clears the data gates'' --- before any candidate
+  was assessed. That is the outcome that occurred (\S\ref{sec:limits}), and because it was
+  pre-committed it is a result, not an excuse.
+\end{itemize}
+
+\paragraph{Steady-state integrity is part of the method, and we state it as such.}
+A throttle point on a rig is not real until it settles: pressure instrumentation lags, and only the
+settled tail of each dwell has reached the value the instrument is chasing. A steady-state meanline
+model compared against an early, transient reading is being scored against a value the instrument
+had not yet reached --- neither a model error nor a physics comparison. The archive scoring
+therefore admits \textbf{only NASA-reduced settled dwell points (\texttt{DFLAG}${}=1$)}; every
+transient survey file is excluded by whitelist. One trap in the archive deserves record because it
+is invisible from the data dictionary alone: \textbf{\texttt{UFLAG} tracks campaign, not settling.}
+The vaned map is the product of two test campaigns roughly eighteen months apart --- the only file
+in the archive whose \texttt{UFLAG} varies --- so ``the last reading at this speed'' can silently
+belong to the rebuild campaign. No code in the scoring path uses \texttt{UFLAG} as a steady flag,
+and an audit (\texttt{docs/new-nasa-data/findings/16-steady-audit.md}) verified that no cross-row
+aggregation touches the two-campaign file: the single cross-row statistic, the clearance slope, is
+hard-restricted to a single-campaign sweep. \textbf{But the audit also found a latent gap, and we
+declare it rather than quietly hold it:} campaign segmentation holds today only because no vaned
+aggregation exists --- \emph{no guard enforces it}, the manifest carries no campaign field, and a
+future aggregation could silently cross the rebuild. Nothing scored today is wrong; what is missing
+is the mechanism that protects tomorrow's change.
+
+\section{What came out}\label{sec:result}
+
+\subsection{The map verdict stands: falsified}\label{sec:signsplit}
+
+With every correction the model's own primary sources publish applied, the frozen set gives:
+
+\begin{center}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrr}
+\toprule
+machine & signed PR error & measurement band & coverage & $|$err$|$\,/\,band \\
+\midrule
+Eckardt Rotor O (impeller) & \PREck  & $\pm$\EckBand    & \emph{\EckBandCoverage} & \KPREck \\
+NASA HECC (stage)          & \PRHecc & $\pm$\PRBandHecc & \emph{\HeccBandCoverage} & \KPRHecc \\
+NASA CC3 (impeller)        & \PRCthree & $\pm$\CthreeBand & digitization floor, \emph{assigned by us} & \KPRCthree \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+The errors do not share a sign or a magnitude. Any global rescaling of any coefficient --- or of
+the whole loss sum --- moves all three machines in the \emph{same} direction, and a set of errors
+that straddles zero cannot be removed by an operation that translates the set. Every repair
+\emph{within the loss set} is a missing internal loss, and an internal loss can only push pressure
+down: it cannot lift the low machine. \textbf{This is the first campaign's result and it stands
+unmodified: the model is falsified on the map.} What the second campaign changed is not the verdict
+but its \emph{anatomy} --- where the HECC residual lives, which explanations are dead, and in what
+currency the comparison is denominated. HECC's row above now carries one asterisk the first edition
+could not have written, and it cuts \emph{against} our own claim: that leg is \textbf{suspended on
+the input side} (\S\ref{sec:suspended}).
+
+\subsection{The residual is localised --- outcome O1, three independent ways}\label{sec:localised}
+
+The first edition reported the HECC residual as structural but \emph{unlocalised}, and expressly
+argued that the vaned diffuser was \emph{not} the culprit. \textbf{Both halves of that are
+discarded.} Scored against the archive's measured planes, ``structural but unlocalised'' became
+\textbf{``structural, and it lives in the vaned diffuser''} --- corroborated three independent ways,
+each with its own measured input and its own failure mode
+(\texttt{docs/new-nasa-data/findings/11-p3-baseline-result.md}, \texttt{13-p4-er13c-result.md},
+\texttt{17-er13d-result.md}).
+
+\paragraph{First: the decomposition (E-R13b).} The stage residual was split at the archive's two
+natively measured planes --- the impeller-plus-vaneless-space bucket at the \texttt{TPR30} plane
+($r_3/r_2 = \RthreeRtwoHecc$, one vaneless gap downstream of the impeller trailing edge), and the
+vaned-diffuser-plus-bend-plus-exit bucket as the measured \texttt{TPR70}/\texttt{TPR30} ratio ---
+with \emph{zero cross-plane propagation}, so neither bucket leans on the diffusion model under test.
+The impeller bucket falls \textbf{within band}; the residual sits in the vaned-diffuser bucket.
+(An earlier framing --- ``\texttt{TPR30} measures the impeller alone'' --- was itself found false
+and corrected before scoring: the plane is one vaneless gap downstream, and isolating the impeller
+\emph{alone} on the vaned build would be circular. The two-bucket design is what makes the
+decomposition honest.)
+
+\paragraph{Second: the vaned-versus-vaneless differential (E-R13c).} The archive holds the same
+impeller behind two diffusers, which permits a differential no assumed input can fake. The model's
+vaned-minus-vaneless stage-PR delta is \ERcDeltaModel{} against a measured \ERcDeltaMeas{} --- the
+delta is \textbf{over-predicted by \ERcDeltaRatio}. Meanwhile the vaneless impeller-only pressure
+ratio is \emph{reproduced}: \ERcVanelessImpModel{} modelled against \ERcVanelessImpMeas{} measured,
+read upstream of the ninety-degree bend and therefore independent of the bend model; the vaneless
+\emph{stage} sits at \ERcVanelessPRmodel{} against \ERcVanelessPRmeas{}. \textbf{Right impeller,
+wrong diffuser.} A model with a wrong impeller would have missed both levels; it did not. And the
+ninety-degree bend did not rescue the model: the delta is missed in the diffuser-shaped direction.
+
+\paragraph{Third: the clearance sweep (E-R13d) --- verdict D3.} Across the archive's four-clearance
+vaneless sweep the model reproduces the \textbf{blind-committed sign}
+$d(\mathrm{PR})/d(\text{clearance}) < 0$, but at the wrong magnitude: the modelled slope is
+\ERdModelSlope\,\%/mil against a measured \ERdMeasSlope\,\%/mil --- a model-to-measured ratio of
+\ERdSlopeRatio, with non-overlapping 95\% confidence intervals on a tight measured fit. The verdict
+is \textbf{D3: correct sign, under-stated magnitude}, reported, not tuned away. \textbf{And one
+caveat is locked to this result and must travel with it wherever it is quoted:} the archive has
+\emph{no torque channel}. Clearance moves an internal loss \emph{and} a parasitic leakage term, and
+with no measured work the sweep scores their \textbf{sum} --- it validates or falsifies
+\emph{neither mechanism alone}. The internal-versus-parasitic split (rule~6 of the physics rules;
+\S\ref{sec:punchline}) stands on construction, unaided by measurement.
+
+\paragraph{What three corroborations buy, and what they do not.} Three independent channels ---
+a plane-split, a build-differential, and a geometry-sensitivity --- agree that the impeller is
+within band and the vaned diffuser carries the over-prediction. That is as localised as a meanline
+residual can be made with this archive. It does \emph{not} identify the mechanism inside the vaned
+diffuser, it does not repair it, and under \S\ref{sec:suspended} it does not convert the HECC leg
+back into a clean falsification. The permitted summary is the one this document opened with, and it
+is exact.
+
+\subsection{Doors that closed}\label{sec:closed}
+
+\paragraph{Slip is closed, and we say so because the first edition left it open.} v1's most
+carefully-argued paragraph ended: ``we did not show the repair space is closed; we showed we cannot
+see into part of it'' --- the part being a work-input (slip) error whose sign flips with machine
+class. Experiment R12 (\texttt{docs/centrifugal/46-r12-result.md}) subsequently ran that hypothesis
+to a verdict, with both outcomes declared publishable in advance, and \textbf{refuted slip as the
+cause of the residual}. No admissible implemented slip model improves on the shipped one under the
+frozen set, the inverted slip factor resolves against its own measurement band on no machine that
+could decide, and the archive campaign then closed the flanks: the impeller work channel scores
+within band on measured impeller-only data while the residual sits in a stationary component to
+which slip physics does not apply (rule~8: with $\omega = 0$ the Coriolis term vanishes and the slip
+derivation collapses). \textbf{That door is now shut. This document does not reopen it, and neither
+should its readers.}
+
+\paragraph{The backface seal-$\Delta P$ null: located, proposed, held out --- nothing adopted.}
+The archive's paired seal-$\Delta P$ configurations, including the near-zero set, permit an isolate
+of the one leakage input the model does not carry
+(\texttt{docs/new-nasa-data/findings/18-seal-dp-study.md}). Once the small corrected-flow offset
+the model already responds to is removed, the seal effect on impeller pressure ratio is \textbf{not
+resolvable}: the residual-on-PR mean and standard error are \SealResMean{} and \SealResSEM{} --- a
+mean-to-SEM ratio of \SealResMeanSEM{} --- an order of magnitude below the structural residual. A
+small, sign-consistent efficiency association exists but is non-scoreable, flow-confounded, and ---
+with no torque channel --- parasitic-versus-internal inseparable. It is recorded as a
+\textbf{proposal under declared train/test separation, held out, not adopted, not fitted}. The
+located effect was reverted by construction; nothing entered the model. This is what ``failures are
+reported, never tuned away'' looks like when the temptation is a term that would have been easy to
+add.
+
+\paragraph{The constant-$c_p$ efficiency inflation is quantified, and the inflated number is not
+reported.} The internal solve uses constant $c_p$; reported polytropic efficiency is real-gas. The
+constant-$c_p$ exponent would inflate the reported stage polytropic efficiency by
+$\sim$\ConstCpEtaInflation{}~pt, and that figure is now computed live by the numbers pipeline rather
+than estimated. The inflated value appears nowhere as a result; the inflation itself is the
+reported quantity.
+
+\subsection{The door that opened against us: the HECC falsification leg is
+SUSPENDED}\label{sec:suspended}
+
+The Phase-0 adjudication of the archive's geometry
+(\texttt{docs/new-nasa-data/findings/05-phase0-geometry-verdict.md}) closed \emph{against} this
+project. NASA's published design-intent-versus-as-manufactured comparison is a \textbf{real,
+CFD-priced, cross-thermal-state geometry effect of the order of the residual itself in stage-PR
+terms} --- not a hot-versus-cold artefact we could dismiss. The geometry our model is anchored to
+may therefore carry \emph{design intent} rather than pure as-tested truth. The arbiter's judgement
+is the honest one and we quote it: \emph{``falsified beyond the instrument'' cannot stand while an
+unexcluded input effect of the residual's own size is in print.} Accordingly:
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{What ``suspended'' does license:} the P0--P4 results stand as
+  \emph{localisation and corroboration}. The decomposition, the differential and the clearance
+  sweep are internally consistent, denominated in measured inputs, and unaffected in their
+  \emph{relative} structure by the anchor question. Eckardt's and CC3's legs of the sign split are
+  untouched. The model remains falsified on the map.
+  \item \textbf{What ``suspended'' does not license:} HECC's leg may not be quoted as an
+  independent ``beyond the instrument'' falsification while the input-side effect is unexcluded ---
+  and, symmetrically, \textbf{suspension is not vindication}: the residual did not shrink, an input
+  question opened under it. Neither we nor a sympathetic reader may treat the suspension as the
+  model having been right all along. The three-machine sign-split claim is neither re-opened nor
+  repaired by it.
+\end{itemize}
+
+This outcome was pre-committed as publishable before the archive was opened
+(\S\ref{sec:prereg}), which is the only reason it can be reported this calmly.
+
+\section{The defect register, audited}\label{sec:defects}
+
+The first edition carried a full register of the inherited axial core's defects --- the
+rothalpy-inconsistent ideal relative total pressure, the dead \texttt{Enthalpy}-typed loss models,
+the dimensionally inhomogeneous area formula, the absent exit boundary condition, the
+non-idempotent solve, and their kin --- each with file, line, magnitude and axial visibility.
+\textbf{That register is not reproduced here, because it has been discharged:} the upstream defects
+were diagnosed, fixed and sent upstream on their own branch and pull request, with their own defect
+register, pre-registration and release gate, and their record lives with that work. This branch's
+rule is that the existing core's defects are a separate, finished topic; the only fact about them
+that still shapes this document is the design decision they forced --- \texttt{turbodesign/centrifugal/}
+imports nothing from the existing core, which is why this study cannot regress the turbine cases
+the library exists to serve, and why the upstream tree shows zero changed lines on this branch.
+
+What remains \emph{ours} to register is the audit of our own claims, and the honest ledger of the
+first edition's conclusions against the second campaign's evidence:
+
+\begin{center}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}L{5.2cm}L{5.8cm}L{4.6cm}@{}}
+\toprule
+\textbf{v1 (first edition) said} & \textbf{v2 evidence} & \textbf{status} \\
+\midrule
+The residual is structural but its mechanism is \emph{unidentified and unlocalised}.
+ & E-R13b + E-R13c + E-R13d: impeller within band; residual in the vaned diffuser, three ways.
+ & \textbf{DISCARDED} $\to$ localised (O1). \\
+\addlinespace
+The vaned diffuser is \emph{not} the culprit (impeller-only error \ImpOnlyErrHecc{} was itself positive).
+ & The archive's corrected-convention, measured-plane scoring puts the impeller-plus-vaneless bucket within band; the vaned-diffuser bucket carries the over-prediction; the vaned-minus-vaneless delta is over-predicted by \ERcDeltaRatio.
+ & \textbf{DISCARDED} $\to$ the vaned diffuser is the prime suspect. \\
+\addlinespace
+A work-input (slip) repair ``is present in the inverted data \ldots{} and we cannot resolve it'': the slip door left open.
+ & R12 refuted slip; the impeller work channel scores within band on measured data; the residual lives in a stationary component.
+ & \textbf{DISCARDED} $\to$ closed. \\
+\addlinespace
+HECC's miss ``survives its doubled band'' as a clean beyond-the-instrument falsification.
+ & Phase-0: an unexcluded, published input-side geometry effect of the residual's scale sits under the anchor.
+ & \textbf{DISCARDED} $\to$ leg suspended (input side). \\
+\addlinespace
+HECC is the lone full-stage machine, so measurand and machine were confounded (stage-only framing).
+ & The archive supplies impeller-only ratings and a vaneless build of the same impeller: the stage/impeller axis is now measured, not assumed.
+ & \textbf{DISCARDED} $\to$ superseded by the decomposition. \\
+\addlinespace
+The fourth machine is ``registered as outstanding work.''
+ & M4 ran to its pre-committed stop: no accessible machine fills an empty quadrant and clears the data gates.
+ & \textbf{REPLACED} $\to$ declared terminal limit (\S\ref{sec:limits}). \\
+\addlinespace
+Neither anchor states a coverage factor on its propagated PR; the sign split does not survive a uniform $1\sigma$ reading.
+ & Unchanged by the archive; the caveat now sits \emph{under} a suspended leg.
+ & \textbf{CARRIED} (\S\ref{sec:limits}). \\
+\addlinespace
+The largest internal loss (Coppage, \CoppageShareHecc{} of HECC's internal budget) traces to a primary source we cannot open.
+ & Unchanged.
+ & \textbf{CARRIED} (\S\ref{sec:limits}). \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+Our own two implementation errors from the first campaign --- the inverted $b_2$ convention that
+zeroed a radial exit height, and the splitter-aware blade count applied at an inlet the splitters
+never reach --- remain on the record as \emph{ours}, found and fixed, and are not re-attributed.
+
+\section{What the library structurally lacks}\label{sec:lacks}
+
+These are not bugs. They are \emph{absences}. The centrifugal module supplies several of them ---
+that is its entire content --- and the audit below states which absences the second campaign
+\emph{promoted}, because an absence that was once a footnote is now the prime suspect.
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{A vaned-diffuser subcomponent model --- and this absence is now the PRIME suspect,
+  elevated by O1.} The model carries the vaned diffuser as a single lumped pressure-recovery element;
+  it has no semi-vaneless space, no throat-blockage development, no channel-diffuser stall
+  correlation --- no interior structure at all. In the first edition this sat quietly among the
+  other absences. \textbf{It no longer can:} three independent measurements localise the structural
+  residual to precisely this component, the differential shows the modelled diffuser
+  \emph{over-recovering} relative to the vaneless passage by \ERcDeltaRatio{} on the delta, and the
+  diffusion factor the loss suite does carry is an axial-cascade metric used as a radial diagnostic,
+  running past Lieblein's separation limit at the scored point \citep{lieblein1959}. Where the error
+  lives is the one place the model has no physics.
+  \item \textbf{A representation of the splitter leading edge.} NASA's own mechanism for the
+  as-manufactured effect is a localised reduction of work input on the main blade caused by flow
+  acceleration around the splitter leading edge --- \emph{chordwise loading redistribution}. A
+  meanline method has no dimension in which to represent that: in the centrifugal module,
+  ``splitter'' exists as a count and a length ratio, never as an angle, never as a station, and the
+  meridional machinery cannot even construct a cut at the splitter's leading-edge radius. This is
+  not a missing correlation; it is a missing coordinate, and it bounds what any input correction of
+  \S\ref{sec:suspended} could achieve from inside a meanline framework.
+  \item \textbf{A torque channel --- a lack of the data, not of the code, and it caps the physics
+  we can test.} No archive we hold measures shaft work independently. The internal-versus-parasitic
+  split therefore stands on construction alone (\S\ref{sec:punchline}); the clearance sweep scores
+  a sum; the seal study's efficiency channel is inseparable. Any future leakage or seal model
+  validated on this archive inherits that cap.
+  \item \textbf{An off-design exit boundary condition, and a throat continuity constraint.} Still
+  absent, in the core and in our module --- mass flow is the independent variable, and choke is
+  enforced on the meridional Mach number at station areas, not at a modelled throat. On both counts
+  the corpus of \S\ref{sec:others} does scarcely better, and we say so rather than let the reader
+  think the gaps are peculiar to this code.
+  \item \textbf{A sourced blockage model.} Published candidates exist \citep{pampreen1981} and are
+  held unimplemented; the gap is ours, not the literature's.
+  \item \textbf{A campaign-segmentation guard.} New with the archive: the scoring path is safe
+  today by construction, but nothing \emph{enforces} that a future aggregation on the two-campaign
+  vaned map segments per continuous test session (\S\ref{sec:prereg}). An integrity property that
+  holds by accident of current code shape is a latent gap, and we file it as an absence.
+\end{itemize}
+
+\section{How other codes do the same things}\label{sec:others}
+
+The first edition carried a two-table, cell-by-cell audit of every meanline source held in
+\texttt{research/papers/}; its factual content stands and is not reproduced at that grain. Four of
+its findings remain load-bearing for this document, and the second campaign sharpened the first of
+them.
+
+\paragraph{The internal/parasitic split divides the literature, and the split is load-bearing.}
+\citet{aungier1995}, \citet{oh1997}, \citet{kovar2021} and \citet{harrison2020} put parasitic work
+where it belongs --- added work, no pressure; \citet{meroni2018}, \citet{galvas1973} and
+\citet{yang2023} do not, and \citet{du2018} cannot be placed from what he prints. The exact
+misrouting our rule~6 names is in peer-reviewed print at least once, provably: \citet{meroni2018}
+imports \citet{oh1997}'s recirculation term --- derived and fitted as parasitic work for the
+efficiency denominator --- and sums it into a total-pressure residual. Same formula, same
+coefficient, opposite side of the equation.
+
+\paragraph{Retuning is the norm; the frozen set is the minority position.} \citet{yang2023} fit
+per-machine multipliers to each impeller's own data; \citet{du2018} advertise per-hardware tuning
+as a feature and never publish the values; \citet{harrison2020} states outright that loss models
+``must always be tuned'' --- and \citet{kovar2021}'s brute-force search finds the best set is
+machine-dependent even between two impellers on the same rig, with his compromise set buying
+cross-machine acceptability at a printed per-machine price. In this corpus, ``one coefficient set,
+all machines'' is held by exactly one author --- Aungier, who permits no user adjustments --- which
+is what makes the doctrine a real claim worth testing rather than a platitude. We tested it, with
+the parameters nailed down; it failed; and the second campaign then did what a tuned code
+structurally cannot do: \textbf{localise the failure}, because a residual that has been absorbed
+into a free parameter has no location left to find.
+
+\paragraph{Choke on the meridional Mach number is corroborated, at one remove.}
+\citet{agromayor2019} \emph{derives} choke as the singularity of the governing matrix at
+$\Ma_m = 1$ --- for a stationary annular diffuser. No rotor code we hold states the rule in
+positive form; none commits the absolute-Mach error either. Our use of it in a rotor frame remains
+an extrapolation of a derivation, and is marked as one.
+
+\paragraph{And nobody's vaned diffuser is better than lumped.} Of the rotor codes held, none
+carries a subcomponent vaned-diffuser model of the kind \S\ref{sec:lacks} names; the diffuser is a
+recovery coefficient, a loss correlation, or absent. The component our residual localises to is the
+component the meanline literature, as held, models most thinly. That observation cuts both ways:
+it exculpates no one, and it says the repair, when it comes, will not be found in this corpus.
+
+\section{The finding that matters most --- and the archive has now measured it}\label{sec:punchline}
+
+\paragraph{Slip and parasitic loss are not independently identifiable from overall performance
+data.} This is \citet{harrison2020}'s finding, and the first edition already ranked it above
+everything of ours: perfect-guidance work is fixed by geometry, so every unit of work assigned to
+parasitic loss must be taken from the blades, forcing the inferred slip factor down --- the two
+cannot be recovered separately from a map. A code with parasitic work in the wrong channel
+therefore does not fail loudly; it absorbs the error into the nearest free parameter and returns a
+plausible number.
+
+\paragraph{What is new in v2 is that a full measured archive did not break the degeneracy --- it
+confirmed it.} The HECC archive is as good as this class of data gets: settled dwell points,
+as-manufactured geometry, paired seal configurations, a clearance sweep, impeller-only ratings, a
+vaneless build. And still: with no torque channel, the clearance sweep can score only the
+clearance-loss-plus-leakage \emph{sum} (D3's locked caveat), and the seal study's efficiency signal
+is parasitic-versus-internal inseparable. \textbf{The identifiability failure is not a defect of
+some code; it is a property of the measurand set}, and it survives measured inputs of this quality.
+The practical consequence is the physics rule this project holds by construction --- parasitic work
+in the efficiency denominator, never in the pressure --- \emph{cannot be validated by any archive
+we hold; it can only be held on derivation and primary sources.} We state that plainly because a
+rule that cannot be tested by the available data must be labelled as such, or it will quietly be
+mistaken for a validated one.
+
+\section{What we would tell a user of this library, today}\label{sec:advice}
+
+This list is aligned, deliberately and verbatim in its commitments, with the validation envelope of
+the tutorial companion (Paper~B); if the two ever disagree, the generated numbers win.
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Trustworthy: impeller work input.} Rothalpy-consistent Euler work with Wiesner slip
+  \citep{wiesner1967}, scored against measured impeller-only and vaneless data, sits within band ---
+  and R12 closed the slip question against the alternatives.
+  \item \textbf{Trustworthy: impeller pressure rise.} The vaneless impeller-only pressure ratio is
+  reproduced (\ERcVanelessImpModel{} modelled against \ERcVanelessImpMeas{} measured), independent
+  of the bend; the decomposition puts the impeller bucket within band on the vaned build too.
+  \item \textbf{Trustworthy: choke on the meridional Mach number.} The absolute Mach number
+  routinely exceeds unity at a centrifugal impeller exit without choking; the model tests
+  $\Ma_m = 1$, which is the defensible criterion (\S\ref{sec:others}).
+  \item \textbf{Not trustworthy: absolute stage pressure ratio through a vaned diffuser.} This is
+  where the residual lives, three corroborations deep, and the error's direction is known: the
+  model over-recovers. Treat a vaned-diffuser stage PR as over-optimistic in a known direction.
+  \item \textbf{Not trustworthy: anything outside the correlations' published validity range.}
+  Aungier's is the only numeric range in our source set ($PR \le \AungierPRMax$), inherited by
+  \NCorrelationsWithRange{} correlations; \NOutOfRangeOnAllSix. A correlation outside its fitted
+  range is an error, not an extrapolation, and the solver warns rather than silently proceeding.
+  \item \textbf{Not trustworthy: the internal-versus-parasitic split as a validated quantity.} It
+  is held on physics and primary sources; no archive we hold can test it (\S\ref{sec:punchline}).
+  Say so when you report an efficiency.
+  \item \textbf{The axial paths} are the library's own validated territory and outside this
+  document's scope; the defects this project found there were shipped upstream with their own
+  record, and a user should consult that record, not this one.
+  \item \textbf{And with everything above supplied, from one frozen set of published coefficients,
+  the map answer is still wrong by \PREck{} / \PRHecc{} / \PRCthree{} --- three machines, two
+  signs.} This class of model will not give you a stage number you can build to without per-machine
+  calibration; and if you calibrate per machine, you have a curve fit, not a prediction.
+\end{itemize}
+
+\section{Honest limits of this work}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=3pt,topsep=3pt]
+  \item \textbf{The fourth machine is a terminal limit, declared, and we lead with it because it
+  caps everything else.} The three-machine sign split is confounded: machine class, Mach number,
+  loading and Aungier's validity range \emph{all} separate \{Eckardt\} from \{HECC, CC3\}. Breaking
+  the confound requires a machine in an empty quadrant --- splitter-free \emph{and} high-PR, or
+  splittered \emph{and} low-PR. The M4 search
+  (\texttt{docs/new-nasa-data/findings/23-m4-terminal-ceiling.md}) ran under a five-gate acceptance
+  rubric fixed in advance --- quadrant position, a measured integral quantity, geometry closure, a
+  real uncertainty band, and a measurand the frozen code can score without new capability --- over
+  seven candidates. Six hard-fail. The seventh, RADIVER, passes the position gate and fails the
+  data gates on the open record: \textbf{no pressure-ratio or efficiency uncertainty band exists
+  anywhere in the published material} (a point without a band can be reported but can never pass),
+  and \textbf{its one clean measured headline is a full stage through a wedge-vaned diffuser} ---
+  the wrong measurand, requiring exactly the vaned-diffuser capability the gate forbids adding as a
+  knob, on exactly the component where our residual lives. The splittered-low-PR quadrant is empty
+  outright. Per the pre-committed rubric: stop; do not lower the gates. \textbf{The confound is
+  structural and cannot be broken with the accessible record.} This is a legitimate, publishable
+  terminal outcome --- not a failure to be tuned away --- and it is the declared limit of the
+  study. It is closed here, not deferred as future work we know cannot run.
+  \item \textbf{The HECC leg is suspended, and the suspension is a limit on us, not a comfort.}
+  \S\ref{sec:suspended} in full: the anchor may carry design intent; localisation and corroboration
+  stand; ``beyond the instrument'' on HECC does not, pending an input-side exclusion this study
+  could not complete --- and, per \S\ref{sec:lacks}, may be impossible to complete from inside a
+  meanline framework at all, since the mechanism NASA prices is one a meanline has no dimension to
+  carry.
+  \item \textbf{The coverage-factor caveat survives the archive, and we restate it against
+  ourselves.} Neither Eckardt nor Braunscheidel states a coverage factor on the propagated pressure
+  ratio we score against (both bands: \emph{\EckBandCoverage}). Read uniformly as $1\sigma$ and
+  doubled, HECC's miss survives at \KPRHeccDoubled{} while Eckardt's falls to \KPREckDoubled{} ---
+  inside. The sign split therefore remains conditional on a coverage factor no source states; and
+  with HECC's leg additionally suspended, the map verdict's beyond-the-instrument reading rests
+  most heavily on exactly the two legs (Eckardt's coverage, CC3's self-assigned digitisation floor)
+  we trust least. We report the verdict with that dependency visible, not despite it.
+  \item \textbf{No torque channel, anywhere.} The E-R13d sum caveat and the
+  \S\ref{sec:punchline} identifiability cap are limits of the measurand set and travel with every
+  efficiency-adjacent claim in this study.
+  \item \textbf{The seal-$\Delta P$ proposal is held out and must stay held out.} Any future
+  seal or leakage model motivated by the located efficiency association must declare HECC a
+  training machine, hand its test to Eckardt and CC3, and cannot be validated on pressure ratio or
+  efficiency alone without an independent torque or temperature channel to break the sum.
+  \item \textbf{The two-campaign vaned map is guarded by circumstance, not by code.} The latent
+  segmentation gap of \S\ref{sec:prereg} is open until either the schema carries a per-row campaign
+  field (pending resolution of \texttt{UFLAG}'s meaning with NASA --- currently \Unverified) or the
+  moot-ness is made explicit and enforced.
+  \item \textbf{Some archive comparators are tiered below the instruments.} The vaneless
+  impeller-only measured value in E-R13c is plot-read from the vaneless build's publication
+  \citep{harrison2023}, not tabulated; the vaneless stage band is wider than the vaned one. The
+  differential's \emph{delta} conclusion does not lean on the plot-read point, but the ``impeller
+  is right'' corroboration partially does, and we tier it accordingly.
+  \item \textbf{$n = 3$, and not independent.} HECC and CC3 share a test cell and hardware
+  lineage; two positive signs from a shared facility are weaker than two from two facilities. Our
+  own pre-registration requires more machines than we hold before any \emph{shape} verdict (bias /
+  slope / scatter); none is declared, and per the first item, none can now be.
+  \item \textbf{The largest internal loss still rests on a source we cannot open.} The
+  blade-loading term's coefficient (\CoppageK) is read from a secondary transcription
+  \citep{galvas1973} of \citet{coppage1956}, whose held copy renders no pages; it carries no
+  published validity range. Obtaining a clean copy remains registered as outstanding --- and it is
+  now doubly material, because the loss suite's thinnest physics (\S\ref{sec:lacks}) and the
+  residual's location coincide.
+\end{itemize}
+
+\paragraph{The last word, which is the first word.} What this study ends with is what its
+governing brief permits and its data supports: \emph{a localised, thrice-corroborated structural
+residual on HECC, denominated for the first time in measured inputs --- not a clean falsification,
+and not a vindication.} The model is falsified on the map; the residual now has an address; the
+explanations that are dead are named; the leg that is suspended is suspended in print; and the
+experiment that could settle the rest has been shown, under pre-committed gates, not to exist in
+the accessible record. That is where \texttt{turbo-design} structurally stops, and where we stop
+with it.
+
+{\small
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{../../shared/refs}
+}
+
+\end{document}

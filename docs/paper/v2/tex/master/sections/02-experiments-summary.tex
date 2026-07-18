@@ -1,0 +1,156 @@
+% SECTION 2 -- THE LOG. What we ran, in the order we ran it.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+% This section is a LOG: it records the campaigns chronologically. Verdicts
+% belong to S7/S8; do not re-import them here, and do not re-arm the two
+% withdrawn refutations (matched-Mach; the parasitic gate).
+
+\section{Experiments summary}
+\label{sec:02}
+
+This section is the log: what we tried, in the order we tried it, and what each attempt did to the
+answer, including the attempts we killed and the instruments that failed. It is not the result ---
+the model is described in Section~\ref{sec:05} and the results are argued in Section~\ref{sec:07}.
+
+\subsection{How the log was kept}
+\label{sec:02:method}
+
+We registered \NExperiments\ experiments: the upstream defects, the implementation slices, the
+review fixes, the falsification probes, the multi-machine campaign, the mechanism hunt, the gates,
+the slip experiment, the archive campaign, and the fourth-machine search. Each row carries a
+prediction written before the run, the measurement, a verdict, and a reason not to retry it. The
+register is append-only and dated; every number quoted in this record is taken from a fresh
+re-solve of the frozen model, never recalled. Companion C2 reproduces the register.
+
+Three rules governed it, each adopted after we violated it at least once.
+
+\paragraph{The prediction is committed before the code that produces the number.} A
+pre-registration edited after the answer is known is not one; we superseded locked documents rather
+than amending them. For the archive campaign this discipline was extended to the write-up itself:
+the framing --- what we assumed, what it is now, what we changed --- was committed before the first
+result-bearing solve, and the results section was left blank until the runs were done
+(Section~\ref{sec:06:prereg}).
+
+\paragraph{The coefficient set is frozen, and is a control.} All centrifugal coefficients live in
+one ledger; a guard imports the code, parses the ledger separately, carries no values of its own,
+and fails if the two disagree. Nothing in this record is tuned. Where a probe needed a different
+loss set, it was instantiated as a separately named candidate and run against the frozen control.
+
+\paragraph{Failures are reported, not tuned away.} Of the corrections the primary sources themselves
+publish, a majority move the model further from the measurement, and we adopted them anyway.
+Counting every input we re-sourced honestly, sourcing has moved this model \emph{away} from the data
+\NHonestSourcingAway\ times.
+
+\subsection{The first campaign: from upstream defects to the sign split}
+\label{sec:02:first}
+
+\paragraph{The upstream defects.} We began by reading the axial core we intended to extend, and
+found a set of formulas that are correct when the blade row does not change radius and silently
+wrong when it does (Section~\ref{sec:05:defects}). Fixing them --- in a separate module --- was the
+precondition for any centrifugal number at all.
+
+\paragraph{The impeller alone, and the first dead end.} The first working model was impeller-only.
+The only quantity then comparable against NASA was the work coefficient, and along a continuous
+ridge in (backsweep, $Z_{\mathrm{eff}}$) the model hit it exactly while pressure ratio and
+efficiency barely moved: a formally unidentifiable fit. Adding the stationary flow path --- vaneless
+space, vaned diffuser, exit guide vanes --- made pressure ratio, efficiency and work coefficient
+simultaneously checkable, and on the same ridge every point now failed stage pressure ratio.
+
+\paragraph{The corrections, taken from the primaries.} Late in that campaign we opened the primary
+sources we had been quoting through secondaries and adopted \AdoptNCorrections\ corrections carrying
+\AdoptNFreeParams\ free parameters: the mixing-loss station, the leakage factor, and Aungier's
+$f_c$. \AdoptNoneImproveAll\ of the three improves all three machines --- each trades one machine
+against another --- and we adopted them anyway (Section~\ref{sec:06:adoption}).
+
+\paragraph{The counterfactuals.} The knobs a reader reaches for, each turned. A Monte-Carlo sweep
+over the correlations' own published coefficient ranges contains no point that fits HECC's measured
+speedline; swept live after we repaired its dead dimension, Coppage's blade-loading coefficient can
+zero HECC's error at \KloadRescue\ (\KloadRatio\ times its published value) while driving Eckardt to
+\PREckAtKload\ and CC3 to \PRCthreeAtKload\ --- one coefficient can buy one machine by selling
+another, and the signs still disagree. Blade-count sweeps, diffusion-factor sweeps, and slip-factor
+inversions likewise fail to reconcile the fleet (Section~\ref{sec:07}).
+
+\paragraph{The gates.} Confound checks built to kill the result, not confirm it: a geometry gate
+(every published geometric tolerance perturbed and re-solved), a diffusion-system gate (the entire
+stationary path deleted and impeller-only re-scored), a matched-Mach re-solve of Eckardt, and the
+parasitic-deletion gate. Two further gates failed \emph{as instruments} --- reconstruction-
+sensitivity sweeps that returned a spread of exactly zero because the solver never reads the
+reconstructed arc --- and are reported as instrument failures, not passes. What the gates found is
+in Section~\ref{sec:07}; two earlier readings of them (the matched-Mach ``refutation'' and the
+parasitic gate as a physics measurement) were withdrawn as tests that could not have failed.
+
+\subsection{R12: the slip experiment}
+\label{sec:02:r12}
+
+Because slip sets the Euler work, ``we have the wrong slip correlation'' is the most natural repair
+hypothesis for a signed work-side residual, and it was tested as a dedicated, pre-registered
+experiment (R12) rather than argued. The slip factor inverted from each machine's measured work was
+compared against the frozen Wiesner control (\SigmaWiesnerEck, \SigmaWiesnerHecc\ and
+\SigmaWiesnerCthree\ against inverted values of \SigmaInvEck, \SigmaInvHecc\ and
+\SigmaInvCthree), with the inversion's own band and its
+dependence on the unconstrained parasitic budget carried explicitly. The verdict was the null: on
+Eckardt the difference is \KSigmaEck\ its own inversion band; the admissible correlation sweep's
+best spread is the control's own; and no implemented slip model supplies the two-signed repair the
+fleet would need. \textbf{R12 refuted slip as the cause of the residual}, and this record does not
+reopen it. The full adjudication is in the repository and in Companion C2.
+
+\subsection{The archive campaign: P0--P6}
+\label{sec:02:archive}
+
+The HECC archive arrived in answer to our written request, and the campaign against it ran in seven
+strictly sequential, pre-registered phases:
+
+\begin{description}
+  \item[P0 --- Provenance.] Is the anchor a measurement, and which geometry is the machine? The
+    anchor was confirmed measured. The design-intent-versus-as-manufactured geometry difference was
+    adjudicated by two independent arbiters and found to be a real cross-thermal-state CFD effect
+    commensurate with the residual --- a verdict that closed \emph{against} us
+    (Section~\ref{sec:04:phase0}) and suspends the HECC falsification leg.
+  \item[P1 --- Inputs.] The four input upgrades --- geometry, clearance, inlet, seal --- adopted as
+    a single block, decided on physics before running. The verdict: the measured inputs make the
+    model look \emph{worse}, not better; the block was adopted anyway.
+  \item[P2 --- Instrument.] Repair the driver and account for convergence. This phase found and
+    fixed a flow-convention bug in our own harness that had fabricated spurious chokes --- a driver
+    defect, not a model finding. After the fix, every archive map row converges (five hundred and
+    seventy-four of them, across the vaned, vaneless and transition-duct builds).
+  \item[P3 --- Baseline.] Score the anchor as a formal band-multiple result and decompose the
+    residual by plane. This phase carries the headline HECC number and the first localisation leg
+    (E-R13b).
+  \item[P4 --- Vaneless.] Build the $90^\circ$ bend so the vaneless build of the same impeller
+    becomes a runnable full stage, then score the vaned-versus-vaneless differential (E-R13c).
+  \item[P5 --- Studies.] The pre-registered clearance sweep (E-R13d), the backface seal-$\Delta P$
+    study, the transition-duct inlet study, the steady-state segmentation audit, and the
+    per-configuration provenance table.
+  \item[P6 --- Verdict.] Conclusions, written only after P5 reported.
+\end{description}
+
+The result-bearing work of P3--P5 is the E-R13 experiment family, whose predictions were committed
+at signing: E-R13a (replace the legacy digitised map --- deferred after a compatibility audit
+flagged downstream consumers), E-R13b (the plane decomposition, recorded as a computed result, not a
+blind prediction), E-R13c (the differential --- genuinely blind, impossible to run before the P4
+bend existed), E-R13d (the clearance sweep --- the \emph{sign} committed blind, the slope magnitude
+the falsifiable quantity), and E-R13e (the retraction of the earlier ``model chokes below measured
+flow'' reading as an artefact of the P2 driver bug).
+
+\subsection{M4: the fourth-machine search}
+\label{sec:02:m4}
+
+The three-machine sign split is confounded (Section~\ref{sec:08:confound}), and the archive --- more
+HECC --- cannot break the confound. The M4 leg searched for a fourth machine in one of the two empty
+quadrants of the design space (splitter-free~+~high-PR, or splittered~+~low-PR), under a locked
+five-gate acceptance rubric fixed before the search: position, measured full-stage or impeller
+quantity, traceable geometry, a stated uncertainty band, and same-measurand capability. The search
+surfaced seven candidates; six hard-failed; the sole surviving lead, the RADIVER stage, fails the
+data gates on the open record. M4 terminated at its pre-committed ceiling ---
+Section~\ref{sec:08:m4} carries the adjudication --- and that termination is the study's declared
+limit, not a failure to be tuned away and not a licence to lower the gates.
+
+\subsection{Where the log leaves the record}
+\label{sec:02:handoff}
+
+The model that emerges carries \AdoptNCorrections\ corrections taken from the primaries, the P4 bend
+component, \AdoptNFreeParams\ free parameters, and no per-machine retuning. It misses stage pressure
+ratio by \PREck\ on Eckardt~O, \PRHecc\ on HECC and \PRCthree\ on CC3; on HECC that is \KPR\ the
+stated instrument band of \PRBandHecc. The archive localises that HECC residual to the vaned
+diffuser on three independent legs and simultaneously suspends the HECC falsification leg on the
+input side. What those findings mean, what survives them and what does not, is
+Sections~\ref{sec:07}--\ref{sec:08}.

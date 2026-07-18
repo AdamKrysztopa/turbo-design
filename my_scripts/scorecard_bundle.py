@@ -1,0 +1,111 @@
+"""P2b scorecard BUNDLER -- inline the hand-authored front end (index.html + style.css + app.js)
+and the derived view-model (scorecard-data.json) into ONE self-contained file:
+
+    docs/new-nasa-data/scorecard.html   (tracked; no CDN, no network, opens by double-click)
+
+    uv run python my_scripts/scorecard_bundle.py                       # rebuild data + bundle
+    uv run python my_scripts/scorecard_bundle.py --no-regen            # bundle existing JSON only
+
+The split is the whole point: a design tool edits docs/new-nasa-data/scorecard/{index.html,
+style.css,app.js}; this script only STITCHES, it never string-builds markup. The dev files fetch
+scorecard-data.json (serve the dir); the bundle instead sets window.__SCORECARD_DATA__ so the
+SAME app.js runs with zero network. Nothing is smoothed, summed, or re-decided here -- every flag
+already lives in the JSON (scorecard_data.py).
+
+Import convention: my_scripts is NOT a package (git-excluded on purpose). sys.path insertion +
+flat imports, same pattern as scorecard_data.py.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+_MY_SCRIPTS = str(REPO / "my_scripts")
+if _MY_SCRIPTS not in sys.path:
+    sys.path.insert(0, _MY_SCRIPTS)
+
+from scorecard_data import ARCHIVE_DEFAULT, generate_data  # noqa: E402
+
+FRONTEND_DIR = REPO / "docs" / "new-nasa-data" / "scorecard"
+INDEX_HTML = FRONTEND_DIR / "index.html"
+STYLE_CSS = FRONTEND_DIR / "style.css"
+APP_JS = FRONTEND_DIR / "app.js"
+DATA_JSON = FRONTEND_DIR / "scorecard-data.json"
+BUNDLE_OUT = REPO / "docs" / "new-nasa-data" / "scorecard.html"
+
+RESULTS_DEFAULT = REPO / "my_scripts" / "outputs" / "results.jsonl"
+
+# What the dev index.html uses to pull in the external CSS/JS. The bundle replaces these EXACT
+# lines with inlined content; if index.html stops emitting them, this raises rather than silently
+# shipping a broken (network-dependent) bundle.
+LINK_TAG = '<link rel="stylesheet" href="style.css">'
+SCRIPT_TAG = '<script src="app.js"></script>'
+
+
+def _js_safe_json(obj) -> str:
+    """JSON as a string safe to embed inside a <script> element: neutralise '<' so no '</script>'
+    or '<!--' can terminate the tag early. '\\u003c' is valid JSON and valid JS."""
+    return json.dumps(obj).replace("<", "\\u003c")
+
+
+def bundle(regen: bool, results_path: Path, out_path: Path) -> Path:
+    if regen:
+        generate_data(results_path, DATA_JSON, None, ARCHIVE_DEFAULT)
+
+    for path in (INDEX_HTML, STYLE_CSS, APP_JS, DATA_JSON):
+        if not path.exists():
+            raise FileNotFoundError(
+                f"{path} is missing -- build the front end first "
+                "(scorecard_data.py for the JSON, then author the dir), then bundle."
+            )
+
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    css = STYLE_CSS.read_text(encoding="utf-8")
+    app_js = APP_JS.read_text(encoding="utf-8")
+    data = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+
+    if LINK_TAG not in html:
+        raise ValueError(f"index.html no longer contains {LINK_TAG!r} -- cannot inline the CSS")
+    if SCRIPT_TAG not in html:
+        raise ValueError(f"index.html no longer contains {SCRIPT_TAG!r} -- cannot inline the JS")
+
+    html = html.replace(LINK_TAG, f"<style>\n{css}\n</style>")
+    inlined = (
+        f"<script>window.__SCORECARD_DATA__ = {_js_safe_json(data)};</script>\n"
+        f"<script>\n{app_js}\n</script>"
+    )
+    html = html.replace(SCRIPT_TAG, inlined)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+    return out_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--results", type=Path, default=RESULTS_DEFAULT, help="results.jsonl (for --regen)"
+    )
+    parser.add_argument(
+        "-o", "--out", type=Path, default=BUNDLE_OUT, help="output self-contained HTML path"
+    )
+    parser.add_argument(
+        "--no-regen",
+        dest="regen",
+        action="store_false",
+        help="do NOT rebuild scorecard-data.json; bundle whatever is already on disk",
+    )
+    args = parser.parse_args(argv)
+
+    out = bundle(args.regen, args.results, args.out)
+    kb = out.stat().st_size / 1024
+    print(f"wrote {out} ({kb:.0f} KB, self-contained)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,133 @@
+% SECTION 6 -- THE VALIDATION PROTOCOL.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Modelling and validation against test}
+\label{sec:06}
+
+This section states the protocol: the doctrine, the uncertainty tiers, the coverage-factor caveat,
+the adoption of the primary-sourced corrections, and the pre-registered design of the archive
+campaign. It does not give the verdict; that is Section~\ref{sec:07}.
+
+\subsection{One coefficient set, all machines, no per-machine retuning}
+\label{sec:06:doctrine}
+
+The model carries \NCorrelations\ correlations and a ledger of \NCoefficients\ named constants. A
+meanline code with that many free parameters can be made to reproduce any single design point;
+hitting one point is evidence about the number of knobs, not about the physics. So we adopted the
+rule that leaves the exercise falsifiable: one coefficient set, all machines, no per-machine
+retuning; every coefficient at its published value; every departure logged with its justification
+and the cases it was validated against. Under that rule the coefficient set is the experiment's
+control. It was frozen before scoring and never touched afterwards, whatever the residuals turned
+out to be --- through the first campaign, through the archive campaign, and through every held-out
+study. The signed errors of Section~\ref{sec:07} are the errors of \emph{one} model.
+
+The rule is enforced mechanically: a guard parses the ledger, imports the code, carries no values of
+its own, and fails if the two disagree. A ledger only guards the coefficients you thought to name
+--- it stayed green through two factor-of-two defects living in the algebra --- which is why the
+model's outputs are guarded by a second, independent register.
+
+\subsection{Uncertainty tiers, and the coverage-factor caveat}
+\label{sec:06:bands}
+
+Every band in this record carries one of three provenance tiers, printed beside the number. A
+\textbf{STATED} band is published by the test report with a page or table reference. A
+\textbf{DERIVED} band is propagated from stated quantities --- traceable and re-computable. A
+\textbf{SCALED} band is assumed from a similar rig; it is not a measurement, and a scaled band can
+never, by itself, buy a passing comparison --- it can establish that a miss is significant, and
+nothing else. Eckardt's band (\EckBand) and HECC's (\PRBandHecc) are STATED; CC3's (\CthreeBand) is
+the digitisation floor we adopted.
+
+The caveat that conditions the central claim: \emph{neither} measured source declares a coverage
+factor on its propagated pressure-ratio band. Eckardt's is ``an estimated, mean relative measurement
+error,'' full stop; HECC's table prints a bare $\pm$, and the one place its report declares a
+two-sigma level is the instrumentation section --- transducers, not the propagated stage pressure
+ratio. An earlier edition of this record aimed that complaint only at Eckardt; the caveat is
+symmetric, and what breaks the symmetry is magnitude: double either band, as the most hostile
+reading requires, and HECC's miss survives at \KPRHeccDoubled\ while Eckardt's falls to
+\KPREckDoubled\ --- inside its own instrument. The conclusion of the three-machine argument
+therefore holds under every reading of Eckardt's band except a one-standard-deviation reading, and
+the source does not say which. We report that conditional rather than resolve it, because resolving
+it would mean inventing a coverage factor the source declined to state --- the same defect this
+record charges against the correlation literature.
+
+\subsection{The adoption: \AdoptNCorrections\ corrections, none of which improves all three machines}
+\label{sec:06:adoption}
+
+Before scoring, we corrected the model against what the primaries actually say
+(Section~\ref{sec:05:adoption}). The cost is measurable, because the pre-adoption model is a live
+control --- re-solved from the recovered closures, guarded cell-for-cell by a test.
+Table~\ref{tab:adoption} is that re-solve. \AdoptNoneImproveAll\ of the corrections improves all
+three machines: the mixing station helps Eckardt and hurts HECC and CC3; $f_c$ does the exact
+reverse (recovering \FcRecoveryHecc\ percentage points of error on HECC while \emph{worsening}
+Eckardt by \FcRecoveryEck, and choking CC3's counterfactual outright); the leakage factor moves
+essentially nothing. A primary-sourced correction does not slide the fleet --- it trades one machine
+against another. We adopted all of them anyway: a correction is not a knob, and it is not accepted
+or rejected on which way it moves the residual.
+
+\begin{table}[!htbp]
+\centering
+\caption{The adoption, re-solved. Signed pressure-ratio error against each machine's own measurand;
+each correction applied alone to the pre-adoption control; the last row is the model reported
+throughout this record. \textsc{choked} is not a missing entry: applied alone, $f_c$'s extra
+internal loss chokes CC3's impeller exit at its decisive flow, and we leave the cell empty rather
+than score a neighbouring flow under the decisive point's name.}
+\label{tab:adoption}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{llll}
+\toprule
+model & Eckardt & HECC & CC3 \\
+\midrule
+pre-adoption control                 & \AdoptControlEck  & \AdoptControlHecc  & \AdoptControlCthree \\
+\quad + mixing station (C1) alone    & \AdoptMixEck      & \AdoptMixHecc      & \AdoptMixCthree \\
+\quad + leakage factor (C2) alone    & \AdoptLeakEck     & \AdoptLeakHecc     & \AdoptLeakCthree \\
+\quad + head-loss $f_c$ (C3) alone   & \AdoptFcEck       & \AdoptFcHecc       & \AdoptFcCthree \\
+\midrule
+\textbf{adopted (C1+C2+C3)}          & \AdoptAllEck      & \AdoptAllHecc      & \AdoptAllCthree \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+$f_c$ deserves its own paragraph, because it is the correction most likely to be mistaken for a
+rescue. It is real, primary-sourced, physically motivated, and written by the author of several of
+the correlations we run, for exactly the failure axis we exhibit. And it does not save the model:
+on Eckardt --- the one machine inside the only published range, where its own author would most
+expect it to be right --- it points the wrong way. Nor is it one number per machine: on HECC it
+ranges over \FcHeccMin\ to \FcHeccMax\ across \FcHeccNpts\ of NASA's own measured flows, and it must
+never be quoted as a constant.
+
+\subsection{The structure is the pre-registration}
+\label{sec:06:prereg}
+
+The archive replaced inputs we had assumed --- geometry, clearance, inlet, seal, the anchor's
+provenance, the stage-only measurand --- with instrument readings, each of which has a physically
+predictable effect on the modelled pressure ratio. A campaign written after seeing the results would
+be indistinguishable from one fitted to them. We therefore committed the write-up's structure ---
+what we assumed, what it is now, what we changed --- before the first result-bearing solve, and left
+the results section blank until the runs were done. If the record of what we changed had needed
+editing once the results were known, that edit would itself have been reported as a finding.
+
+Three commitments bear repeating. First, the archive is one machine and buys no exemption from the
+one-coefficient-set rule. Second, the four input upgrades were adopted as a single block on physics
+grounds, never one at a time, so no individual input could be toggled to chase agreement --- and the
+block's verdict was that the measured inputs make the model look \emph{worse}; it was adopted
+anyway. Third, a pre-committed withdrawal clause: if the better inputs drove the HECC error across
+zero, we would report the earlier falsification as contingent on assumed inputs --- a retraction of
+the claim's strength, not a vindication of the model. Section~\ref{sec:08:suspended} reports the
+disposition of that clause: it did not fire, and it stands unused, as the commitment it was.
+
+\subsection{The campaign design, and what each leg was allowed to conclude}
+\label{sec:06:design}
+
+The phases P0--P6 and the E-R13 legs are enumerated in Section~\ref{sec:02:archive}. The scoring
+rules fixed at signing: the anchor is scored as a formal band-multiple result at the one measured
+point with a stated band; the map is a diagnostic surface, not a per-row falsification, because the
+band is quoted for the design point and not per row; the decomposition (E-R13b) splits the stage
+residual at the two natively measured planes with zero cross-plane propagation; the differential
+(E-R13c) is scored as the vaned-minus-vaneless stage-PR delta of the same impeller; the clearance
+sweep (E-R13d) commits the \emph{sign} blind and scores the slope magnitude at matched corrected
+flow and speed --- the bias-immune channel --- into exactly one of four pre-committed outcome
+buckets (within scatter; too steep; too shallow; unscoreable); and every held-out study (seal,
+inlet) may \emph{locate} an effect and propose it for future validation under declared train/test
+separation, but may adopt nothing. Throughout, every reported number is regenerated from a solve
+rather than recalled, a null is reported with the same weight as a hit, and no coefficient was
+touched.

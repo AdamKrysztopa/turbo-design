@@ -55,8 +55,9 @@ speedline actually reached, giving a flow coefficient that runs from the throttl
 the choke end. Normalising per speedline is what makes the boundary sharp: different builds choke at
 different flows, and a single global normaliser smears exactly the high-flow end that matters.
 
-\paragraph{The envelope statement.} Below a flow coefficient of about \AnatPhiOnsetMedian, on every one
-of the eight builds in the archive, at both measurement planes --- impeller exit and stage exit --- and
+\paragraph{The envelope statement.} Below a flow coefficient of about \AnatPhiOnsetMedian, on every
+one of the \EnvNBuilds\ builds in the archive, at both measurement planes --- impeller exit and
+stage exit --- and
 across the full speed range, the model's residual stays within a few points of the measurement. That
 includes the vaned build's \emph{stage} channel, which is where the model's known defect lives: below
 the boundary even that channel sits inside the same band as everything else. Above the boundary, only
@@ -144,11 +145,13 @@ a large margin.
 
 \subsection{Where the fuller accounts live}
 
-The complete falsification argument --- the pre-registered structure, the experiment register, the
-three-machine sign split, and the adjudication of each result --- is Paper~A, the companion
-falsification study; read it before drawing any conclusion stronger than the ones stated here. The
-equation derivations behind Section~\ref{sec:method} are in the C1 equations companion. The catalogue
-of limitations, dead terms, and out-of-range correlations is the C3 limitations companion. This
+The complete falsification argument --- the pre-registered structure, the three-machine sign split,
+and the adjudication of each result --- is Paper~A, the companion falsification study
+\citep{paperA}; read it before drawing any conclusion stronger than the ones stated here. The
+equation derivations behind Section~\ref{sec:method} are in the C1 equations companion
+\citep{companionC1}, the rig descriptions and full experiment register in C2
+\citep{companionC2}, and the catalogue of limitations, dead terms, and out-of-range correlations in
+C3 \citep{companionC3}. This
 tutorial deliberately does not oversell: the model is a competent impeller predictor with a known,
 localised, and unrepaired diffuser residual that bites above a flow coefficient you can compute before
 you trust an answer --- and that is exactly how far it should be trusted.

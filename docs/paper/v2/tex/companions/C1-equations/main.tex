@@ -1,0 +1,862 @@
+\documentclass[11pt]{article}
+\input{../shared/preamble}
+
+% --- C1-local: v1's companions/shared preamble carried these three; the v2
+%     companions preamble does not, so they live here (C1 is the only v2
+%     companion with landscape audit tables).
+\usepackage{pdflscape}
+\AtBeginDocument{\small}
+\newcommand{\aftertitle}{\vspace{-3.2em}}
+
+% --- C1-local layout: this is a reference card, not an essay. Tighten.
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength{\abovedisplayskip}{2pt plus 1pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{2pt plus 1pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{1pt plus 1pt}%
+  \setlength{\belowdisplayshortskip}{1pt plus 1pt}}
+% Compact headings (floats here all live inside landscape pages, so the
+% placeins \section barrier this overrides has nothing left to guard).
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.2ex plus -.4ex minus -.2ex}{0.45ex plus .15ex}{\normalfont\large\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {0.75ex plus .25ex minus .15ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\usepackage{multicol}
+% The three audit tables are LONGTABLES, not floats. \adjustbox{max width=...}
+% constrains WIDTH ONLY, NEVER HEIGHT: both landscape floats used to overrun the
+% media box and were SHEARED -- ten rows vanished with no rule and no cue (Table 1
+% lost ImpellerMixingBounded, the document's only REJECTED row; Table 3 lost both
+% candidate keys the caption promises and the air.sutherland row S9 leans on).
+% A completeness document that silently drops rows is self-refuting. longtable
+% PAGINATES instead of shrinking, and \tabcolsep buys the width back without a
+% second round of shrinking on top of \scriptsize.
+\usepackage{longtable}
+% A longtable that butts straight against the previous one prints its caption ON TOP
+% of the last rows. These skips are what keep the three tables apart.
+\setlength{\LTpre}{9pt}
+\setlength{\LTpost}{9pt}
+% The audit tables are reference material read row-by-row, not prose: 7pt/8.2, rows
+% tight, columns using the full landscape measure. This is what pays for the honest
+% pagination above.
+\newcommand{\tabfont}{\fontsize{7}{7.9}\selectfont}
+\renewcommand{\bibfont}{\fontsize{6.2}{7.0}\selectfont\raggedright}
+\setlength{\bibsep}{0pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\emergencystretch=2em
+
+\title{\textbf{The Equations}\\[2pt]\large Companion C1 (v2): every correlation in
+\texttt{turbo-design}, with a \Used{}\,/\,\NotUsed{} verdict on each\\[4pt]
+\normalsize Companion to Paper~A (the falsification study) and Paper~B (the tutorial);\\
+the master monograph is in preparation. Siblings: C2 (the experiments), C3 (the limitations).}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\aftertitle
+
+\section{Scope and conventions}\label{sec:scope}
+
+A reference, not an argument: every equation and correlation in this repository
+(\texttt{turbodesign/}\allowbreak\texttt{centrifugal/}, upstream \texttt{loss/compressor/},
+\texttt{deviation/}), stamped \Used{} (in the frozen default configuration), \NotUsed{}
+(implemented, not in the default path), \Unreachable{} (cannot contribute to any solve), or
+\Rejected{} (disallowed by this project's own rules); provenance \Verbatim{} (transcribed
+from a held source), \Derived{} (from first principles), \Unverified{} (not traceable to a
+held primary), or \Proxy{} (stands in for a source with no closed form). This is the
+method-layer reference for the v2 set --- Paper~A (the falsification study), Paper~B (the
+tutorial and engineering guide), the master monograph (in preparation), and the sibling
+companions C2 (the experiments) and C3 (the limitations): the papers cite these equations
+rather than restate them. Nothing here un-falsifies anything. Paper~A's verdict --- one
+coefficient set, all machines, no per-machine retuning, and a \emph{structural} residual on
+the map, localised to the vaned diffuser (outcome O1) and corroborated three independent
+ways --- stands; this document is the exact statement of the model that verdict is about.
+The frozen configuration, exercised against Eckardt~O \citep{eckardt1978}, HECC
+\citep{braunscheidel2014,medic2014}, and CC3 \citep{mckain1997}, is
+\texttt{Stage(slip=WiesnerSlip(), losses=OhLossSet(), components=[VanelessSpace, VanedDiffuser,
+ExitGuideVanes])}.
+
+SI and radians everywhere internally. $\gamma$ is never an input: $\gamma = c_p/(c_p-R)$, so
+the gas cannot be over-determined. For a rotor, losses live in the \emph{relative} frame; the
+conserved quantity is rothalpy, not enthalpy:
+\begin{equation}
+I \;=\; h + \tfrac12 W^2 - \tfrac12 U^2 .
+\label{eq:rothalpy}
+\end{equation}
+The $-U^2/2$ term vanishes only when $U$ is constant along a streamline; in a centrifugal it
+carries most of the work, so formulas assuming $U_1 = U_2$ (the upstream axial core's silent
+assumption) are wrong here --- the ideal exit relative total pressure is Eq.~\eqref{eq:p0r2is},
+never $P_{0R1}$. Internal losses destroy $P_0$ and do not change work; parasitic losses add work
+and no pressure:
+\begin{equation}
+\eta_{is} \;=\; \frac{\dhE - \dhint}{\dhE + \dhpar}, \qquad \dhE = U_2 V_{t2}.
+\label{eq:eta}
+\end{equation}
+Parasitic terms sit in the \emph{denominator}; lumping both kinds into one $Y_p$ makes the
+efficiency rollover unreproducible at any coefficient value (\S\ref{sec:parasitic}).
+
+\section{The meanline state chain, in call order}\label{sec:chain}
+
+\paragraph{Impeller inlet (station 1).} Axial inflow, no prewhirl; $n = c_p/R \equiv \gamma/(\gamma-1)$:
+\begin{align}
+T_1 &= T_{01} - \frac{C_{x1}^2}{2c_p},\quad
+P_1 = P_{01}\Big(\frac{T_1}{T_{01}}\Big)^{n},\quad
+\rho_1 = \frac{P_1}{RT_1},\quad
+\rho_1 C_{x1} A_1 = \dot m,\quad
+r_{1,\mathrm{rms}} = \sqrt{\tfrac12(r_{1h}^2+r_{1s}^2)},
+\label{eq:inlet}\\
+U_1 &= \omega r_{1,\mathrm{rms}},\quad
+W_1 = \sqrt{V_{m1}^2+U_1^2},\quad
+T_{0R1} = T_1+\frac{W_1^2}{2c_p},\quad
+P_{0R1} = P_1\Big(\frac{T_{0R1}}{T_1}\Big)^{n}.
+\label{eq:inletrel}
+\end{align}
+Every inlet quantity is taken on that rms streamline, which the loss models mark $\xi$:
+$W_{1\xi}\equiv W_1$, $C_{m1\xi}\equiv V_{m1}$, $D_{1\xi}=2r_{1,\mathrm{rms}}$,
+$\beta_{1\xi}=\arctan(U_1/V_{m1})$; $W_{1h}, W_{1s}$ use $U_{1h}=\omega r_{1h}$,
+$U_{1s}=\omega r_{1s}$ at the same uniform $V_{m1}$. The solver iterates on $C_{x1}$: Brent on $[\varepsilon, V^*]$, $V^*$ the closed-form sonic
+\emph{meridional} velocity; \texttt{Choked} is raised if the residual is still negative at
+$V^*$ ($\Ma_m = 1$, never $|V|$). Every station area is
+$A = 2\pi r_{\mathrm{mean}}\,b\,(1-B)$ --- one formula at any inclination $\phi$, with $b$
+measured along the cut (hence along $x$ at a radial exit).
+
+\paragraph{Inducer throat.} $W_{th}$ solves, by bisection on the subsonic branch
+(after \citealp{kosuge1982}, primary not held):
+\begin{equation}
+T_{th} = T_{0R1} - \frac{W_{th}^2}{2c_p},\qquad
+\rho_{th} = \rho_1\Big(\frac{T_{th}}{T_1}\Big)^{\frac{1}{\gamma-1}},\qquad
+\rho_{th}W_{th}A_{th} = \dot m .
+\label{eq:throat}
+\end{equation}
+If $A_{th}$ is not supplied, $W_{th} := W_{1\xi}$ and the entrance-diffusion loss
+(Eq.~\ref{eq:edf}) is zero.
+
+\paragraph{Impeller exit (station 2): the coupled Euler{\,+\,}slip{\,+\,}loss solve.}
+The solver iterates on $C_{m2}$ (Brent, bracketed by the slip-corrected sonic root). At each
+trial $C_{m2}$:
+\begin{align}
+V_{t2} &= \sigma U_2 + C_{m2}\tan\beta_{2b} \qquad (\beta_{2b}<0;\ \sigma\ \text{from \S\ref{sec:slip}}),
+\label{eq:slipvel}\\
+w_{\mathrm{Euler}} &= U_2 V_{t2},\qquad
+T_{02} = T_{01} + \frac{w_{\mathrm{Euler}}}{c_p},\qquad
+T_2 = T_{02} - \frac{C_{m2}^2+V_{t2}^2}{2c_p},\qquad
+T_{0R2} = T_2 + \frac{W_2^2}{2c_p},
+\label{eq:euler}\\
+P_{0R2,is} &= P_{0R1}\Big(\frac{T_{0R2}}{T_{0R1}}\Big)^{n}
+\qquad\textbf{--- never } P_{0R1},
+\label{eq:p0r2is}\\
+ds_{\mathrm{int}} &= \frac{f_c\sum_{i}\dh_{\mathrm{int},i}}{T_2},\qquad
+P_{0R2} = P_{0R2,is}\,e^{-ds_{\mathrm{int}}/R},\qquad
+P_2 = P_{0R2}\Big(\frac{T_2}{T_{0R2}}\Big)^{n},\qquad
+\rho_2 = \frac{P_2}{RT_2},
+\label{eq:denton}
+\end{align}
+with $W_2 = \sqrt{C_{m2}^2+(V_{t2}-U_2)^2}$ the exit relative velocity; residual
+$\rho_2 C_{m2} A_2 - \dot m$. Equation~\eqref{eq:denton} is Denton's entropy
+bookkeeping (1993, ASME 93-GT-435, \S2); the seven internal losses of \S\ref{sec:internal} are
+re-evaluated at every trial state, with $f_c$ (Eq.~\ref{eq:fc}) applied inside the residual.
+$P_{02}$ comes from the aerodynamic $T_{02}$ --- never the parasitic-bumped one.
+
+\paragraph{Parasitic work addition.} At the converged state the three terms of
+\S\ref{sec:parasitic} raise $T_{02}$ and touch nothing else:
+\begin{equation}
+T_{02}\; {+}{=}\; \frac{\sum_j \dh_{\mathrm{par},j}}{c_p},
+\qquad P_{02}\ \text{untouched},\qquad
+w_{\mathrm{actual}} = w_{\mathrm{Euler}} + \textstyle\sum_j \dh_{\mathrm{par},j}.
+\label{eq:parbump}
+\end{equation}
+
+\paragraph{Stationary system and metrics.} The vaneless space marches Eq.~\eqref{eq:vaneless} from
+$r_2$ to $r_3$; the vaned diffuser and EGV fix their exit angle by Carter's rule
+(Eq.~\ref{eq:carter}) and close loss against density by the under-relaxed loop
+\begin{equation}
+P_0^{new} = P_{0,in}\exp\!\Big({-\frac{\dh_{tot}/T_{out}}{R}}\Big),\qquad
+\dh_{tot} = \dh_{inc}+\dh_{sf}+\dh_{load}+\dh_{ch},
+\label{eq:cascadeclose}
+\end{equation}
+with $T_0$ conserved ($U=0$: no work); 50\% under-relaxation, 200 iterations, and --- unlike
+the impeller solve --- no raise on non-convergence. Reported metrics:
+\begin{equation}
+PR = \frac{P_{02}}{P_{01}},\quad
+PR_{stage} = \frac{P_{0,exit}}{P_{01}},\quad
+\psi = \frac{c_p(T_{02}-T_{01})}{U_2^2},\quad
+\eta_{poly}^{realgas} = \frac{\bar\gamma-1}{\bar\gamma}\,
+\frac{\ln PR_{stage}}{\ln(T_{02}/T_{01})},
+\label{eq:metrics}
+\end{equation}
+with $\bar\gamma = \gamma_{mean}(T_{01},T_{02})$, and $\eta_{is}$ per Eq.~\eqref{eq:eta}
+\citep{oh1997,kovar2021}. $PR$ and $PR_{stage}$ are \emph{different numbers}, and the code keeps
+them apart: $PR$ closes at the impeller TE ($P_{02}$), $PR_{stage}$ at the exit of the last
+stationary component ($P_{0,exit}$: vaneless space, vaned diffuser, EGV). Only
+$\eta_{poly}^{realgas}$ --- built on $PR_{stage}$, mean $c_p$ from tabulated Cengel--Boles data ---
+is comparable to NASA's measurement; the impeller-only pair is comparable to nothing.
+
+\paragraph{The constant-$c_p$ caveat, now quantified.} Every temperature in the chain above is
+built with the single constant $c_p$ of the ledger (\texttt{air.cp}, Table~\ref{tab:ledger});
+only $\eta_{poly}^{realgas}$ uses the tabulated mean. In v1 this was an unquantified footnote.
+It no longer is: re-solving the HECC stage with the real-gas mean shows the constant-$c_p$
+assumption \emph{inflates the reported efficiency by \ConstCpEtaInflation{} points}
+(driver: \texttt{my\_scripts/hecc\_stage.py::eta\_inflation\_points()}, generated and guarded
+like every number in this document). Any efficiency quoted from the constant-$c_p$ chain carries
+that bias; the measurement-comparable metric remains $\eta_{poly}^{realgas}$.
+
+\section{Slip: four models, one used}\label{sec:slip}
+
+Slip enters as a \emph{velocity} deficit through Eq.~\eqref{eq:slipvel} --- never an additive
+angle --- and must never reach a vaned diffuser: with $\omega = 0$ the Coriolis term vanishes and
+the derivation collapses. The code raises \texttt{PhysicsError} on an explicit $\omega = 0$, and no
+path lets a slip model reach a stationary cascade; that row gets Carter's rule
+(Eq.~\ref{eq:carter}). Slip is also no longer a live suspect for the map residual: experiment
+R12 (\texttt{docs/centrifugal/46-r12-result.md}; Paper~A) \emph{refuted} slip as the cause of the
+structural residual, and this document does not re-open it --- the audit below is provenance,
+not a suspect list.
+
+\paragraph{Wiesner \citep{wiesner1967} --- \Used{} (the shipped default).}
+\begin{equation}
+\sigma_B = 1 - \frac{\sqrt{\cos\beta_{2b}}}{Z^{0.7}},
+\label{eq:wiesner}
+\end{equation}
+called with the splitter-weighted $Z = Z_{\mathrm{eff}} = Z_{FB} + Z_{SB}L_{SB}/L_{FB}$
+(\ZeffHecc{} for HECC); exponent 0.7 \Verbatim{} via \citet{kovar2021}. The optional
+limiting-radius-ratio branch,
+\begin{equation}
+\varepsilon_{lim} = e^{-8.16\cos\beta_{2b}/Z},\qquad
+\sigma = \sigma_B\Big[1-\Big(\tfrac{r_1/r_2-\varepsilon_{lim}}{1-\varepsilon_{lim}}\Big)^{3}\Big]
+\ \ \text{for}\ r_1/r_2>\varepsilon_{lim},
+\label{eq:wiesnerlim}
+\end{equation}
+is dead in practice (\texttt{Stage.solve} never passes $r_1/r_2$); its 8.16 and cubic are
+\Unverified{} (Wiesner 1967 paywalled, not held).
+
+\paragraph{Stanitz (1952) --- \NotUsed{}.}
+\begin{equation}
+\sigma = 1 - \frac{0.63\,\pi}{Z}.
+\label{eq:stanitz}
+\end{equation}
+Cited-only (primary not obtained). Validity $-45\degree\le\beta_{2b}\le+45\degree$ is documented
+but \emph{not} enforced; HECC is inside it --- Wiesner is simply the configured default.
+
+\paragraph{Busemann (1928) --- \NotUsed{}, \Proxy{}.} Busemann published charts, not a closed
+form; the class delegates to Wiesner's fit (Eq.~\ref{eq:wiesner}), so at default arguments it is
+numerically identical to the default and can never disagree with it.
+
+\paragraph{Qiu et al.\ (2011, \emph{J.~Turbomach.}\ 133:041018) --- \NotUsed{}.}
+\begin{gather}
+\sigma = 1 - \Delta\sigma_{rad} - \Delta\sigma_{turn},\qquad
+\Delta\sigma_{rad} = \frac{F\pi\cos\beta_{2b}\sin\gamma_2}{Z},\qquad
+\Delta\sigma_{turn} = \frac{F\,s_2\,\phi_2\,(d\beta/dm)_2}{4\cos\beta_{2b}},
+\label{eq:qiu}\\
+F = 1 - 2\sin\frac{\pi}{Z}\sin\Big(\frac{\pi}{Z}+\beta_{2b}\Big)\cos\beta_{2b}\sin\gamma_2
+- \frac{t_2/s_2}{\cos\beta_{2b}},\qquad s_2 = \frac{2\pi r_2}{Z}.
+\label{eq:qiuF}
+\end{gather}
+\Verbatim{} against the paper's Appendix (whose derivation carries the leading 2 the body's
+Eq.~6 omits); the passage term is dropped, Qiu's own practice. Deliberately not adopted: with the
+honest $d\beta/dm$ it lands \emph{further} from the measured work input than Wiesner, and adopting
+it because it fits elsewhere would be tuning. Kept as the speedline candidate --- the only model
+that responds to the operating point.
+
+\section{Internal losses: the seven, plus the correction}\label{sec:internal}
+
+All seven are in \texttt{OhLossSet} and \Used{}. The set is a hybrid no published paper ever
+validated: Oh's own nine terms \citep{oh1997} contain no choke and no entrance-diffusion
+loss, and his mixing term is Johnston \& Dean's, not Aungier's.
+
+\paragraph{Shared driver: the diffusion factor \citep{coppage1956,galvas1973}.}
+\begin{equation}
+D_f = 1 - \frac{W_2}{W_{1s}}
++ \frac{K_{BL}\,\dhE/U_2^2}{\dfrac{W_{1s}}{W_2}\Big[\dfrac{Z}{\pi}\Big(1-\dfrac{D_{1s}}{D_2}\Big)+2\dfrac{D_{1s}}{D_2}\Big]},
+\qquad K_{BL} = \begin{cases}0.6 & \text{splittered}\\ 0.75 & \text{otherwise,}\end{cases}
+\label{eq:df}
+\end{equation}
+$Z$ = integer exit blade count. \Verbatim{} (Galvas TN D-7487 Eq.~B59 and its FORTRAN). A
+single point of failure: one number drives both the largest internal term
+(Eq.~\ref{eq:coppage}) and the dominant parasitic term (Eq.~\ref{eq:ohrecirc}).
+
+\paragraph{1.\ Incidence, Conrad (1979) --- \Used{}.}
+\begin{equation}
+\dh_{inc} = f_{inc}\frac{W^{*2}}{2},\qquad
+W^* = W_{1\xi}\sin\big|\beta_{opt}-\beta_{1\xi}\big|,\qquad
+\beta_{opt} = \arctan\!\Big[\frac{\pi D_{1\xi}}{\pi D_{1\xi}-Z_{le}t_1}\tan\beta_{1b}\Big],
+\label{eq:conrad}
+\end{equation}
+$f_{inc}=0.6$ (``commonly 0.6'', \citealp{kovar2021} Eq.~13), \Verbatim{}. Raises
+\texttt{ValueError} on a missing metal angle (it once returned zero silently, forever --- defect~D
+reproduced, then killed) and on $Z_{le}t_1 \ge \pi D_{1\xi}$. $Z_{le}$ counts \emph{main} blades
+only: $Z_{\mathrm{eff}}$ overstated inlet blockage and manufactured shockless agreement.
+
+\paragraph{2.\ Skin friction, \citet{oh1997} Table~6 --- \Used{}; \textbf{the printed source
+equation we replaced was wrong.}}
+\begin{gather}
+\dh_{sf} = 2\,C_f\,\frac{\tilde L}{d_h}\,\bar W^2,\qquad
+\bar W = \frac{V_{1t} + V_2 + W_{1t} + 2W_{1h} + 3W_2}{8},\qquad C_f = \JansenCf,
+\label{eq:jansensf}\\
+d_h = D_2\left[\frac{\cos\beta_{2b}}{\dfrac{Z}{\pi}+\dfrac{D_2\cos\beta_{2b}}{b_2}}
++\frac{\tfrac12\big(\tfrac{D_{1s}}{D_2}+\tfrac{D_{1h}}{D_2}\big)\overline{\cos\beta_1}}
+{\dfrac{Z}{\pi}+\dfrac{D_{1s}+D_{1h}}{D_{1s}-D_{1h}}\overline{\cos\beta_1}}\right],
+\qquad \overline{\cos\beta_1} = \tfrac12(\cos\beta_{1s}+\cos\beta_{1h}).
+\label{eq:dhyd}
+\end{gather}
+Frames, as Oh prints them: $V_{1t}$, $V_2$ \emph{absolute} (inducer tip, exit);
+$W_{1t}\!\equiv\!W_{1s}$, $W_{1h}$, $W_2$ \emph{relative}. No prewhirl anywhere in this module, so
+$V_{1t} = V_{m1}$ exactly and $V_2 = \sqrt{C_{m2}^2+V_{t2}^2}$. $C_f$ from \citet{galvas1973},
+\Verbatim{}. A spurious factor 2 on the $D_2$ term of $d_h$ was removed per \citet{kovar2021}
+Eq.~29 --- that fix moved the HECC PR error \emph{further} from NASA and was reported, not tuned.
+Clamp: $\max(\dh,0)$.
+
+\textbf{What happened to $\bar W$, and why Oh --- not Jansen --- is the authority.} This term
+shipped for months as $\bar W = (2W_2 + W_{1s} - W_{1h})/4$: a byte-faithful transcription of
+\citet{kovar2021} Eq.~(33). \emph{We did not mis-transcribe it --- Kovář's equation is wrong,
+and it fails on its own terms.} Its weights sum to $2$ over a denominator of $4$; set
+$W_{1s}=W_{1h}=W_2=W$ and this ``mean'' returns $W/2$. A mean that does not reproduce a constant
+is not a mean, and no experiment is needed to say so. At HECC it returned a $\bar W$ \emph{below
+the minimum} of the three velocities it averaged; skin friction came out low by $\sim\!3.7\times$.
+The repair is not a patch of Kovář but \citet{oh1997}'s printed five-term form above: five
+positive weights, $1{+}1{+}1{+}2{+}3 = 8$, the denominator. \textbf{Jansen (1967) is not held}, so
+Jansen cannot adjudicate this and is not cited for it --- \emph{Oh Table~6 is the authority}; the
+class keeps its \texttt{...Jansen} name only because renaming it is a public-API change. The fix
+was compelled by the normalisation failure, not chosen for agreement, and it does not uniformly
+improve agreement: HECC improves markedly (\PRHecc{}), \textbf{Eckardt gets worse} (\PREck{}), CC3
+stays falsified (\PRCthree{}), and no coefficient moved. It is the third published equation this
+project has found to be wrong.
+
+\paragraph{The camberline closure (Gambini \& Vellini 2021) --- \Used{} \emph{on CC3};
+\NotUsed{} on Eckardt and HECC. Three \Unverified{} coefficients, load-bearing on the worst case.}
+$\tilde L$, the through-blade (camberline) arc, is measured geometry whenever the machine supplies
+one --- Eckardt and HECC do (HECC: NASA Appendix~C's 3-D arc). \textbf{CC3 does not}: McKain's
+blade lengths are not recoverable without the untranscribed table body, so \texttt{cc3\_stage.py}
+supplies none, \texttt{\_camberline\_length} falls through to the closure, and that closure drives
+\emph{three} terms --- skin friction (Eq.~\ref{eq:jansensf}), mixing ($\Delta W \propto 1/\tilde L$,
+Eq.~\ref{eq:mix}) and leakage ($L_m$ falls back to $\tilde L$, Eq.~\ref{eq:leak}). An equation-less
+audit row is indefensible once a term is \Used{}, so here it is:
+\begin{gather}
+\tilde L = \frac{\pi}{4}\cdot
+\frac{2r_2 - (r_{1h}+r_{1s}) - b_2 + 2L_z}{\cos\beta_{1h}+\cos\beta_{1s}+\cos\beta_{2b}},
+\qquad
+L_z = 2\,r_2\Big(c_0 + c_1\frac{r_2}{r_{1h}} + c_2\,\phi_t\Big),
+\label{eq:camber}\\
+\phi_t = \left[\Big(\frac{r_{1s}}{r_2}\Big)^{2}-\Big(\frac{r_{1h}}{r_2}\Big)^{2}\right]
+\frac{V_{m1}}{U_2},
+\qquad c_0 = 0.014,\quad c_1 = 0.023,\quad c_2 = 1.58 .
+\label{eq:phit}
+\end{gather}
+$\phi_t$ is the \emph{global} flow coefficient; the code shipped the \emph{local} one
+($V_{m1}/U_1$, \PhitLocalRatio{} larger) in the dominant term of $L_z$, making the impeller longer than
+it is wide --- corrected in place, old form now unreachable. The three coefficients are
+\Unverified{} (Gambini \& Vellini paywalled, equation number unconfirmed) and CC3 carries the
+largest error (\PRCthree{}). Not proof of cause: a named, testable candidate for it
+(\S\ref{sec:defects}) --- and exactly the dependency an earlier draft's ``never reached'' verdict
+concealed.
+
+\paragraph{3.\ Blade loading, Coppage \citep{coppage1956} --- \Used{}; the largest internal term.}
+\begin{equation}
+\dh_{BL} = 0.05\,D_f^2\,U_2^2 .
+\label{eq:coppage}
+\end{equation}
+\Verbatim{} via \citet{galvas1973} and again via \citet{oh1997} Table~6 --- \textbf{but the primary,
+\citet{coppage1956}, is a truncated file that renders zero pages: we have never read it.} An earlier
+draft quoted its author disowning the expression; that quotation is withdrawn. No held source attaches
+data, a range or an uncertainty to \CoppageK{}. It is \CoppageShareEck{}/\CoppageShareHecc{}/%
+\CoppageShareCthree{} of all internal loss (Eckardt/HECC/CC3).
+
+\paragraph{4.\ Clearance, Jansen \citep{jansen1970} --- \Used{}.}
+\begin{equation}
+\dh_{cl} = 0.6\,\frac{\varepsilon}{b_2}\,|C_{u2}|
+\sqrt{\frac{4\pi}{b_2 Z}\cdot\frac{r_{1s}^2-r_{1h}^2}{(r_2-r_{1s})(1+\rho_2/\rho_1)}\,|C_{u2}|\,C_{m1\xi}} .
+\label{eq:jansencl}
+\end{equation}
+\Verbatim{}, four independent confirmations (\citealp{kovar2021} Eq.~37; CIMdes; radcomp;
+Yang, Liu \& Zhao 2023). Guards: $\sqrt{\max(\cdot,0)}$ (the raw form goes complex at negative
+swirl); $Z$ = integer exit count, not $Z_{\mathrm{eff}}$.
+
+\textbf{Attribution limit (E-R13d, new in v2).} The HECC archive carries \emph{no torque
+channel}, so parasitic work cannot be separated from internal loss by any measurement it holds;
+a clearance sweep therefore scores this term only in \emph{sum} with leakage (Eq.~\ref{eq:leak},
+a parasitic, work-adding term), attributing to neither alone. Against the archive's
+four-clearance vaneless sweep, the model reproduces the blind-committed sign
+$d(PR)/d(\varepsilon)<0$ but is too shallow: its slope is $\sim$\ERdSlopeRatio$\times$ the
+measured $d(PR)/d(\mathrm{clearance})$ (\ERdModelSlope{} model vs.\ \ERdMeasSlope{} measured,
+in \%/mil on TPR30 at matched corrected flow and speed; 95\,\% CIs non-overlapping;
+pre-registered outcome D3). ``Jansen is wrong'' and ``the leakage model is wrong'' are both
+over-reads of that result: D3 constrains the clearance-loss{\,+\,}leakage \emph{sum} only.
+Source: \texttt{docs/new-nasa-data/findings/17-er13d-result.md}.
+
+\paragraph{5.\ Mixing, Aungier \citep{aungier1995} --- \Used{}, but annihilated.}
+\begin{gather}
+\dh_{mix} = \tfrac12(W_{sep}-W_{out})^2,\qquad
+W_{sep} = \begin{cases} W_2 & D_{eq}\le 2\\ W_2 D_{eq}/2 & D_{eq}>2,\end{cases}
+\qquad D_{eq} = \frac{W_{max}}{W_2},
+\label{eq:mix}\\
+W_{out} = \sqrt{\Big(\frac{C_{m2}A_2}{\pi D_2 b_2}\Big)^{2} + W_{u2}^{2}}
+\;=\; \sqrt{C_{m2}^2(1-B_2)^2 + W_{u2}^2},\qquad W_{u2} = U_2 - C_{u2},
+\label{eq:wout}
+\end{gather}
+with $A_2 = \pi D_2 b_2 (1-B_2)$ the \emph{blocked} exit area ($B_2$ = exit blockage; at
+$B_2 = 0$ this is $\sqrt{C_{m2}^2+W_{u2}^2} = W_2$). $W_{max} = \tfrac12(W_{1\xi}+W_2+\Delta W)$,
+$\Delta W = 2\pi D_2 C_{u2}/(Z\tilde L)$; $W_{u2}$ is evaluated at \emph{station 2} --- the primary's own station
+(Aungier 1995 Eq.~26, held; \citealp{kovar2021} Eq.~45 substitutes station~1, an addition of
+Kov\'a\v{r}'s the code was byte-faithful to for months). At the corrected station the term
+collapses to \SI{\DhMixEck}{}/\SI{\DhMixHecc}{}/\SI{\DhMixCthree}{J/kg}
+(Eckardt/HECC/CC3): only the $D_{eq}>2$ stall branch fires, whose threshold
+\LiebleinDeqLimit{} is Lieblein's low-speed 2-D \emph{axial} cascade limit
+\citep{lieblein1957rm}, asserted --- not measured --- to hold for a radial impeller. The
+correction made HECC's PR error worse (\AdoptControlHecc{} $\to$ \AdoptMixHecc{}) and was
+adopted anyway.
+
+\paragraph{6.\ Choke, Aungier \citep{aungier2000} --- \Used{}, but inert at every reachable flow.}
+\begin{gather}
+\dh_{ch} = \frac{W_{1\xi}^2\,(0.05x + x^{7})}{2}\ \ \text{if}\ x>0,\ \text{else } 0,
+\qquad
+x = 10\Big(1.1-\frac{C_r A_{th}}{A^*_{th}}\Big),\qquad
+C_r = \sqrt{\frac{A_1\sin\beta_{1\xi}}{A_{th}}},
+\label{eq:choke}\\
+A^*_{th} = \frac{\dot m}{\rho_{0R,1s}\,a_{0R,1s}}
+\left[\frac{2+(\gamma-1)(U_{1s}/a_0)^2}{\gamma+1}\right]^{-\frac{\gamma+1}{2(\gamma-1)}} .
+\label{eq:astar}
+\end{gather}
+Coefficients \Verbatim{} via \citet{kovar2021} Eqs.~19--21, with two flagged deviations: the area
+ratio is \emph{inverted} relative to the catalog's literal transcription (which blows up at the
+design point), and $W_{1\xi}$ is \emph{squared} (the printed form is m/s, not J/kg). $x<0$ at every
+flow HECC can reach --- the \emph{diffuser} throat chokes first (Eq.~\ref{eq:dchoke}); a term that
+never fires cannot be caught being wrong.
+
+\paragraph{7.\ Entrance diffusion, Aungier \citep{aungier2000} --- \Used{}.}
+\begin{equation}
+\dh_{edf} = \max\!\big(0,\ 0.4\,(W_{1\xi}-W_{th})^2 - \dh_{inc}\big),
+\qquad\text{applied only when } W_{1\xi} > W_{th}.
+\label{eq:edf}
+\end{equation}
+$k=0.4$ \Verbatim{} (\citealp{kovar2021} Eqs.~22--24); the sign guard is this project's own
+(\Unverified{}) --- the printed form is unguarded and would charge spurious ``diffusion'' loss on
+acceleration, double-counting against choke. A refuted pre-registered null: it fires at the design
+point and grows toward surge. Flagged in code: it instantiates its \emph{own} Conrad model for the
+$-\dh_{inc}$ term, so an overridden $f_{inc}$ silently desyncs the two.
+
+\paragraph{The head-loss correction $f_c$ \citep{aungier1995} --- \Used{}.}
+\begin{equation}
+f_c = \frac{2\,T'_{T2}}{T'_{T1}+T'_{T2}}\cdot\frac{2\,(P'_{T1}-P_1)}{\rho_1 W_1^2},
+\label{eq:fc}
+\end{equation}
+$T'_{T1,2}$ the relative total temperatures, $P'_{T1}$ built with the real-gas mean
+$\bar\gamma$; applied to the internal sum only (Aungier Eq.~33), no free parameter:
+$f_c = \FcHecc$/\FcEck{}/\FcCthree{} (HECC/Eckardt/CC3). \Verbatim{} in form; the
+\emph{assumption} that it applies to this hybrid set is this project's, not Aungier's. It is
+coded in two places --- the solver residual and \texttt{LossSet.evaluate}. \textbf{Only the
+solver copy runs at all}: \texttt{LossSet.evaluate} has \emph{zero} callers in
+\texttt{turbodesign/}, \texttt{my\_scripts/} or \texttt{tests/}. It is a configured path no
+consumer reaches --- the same failure mode as the sixteen \texttt{LossType.Enthalpy} classes
+this document exists to catalogue, and it now has its own audit row (Table~\ref{tab:audit1}).
+
+\section{Parasitic losses: work added, no pressure}\label{sec:parasitic}
+
+Each term enters only through Eq.~\eqref{eq:parbump}: it raises $T_{02}$ and the work, leaves every
+pressure untouched, and lands in the denominator of Eq.~\eqref{eq:eta}. Design-point totals
+(Eckardt/HECC/CC3):
+\SI{\ParasiticTotalEck}{}/\SI{\ParasiticTotalHecc}{}/\SI{\ParasiticTotalCthree}{J/kg}
+parasitic, against
+\SI{\InternalTotalEck}{}/\SI{\InternalTotalHecc}{}/\SI{\InternalTotalCthree}{J/kg} internal.
+No held rig publishes a torque channel (FACT-BASE, v2), so this split is a model construct that
+no measurement in our set can check term-by-term; where a sweep touches both sides at once, only
+the sum is scored (the E-R13d note in \S\ref{sec:internal}).
+
+\paragraph{Disc friction, Daily \& Nece \citep{dailynece1960} --- \Used{}.}
+\begin{equation}
+\dh_{df} = \frac{0.25\,K_f\,\bar\rho\,D_2^2\,U_2^3}{4\,\dot m},\qquad
+K_f = \begin{cases} 3.7\,G^{0.1}/\sqrt{\Rey_2} & \Rey_2 \le 3\times10^4\\[2pt]
+0.102\,G^{0.1}/\Rey_2^{0.2} & \Rey_2 > 3\times10^4,\end{cases}
+\qquad \Rey_2 = \frac{U_2 D_2\rho_2}{\mu}.
+\label{eq:daily}
+\end{equation}
+$\bar\rho = \tfrac12(\rho_1+\rho_2)$; $G = 2\varepsilon_{bf}/D_2$ is the back-face axial-gap
+ratio. \Verbatim{} via \citet{kovar2021} Eqs.~52--53. \textbf{The ``possible transcription artefact''
+caveat on the leading $0.25\,(\cdot/4)$ is withdrawn: it was false, and it contradicted this
+table's own \Verbatim{} stamp.} \citet{oh1997} Table~6 prints
+$\dh_{df} = f_{df}\,\bar\rho\,r_2^{2}U_2^{3}/(4\dot m)$ --- with $r_2$ \emph{squared}, not $D_2$.
+Since $D_2^2 = 4r_2^2$, \emph{the $0.25$ is precisely the $D_2\!\to\!r_2$ conversion}: the two
+forms are algebraically identical, and ours sits \DailyOverOh{} Oh only because of the $G^{0.1}$
+clearance factor Kovář carries inside $K_f$. An adversarial reading proposed ``fixing'' the $0.25$
+away: that would have made disc friction \textbf{4$\times$ too high}. The \Verbatim{} stamp was
+right; the caveat was wrong. The transition $3\times10^4$ is disputed (radcomp/CIMdes:
+$3\times10^5$) but immaterial at HECC's $\Rey_2\sim10^7$; $G=0.05$ is the midpoint of Daily \&
+Nece's tested 0.0127--0.217, \Unverified{} for this machine, a weak knob. Known gap: $\mu$ is
+the \emph{constant} ISA value --- the verified Sutherland \texttt{Air.viscosity(T)} is called
+by nothing (\S\ref{sec:defects}).
+
+\paragraph{Recirculation, Oh \citep{oh1997} --- \Used{}; the dominant parasitic term.}
+\begin{equation}
+\dh_{rc} = 8\times10^{-5}\,\sinh\!\big(3.5\,\alpha_2^{3}\big)\,D_f^2\,U_2^2,
+\qquad \alpha_2 = \operatorname{atan2}(V_{t2},C_{m2})\ \text{[radians]}.
+\label{eq:ohrecirc}
+\end{equation}
+\Verbatim{} (\citealp{kovar2021} Eq.~49). It supplies most of the parasitic work at the HECC
+design point and is the model's second-largest risk: at $\alpha_2 = \AlphaTwoHecc$ a
+$1\degree$ error in the \emph{computed} $\alpha_2$ swings the term by tens of percent. The
+$\OhAlphaWarn\degree$ warning threshold is this project's engineering-judgement tripwire,
+\Unverified{}, not Oh's --- and it fires at the HECC design point. (Upstream
+\texttt{otac.py:669} instead double-converts $\alpha_2$ to radians, silently zeroing the term
+by $\sim$5 orders of magnitude.)
+
+\paragraph{Leakage, Aungier \citep{aungier1995} --- \Used{}; repaired.}
+\begin{gather}
+\dh_{lk} = \frac{\dot m_{cl}\,U_{cl}\,U_2}{2\,\dot m},\qquad
+U_{cl} = 0.816\sqrt{\frac{2\,\Delta P_{cl}}{\rho_2}},\qquad
+\dot m_{cl} = \frac{(\rho_1+\rho_2)\,Z\,\varepsilon\,L_m\,U_{cl}}{2},
+\label{eq:leak}\\
+\Delta P_{cl} = \frac{\dot m\,(D_2 C_{u2}-D_{1\xi}C_{u1\xi})}{Z\,\bar D\,\bar b\,L_m},
+\qquad \bar D = \tfrac12(D_{1\xi}+D_2),\quad \bar b = \tfrac12(b_1+b_2).
+\label{eq:leakdp}
+\end{gather}
+\Verbatim{} against two held primaries (Aungier 1995 Eq.~10; \citealp{oh1997} Table~6, which prints
+the $U_2$ factor directly); $\LeakageCd = \sqrt{2/3}$. The form was dimensionally broken (m/s, not
+J/kg) for months; the missing factor is $U_2$, not $U_{cl}$ --- dimensional analysis does not
+determine a missing factor. It uses $Z_{\mathrm{eff}}$ where clearance and mixing use the integer
+exit count (unjustified in code), and $\dh_{lk}$ is analytically invariant to $L_m$. Its only
+measured constraint is joint: with no torque channel, E-R13d scores it solely in sum with the
+Jansen clearance loss (\S\ref{sec:internal}) --- $\sim$\ERdSlopeRatio$\times$ the measured
+clearance slope, outcome D3, attributable to neither term alone.
+
+\section{The stationary system}\label{sec:stationary}
+
+\paragraph{Vaneless space --- \Used{}.} Marched in $r$ over 50 steps, $b$ tapered linearly
+into the pinch, continuity closing $V_m$, $T_0$ constant; from a common wall shear
+$\tau = C_f\rho V^2/2$ on both endwalls:
+\begin{equation}
+\frac{d(rV_t)}{dr} = -\frac{C_f\,r\,V\,V_t}{b\,V_m},\qquad
+\frac{dP_0}{dr} = -\frac{C_f\,\rho\,V^3}{b\,V_m},\qquad C_f = 0.005 .
+\label{eq:vaneless}
+\end{equation}
+\Derived{}; a spurious $\tfrac12$ on the $dP_0$ line was removed --- the ratio of the two lines is
+$\rho V^2/(rV_t)$ whatever the $C_f$ convention, so no convention could make both right.
+$C_f = 0.005$ is \Unverified{} (Japikse 1996 Ch.~4, not held); $C_f=0$ exactly recovers $rV_t$,
+$P_0$ constant (tested).
+
+\paragraph{Carter's rule \citep{carter1950} --- \Used{}; the only deviation rule in the
+centrifugal path.}
+\begin{equation}
+\delta = m\,\frac{\theta}{\sqrt{\sigma}},\qquad m = \CarterM,\qquad
+\theta = \beta_{LE}-\beta_{TE},\qquad \sigma = \mathrm{chord}/\mathrm{pitch},
+\label{eq:carter}
+\end{equation}
+so $\alpha_{out} = \beta_{TE}+\delta$: the flow does not leave at the metal angle --- what a
+stationary cascade gets instead of slip. $m=\CarterM$ is the widely quoted circular-arc value,
+\Unverified{} at this precision (Carter's $m$ is a stagger function read off a chart; neither
+Carter 1950 nor Dixon \& Hall is held). It sets the exit angle of \emph{both} stationary cascades,
+i.e.\ every downstream state --- the most consequential undocumented constant in the model until
+the freeze audit gave it a ledger row.
+
+\paragraph{Cascade losses (vaned diffuser and EGV) --- all \Used{}.} With the Lieblein
+diffusion factor (Lieblein, Schwenk \& Broderick, NACA RM E53D01 (1953), Eq.~5 --- the source
+the code cites, and \textbf{not held}; \citet{lieblein1959} is the correlation's canonical
+reference only, and every quotation goes to the document we did open,
+\citealp{lieblein1957rm})
+\begin{equation}
+D_f = 1-\frac{V_{out}}{V_{in}} + \frac{V_{t,in}-V_{t,out}}{2\,\sigma\,V_{in}},
+\label{eq:liebdf}
+\end{equation}
+the four terms of Eq.~\eqref{eq:cascadeclose} are
+\begin{align}
+\dh_{load} &= 0.05\,D_f^2\,V_{in}^2,
+\label{eq:dload}\\
+\dh_{inc} &= f_{inc}\,\tfrac12\big(V\sin|\alpha_{in}-\beta_{LE}|\big)^2,\qquad f_{inc}=0.6,
+\label{eq:dinc}\\
+\dh_{sf} &= 2\,C_f\,\frac{c}{d_h}\,\bar V^2,\qquad
+\bar V = \tfrac12(V_{in}+V_{out}),\qquad C_f = 0.005,\qquad d_h = \frac{2bp}{b+p},
+\label{eq:dsf}\\
+\dh_{ch} &= \frac{V_{in}^2\,(0.05x+x^7)}{2}\ \text{if } x>0,\qquad
+x = 10\Big(1.1-\frac{A_{th}}{A^*}\Big),\qquad
+A^* = \frac{\dot m}{\rho_0 a_0}\Big(\frac{\gamma+1}{2}\Big)^{\frac{\gamma+1}{2(\gamma-1)}}.
+\label{eq:dchoke}
+\end{align}
+Status, honestly: Eq.~\eqref{eq:dload} reuses Galvas's 0.05 with $V_{in}$ substituted for the
+rotor's $U_2$ --- this codebase's own extension, not in \citet{galvas1973}; without it the
+diffusion system destroyed a small fraction of the $P_0$ it measurably must.
+Eq.~\eqref{eq:dinc} has \emph{no source for a stationary row}: ``same basis as Conrad'' is an
+inference (\Unverified{}) --- Conrad is a rotating-row correlation. Eq.~\eqref{eq:dsf}'s
+$C_f=0.005$ is \Unverified{} and differs from the impeller's \JansenCf{} with nothing sourcing
+the difference; its $d_h$ uses the length-weighted effective vane count. Eq.~\eqref{eq:dchoke}
+reuses the Aungier choke constants at a physically different station --- undocumented until
+the freeze audit, and load-bearing: \emph{this} is what chokes HECC, at \SI{\ChokeModel}{kg/s}
+against NASA's measured \SI{\ChokeNasa}{kg/s} (\ChokeErr). The loading loss warns above
+$D_f=0.6$ \citep{lieblein1957rm} and continues --- HECC's diffuser runs above the fitted range
+of every published cascade correlation; the number is reported, not silently extrapolated.
+And this component is where Paper~A's residual lives: E-R13b/c/d localise the structural map
+residual to the vaned diffuser (outcome O1) --- on the same impeller, E-R13c finds the
+(vaned$-$vaneless) stage-PR delta over-predicted by \ERcDeltaRatio{} (\ERcDeltaModel{} model
+vs.\ \ERcDeltaMeas{} measured) --- so the \Unverified{} rows above are exactly where the open
+physics sits.
+
+\paragraph{No Lieblein profile-loss model exists here.}
+\texttt{loss/compressor/}\allowbreak\texttt{lieblein.py} is \emph{empty} (one comment line): it
+defines nothing and is imported by nothing. The only Lieblein equation in the repository is
+Eq.~\eqref{eq:liebdf}.
+
+\section{The audit table}\label{sec:audit}
+
+One row per correlation in \texttt{turbodesign/centrifugal/} (Table~\ref{tab:audit1}) and in the
+upstream \texttt{loss/compressor/} and \texttt{deviation/} packages (Table~\ref{tab:audit2});
+verdicts are against the frozen default configuration. \textbf{That is the scope, and it is not
+the whole repository}: the axial-turbine loss suite (\texttt{AinleyMathieson},
+\texttt{CraigCox}, \texttt{KackerOkapuu}, \texttt{Traupel}, \texttt{TD2},
+\texttt{TD2\_Reynolds\_Correction}) and the three fixed-value stand-ins
+(\texttt{FixedEfficiency}, \texttt{FixedPressureLoss}, \texttt{FixedPolytropicEfficiency}) have
+no row here: they serve the axial-turbine path --- this library's primary use case, and one this
+project does not touch. An earlier draft claimed ``one row per correlation, whole repository'',
+which was false, and its odd consequence was that an admitted zero-returning stub
+(\texttt{AxialTurbineAinleyMathiesonOTAC}) got a row while the real Ainley--Mathieson did not.
+The sixteen upstream classes marked \Unreachable{} declare
+\texttt{LossType.Enthalpy}, for which \texttt{compressor\_math.py} (lines 43--60; rotor twin
+lines 196--213) has \emph{no branch}: each silently receives $Y_p=0$. A configured loss model that
+contributes nothing is worse than one that errors --- it yields a loss-free impeller that
+looks converged.
+
+\section{The frozen coefficient ledger}\label{sec:ledger}
+
+The freeze doctrine in one sentence: \emph{one coefficient set, all machines, no per-machine
+retuning --- a coefficient changed to rescue a case has hidden something, not fixed it.} All
+\NCoefficients{} frozen keys are in Table~\ref{tab:ledger}, grouped where keys share a
+source; the two candidate keys sit outside the frozen block, and ledger and code agree
+key-by-key and value-by-value.
+
+
+
+\section{Known defects in this table}\label{sec:defects}
+
+Audited against the v2 fact base (2026-07-18): all four v1 defects were re-verified against the
+current tree and \emph{all four are still open}. None is deleted; each carries its v2 status.
+
+{\footnotesize
+\begin{enumerate}[leftmargin=1.2em,itemsep=0.5pt,topsep=1pt,parsep=0pt]
+\item \textbf{The ledger contradicts itself on \texttt{ImpellerLeakageAungier}.}
+\texttt{data/coefficients.md} \S3.2 still labels the leakage closure ``dimensionally broken
+\dots\ m/s, not J/kg \dots\ HECC DP: 1.9 J/kg,'' while the header of the \emph{same file}
+declares the defect closed and the repaired code ($\times U_2$, Eq.~\ref{eq:leak}) now yields
+936 J/kg. \emph{The two figures do not have the same provenance, and an earlier draft's ``both
+figures are the ledger's own, quoted verbatim'' was itself a provenance error}: 1.9 J/kg is the
+ledger's (\texttt{data/coefficients.md} \S3.2); \textbf{936 J/kg appears nowhere in the ledger}
+--- it is the \emph{code's} (\texttt{losses.py}, \texttt{ImpellerLeakageAungier}'s docstring).
+In a document whose thesis is provenance discipline, that is worth stating plainly. The in-code comment
+``DO NOT GUESS THE MISSING FACTOR'' in \texttt{coefficients.py} is stale the same way. The
+\emph{value} 0.816 agrees everywhere: a documentation-integrity defect of exactly the
+stale-comment class this project has been burned by before. \emph{v2 re-verification: still
+open --- the \S3.2 row and the debt-register row (D6) still carry the ``BROKEN, RE-OPENED''
+status and 1.9 J/kg, the file's header still declares D6 CLOSED, and 936 J/kg still appears
+only in the code's docstring.}
+\item \textbf{Eleven equation families upstream carry no citation at all} --- recounted against
+Table~\ref{tab:audit2}'s ``Source'' column, because an earlier draft said ``nine'' \emph{and}
+mislabelled them. Five \emph{axial} \texttt{otac.py} models that carry an equation
+(\texttt{AxialCompressorAungier}; \texttt{AxialCompressorEntropy}, whose docstring says
+Koch--Smith while the formula is not; \texttt{AxialCompressorWrightMiller}; \texttt{NASA23B20};
+\texttt{NASA74A}); four \texttt{LossType.Enthalpy} classes (\texttt{DiffuserVanelessStanitz} ---
+\emph{not} axial, but one of the sixteen dead models, which the earlier count got wrong;
+\texttt{ImpellerBladeLoadingAungier}; \texttt{ImpellerIncidenceAungier};
+\texttt{ImpellerRecirculationAungier}); \texttt{DiffusionLoss}'s invented ramp; and
+\texttt{deviation/}\allowbreak\texttt{CarterDeviation} --- \emph{two different ``Carter'' rules
+with different algebra} in one repository (Eq.~\ref{eq:carter} vs.\ the upstream $\gamma_e$ form),
+neither citing an equation number. Three more (\texttt{AxialTurbineAinleyMathiesonOTAC},
+\texttt{AxialTurbineKackerOkapuuOTAC}, \texttt{RadialInput}) are uncited too but contain no
+equation to cite: all three return zeros. \emph{v2 re-verification: unchanged --- upstream is
+untouched on this branch by design, so the count stands.}
+\item \textbf{Three \Unverified{}, paywalled coefficients are load-bearing on CC3, our worst case
+(\PRCthree{}).} CC3's blade length is not recoverable from McKain, so $\tilde L$ falls through to
+the Gambini--Vellini closure (Eqs.~\ref{eq:camber}--\ref{eq:phit}), which then drives skin
+friction, mixing \emph{and} leakage; Eckardt and HECC supply a measured arc and never touch it. An
+earlier audit row said the closure ``cannot fire'' --- it fires on exactly the machine we cannot
+explain. A \emph{candidate} explanation for the outlier, not a demonstrated one, and falsifiable:
+obtain McKain's blade lengths, or the book. \emph{v2 status: still open, and now the only live
+route --- the fourth-machine de-confounding path is closed (M4 reached its pre-committed terminal
+ceiling; Paper~A), so testing this candidate means obtaining the primary sources, not another rig.}
+\item \textbf{The ledger's cited line numbers have drifted from the code.} No
+\texttt{losses.py}/\texttt{diffusion.py} line reference in \texttt{data/coefficients.md} is
+correct against the current files, and the ledger's consistency test compares values only, not
+locations --- the drift is invisible to CI. \emph{v2 re-verification: still open --- e.g.\ the
+ledger's leakage rows cite \texttt{losses.py:851}/\texttt{:855}, and
+\texttt{ImpellerLeakageAungier} no longer sits at either.}
+\end{enumerate}}
+
+
+
+% Three columns: the annotated bibliography is dense reference material, and the
+% page budget is 10. \raggedright + 6.9pt keeps the measure honest.
+\setlength{\columnsep}{8pt}
+\begin{multicols}{3}
+\bibliographystyle{plainnat}
+\bibliography{../../shared/refs}
+\end{multicols}
+
+\begin{landscape}
+\captionsetup{font=footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.88}
+\begingroup\tabfont
+\begin{longtable}{L{3.5cm} L{1.4cm} L{4.1cm} L{2.0cm} L{1.9cm} L{2.1cm} L{7.6cm}}
+\caption{Audit, part 1 --- \texttt{turbodesign/centrifugal/} (the module the frozen
+configuration runs).}
+\label{tab:audit1}\\
+\toprule
+Correlation & Category & Source & Coefficient & Status & Verdict & Reason \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\emph{Table~\thetable{} --- continued from the previous page.}}\\
+\toprule
+Correlation & Category & Source & Coefficient & Status & Verdict & Reason \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Wiesner slip (\ref{eq:wiesner}) & slip & \citet{wiesner1967} via \citet{kovar2021} & exp.\ 0.7 & \Verbatim & \Used & shipped default; called with $Z_{\mathrm{eff}}$ \\
+Wiesner radius-ratio branch (\ref{eq:wiesnerlim}) & slip & Wiesner 1967 (not held) & 8.16, cubic & \Unverified & \NotUsed & dead in practice: $r_1/r_2$ never passed \\
+Stanitz slip (\ref{eq:stanitz}) & slip & Stanitz 1952 (not obtained) & $0.63\pi$ & \Unverified & \NotUsed & cited-only; validity range not enforced in code \\
+Busemann slip & slip & Busemann 1928, via Wiesner's fit & --- & \Proxy & \NotUsed & numerically identical to the default; cannot disagree \\
+Qiu slip (\ref{eq:qiu}) & slip & Qiu et al.\ 2011, Appendix & 2, /4 & \Verbatim & \NotUsed & further from measured work input; adopting it would be tuning \\
+\midrule
+Incidence, Conrad (\ref{eq:conrad}) & internal & Conrad 1979 via \citet{kovar2021} & $f_{inc}=0.6$ & \Verbatim & \Used & raises on missing metal angle; $Z_{le}$ = main blades only \\
+Skin friction (\ref{eq:jansensf}) & internal & \citet{oh1997} Table~6; $C_f$ \citet{galvas1973} & $C_f=\JansenCf$ & \Verbatim & \Used & $\bar W$ was Kov\'a\v{r} Eq.~33 --- \textbf{that equation fails its own normalisation} (weights $\Sigma=2$, denominator 4); replaced by Oh's five-term form. Jansen 1967 not held: Oh is the authority \\
+Blade loading, Coppage (\ref{eq:coppage}) & internal & \citet{coppage1956} via \citet{galvas1973} & \CoppageK & \Verbatim & \Used & largest internal term; primary unreadable, no range in any held source \\
+Clearance, Jansen (\ref{eq:jansencl}) & internal & \citet{jansen1970}; 4 confirmations & 0.6 & \Verbatim & \Used & $\sqrt{\max(\cdot,0)}$; integer exit $Z$; E-R13d: blind sign reproduced, slope $\sim$\ERdSlopeRatio$\times$ measured --- scored only in SUM with leakage (no torque channel), outcome D3 \\
+Mixing, Aungier (\ref{eq:mix}) & internal & \citet{aungier1995} Eq.~26 (held) & 0.5; $D_{eq}$ lim.\ \LiebleinDeqLimit & \Verbatim & \Used & annihilated at the primary's station; stall branch only \\
+Choke, Aungier (\ref{eq:choke}) & internal & \citet{aungier2000} via \citet{kovar2021} & 0.05, 7, 10, 1.1 & \Verbatim & \Used & inert at every reachable flow; ratio inverted, $W^2$ fixed (both flagged) \\
+Entrance diffusion (\ref{eq:edf}) & internal & \citet{aungier2000} via \citet{kovar2021} & 0.4 & \Verbatim & \Used & sign guard is this project's own (\Unverified); fires at design \\
+Head-loss corr.\ $f_c$ (\ref{eq:fc}) & correction & \citet{aungier1995} Eqs.~32--33 & none & \Verbatim & \Used & applied to internal sum; hybrid-set use is ours \\
+Diffusion factor $D_f$ (\ref{eq:df}) & driver & \citet{coppage1956}/\citet{galvas1973} B59 & $K_{BL}$ 0.6/0.75 & \Verbatim & \Used & one number drives the two dominant terms \\
+Throat $W_{th}$ (\ref{eq:throat}) & driver & \citet{kosuge1982} (not held) & --- & \Unverified & \Used & cross-checked against an independent solve \\
+Camberline $\tilde L$ closure (\ref{eq:camber}) & closure & Gambini \& Vellini 2021 (paywalled) & $\pi/4$ form & \Unverified & \Used{} \textbf{(CC3)}; \NotUsed{} (Eck., HECC) & \textbf{reached on CC3}: McKain publishes no usable blade length, so $\tilde L$ falls to this closure and drives skin friction, mixing \emph{and} leakage \\
+Axial length $L_z$; $\phi_t$ (\ref{eq:camber}--\ref{eq:phit}) & closure & Gambini \& Vellini 2021 (paywalled) & 0.014, 0.023, 1.58 & \Unverified & \Used{} \textbf{(CC3)}; \NotUsed{} (Eck., HECC) & three \Unverified{} coefficients, load-bearing on the machine with the largest error (\PRCthree{}); $\phi_t$ was the local flow coefficient, \PhitLocalRatio{} too large --- corrected \\
+$Z_{\mathrm{eff}}$ splitter weighting & geometry & Aungier via Yang, Liu \& Zhao 2023 & --- & \Verbatim & \Used & feeds $d_h$, slip $Z$, fallbacks \\
+\midrule
+Disc friction, Daily--Nece (\ref{eq:daily}) & parasitic & \citet{dailynece1960} via \citet{kovar2021}; \citet{oh1997} Tab.~6 & 0.102, 3.7, $G{=}0.05$ & \Verbatim & \Used & the leading 0.25 is \textbf{not} an artefact --- Oh prints $r_2^2$, and $D_2^2=4r_2^2$, so it \emph{is} the $D_2\!\to\!r_2$ conversion (caveat withdrawn); constant $\mu$ (gap) \\
+Recirculation, Oh (\ref{eq:ohrecirc}) & parasitic & \citet{oh1997} via \citet{kovar2021} & $8{\times}10^{-5}$, 3.5, 3 & \Verbatim & \Used & dominant parasitic term; $\OhAlphaWarn\degree$ tripwire fires at design \\
+Leakage, Aungier (\ref{eq:leak}) & parasitic & \citet{aungier1995} Eq.~10; \citet{oh1997} Tab.~6 & \LeakageCd & \Verbatim & \Used & repaired ($\times U_2$); uses $Z_{\mathrm{eff}}$, unlike clearance/mixing; measured constraint only via the E-R13d sum \\
+\midrule
+Vaneless friction ODEs (\ref{eq:vaneless}) & stationary & control-volume balance & $C_f=0.005$ & \Derived & \Used & $C_f$ \Unverified{} (Japikse not held); extra $\tfrac12$ removed \\
+Carter deviation (\ref{eq:carter}) & deviation & \citet{carter1950} (not held) & $m=\CarterM$ & \Unverified & \Used & sets both stationary exit angles; chart value \\
+Lieblein $D_f$ (\ref{eq:liebdf}) & driver & Lieblein, Schwenk \& Broderick 1953, NACA RM E53D01 Eq.~5 --- \textbf{not held} & --- & \Unverified{} / cited-only & \Used & the code's own docstring says RM E53D01 is not held; \citet{lieblein1959} is the canonical citation only, not a hold. HECC's diffuser runs outside the fitted range; warns \\
+Cascade loading loss (\ref{eq:dload}) & stationary & \citet{galvas1973} $+$ own $V_{in}$ subst. & 0.05 & \Unverified & \Used & the substitution is this codebase's extension \\
+Cascade incidence (\ref{eq:dinc}) & stationary & none for a stationary row & 0.6 & \Unverified & \Used & ``same basis as Conrad'' is an inference \\
+Cascade friction (\ref{eq:dsf}) & stationary & Jansen form; $C_f$ unsourced & 0.005 & \Unverified & \Used & differs from impeller's \JansenCf{} without a source \\
+Diffuser choke (\ref{eq:dchoke}) & stationary & \citet{aungier2000} constants, reused & 0.05, 7, 10, 1.1 & \Verbatim & \Used & load-bearing: this is what chokes HECC; reuse was undocumented \\
+\midrule
+Sutherland viscosity $\mu(T)$ & state & Sutherland 1893; White Eq.~1-36 & 3 constants & \Verbatim & \NotUsed & verified, documented --- and called by nothing (\S\ref{sec:defects}) \\
+Kosuge stall ratio & diagnostic & \citet{kosuge1982} (not held) & \AungierInducerStall & \Unverified & \NotUsed & diagnostic only; recovery-factor loss not implemented \\
+Inducer choke $\dot m$ & diagnostic & isentropic relations & --- & \Derived & \NotUsed & diagnostic only; the diffuser chokes first \\
+Recirculation, Coppage (candidate) & parasitic & \citet{coppage1956}; \citet{galvas1973} B73 & 0.02 & \Verbatim & \NotUsed & candidate set only; never the frozen control \\
+\texttt{ImpellerMixingBounded} & internal & \textbf{none --- this project's invention} & $Z_{\mathrm{ref}}=25$ & \Unverified & \Rejected & diagnostic probe; ``if it fits, that is a fit, not a validation'' \\
+\midrule
+\texttt{LossSet.evaluate} ($f_c$ + internal/parasitic split, \texttt{losses.py}) & aggregation & this project's own & none & \Derived & \Unreachable & \textbf{zero callers} in \texttt{turbodesign/}, \texttt{my\_scripts/} or \texttt{tests/}: it does not run at all. The solver carries its own copy of the split and of $f_c$ (Eq.~\ref{eq:fc}); this one is a configured path no consumer reaches \\
+\end{longtable}
+\endgroup
+
+\begingroup\tabfont
+\begin{longtable}{L{4.2cm} L{1.4cm} L{4.4cm} L{1.8cm} L{1.9cm} L{9.3cm}}
+\caption{Audit, part 2 --- upstream \texttt{loss/compressor/} and \texttt{deviation/}. The 16
+\texttt{LossType.Enthalpy} classes are \Unreachable{}: no code path can make them contribute
+($Y_p = 0$, silently). Four are parasitic (disc friction, both recirculations, leakage), so
+``wire them all up'' would violate the internal/parasitic distinction and is not the fix.}
+\label{tab:audit2}\\
+\toprule
+Class (\texttt{otac.py} unless noted) & Category & Source as given & Status & Verdict & Note \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{Table~\thetable{} --- continued from the previous page.}}\\
+\toprule
+Class (\texttt{otac.py} unless noted) & Category & Source as given & Status & Verdict & Note \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{DiffuserVanelessStanitz} & internal & ``Stanitz'', no citation & \Unverified & \Unreachable & $C_f = 0.026\,\Rey^{-0.2}$, uncited \\
+\texttt{ImpellerBladeLoadingAungier} & internal & ``Aungier'', no citation & \Unverified & \Unreachable & /48 and /12 denominators uncited \\
+\texttt{ImpellerBladeLoadingCoppage} & internal & Coppage & \Unverified & \Unreachable & \texttt{surge\_vrel} defaults to 1.0 m/s --- physically meaningless \\
+\texttt{ImpellerClearanceJansen} & internal & Jansen & \Verbatim & \Unreachable & same shape as Eq.~\eqref{eq:jansencl} \\
+\texttt{ImpellerDiscFrictionDaily} & parasitic & Daily \& Nece & \Unverified & \Unreachable & divides by an inlet relative \emph{velocity}, not $\dot m$ --- known bug; uncited $0.25\,\dh_t$ cap \\
+\texttt{ImpellerIncidenceAungier} & internal & ``Aungier'', no citation & \Unverified & \Unreachable & 12-point weighting uncited \\
+\texttt{ImpellerIncidenceConrad} & internal & Conrad & \Unverified & \Unreachable & $f_{inc}$ defaults to 1.0, not 0.6 \\
+\texttt{ImpellerLeakageAungier} & parasitic & Aungier & \Unverified & \Unreachable & $\Delta P$ form omits $\dot m$ and the $Z\bar D\bar b$ denominator \\
+\texttt{ImpellerMixingAungier} & internal & Aungier & \Unverified & \Unreachable & hard-coded exit-area factor 0.9; uncited $0.3\,c_p\Delta T_0$ cap \\
+\texttt{ImpellerMixingJohnston} & internal & Johnston \& Dean & \Unverified & \Unreachable & \texttt{bstar} defaults to 1.0 \\
+\texttt{ImpellerPrescribed} & prescribed & n/a & \Derived & \Unreachable & prescribed fraction of $c_p\Delta T_0$ \\
+\texttt{ImpellerRecirculationAungier} & parasitic & ``Aungier'', no citation & \Unverified & \Unreachable & whole expression uncited; clipped to $0.25\,c_p\Delta T_0$ \\
+\texttt{ImpellerRecirculationOh} & parasitic & \citet{oh1997} & \Verbatim & \Unreachable & \emph{and} double-converts $\alpha_2$ to radians (\texttt{otac.py:669}): $\sim$5 orders of magnitude too small even if reachable \\
+\texttt{ImpellerSkinFrictionCoppage} & internal & Coppage & \Unverified & \Unreachable & $\bar W$ weighting carries \texttt{3*W2 + 2*W2} --- almost certainly a transcription error \\
+\texttt{ImpellerSkinFrictionJansen} & internal & Jansen & \Unverified & \Unreachable & drops the $L/d_h$ term Jansen's own equation requires --- known bug \\
+\texttt{ImpellerVarious} & aggregate & --- & \Unverified & \Unreachable & sum of 8 of the above \\
+\midrule
+\texttt{AxialCompressorAungier} & axial & none --- six bare coefficients & \Unverified & \NotUsed & $D_{eq} := D_f$ is an admitted stand-in \\
+\texttt{AxialCompressorEntropy} & axial & says ``Koch--Smith''; formula is not & \Unverified & \NotUsed & reachable (\texttt{Entropy} branch exists), never configured \\
+\texttt{AxialCompressorWrightMiller} & axial & none & \Unverified & \NotUsed & uncited \\
+\texttt{AxialTurbine}\allowbreak\texttt{AinleyMathiesonOTAC} & axial & --- & \Unverified & \NotUsed & explicit stub: returns zeros and warns \\
+\texttt{AxialTurbine}\allowbreak\texttt{KackerOkapuuOTAC} & axial & --- & \Unverified & \NotUsed & explicit stub: returns zeros and warns \\
+\texttt{NASA23B20} & axial & no NASA report number & \Unverified & \NotUsed & $i_{ml}=1.5$ a bare magic number \\
+\texttt{NASA74A} & axial & none & \Unverified & \NotUsed & uncited \\
+\texttt{RadialInput} & --- & --- & \Derived & \NotUsed & returns zeros (no-op) \\
+\texttt{DiffusionLoss} (\texttt{diffusion.py}) & axial & none --- ``a simple linear ramp'' & \Unverified & \NotUsed & ramp $\times$ ramp ($D_f$ enters twice), almost certainly unintended \\
+\texttt{CarterDeviation} (\texttt{deviation/}) & deviation & ``Mattingly's form'', no eq.\ number & \Unverified & \NotUsed & different algebra from Eq.~\eqref{eq:carter}; latent degree/radian double conversion \\
+\texttt{FixedDeviation} (\texttt{deviation/}) & deviation & n/a (constant, degrees) & \Derived & \NotUsed & axial only \\
+\texttt{lieblein.py} & --- & --- & --- & --- & \textbf{an empty file}; defines nothing (\S\ref{sec:stationary}) \\
+\end{longtable}
+\endgroup
+
+\begingroup\tabfont
+\begin{longtable}{L{7.2cm} L{3.6cm} L{1.1cm} L{5.6cm} L{6.4cm}}
+\caption{The frozen coefficient set (\NCoefficients{} keys) plus the two candidate keys.}
+\label{tab:ledger}\\
+\toprule
+Key(s) & Value(s) & Units & Source as cited in code & Status \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table~\thetable{} --- continued from the previous page.}}\\
+\toprule
+Key(s) & Value(s) & Units & Source as cited in code & Status \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{impeller.skin\_friction.cf} & 0.004 & --- & Jansen 1967; $C_f$ from \citet{galvas1973} & \Verbatim \\
+\texttt{impeller.incidence.f\_inc} & 0.6 & --- & Conrad 1979; \citet{kovar2021} Eq.~13 & \Verbatim \\
+\texttt{impeller.blade\_loading.k} & 0.05 & --- & \citet{coppage1956}/\citet{galvas1973} & \Verbatim{} (primary unreadable; no published range) \\
+\texttt{impeller.diffusion\_factor.}\allowbreak\texttt{k\_bl\_\{unsplittered,}\allowbreak\texttt{splittered\}} & 0.75 / 0.6 & --- & \citet{galvas1973} Eq.~B59 + FORTRAN & \Verbatim \\
+\texttt{impeller.clearance.jansen\_coeff} & 0.6 & --- & Jansen; \citet{kovar2021} Eq.~37 & \Verbatim{} (four confirmations) \\
+\texttt{impeller.mixing.k} & 0.5 & --- & \citet{aungier1995} Eq.~26 (held) & \Verbatim \\
+\texttt{impeller.mixing.lieblein\_deq\_threshold} & 2.0 & --- & Lieblein axial-cascade limit, asserted by Aungier & downgraded: a calculation choice, not ``verified'' \\
+\texttt{impeller.choke.\{k\_low,high\_power,}\allowbreak\texttt{onset\_scale,onset\_threshold\}} & 0.05 / 7.0 / 10.0 / 1.1 & --- & \citet{aungier2000} via \citet{kovar2021} Eqs.~19--21 & \Verbatim{} (ratio inverted vs.\ literal transcription --- flagged) \\
+\texttt{impeller.entrance\_diffusion.k} & 0.4 & --- & \citet{aungier2000} via \citet{kovar2021} Eqs.~22--24 & \Verbatim{} (sign guard ours, \Unverified) \\
+\texttt{impeller.axial\_length.gambini\_\{c0,c1,c2\}} & 0.014 / 0.023 / 1.58 & --- & Gambini \& Vellini 2021 Ch.~6 & \Unverified{} (paywalled) --- \textbf{load-bearing on CC3}, whose blade length McKain does not publish (Eqs.~\ref{eq:camber}--\ref{eq:phit}) \\
+\texttt{impeller.disc\_friction.\{leading\_factor,denominator\}} & 0.25 / 4.0 & --- & \citet{dailynece1960} via \citet{kovar2021}; \citet{oh1997} Tab.~6 & \Verbatim{} --- \textbf{not} an artefact: Oh prints $r_2^2$, we print $D_2^2$, so 0.25 \emph{is} the conversion (caveat withdrawn) \\
+\texttt{impeller.disc\_friction.\{laminar\_c,}\allowbreak\texttt{turbulent\_c,g\_exponent,}\allowbreak\texttt{re\_exponent\}} & 3.7 / 0.102 / 0.1 / 0.2 & --- & ditto & \Verbatim \\
+\texttt{impeller.disc\_friction.re\_transition} & $3\times10^4$ & --- & Kov\'a\v{r}: $3{\times}10^4$; radcomp/CIMdes: $3{\times}10^5$ & \Unverified{} / disputed, unresolved (immaterial at HECC's $\Rey_2$) \\
+\texttt{impeller.disc\_friction.back\_face\_clearance\_ratio} & 0.05 & --- & midpoint of Daily \& Nece's tested 0.0127--0.217 & \Unverified{} for this machine; weak knob \\
+\texttt{impeller.recirculation.\{k,}\allowbreak\texttt{sinh\_arg\_coeff,alpha2\_power\}} & $8\times10^{-5}$ / 3.5 / 3.0 & --- & \citet{oh1997}; \citet{kovar2021} Eq.~49 & \Verbatim \\
+\texttt{impeller.recirculation.alpha2\_warn\_deg} & \OhAlphaWarn{} & deg & \textbf{none} & \Unverified{} --- engineering-judgement tripwire, not Oh's; fires at HECC design \\
+\texttt{impeller.leakage.discharge\_coeff} & 0.816 & --- & Aungier gap coefficient, $=\sqrt{2/3}$ & \Verbatim{} (see \S\ref{sec:defects}, finding 1) \\
+\texttt{slip.wiesner.exponent} & 0.7 & --- & \citet{wiesner1967} via \citet{kovar2021} Eq.~9 & \Verbatim \\
+\texttt{slip.wiesner.limiting\_radius\_ratio\_\{c,power\}} & 8.16 / 3.0 & --- & Wiesner 1967 --- paywalled, not held & \Unverified{}; inert today \\
+\texttt{slip.stanitz.k} & 0.63 & --- & Stanitz 1952 & cited-only (primary not obtained) \\
+\texttt{slip.qiu.\{f\_leading\_factor,turn\_denominator\}} & 2.0 / 4.0 & --- & Qiu et al.\ 2011 Appendix / Eq.~10b & \Verbatim{} (body's Eq.~6 omits the 2 --- a typo) \\
+\texttt{diffuser.carter.m} & 0.26 & --- & \citet{carter1950}; Dixon \& Hall Eq.~3.31 --- neither held & \Unverified{} at this precision; the most consequential freeze-audit find \\
+\texttt{diffuser.vaneless.cf} & 0.005 & --- & Japikse 1996 Ch.~4 --- not held & \Unverified \\
+\texttt{diffuser.\{cascade,vaned,egv\}.cf} & 0.005 & --- & no independent citation & \Unverified{}; four independently-settable fields, one value; differs from the impeller's 0.004, unsourced\\
+\texttt{diffuser.\{cascade,vaned,egv\}.f\_inc} & 0.6 & --- & ``same basis as the impeller's Conrad'' & \Unverified{} / inference --- Conrad is a rotating-row correlation \\
+\texttt{diffuser.cascade.blade\_loading\_k} & 0.05 & --- & \citet{galvas1973} & value \Verbatim{}; the $V_{in}$-for-$U_2$ substitution is this codebase's own \\
+\texttt{diffuser.cascade.df\_warn\_threshold} & 0.6 & --- & Lieblein separation limit \citep{lieblein1957rm} & \Unverified{} as a precise cutoff --- a guard, not a term; fires at HECC\\
+\texttt{diffuser.choke.\{k\_low,high\_power,}\allowbreak\texttt{onset\_scale,onset\_threshold\}} & 0.05 / 7.0 / 10.0 / 1.1 & --- & \citet{aungier2000} via \citet{kovar2021} & \Verbatim{} --- reuse at the diffuser throat undocumented, load-bearing \\
+\texttt{air.cp}; \texttt{air.R} & 1005.0; 287.0 & J/(kg\,K) & standard air & \Verbatim{} ($\gamma$ derived, never an input; the constant-$c_p$ chain inflates reported efficiency by \ConstCpEtaInflation{} points --- \S\ref{sec:chain}) \\
+\texttt{air.mu} & $1.81\times10^{-5}$ & Pa\,s & ISA at 288.15 K (ISO 2533:1975) & \Verbatim{} --- used at every station; the Sutherland fix is never called\\
+\texttt{air.sutherland.\{mu\_ref,t\_ref,s,exponent\}} & $1.716\times10^{-5}$ / 273.15 / 110.4 / 1.5 & mixed & Sutherland 1893; White 3rd ed.\ Eq.~1-36 & verified --- and unused (\S\ref{sec:defects}) \\
+\texttt{air.cp\_table} & 8 pairs, 250--600 K & K, J/(kg\,K) & Cengel \& Boles Table A-2b & \Verbatim{} tabulated data, not a fit; clamps silently outside the table\\
+\midrule
+\texttt{candidate.recirculation\_coppage.k} & 0.02 & --- & \citet{coppage1956} via \citet{kovar2021} Eq.~46 and \citet{galvas1973} Eq.~B73 & \Verbatim{}; \textbf{not frozen} (candidate set) \\
+\texttt{candidate.mixing\_bounded.z\_reference} & 25.0 & --- & \textbf{none --- this project's own} & \Unverified{}; a diagnostic probe; \textbf{not frozen} \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\end{document}

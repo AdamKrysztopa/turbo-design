@@ -37,11 +37,13 @@
 
 \title{Design your own centrifugal compressor with \texttt{turbo-design}:\\
        a meanline tutorial and its honest validation envelope}
-\author{Adam Krysztopa\thanks{Correspondence: adam\_krysztopa@mechai.pl. Affiliation: \TODOaff.}}
+\author{Adam Krysztopa\thanks{Correspondence: adam\_krysztopa@mechai.pl. Affiliation: \authoraffiliation.}}
 \date{\today}
 
 % Affiliation supplied by the maintainer 2026-07-18.
-\newcommand{\TODOaff}{MechAI, Warsaw, Poland}
+% (Named \authoraffiliation, not \TODOaff: it is a real value, and a TODO-shaped
+%  name makes a pre-submission `grep TODO` report a hole that does not exist.)
+\newcommand{\authoraffiliation}{MechAI, Warsaw, Poland}
 
 \begin{document}
 \maketitle
@@ -67,8 +69,8 @@ complete worked design with code; and how to read the off-design map. At each st
 outputs are trustworthy within the validated envelope (impeller work and pressure rise, choke on
 the meridional Mach number) and which are not (absolute stage pressure ratio through a vaned
 diffuser, and any operating point outside the correlations' published validity range). We also give
-the boundary between the two in a coordinate a designer can compute: across all eight builds of the
-HECC archive and at both measurement planes, the residual is small below a normalised flow
+the boundary between the two in a coordinate a designer can compute: across all \EnvNBuilds\ builds of
+the HECC archive and at both measurement planes, the residual is small below a normalised flow
 coefficient of about \AnatPhiOnsetMedian\ and collapses through the vaned diffuser above it. That
 boundary comes from \emph{exploratory}, post-campaign studies that were not pre-registered and that
 score channels carrying no published measurement band; it is diagnostic guidance, not a passed
@@ -97,6 +99,35 @@ HECC design report \citep{medic2014} --- for documentation quality well above wh
 public datasets; a tutorial that can tell its reader exactly how far to trust each output is only
 possible against an archive of that standard. Acknowledgement does not imply endorsement of the
 methods or conclusions presented here; all errors are the author's own.
+
+\section*{Declarations}
+
+\noindent
+\textbf{Funding.} This work received no external funding, and no sponsor had any role in the study
+design, the analysis, or the preparation of this document.
+
+\smallskip
+\noindent
+\textbf{Competing interests.} The author declares no competing interests. The author has no
+financial or personal relationship with the NASA Glenn Research Center, with the HECC test
+programme, or with any commercial supplier of meanline design software. The model taught here was
+written by the author; this tutorial reports its falsification alongside its use.
+
+\smallskip
+\noindent
+\textbf{Data availability, and what you can actually reproduce.} The distinction matters for
+Section~\ref{sec:reproducibility}, so it is drawn explicitly. \emph{The worked design of
+Sections~\ref{sec:setup}--\ref{sec:worked} reproduces on a clean checkout:} its geometry, boundary
+conditions, and design point are extracted from NASA's published contractor report
+\citep{medic2014}, and those extractions ship in the project repository at
+\url{https://github.com/AdamKrysztopa/turbo-design}, each with a provenance note recording the
+report table it came from. Every command in Section~\ref{sec:reproducibility} runs against them.
+\emph{The validation envelope of Section~\ref{sec:envelope} does not.} It rests on the HECC Data
+Archive, which is the property of the NASA Glenn Research Center and is not ours to redistribute;
+no processed derivative of it is in the repository. Readers who need to re-derive the envelope
+itself---rather than use it---should apply to NASA directly, and will find the archive's contents
+described in its own user's guide \citep{harrison2024archive}. The model, the drivers, the figure
+generators, and the generator that emits every number quoted here are open.
 
 \bibliographystyle{plainnat}
 \bibliography{../shared/refs}

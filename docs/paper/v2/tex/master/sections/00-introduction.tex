@@ -1,0 +1,239 @@
+% =====================================================================
+%  SECTION 0 -- INTRODUCTION, THE DOCUMENT SET, THE MODEL IN EQUATIONS.
+%  *** NEVER TYPE A NUMBER. *** Every derived number is a macro from
+%  ../../../tex/generated/numbers.tex. See ../FACT-BASE.md.
+% =====================================================================
+\section{Introduction}
+\label{sec:00}
+
+NASA's \texttt{turbo-design} library is an open meanline and throughflow code whose core was written
+for axial machines. We set out to use it on radial ones. This monograph is the complete record of
+that programme: what we assumed, what we built, how we validated it, where it failed, what a
+purpose-requested NASA data archive did to the failure, and where the programme reached its declared
+limits. It supersedes the first edition of this record (Section~\ref{sec:09:v1} states exactly what
+survives from that edition and what is retired), and it is the parent document of a set of focused
+companions described below.
+
+The one-paragraph version, so a reader can stop here and still hold the result. We froze one
+published centrifugal loss set --- every coefficient at its printed value --- and ran it, unchanged,
+on three real compressors. It missed their stage pressure ratios in two different directions
+(\PREck\ on Eckardt Rotor~O, \PRHecc\ on NASA HECC, \PRCthree\ on NASA CC3), so no single
+coefficient can absorb the error and no added internal loss can repair it: \textbf{the model is
+falsified on the map}. We then replaced every assumed input on HECC with a measurement from the NASA
+HECC data archive, requested in writing before we knew what it would say. The archive
+\emph{localised} the residual and did not remove it: three independent legs place the surviving
+error in the vaned diffuser, with the impeller reproduced within band --- ``right impeller, wrong
+diffuser.'' One leg of the original claim, however, closed against us: NASA's own published
+design-intent-versus-as-manufactured geometry comparison prices an unexcluded input effect of the
+residual's own size, so the HECC falsification leg is \emph{suspended} on the input side --- not
+withdrawn, and not vindicated. A dedicated slip experiment refuted slip as the cause. The
+three-machine sign split remains confounded across blade class, Mach number, loading, and the one
+published correlation-validity range, and the search for the fourth machine that would break the
+confound terminated at a pre-committed ceiling: it is not accessible with adequate provenance. That
+termination is reported as the study's \emph{declared limit}. What stands is a localised,
+thrice-corroborated structural residual on HECC, denominated for the first time in measured inputs
+--- not a clean falsification, and not a vindication.
+
+\paragraph{What we set out to do.} The library is open, in use, and axial-oriented: its compressor
+path assumes no radius change across a blade row and an essentially axial meridional flow. Neither
+assumption survives a centrifugal impeller, and the formulas that encode them do not fail loudly ---
+they return plausible numbers. We wanted a centrifugal capability with the same interface, and we
+wanted to know whether the standard published loss canon, taken at face value, would produce one.
+
+\paragraph{What we did.} We built a separate centrifugal module rather than patching the axial core,
+so the library's primary use case could not regress. We assembled a meanline loss set from the
+standard canon --- Coppage, Jansen, Aungier, Oh, Wiesner, Daily \& Nece, Lieblein, Carter ---
+implemented from the primary sources where we hold them, and froze every coefficient at its
+published value. We ran that one set, with no per-machine retuning, on three real compressors. One
+coefficient set, all machines: a meanline code with this many correlations can be tuned onto any
+single design point, so hitting one point would have proved nothing. When the result was a
+structural, opposite-signed error, we did not tune it away; we went and checked our own inputs. The
+NASA HECC data archive --- as-manufactured impeller coordinates, a fully provenanced measured vaned
+map, impeller-only readings on every row, backface seal-$\Delta P$ channels, and a vaneless build of
+the same impeller --- is the answer to a request we sent for exactly this purpose, and the campaign
+run against it was pre-registered before the first result-bearing solve.
+
+\paragraph{The caveat on the same page as the result.} No band in this record is stronger than its
+source states. Eckardt's measured band and HECC's are both \emph{stated} by their reports, and
+neither report declares a coverage factor on the propagated pressure-ratio band: the coverage factor
+is \EckBandCoverage\ for Eckardt and \HeccBandCoverage\ for HECC. The caveat is symmetric; what
+breaks the symmetry is magnitude, not provenance. Double either band and HECC's miss survives at
+\KPRHeccDoubled\ while Eckardt's falls to \KPREckDoubled\ --- inside its own instrument on a
+one-standard-deviation reading. Section~\ref{sec:06} carries the consequence in full, and we do not
+guess a coverage factor to save our own conclusion.
+
+\subsection{The v2 document set}
+\label{sec:00:set}
+
+This monograph is the definitive long-form record. Five focused documents descend from it, and this
+text cross-references them by role rather than by page:
+
+\begin{itemize}
+  \item \textbf{Paper A}, \emph{Meanline modelling and validation of centrifugal compressors: a
+        falsification study} --- the IMRAD science paper: the frozen-set protocol, the three-machine
+        sign split, the archive campaign, and the diffuser localisation, in journal form.
+  \item \textbf{Paper B}, \emph{Design your own centrifugal compressor with \texttt{turbo-design}}
+        --- the practitioner's tutorial, which leads with the honest validation envelope restated in
+        Section~\ref{sec:09:user} of this record.
+  \item \textbf{Companion C1 (equations)} --- every equation the solver executes, derived and cited,
+        at a depth this monograph only summarises.
+  \item \textbf{Companion C2 (experiments)} --- the rigs, the measurands, and the experiment
+        register.
+  \item \textbf{Companion C3 (limitations)} --- the catalogue of dead terms, out-of-range
+        correlations, and structural limitations, including the comparison against other published
+        meanline codes.
+\end{itemize}
+
+The first edition of this record --- its main paper and companions --- remains archived, read-only,
+in the repository (\texttt{docs/paper/v1/}); Section~\ref{sec:09:v1} is the bridge.
+
+\subsection{The model, in equations}
+\label{sec:00:model}
+
+The claim of this record is that \emph{this} model is falsified on the map, so the model has to be
+in the record. What follows is the impeller closure the solver actually executes
+(\texttt{solver.py} in \texttt{turbodesign/centrifugal/}); the stationary rows, the individual loss
+correlations
+and their derivations are in Section~\ref{sec:03} and in Companion C1.
+
+Work is Euler work, with no inlet swirl anywhere in this model:
+\begin{equation}
+  \Delta h_{\mathrm{Euler}} = U_2 V_{\theta 2}, \qquad U = \omega r .
+  \label{eq:euler}
+\end{equation}
+The exit tangential velocity is closed by slip, and slip is a \emph{velocity} deficit, never an
+additive angle:
+\begin{equation}
+  V_{\theta 2} = \sigma U_2 + C_{m2}\tan\beta_{2b},
+  \label{eq:slip}
+\end{equation}
+with $\sigma = \sigma(\beta_{2b}, Z_{\mathrm{eff}})$ from Wiesner's fit to Busemann's inviscid
+solution \citep{wiesner1967}, its coefficients frozen in
+\texttt{turbodesign/centrifugal/coefficients.py}. A slip model is never applied to a stationary row,
+where $\omega = 0$ kills the Coriolis term the derivation rests on; the vaned rows use Carter's rule
+\citep{carter1950}.
+
+What is conserved across the rotor is rothalpy, not enthalpy:
+\begin{equation}
+  I = h + \tfrac{1}{2}W^2 - \tfrac{1}{2}U^2 .
+  \label{eq:rothalpy}
+\end{equation}
+The $-\tfrac{1}{2}U^2$ term is identically zero only when $U$ is constant, which is exactly the
+axial assumption the upstream core makes. Continuity is closed on one meridional velocity per
+station, against an area written the same way at any meridional inclination $\varphi$:
+\begin{equation}
+  \dot{m} = \rho\, C_m\, A, \qquad A = 2\pi r\, b\,(1-B).
+  \label{eq:continuity}
+\end{equation}
+
+Internal losses enter as an entropy rise imposed at the impeller exit and are converted to a
+pressure loss in the \emph{relative} frame:
+\begin{equation}
+  \Delta s_{\mathrm{int}} = \frac{f_c \sum_i \Delta h_{\mathrm{int},i}}{T_2},
+  \qquad
+  P_{0R2} = P_{0R2,\mathrm{is}} \exp\!\left(-\frac{\Delta s_{\mathrm{int}}}{R}\right),
+  \label{eq:denton}
+\end{equation}
+where $f_c$ is Aungier's head-loss (compressibility) correction, which scales the internal sum only
+\citep{aungier1995}. The ideal exit relative total pressure in Eq.~\eqref{eq:denton} is
+\begin{equation}
+  P_{0R2,\mathrm{is}} = P_{0R1}\left(\frac{T_{0R2}}{T_{0R1}}\right)^{\gamma/(\gamma-1)},
+  \qquad
+  T_{0R} = T + \frac{W^2}{2 c_p},
+  \label{eq:p0r_ideal}
+\end{equation}
+and \emph{never} $P_{0R2,\mathrm{is}} = P_{0R1}$. That identity holds only if $U_1 = U_2$; it is the
+first upstream defect we found (Section~\ref{sec:05}), and in a centrifugal it discards most of the
+pressure rise.
+
+\paragraph{The internal/parasitic split.} Internal losses (incidence, skin friction, clearance,
+mixing, entrance diffusion, choke) destroy $P_0$ and \emph{add no work}. Parasitic losses (disc
+friction, recirculation, leakage) \emph{add work} and add no pressure. The solver builds $P_{02}$
+from the aerodynamic $T_{02}$ --- the Euler-work value, before any parasitic term is added --- so
+predicted pressure is independent of the parasitic set \emph{by construction}, and the parasitic
+work appears only in the reported $T_{02}$ and in the denominator of the efficiency:
+\begin{equation}
+  T_{02} = T_{01} + \frac{\Delta h_{\mathrm{Euler}} + \Delta h_{\mathrm{par}}}{c_p},
+  \qquad
+  \eta = \frac{\Delta h_{\mathrm{Euler}} - \Delta h_{\mathrm{int}}}
+              {\Delta h_{\mathrm{Euler}} + \Delta h_{\mathrm{par}}} .
+  \label{eq:split}
+\end{equation}
+This split is a sourced modelling choice, not something we measured: it is Oh's algebra
+\citep{oh1997}, whose Eq.~(1) carries the internal losses only and whose parasitic terms enter his
+Eq.~(2) as additional work input. Everything this record says about parasitic terms being unable to
+move pressure follows from adopting it.
+
+\paragraph{Choke.} Choke is on the \emph{meridional} Mach number, $Ma_m = 1$. The absolute Mach
+number routinely exceeds unity at a centrifugal impeller exit without the machine choking, so a test
+on $|V|/a$ would reject valid operating points; the continuity solve is bracketed on the meridional
+sonic condition, and a mass flow the station cannot pass raises a named exception rather than
+walking on into a negative static temperature.
+
+\paragraph{The $90^\circ$ bend.} One component was added during the archive campaign: a stationary
+radial-to-axial bend between the diffuser exit and the exit-guide-vane inlet, modelled as an annular
+friction duct \citep{agromayor2019} with the friction coefficient already frozen for the vaneless
+space --- no new fitted constant --- and with its curvature/secondary-flow loss deliberately omitted
+as unsourced, so the bend is a friction-only lower bound. Section~\ref{sec:05:bend} gives its
+provenance and isolation tests; Section~\ref{sec:07:anchor} reports what adding it did and did not
+change.
+
+\subsection{Roadmap}
+\label{sec:00:roadmap}
+
+Section~\ref{sec:01} reviews the loss canon --- who fitted what, to which rigs, with what published
+validity range --- and introduces the measured machines, including the HECC archive.
+Section~\ref{sec:02} is the log: the campaigns in the order they ran, from the upstream defects
+through the slip experiment, the archive phases P0--P6, and the fourth-machine search.
+Section~\ref{sec:03} audits the correlations and the physics the model does and does not carry.
+Section~\ref{sec:04} gives the geometries and boundary conditions, including the Phase-0 geometry
+verdict and the archive's data discipline. Section~\ref{sec:05} documents the centrifugal module
+itself and the upstream defects that had to be repaired first. Section~\ref{sec:06} states the
+validation protocol: one coefficient set, the uncertainty tiers, and the pre-registered campaign
+design. Section~\ref{sec:07} is the result: the sign split, the anchor, the three localisation legs,
+and the held-out studies. Section~\ref{sec:08} is the discussion: what survives, why the HECC leg is
+suspended, the confound, and the declared limit. Section~\ref{sec:09} closes with recommendations
+--- including the envelope a user of the library should hold today --- and the bridge to the first
+edition of this record.
+
+\subsection{Nomenclature}
+
+\begin{table}[!htbp]
+\centering
+\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+symbol & meaning & units \\
+\midrule
+$\varphi$ & meridional inclination of a station ($0$ = axial, $\pi/2$ = radial) & rad \\
+$\phi$ & inlet flow coefficient, the axis Aungier's validity range is stated on & -- \\
+$\psi$ & work coefficient, $c_p (T_{02}-T_{01})/U_2^2$ & -- \\
+$\alpha_2$ & absolute flow angle at impeller exit, from meridional & deg \\
+$\beta_{2b}$ & exit blade metal angle (backsweep; negative on a backswept impeller) & deg \\
+$\sigma$ & slip factor, Eq.~\eqref{eq:slip} & -- \\
+$D_f$ & Coppage/Galvas impeller diffusion factor & -- \\
+$D_{eq}$ & Lieblein equivalent diffusion ratio, $W_{\max}/W_2$ & -- \\
+$M_u$ & rotational (tip-speed) Mach number, $U_2/a_{01}$ & -- \\
+$M_{w1s}$ & relative Mach number at the inducer shroud & -- \\
+$Ma_m$ & meridional Mach number, $C_m/a$; choke is at $Ma_m = 1$ & -- \\
+$b_2$ & impeller exit passage height, measured along $x$ at a radial station & m \\
+$r_2$, $r_3$ & impeller exit radius; rating-station radius & m \\
+$B$ & aerodynamic blockage fraction, Eq.~\eqref{eq:continuity} & -- \\
+$Z_{\mathrm{main}}$, $Z_{\mathrm{eff}}$ & main-blade count; splitter-aware effective count & -- \\
+$\varepsilon$ & impeller tip clearance (reported as $\varepsilon/b_2$) & m \\
+$f_c$ & Aungier's head-loss (compressibility) correction & -- \\
+$I$ & rothalpy, Eq.~\eqref{eq:rothalpy} & J\,kg$^{-1}$ \\
+$U$, $V$, $W$ & blade speed; absolute and relative velocity magnitude & m\,s$^{-1}$ \\
+$C_m$, $V_\theta$ & meridional velocity; tangential component of absolute velocity & m\,s$^{-1}$ \\
+$P_0$, $T_0$; $P_{0R}$, $T_{0R}$ & absolute and \emph{relative} total pressure and temperature & Pa, K \\
+$\Delta h_{\mathrm{int}}$, $\Delta h_{\mathrm{par}}$ & internal loss; parasitic loss & J\,kg$^{-1}$ \\
+$c_p$, $R$, $\gamma$ & specific heat, gas constant, ratio of specific heats & --- \\
+$\omega$, $\dot{m}$ & shaft angular velocity; mass flow & rad\,s$^{-1}$, kg\,s$^{-1}$ \\
+\bottomrule
+\end{tabular}}
+\caption{Nomenclature. Subscripts: 1 = impeller leading edge, 2 = impeller trailing edge, 3 = rating
+station; $s$/$h$ = shroud/hub; $\mathrm{is}$ = isentropic. \texttt{TPR30}/\texttt{TPR70} are the
+archive's impeller-only and full-stage total-pressure-ratio channels.}
+\label{tab:nomenclature}
+\end{table}

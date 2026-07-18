@@ -1,0 +1,77 @@
+% =====================================================================
+%  MASTER MONOGRAPH — v2. The complete record. Supersedes the v1 main
+%  paper (docs/paper/v1/tex/main.tex), whose full text remains archived
+%  and read-only under docs/paper/v1/.
+%
+%  *** NEVER TYPE A NUMBER. *** Every derived number is a \-macro from
+%  ../../../tex/generated/numbers.tex (live, guarded). A number with no
+%  macro yet is \TODOnum{...}. See ../FACT-BASE.md.
+%
+%  Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main
+%  (run from this directory, docs/paper/v2/tex/master/)
+% =====================================================================
+\documentclass[11pt]{article}
+\input{../shared/preamble}
+
+\title{Meanline modelling and validation of centrifugal compressors:\\
+       the complete record --- methods, measured-input validation,\\
+       and declared limits}
+\author{Adam Krysztopa\thanks{Correspondence: adam\_krysztopa@mechai.pl. Affiliation: \TODOaff.}}
+\date{\today}
+
+% Affiliation supplied by the maintainer 2026-07-18.
+\newcommand{\TODOaff}{MechAI, Warsaw, Poland}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Meanline (one-dimensional) design codes for centrifugal compressors stack roughly a dozen empirical
+loss correlations on a slip model, and between them those correlations expose enough free parameters
+to reproduce any single measured design point --- so hitting one point proves nothing. This monograph
+is the complete record of a stricter test and of everything it took to run it: a self-contained
+centrifugal meanline module, every coefficient frozen at its published value, applied with \emph{no
+per-machine retuning} to Eckardt Rotor~O, NASA HECC, and NASA CC3. Under that rule the model is
+falsified on the map: the signed stage total-pressure-ratio errors are \PREck, \PRHecc, and
+\PRCthree, they do not share a sign or a magnitude, and no coefficient value reconciles the fleet.
+The record then reports what happened when every assumed HECC input was replaced by a measurement
+from the NASA HECC data archive --- as-manufactured geometry, a fully provenanced measured vaned map
+of one hundred and forty-seven rows at seven speeds in place of a twenty-row digitisation,
+impeller-only readings that retire the stage-versus-impeller confound, seal--$\Delta P$ channels, and
+a vaneless build of the same impeller. The archive localised the residual and did not remove it:
+three independent legs --- a plane-by-plane decomposition, a vaned-versus-vaneless differential the
+model over-predicts (\ERcDeltaRatio; ``right impeller, wrong diffuser''), and a clearance sweep whose
+blind-committed sign the model reproduces at \ERdSlopeRatio\ of the measured slope magnitude ---
+place the surviving error in the vaned diffuser, with the impeller reproduced within band. A
+held-out seal-$\Delta P$ study finds no resolvable pressure effect (\SealResMeanSEM\ mean over
+standard error), and a constant-$c_p$ bookkeeping defect worth about \ConstCpEtaInflation\ points of
+efficiency was found and repaired in our own reduction. Because NASA's own
+design-intent-versus-as-manufactured comparison prices an unexcluded input effect commensurate with
+the residual, the HECC falsification leg is reported as \emph{suspended} on the input side --- not
+withdrawn, and not vindicated. A dedicated slip experiment had already refuted slip as the cause,
+and the three-machine sign split remains confounded across blade class, Mach number, loading, and
+the one published correlation-validity range; the search for the de-confounding fourth machine
+terminated at a pre-committed ceiling --- seven candidates, a locked five-gate rubric, no survivor
+--- and is reported as the study's \emph{declared limit}. What stands is a localised,
+thrice-corroborated structural residual on HECC, denominated for the first time in measured inputs
+--- not a clean falsification, and not a vindication. The record closes with the practical envelope a
+user of the library should hold today, and with an account of what this document retires from its
+own first edition.
+\end{abstract}
+
+\input{sections/00-introduction}
+\input{sections/01-literature-and-experiments}
+\input{sections/02-experiments-summary}
+\input{sections/03-correlations-and-physics}
+\input{sections/04-geometries-and-boundary-conditions}
+\input{sections/05-aero-model-update}
+\input{sections/06-modelling-and-validation}
+\input{sections/07-results-analysis}
+\input{sections/08-what-we-missed}
+\input{sections/09-summary-and-recommendations}
+
+\bibliographystyle{plainnat}
+\bibliography{../shared/refs}
+
+\end{document}

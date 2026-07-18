@@ -20,35 +20,38 @@
 % "Falsification" is retained because it remains true.
 \title{A meanline centrifugal compressor model falsified downstream of the impeller:\\
        the residual localises to the vaned diffuser and appears only at high flow coefficient}
-\author{Adam Krysztopa\thanks{Correspondence: adam\_krysztopa@mechai.pl. Affiliation: \TODOaff.}}
+\author{Adam Krysztopa\thanks{Correspondence: adam\_krysztopa@mechai.pl. Affiliation: \authoraffiliation.}}
 \date{\today}
 
 % Affiliation supplied by the maintainer 2026-07-18.
-\newcommand{\TODOaff}{MechAI, Warsaw, Poland}
+% (Named \authoraffiliation, not \TODOaff: it is a real value, and a TODO-shaped
+%  name makes a pre-submission `grep TODO` report a hole that does not exist.)
+\newcommand{\authoraffiliation}{MechAI, Warsaw, Poland}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 \noindent
-Meanline (one-dimensional) design codes for centrifugal compressors combine roughly a dozen
-empirical loss correlations with a slip model, and can be tuned to reproduce any single measured
-operating point; hitting one point therefore proves nothing. We tested a self-contained meanline
+Meanline (one-dimensional) design codes for centrifugal compressors combine a stack of empirical
+loss correlations with a slip model---in the model tested here, \NCorrelations\ correlations
+carrying \NCoefficients\ coefficients between them---and can be tuned to reproduce any single
+measured operating point; hitting one point therefore proves nothing. We tested a self-contained meanline
 model under a stricter rule---one coefficient set applied to every machine, with no per-machine
-retuning---and report what failed rather than tuning it away. Across three machines, Eckardt
-Rotor~O and the NASA High-Efficiency Centrifugal Compressor (HECC) and CC3 stages, the signed
-total-pressure-ratio errors share neither sign nor magnitude (\PREck, \PRHecc, and \PRCthree), each
-many times its own measurement band, so the model is falsified on the map and the residual is
-structural rather than a tuning offset. Using the HECC archive---as-manufactured geometry, a
+retuning---and report what failed rather than tuning it away. Across three machines---Eckardt
+Rotor~O, the NASA High-Efficiency Centrifugal Compressor (HECC), and the NASA CC3 stage---the
+signed total-pressure-ratio errors share neither sign nor magnitude (\PREck, \PRHecc, and
+\PRCthree). Every machine falls outside its own measurement band and two of the three fall many
+band-widths outside it, so the model is falsified on the map and the residual is structural rather
+than a tuning offset. Using the HECC archive---as-manufactured geometry, a
 measured vaned map, impeller-only readings, and a vaneless build of the same impeller---we
 localised the residual to the vaned diffuser, corroborated by three pre-registered lines: a
 decomposition placing it downstream of a within-band impeller, a vaned-versus-vaneless differential
 that the model over-predicts (\ERcDeltaRatio), and a clearance sweep whose sign the model predicted
-blind but whose magnitude it understates. \emph{A further analysis, which was exploratory and
-post-hoc rather than pre-registered, and which is labelled as such throughout,} resolves the
-residual in flow: it is confined to the stationary passages downstream of the impeller exit and
-appears only above a threshold in flow coefficient, and the model's choke mechanism exists and
-fires late rather than being absent. Because the archive's geometry verdict closed against us, the
+blind but whose magnitude it understates. \emph{A further analysis---exploratory and post-hoc, not
+pre-registered, and labelled as such throughout---}resolves the residual in flow: it is confined to
+the stationary passages downstream of the impeller exit and appears only above a threshold in flow
+coefficient, and the model's choke mechanism exists and fires late rather than being absent. Because the archive's geometry verdict closed against us, the
 HECC falsification leg is reported as suspended on the input side, not withdrawn, and the
 three-machine sign split remains confounded. We report a localised, thrice-corroborated structural
 residual: not a clean falsification, and not a vindication.
@@ -92,6 +95,16 @@ financial or personal relationship with the NASA Glenn Research Center, with the
 programme, or with any commercial supplier of meanline design software, and derives no commercial
 benefit from the outcome reported here. The model under test was written by the author; the study
 is designed to report its failures, and every result that falsifies it is reported in full.
+
+\smallskip
+\noindent
+\textbf{Supporting companions.} Three companion documents accompany this paper and carry the
+material that is stated here only in summary: \emph{The Equations} \citep[C1;][]{companionC1}, which
+lists every correlation in the frozen set with its coefficient values and primary source; \emph{The
+Experiments} \citep[C2;][]{companionC2}, which gives the rig descriptions and the full experiment
+register including the nulls; and \emph{The Limitations} \citep[C3;][]{companionC3}, which sets out
+what was tried, what came out, and what the data cannot decide. They are distributed with this paper and are also in the project repository
+cited below.
 
 \smallskip
 \noindent

@@ -1,0 +1,126 @@
+% SECTION 9 -- SUMMARY, RECOMMENDATIONS, AND THE BRIDGE TO v1.
+% *** NEVER TYPE A NUMBER. Use the macros in generated/numbers.tex. ***
+
+\section{Summary and recommendations}
+\label{sec:09}
+
+\subsection{What we conclude}
+\label{sec:09:conclude}
+
+We built a self-contained centrifugal meanline module, froze one published coefficient set, and ran
+it with no per-machine retuning on three measured compressors. The signed stage-pressure-ratio
+errors --- \PREck, \PRHecc, \PRCthree\ --- do not share a sign, so no coefficient rescaling absorbs
+them and no added internal loss repairs them: the model is falsified on the map, and the residual is
+structural. We then replaced every assumed HECC input with a measurement requested before we knew
+what it would say. The archive localised the residual to the vaned diffuser and corroborated the
+localisation three independent ways --- decomposition, vaned-versus-vaneless differential
+(\ERcDeltaRatio, right impeller, wrong diffuser), and a clearance sweep whose blind-committed sign
+the model reproduces at \ERdSlopeRatio\ of the measured slope magnitude, as a
+clearance-plus-leakage sum. The held-out seal study is a null; the inlet difference is a bound; slip
+is refuted as the cause (R12); the constant-$c_p$ bookkeeping error in our own reduction is named
+and repaired. The Phase-0 geometry verdict leaves the HECC falsification leg \emph{suspended} on the
+input side, the three-machine confound stands unbroken, and the fourth-machine search terminated at
+its pre-committed ceiling --- the study's \emph{declared limit}. What this record reports, in the
+only framing it is entitled to, is a localised, thrice-corroborated structural residual on HECC,
+denominated for the first time in measured inputs --- not a clean falsification, and not a
+vindication.
+
+\subsection{What we explicitly do not conclude}
+\label{sec:09:notconclude}
+
+That the model matches any of these machines. That the diffuser mechanism is identified --- the
+residual is localised, not explained. That the sign split is attributed --- it is confounded, and
+the machine that would de-confound it is not accessible with adequate provenance. That any parasitic
+term explains a pressure error, that efficiency was scored, that CC3 could ever pass, or that the
+required-loss gap and the choke error are independent corroborations. And not that the suspension is
+a vindication: a residual measured against an anchor that may carry design intent is a weaker
+falsification, not a better model.
+
+\subsection{Recommendations to a user of the library today}
+\label{sec:09:user}
+
+Paper B teaches the tool with this envelope attached; we restate it here as the record's own.
+
+\begin{itemize}
+  \item \textbf{Trust the impeller.} The work factor tracks the measured work input, and the
+        impeller-only pressure ratio is reproduced far inside the full-stage miss (\ImpOnlyErrHecc\
+        on HECC at the like-for-like plane; \ERcVanelessImpModel\ against \ERcVanelessImpMeas\ on
+        the vaneless build of the same impeller). The Euler-plus-slip core, the rothalpy state
+        chain, and the frame discipline are sound.
+  \item \textbf{Trust the choke mechanism.} The capacity limit is set on the meridional Mach number,
+        the physically correct criterion for a radial machine; the choke \emph{flow} on HECC carries
+        the inherited pressure error (\ChokeErr) and chokes on the wrong section, so treat the
+        predicted choke margin as approximate.
+  \item \textbf{Do not trust the absolute stage pressure ratio through a vaned diffuser.} That is
+        where the residual lives, corroborated three ways. If your design's pressure ratio is set by
+        a vaned diffuser, treat the predicted stage PR as over-optimistic in a known direction.
+  \item \textbf{Do not trust anything outside the published validity range.} Aungier's is the only
+        numeric range in the set ($\mathrm{PR}\le\AungierPRMax$, inherited by
+        \NCorrelationsWithRange\ correlations), and \NOutOfRangeOnAllSix. A correlation outside its
+        fitted range is an error, not an extrapolation; the solver flags it, and so should you.
+  \item \textbf{Read any loss budget as a sum.} With no torque channel in any archive, the
+        internal-versus-parasitic split is enforced by construction, not by measurement; clearance-
+        and seal-shaped sensitivities score the internal-plus-parasitic sum, and the clearance sum
+        is known to be under-predicted (\ERdSlopeRatio\ of measured). Say so when you report one.
+  \item \textbf{Carry the anchor caveat.} The HECC geometric anchor may itself embed design intent
+        (Section~\ref{sec:08:suspended}); HECC results localise and corroborate, they do not by
+        themselves re-open or settle the sign-split claim.
+\end{itemize}
+
+\subsection{Recommendations outward}
+\label{sec:09:outward}
+
+\paragraph{To the authors of loss correlations:} publish the range, and publish the configuration of
+the set you fitted. Of \NCorrelations\ correlations in routine use, \NCorrelationsWithRange\ carry a
+numeric validity range, from \NWithPublishedRange\ author. A user of this canon cannot know they are
+extrapolating, because the sources never printed the information that would tell them --- and the
+same discipline binds test reports: a band without a coverage factor leaves every downstream
+falsification conditional (Section~\ref{sec:06:bands}).
+
+\paragraph{To anyone validating a meanline code:} one coefficient set, all machines, no per-machine
+retuning --- and the apparatus is part of the work. Generate the numbers, guard them with tests,
+pre-register the predictions, report the nulls at the same weight as the hits, and do not fit the
+coefficient that would close the gap. In this project, honest sourcing moved the model away from the
+data \NHonestSourcingAway\ times, and a hand-typed number went stale \NStaleLiterals\ times; both
+counts are why the discipline exists.
+
+\paragraph{What we would do next.} The experiments that would move this record are named in
+Section~\ref{sec:08:falsify}: Eckardt's coverage factor; the like-for-like cold-to-hot
+transformation of the as-manufactured HECC geometry; a torque channel; a qualifying fourth machine.
+None of them is a modelling task, and that is the point --- the model's remaining questions are
+data questions, and we decline to answer data questions with coefficients.
+
+\subsection{Relation to the v1 record}
+\label{sec:09:v1}
+
+The first edition of this record --- \emph{Extending NASA's \texttt{turbo-design} library to
+centrifugal compressors: what we assumed, what we did, and where it failed} --- with its main paper
+and companions, remains archived and read-only at \texttt{docs/paper/v1/} in the repository. This
+monograph supersedes it, as follows.
+
+\emph{What v1 claimed:} a structural, opposite-signed, unlocalised residual under one frozen
+coefficient set --- ``falsified on the map, mechanism unidentified'' --- scored against
+design-intent geometry, a twenty-row digitised map, an anchor of unverified provenance, and a
+stage-only HECC measurand it had to argue around.
+
+\emph{What survived:} the method layer in full --- the module, the physics rules, the frozen-set
+doctrine, the uncertainty tiers, the correlation audit, the coverage-factor caveat, the adoption
+table, and the generated-numbers apparatus --- and the three-machine sign split itself, whose values
+are unchanged by the archive and re-solved live for this edition.
+
+\emph{What was retired:} every ``mechanism unidentified / unlocalised'' formulation (the residual is
+now localised to the vaned diffuser, three ways); the stage-versus-impeller confound (retired by the
+impeller-only channels); the reconstructed-flowpath gate apparatus (vacuous, reported as such); the
+legacy digitised map (replaced, and reported against ourselves); the constant-$c_p$ work-factor
+comparison (superseded, named as the error it was); and the unqualified strength of the HECC
+falsification leg, which this edition carries as \emph{suspended} pending the input-side geometry
+question --- a weakening we report with the same discipline that produced the original claim.
+
+\subsection{Closing}
+\label{sec:09:closing}
+
+A falsification is only as good as the inputs it is denominated in, and we went and checked ours ---
+by asking the test programme for its data before we knew what the data would say. The result did not
+cross zero, and it did not vindicate the model; it localised the failure, priced the inputs, closed
+one mechanism, and declared its own limits. That is the honest envelope of this model and of the
+canon it runs, and it is the one worth reporting.
