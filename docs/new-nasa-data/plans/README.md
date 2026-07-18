@@ -6,6 +6,10 @@
 any resulting numbers into the `../findings/` result docs, **never type a result here**
 (`../README.md` §6, CLAUDE.md "NEVER TYPE A NUMBER").
 
+**Update 2026-07-18 — P5 and P6 are DONE** (all items below ticked). The programme now continues in
+the final section **"Beyond P6 — the next programme"**, in strict order: **(1) finish validation via
+M4 → (2) archive v1 → (3) write v2 (two papers)**.
+
 > ### What "closed / ready to go" means
 > 1. Every pre-registered **E-R13** leg is **scored** — not merely runnable (`03-prereg-r13.md`).
 > 2. The remaining **P5 studies** (clearance sweep, seal-ΔP, TD00-vs-TD01 inlet) have reported under
@@ -89,9 +93,9 @@ consumes the results.
 
 ## 4. Release hygiene (do before calling it done)
 
-- [ ] Regenerate `docs/paper/CURRENT-NUMBERS.md` and the figures; `test_paper_numbers` green.
+- [x] Regenerate `docs/paper/CURRENT-NUMBERS.md` and the figures; `test_paper_numbers` green. → CURRENT-NUMBERS regenerated (no change), `test_paper_numbers` green in the full suite; paper figures unaffected by P5/P6 (diagnostic/doc-only).
 - [x] `git diff --stat turbodesign/` is **empty** (upstream untouched — verified; only `turbodesign/centrifugal/solver.py` changed, which is ours).
-- [ ] Full suite green (`uv run pytest -q`), and `scorecard.html` regenerated from the current model.
+- [x] Full suite green (`uv run pytest -q`) → **460 passed, 2 skipped, 6 xfailed**; `scorecard.html` regenerated from the current model.
 
 ---
 
@@ -102,8 +106,65 @@ consumes the results.
 | **E-R13a** | replace the digitised map | housekeeping, **not an experiment** — needs the compat pass (§2) |
 | **E-R13b** | decomposition: where the residual lives | **COMPUTED** (O1, vaned diffuser) — recorded as computed, not blind |
 | **E-R13c** | vaned-vs-vaneless differential | **SCORED in P4** (delta wrong in the diffuser direction, O1 again) |
-| **E-R13d** | clearance sweep `d(PR)/d(clearance)` | **BLIND — NOT YET COMPUTED.** ⟵ the open leg |
+| **E-R13d** | clearance sweep `d(PR)/d(clearance)` | **SCORED (P5) → D3** — blind sign confirmed, magnitude too shallow (`../findings/17-er13d-result.md`) |
 | **E-R13e** | flow convention | **RETRACTED** — was an instrument bug, now fixed |
 
 Source: `03-prereg-r13.md` (signed 2026-07-17). Statuses here are pointers; the authoritative record
 is the prereg and the `../findings/` result docs.
+
+---
+
+## Beyond P6 — the next programme (master sequence, set 2026-07-18)
+
+P5/P6 close the HECC archive campaign. The programme now continues, **fired in clean sessions, strictly
+in this order**. Two plan docs govern it: **`M4-fourth-machine.md`** (validation) and
+**`../../paper/PAPERS-V2-PLAN.md`** (the papers; that file lives in the locally git-excluded
+`docs/paper/`, so it is on disk only — consistent with that folder's policy).
+
+Standing rules carry throughout: **one coefficient set / no per-machine retuning**, **never
+un-falsify**, **macro-only numbers**, failures reported not tuned, and **nothing outward-facing (a
+submission or push) without explicit approval**.
+
+### Step 1 · Finish all studies & validation — M4, the fourth machine (`M4-fourth-machine.md`)
+
+Break the sign-split confound (**class ↔ PR/Mach/Aungier-range**, which separates Eckardt from
+{HECC, CC3}). **Terminal state** = a de-confounding *scored* result **or** the documented
+*"de-confounding machine not accessible"* ceiling — "not found" is a legitimate terminal outcome, not
+a licence to lower the gates. R12 already refuted slip; do not relitigate.
+
+- [ ] **M4-0** specify the acceptance gate (target quadrant Q_A splitter-free+high-PR *or* Q_B
+  splittered+low-PR; measured / traceable / scoreable / inside code capability).
+- [ ] **M4-1** literature search for a machine in the empty quadrant.
+- [ ] **M4-2** DO-NOT-FIT triage → pick one, **or STOP** (ceiling confirmed).
+- [ ] **M4-3** acquire + provision (driver mirroring `eckardt_stage.py` + independent oracle; any new
+  capability — volute / transonic shock path — is its own sourced sub-project).
+- [ ] **M4-4** pre-register the signed, blind prediction (leave-one-out train/test).
+- [ ] **M4-5** run once, score, fold into the verdict.
+
+### Step 2 · Archive v1 documentation (`../../paper/PAPERS-V2-PLAN.md` §3)
+
+- [ ] **Freeze the pre-archive manuscript as `docs/paper/v1/`** — minimal-breakage `git mv` of the
+  obsolete manuscript only (`main.tex`, `sections/`, `companions/`, `build-all.sh`, `PHASE-*` prompts);
+  **leave the number pipeline + guard tests + historical `.md` in place**; verify the three guard tests
+  (`test_current_numbers`, `test_paper_numbers`, `test_paper_numbers_tex`) stay green or revert.
+
+### Step 3 · Organize & write v2 — the documentation / papers update (`../../paper/PAPERS-V2-PLAN.md`)
+
+**Gated:** does not begin until Step 1 (M4) reaches its terminal state — v2 reports the *complete*
+validation, **M4 included**. Base = the **updated `docs/paper/tex` machinery** (regenerated numbers,
+reusable companions) **+ two new papers**.
+
+- [ ] Regenerate the base + extend the number macros for the P5/P6 (and M4) results — **computed, never
+  typed**; guard tests green.
+- [ ] **Paper A — arXiv, modelling + validation** (IMRAD): model + losses + slip, one-coefficient-set,
+  three-machine validation, the P0–P6 campaign, O1 localisation, E-R13d D3, SUSPENDED leg, M4 outcome,
+  honest limits.
+- [ ] **Paper B — "Design your own centrifugal compressor with turbo-design"** (full tutorial /
+  engineering guide): an end-to-end worked design, **leading with the honest validation envelope**.
+- [ ] **Adversarial review** before either is called done: physics + integrity (never un-falsify) +
+  paper-writing checklist (`scientific-paper-writing-skills`) + stale-number scan.
+
+**Obsolescence note:** the current `docs/paper/` manuscript predates the archive — its punchline
+("mechanism unidentified", "reconstructed flowpath / vacuous gates", stage-only confound) is reversed
+by P0–P6 (O1, as-manufactured geometry, the vaneless build). See `PAPERS-V2-PLAN.md` §1–2 for the full
+obsolete-vs-reusable inventory.
