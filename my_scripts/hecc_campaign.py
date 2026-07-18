@@ -4,7 +4,7 @@ The driver writes a typed status and moves on. It NEVER decides whether a case
 counts -- that decision is the scorecard's, made visibly, by a human. If the
 model fails to converge on 90% of the design space, that IS the result, and a
 driver that dropped those cases would render a tidy scorecard over a model that
-barely runs. See docs/new-nasa-data/06-campaign-design.md Sec 2a.
+barely runs. See docs/new-nasa-data/plans/06-campaign-design.md Sec 2a.
 
 The driver must catch ``Exception`` only (a blanket ``except`` already turned
 real failures into map-truncation in hecc_stage.py:312, and ``BaseException``
@@ -36,7 +36,7 @@ from turbodesign.centrifugal.solver import Choked, InletState, NotConverged  # n
 
 _DECODER_PATH = REPO / "data" / "hecc" / "archive_decoder.json"
 
-# MDOTC is LBM/S (docs/new-nasa-data/appendix-inventory.md); converted here, the
+# MDOTC is LBM/S (docs/new-nasa-data/inputs/appendix-inventory.md); converted here, the
 # I/O boundary for this quantity (bcs_of/hecc_cases.py owns P00/T00/NCRPM/clearance/
 # CLSDP, but not the mass-flow column -- it is not a boundary CONDITION).
 LBM_TO_KG = 0.45359237  # exact, NIST

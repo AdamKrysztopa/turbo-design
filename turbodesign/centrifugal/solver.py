@@ -13,6 +13,7 @@ LE -> 2 impeller TE. Slice 1 stops at 2 (no diffuser).
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from typing import Iterator, Optional, Sequence
 
@@ -32,6 +33,23 @@ from .losses import (
 # it without a circular import -- solver.py imports FROM those modules. Re-exported here
 # so ``from turbodesign.centrifugal.solver import Choked`` keeps working.
 from .state import Air, Choked, ThermoState, entropy, rothalpy
+
+# Aungier (1995) p.363, quoted verbatim in losses.head_loss_correction's docstring
+# (losses.py:342-345): "the analysis has been used for stage pressure ratios up to 3.5
+# with no observable difference in prediction accuracy for different pressure ratios."
+# This is a VALIDITY BOUND, not a tunable coefficient -- it lives here, not in FROZEN, and
+# it feeds a warn-only guard (below, near ``stage_PR``) that changes NO computed value.
+AUNGIER_STAGE_PR_VALIDITY_LIMIT = 3.5
+
+# The guard below fires once per process, not once per solve. Python's default warning
+# filter dedups by (message, category, module, lineno) -- but the message interpolates
+# stage_PR, so every distinct PR value is a "new" warning and the filter lets all ~17,000
+# of them (one per HECC-regime solve) through, drowning any other warning in test output.
+# This flag changes nothing about WHAT is reported or WHEN the condition is evaluated --
+# stage_PR is still computed and compared on every solve -- it only suppresses repeat
+# notifications of the same already-reported fact (this run extrapolates f_c beyond
+# Aungier's validated range) after the first one.
+_aungier_pr_warning_emitted = False
 
 
 @dataclass(frozen=True)
@@ -733,6 +751,41 @@ class Stage:
             stage_exit = cur
 
         stage_PR = stage_exit.P0 / P01 if stage_exit is not None else None
+
+        # ---- Aungier (1995) validity guard: WARN ONLY, changes no computed value ------
+        # losses.head_loss_correction's f_c (Eq. 32, applied above at ~line 490, on every
+        # trial Cm2 inside the coupled continuity solve) is the correction Aungier reports
+        # keeps prediction accuracy flat "for stage pressure ratios up to 3.5" (p.363,
+        # quoted verbatim in losses.py:342-345). f_c itself has NO local access to the
+        # STAGE pressure ratio at its call site -- it only ever sees the IMPELLER's
+        # relative-frame quantities (P0R1, P0R2_is), and that ratio is the impeller's, not
+        # the stage's (PHYSICS-RULES.md rule 2, frame discipline) -- so guarding there would
+        # either invent a new stage-PR plumbing path across modules or silently mislabel an
+        # impeller-only ratio as Aungier's stage PR. Neither is honest. This is the NEAREST
+        # point in the call chain that actually HAS the quantity Aungier's text names: the
+        # converged stage total-pressure ratio, P0_stage_exit/P01. The check is therefore
+        # necessarily post-hoc -- it cannot change what f_c already computed upstream (this
+        # function never re-solves on its account) -- it only reports that this run landed
+        # outside the range Aungier validated f_c against.
+        global _aungier_pr_warning_emitted
+        if (
+            stage_PR is not None
+            and stage_PR > AUNGIER_STAGE_PR_VALIDITY_LIMIT
+            and not _aungier_pr_warning_emitted
+        ):
+            _aungier_pr_warning_emitted = True
+            warnings.warn(
+                f"stage total-pressure ratio (P0_stage_exit/P01 = {stage_PR:.3f}) exceeds "
+                f"Aungier's (1995, p.363) fitted range of stage pressure ratios up to "
+                f"~{AUNGIER_STAGE_PR_VALIDITY_LIMIT}; the f_c head-loss correction "
+                f"(losses.head_loss_correction, Eq. 32) applied during this solve is being "
+                f"extrapolated beyond where Aungier reported 'no observable difference in "
+                f"prediction accuracy'. (This warning is emitted once per process; later "
+                f"solves may exceed the range too but will not repeat this message.)",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+
         stage_eta_poly = None
         stage_eta_poly_realgas = None
         if stage_exit is not None:

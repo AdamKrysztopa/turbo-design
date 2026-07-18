@@ -1,0 +1,36 @@
+HECC DESIGN POINT -- model vs NASA measured
+
+backsweep = -36.0 deg (NASA Fig 18, digitized). Every geometric input is
+sourced. No coefficient is tuned. Where it misses, it misses, and the miss is printed.
+
+                             model      NASA     error
+------------------------------------------------------
+work factor psi             0.8127    0.8100     +0.3%
+stage PR_tt                 4.7758    4.6847     +1.9%
+stage eta_poly              0.8535    0.8553     -0.2%
+
+(constant-cp eta_poly would read 0.8602 -- inflated by 0.7 points. Not reported.)
+
+WHAT IS STILL MISSING -- read before quoting any number above.
+
+  1. The vaned diffuser runs at a diffusion factor of Df ~= 1.14, well beyond the
+     fitted range of EVERY published cascade correlation (Lieblein's own validity
+     limit is Df < 0.6). An earlier version of this line additionally claimed that
+     above Df >= 1 'Lieblein's wake-thickness law contains ln(1 - Df) and is
+     UNDEFINED' -- that specific functional form is RETRACTED as UNVERIFIED (slice
+     S0, docs/centrifugal/17-tdd-plan.md): NACA RM E53D01 is not held and the claim
+     could not be checked against the primary. What stands regardless: every
+     correlation descended from Lieblein stops being fitted near Df ~ 0.6, so there
+     is no published loss law at Df ~= 1.14 either way, and we have no sourced
+     blockage model for a separated diffuser. That is worth roughly 1 eta point, and
+     it is NOT filled -- inventing a blockage coefficient here would be exactly the
+     free knob this project has been burned by four times.
+
+  2. CAPACITY, not loss: the model chokes ~11% high in mass flow (see the speedline
+     -- model chokes near 5.82 kg/s, NASA chokes at 5.24). No loss coefficient
+     appears in the choke-flow expression -- it is set by throat area, P02/sqrt(T02)
+     and gamma alone -- so this is a separate, loss-independent error and cannot be
+     absorbed by any tuning.
+
+  3. The internal solve still uses constant cp (worth ~1.5 K on T02). The eta above
+     is real-gas corrected at the reporting boundary, not in the solve.

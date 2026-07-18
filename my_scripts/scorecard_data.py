@@ -32,7 +32,7 @@ Hierarchy, top to bottom:
   6. Filter by settings -- LIVE filter controls (architecture / speed band / clearance / a
      steady-state toggle), not just a color key -- narrows the table AND the maps together.
 
-See docs/new-nasa-data/06-campaign-design.md Sec 3 for the section-by-section spec this file
+See docs/new-nasa-data/plans/06-campaign-design.md Sec 3 for the section-by-section spec this file
 still implements for everything v1 got right (Sec 2a's convergence contract, Sec 3.1's
 scoreable/band honesty, Sec 3.2's CFD reference rows, Sec 3.6's ledger-mismatch banner).
 
@@ -100,7 +100,7 @@ CFD_LITERATURE_ROWS = [
         "config": "vaned",
         "error_pct": 1.90,
         "source": "Braunscheidel/Harrison Part 1 Table 3, verbatim verified "
-        "(docs/new-nasa-data/05-phase0-geometry-verdict.md line 155)",
+        "(docs/new-nasa-data/findings/05-phase0-geometry-verdict.md line 155)",
     },
     {
         "reference": "NASA 3D RANS (Part 2)",
@@ -108,7 +108,7 @@ CFD_LITERATURE_ROWS = [
         "thermal_state": "hot",
         "config": "vaneless",
         "error_pct": 4.9,
-        "source": "docs/new-nasa-data/05-phase0-geometry-verdict.md lines 160-166 "
+        "source": "docs/new-nasa-data/findings/05-phase0-geometry-verdict.md lines 160-166 "
         "(approximate, NASA does not publish a precise digit here)",
     },
 ]
@@ -358,25 +358,27 @@ def _model_tpr70(model: dict, cfg_key: str) -> float | None:
 
 
 def _model_ttr30(model: dict) -> float | None:
-    """T0 ratio at the VanelessSpace exit (station 3) -- same plane _model_tpr30 uses."""
+    """T0 RISE ratio (T0_exit/T0_in - 1), to match the archive TTR channels, at the
+    VanelessSpace exit (station 3) -- same plane _model_tpr30 uses."""
     if not model or not model.get("stage_states"):
         return None
     t0_exit = model["stage_states"][0]["T0"]
     t0_in = model["stations"]["impeller_le"]["T0"]
-    return t0_exit / t0_in
+    return t0_exit / t0_in - 1.0
 
 
 def _model_ttr70(model: dict, cfg_key: str) -> float | None:
-    """T0 ratio at the EGV exit (station 7, the LAST state) -- full stage, same gate as
-    _model_tpr70. (T0 is conserved across every stationary component, so the bend insertion
-    does not move this; ``stage_states[-1]`` is used for correctness regardless.)"""
+    """T0 RISE ratio (T0_exit/T0_in - 1), to match the archive TTR channels, at the EGV exit
+    (station 7, the LAST state) -- full stage, same gate as _model_tpr70. (T0 is conserved
+    across every stationary component, so the bend insertion does not move this;
+    ``stage_states[-1]`` is used for correctness regardless.)"""
     if not model:
         return None
     if len(model.get("stage_states") or []) < 3:
         return None
     t0_exit = model["stage_states"][-1]["T0"]
     t0_in = model["stations"]["impeller_le"]["T0"]
-    return t0_exit / t0_in
+    return t0_exit / t0_in - 1.0
 
 
 def _model_p03(model: dict) -> float | None:
@@ -394,7 +396,7 @@ def _model_tpr60(model: dict, cfg_key: str) -> float | None:
     (absolute psia would be dominated by the inlet-pressure scale, not physics). The EGV inlet is
     the state just UPSTREAM of the EGV -- the bend exit ``stage_states[-2]`` (P4 added the bend as
     its own solve station; before P4 this read the VanedDiffuser exit and the bend was lumped
-    in). SPLITS the {diffuser+bend+EGV} bucket (docs/new-nasa-data/12-station-map.md)."""
+    in). SPLITS the {diffuser+bend+EGV} bucket (docs/new-nasa-data/inputs/12-station-map.md)."""
     if not model:
         return None
     if len(model.get("stage_states") or []) < 3:
@@ -516,7 +518,7 @@ def build_case(record: dict, archive_row: dict | None, cfg) -> dict:
     # differ). So scale the model absolute to the RIG inlet before any absolute comparison:
     #   P_model@rig = P_model x (P00_rig / P0_model_inlet)   ==   P00_rig x (model PR)
     # Exact and convention-agnostic (physical convention -> scale ~ 1). RATIOS need no scaling.
-    # See docs/new-nasa-data/12-station-map.md.
+    # See docs/new-nasa-data/inputs/12-station-map.md.
     _mi = (model or {}).get("stations", {}).get("impeller_le", {})
     _p_scale = (p00_true / (_mi["P0"] / PA_PER_PSI)) if (p00_true and _mi.get("P0")) else None
     _t_scale = (t00_true / (_mi["T0"] * 9.0 / 5.0)) if (t00_true and _mi.get("T0")) else None

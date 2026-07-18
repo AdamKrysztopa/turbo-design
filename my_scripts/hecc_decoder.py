@@ -4,7 +4,7 @@ The archive's own names are not self-explaining and MUST NOT be shown raw or
 parsed inline: three different "12 mil" conventions exist (vaned mean 10.552 mil,
 BMI 10.821 mil, tduct ~12.0 mil -- 13.8% apart). Every convention lives in
 data/hecc/archive_decoder.json and nowhere else.
-See docs/new-nasa-data/08-design-space.md Sec 6.
+See docs/new-nasa-data/inputs/08-design-space.md Sec 6.
 
 Table entries carry "_comment"/"_source" fields (JSON has no comments) holding
 the Read-Me citations; the loader strips them before building ConfigSpec.

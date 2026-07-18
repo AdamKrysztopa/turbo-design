@@ -2,7 +2,7 @@
 
 The design space is every test point in the archive, keyed by
 (source_file, RDG) -- NEVER RDG alone: 63 RDGs appear in two files with seven
-disagreeing temperature-derived columns (docs/new-nasa-data/08-design-space.md
+disagreeing temperature-derived columns (docs/new-nasa-data/inputs/08-design-space.md
 Sec 1.1). The archive is read-only and untracked.
 
 Import convention: my_scripts is NOT a package; consumers put it on sys.path

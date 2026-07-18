@@ -3,7 +3,7 @@
 `HECCtductData_TD00_12MilExitClearance_CLSDP0.csv` is a filename, not a label.
 Three different "12 mil" conventions exist in the archive (vaned mean 10.552 mil,
 BMI 10.821 mil, tduct ~12.0 mil -- 13.8% apart, identical labels; see
-docs/new-nasa-data/08-design-space.md Sec 1.2). Decoding inline would scatter
+docs/new-nasa-data/inputs/08-design-space.md Sec 1.2). Decoding inline would scatter
 that across the codebase; it lives in data/hecc/archive_decoder.json and nowhere
 else (08 Sec 6).
 
