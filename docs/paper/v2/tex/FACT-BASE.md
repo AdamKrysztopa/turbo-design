@@ -129,20 +129,22 @@ check). Source: `findings/13-p4-er13c-result.md`.
 
 **Counts / apparatus:** `\NExperiments`, `\NCoefficients`, `\NCorrelations`.
 
-### 7b. PENDING macros — use `\TODOnum{...}` until wired (NOT typed)
+### 7b. Formerly-pending macros — NOW WIRED (self-contained, guarded)
 
-These P5 results are recorded in the findings but are **not yet backed by a macro**, because their
-drivers depend on untracked data (`my_scripts/outputs/results.jsonl`) or an uncommitted scratchpad
-script — wiring them into the guard-run generator would crash the guard on a clean checkout. Until a
-self-contained driver or a committed data snapshot exists, drafters write:
+These P5 results were `\TODOnum` in the first drafts because their drivers read untracked data
+(`my_scripts/outputs/results.jsonl`) or an uncommitted scratchpad. **They now have self-contained
+drivers** that re-solve the committed archive rows through the frozen model on a clean checkout, are
+emitted by `paper_numbers_tex.py`, and are guarded by `test_paper_numbers_tex.py`. Each reproduces its
+finding exactly. Cite the macro; never the value.
 
-- **E-R13d clearance slope** — model slope, measured slope, and their ratio (verdict **D3**, sign
-  correct, magnitude too shallow): `\TODOnum{E-R13d model d(PR)/d(clearance), findings/17}`,
-  `\TODOnum{E-R13d measured slope, findings/17}`, `\TODOnum{E-R13d model/measured slope ratio ~0.54, findings/17}`.
-  The **qualitative** result (correct blind sign `d(PR)/d(clearance)<0`; magnitude too shallow;
-  clearance-loss + leakage SUM only, no torque channel) is stated in prose without a number.
-- **Seal-ΔP (CLSDP) null** — `\TODOnum{seal-dP residual-on-PR, mean/SEM, findings/18}`. The null
-  ("no resolvable PR effect; buried in scatter") is stated qualitatively.
+- **E-R13d clearance slope** (verdict **D3**, sign correct, magnitude too shallow):
+  `\ERdModelSlope`, `\ERdMeasSlope` (TPR30, %/mil), `\ERdSlopeRatio` (≈0.54). Driver:
+  `my_scripts/hecc_er13d.py::clearance_slopes_live()`. Source: `findings/17-er13d-result.md`. The
+  locked caveat (clearance-loss + leakage SUM only, no torque channel) stays in prose.
+- **Seal-ΔP (CLSDP) null**: `\SealResMean`, `\SealResSEM`, `\SealResMeanSEM` (dRES_TPR30, ≈−0.63).
+  Driver: `my_scripts/hecc_seal_dp.py::seal_dp_null()`. Source: `findings/18-seal-dp-study.md`.
+- **Constant-cp η inflation**: `\ConstCpEtaInflation` (≈0.7 pt). Driver:
+  `my_scripts/hecc_stage.py::eta_inflation_points()`.
 
 **M4** carries no result number: state it in prose (spelled-out small counts — "seven candidates,"
 "four data gates" — are guard-safe words, not digits). Source: `findings/23-m4-terminal-ceiling.md`.

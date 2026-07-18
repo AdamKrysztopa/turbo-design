@@ -279,11 +279,25 @@ def nasa_speedline() -> list[tuple[float, float, float]]:
     return sorted(pts)
 
 
+def eta_inflation_points() -> float:
+    """Points of polytropic-efficiency inflation from the constant-cp exponent, at the HECC
+    design point: ``100*(stage_eta_poly - stage_eta_poly_realgas)``. The internal solve
+    freezes the gas at 288 K, so the constant-cp polytropic exponent reads a HIGHER eta than
+    the real-gas value we report. Single-sourced with ``design_point_table`` (same geometry,
+    same MDOT_DESIGN/RPM/inlet). Lets the guarded macro generator quote the inflation instead
+    of a typed literal. See the design_point_table docstring."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        op = build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
+    return 100.0 * (op.stage_eta_poly - op.stage_eta_poly_realgas)
+
+
 def design_point_table() -> str:
     """The design point, on the one geometry NASA published a plot of.
 
-    eta is reported REAL-GAS. The constant-cp polytropic exponent inflates eta by ~0.8
-    points, because eta is DEFINED through gamma and our internal solve freezes the gas at
+    eta is reported REAL-GAS. The constant-cp polytropic exponent inflates eta by ~0.7
+    points (computed live -- see eta_inflation_points), because eta is DEFINED through gamma
+    and our internal solve freezes the gas at
     288 K. A documented approximation is still an error when the measurement you compare
     against did not make it.
     """

@@ -1231,13 +1231,13 @@ def build() -> str:
     # (vaned - vaneless) PR delta -- the residual is localised in the vaned diffuser
     # (outcome O1). findings/13-p4-er13c-result.md.
     #
-    # ⚠️ E-R13d (clearance slope, verdict D3) and the seal-DP null are DELIBERATELY NOT
-    # emitted here. Their drivers read my_scripts/outputs/results.jsonl (UNTRACKED) and an
-    # uncommitted scratchpad script; importing that chain into this generator -- which runs
-    # inside tests/validation/test_paper_numbers_tex.py -- would crash the guard on a clean
-    # checkout. The v2 papers cite those two results with \TODOnum until a self-contained
-    # driver (or a committed data snapshot) exists. findings/17-er13d-result.md, 18-seal-dp-study.md;
-    # docs/paper/v2/tex/FACT-BASE.md S7.
+    # E-R13d (clearance slope, verdict D3) and the seal-DP null are ALSO COMPUTED LIVE now.
+    # Both used to be \TODOnum in v2 because their drivers read the UNTRACKED
+    # my_scripts/outputs/results.jsonl (E-R13d) or an uncommitted scratchpad (seal). They now
+    # have SELF-CONTAINED drivers that re-solve the archive rows through the frozen model on a
+    # clean checkout: hecc_er13d.clearance_slopes_live() and hecc_seal_dp.seal_dp_null().
+    # Reproduces findings/17 (TPR30 slope ratio 0.54) and findings/18 (dRES_TPR30 mean/SEM
+    # -0.63) exactly. findings/17-er13d-result.md, 18-seal-dp-study.md; FACT-BASE.md S7.
     # ==================================================================================
     _e13c = _er13c_vaned_vaneless()
     w(f"\\newcommand{{\\ERcVanelessPRmodel}}{{{_e13c['pr_l']:.4f}}}")
@@ -1247,6 +1247,28 @@ def build() -> str:
     w(f"\\newcommand{{\\ERcDeltaModel}}{{{_e13c['d_mod']:+.4f}}}")
     w(f"\\newcommand{{\\ERcDeltaMeas}}{{{_e13c['d_meas']:+.4f}}}")
     w(f"\\newcommand{{\\ERcDeltaRatio}}{{\\ensuremath{{{_e13c['ratio']:.2f}\\times}}}}")
+
+    # ---------- E-R13d: the clearance-sweep slope (verdict D3 -- correct sign, too shallow).
+    # TPR30 is the headline plane (impeller); values are %/mil at matched corrected flow+speed.
+    import hecc_er13d as e13d  # noqa: PLC0415  -- function-local, keeps the top block bare
+
+    _e13d = e13d.clearance_slopes_live()["TPR30"]
+    w(f"\\newcommand{{\\ERdModelSlope}}{{{_e13d['model_pct_per_mil']:.3f}}}")
+    w(f"\\newcommand{{\\ERdMeasSlope}}{{{_e13d['measured_pct_per_mil']:.3f}}}")
+    w(f"\\newcommand{{\\ERdSlopeRatio}}{{{_e13d['ratio']:.2f}}}")
+
+    # ---------- The backface seal-DP (CLSDP) null: no resolvable residual on impeller PR.
+    import hecc_seal_dp as seal  # noqa: PLC0415
+
+    _seal = seal.seal_dp_null()["TPR30"]
+    w(f"\\newcommand{{\\SealResMean}}{{{_seal['mean']:.5f}}}")
+    w(f"\\newcommand{{\\SealResSEM}}{{{_seal['sem']:.5f}}}")
+    w(f"\\newcommand{{\\SealResMeanSEM}}{{{_seal['mean_over_sem']:.2f}}}")
+
+    # ---------- constant-cp eta inflation at the HECC design point (a documented approximation).
+    import hecc_stage as hstage  # noqa: PLC0415
+
+    w(f"\\newcommand{{\\ConstCpEtaInflation}}{{{hstage.eta_inflation_points():.1f}}}")
 
     return "\n".join(L) + "\n"
 

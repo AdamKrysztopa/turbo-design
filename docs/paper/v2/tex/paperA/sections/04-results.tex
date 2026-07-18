@@ -78,9 +78,9 @@ impeller would have missed both levels; it did not. The $90^\circ$ bend did not 
 
 \paragraph{Clearance sweep (E-R13d).} Across the four-clearance vaneless sweep, the model reproduces
 the blind-committed sign $d(\mathrm{PR})/d(\text{clearance}) < 0$, but its slope magnitude is too
-shallow: the modelled slope is \TODOnum{E-R13d model d(PR)/d(clearance), findings/17} against a
-measured slope of \TODOnum{E-R13d measured slope, findings/17}, a model-to-measured slope ratio of
-\TODOnum{E-R13d model/measured slope ratio, about one-half, findings/17}, with non-overlapping 95\%
+shallow: the modelled slope is \ERdModelSlope\,\%/mil against a
+measured slope of \ERdMeasSlope\,\%/mil, a model-to-measured slope ratio of
+\ERdSlopeRatio, with non-overlapping 95\%
 confidence intervals. The verdict is D3: correct sign, under-stated magnitude. A locked caveat applies, following
 directly from the absence of a torque channel (Section~\ref{sec:machines}): clearance moves both an
 internal loss and a parasitic leakage, so with no measured work this sweep scores the
@@ -93,8 +93,9 @@ mechanism alone.
 Using the archive's paired seal-$\Delta P$ configurations, including the near-zero-$\Delta P$ set, we
 isolated the seal effect on pressure ratio after removing the flow offset the model already responds
 to. The seal isolate is not resolvable: its residual-on-PR mean and standard error are
-\TODOnum{seal-$\Delta P$ residual-on-PR mean/SEM, findings/18}, i.e. buried in the point scatter and
-roughly two orders of magnitude below the structural residual this campaign is chasing. The model,
+\SealResMean\ and \SealResSEM\ (a mean-to-standard-error ratio of \SealResMeanSEM), i.e. buried in the
+point scatter and roughly two orders of magnitude below the structural residual this campaign is
+chasing. The model,
 which never sees the seal channel, already reproduces almost the entire raw measured pressure
 difference from the flow offset it does see. There is no resolvable seal-$\Delta P$ effect on pressure
 ratio to model.

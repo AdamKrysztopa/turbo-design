@@ -87,6 +87,46 @@ def _fit_with_se(rows: list[dict], channel: str, x_key: str) -> dict:
     }
 
 
+def clearance_slopes_live() -> dict:
+    """Self-contained E-R13d recompute -- NO results.jsonl.
+
+    Solves the ``tduct_td00_sweep`` archive rows live through the frozen model
+    (``hecc_campaign.solve_case``), then runs the SAME mass-flow-controlled OLS as
+    ``main()`` (``_fit_with_se`` on ``_band_rows``). This lets the guarded macro generator
+    ``paper_numbers_tex.py`` emit the E-R13d numbers on a CLEAN checkout, where
+    ``results.jsonl`` is absent -- the reason these were \\TODOnum in the v2 papers. Nothing
+    is tuned; no coefficient is touched. Reproduces ``findings/17`` exactly (TPR30 ratio
+    0.54, TPR70 0.55). Source: docs/new-nasa-data/findings/17-er13d-result.md.
+    """
+    import warnings  # noqa: PLC0415
+
+    import hecc_campaign as hc  # noqa: PLC0415
+    from hecc_cases import read_map_rows  # noqa: PLC0415
+
+    decoder = sd.load_decoder(sd.DECODER_PATH)
+    archive_index = sd.load_archive_index(sd.ARCHIVE_DEFAULT, decoder)
+    rows = read_map_rows(sd.ARCHIVE_DEFAULT, decoder)
+    sweep = [r for r in rows if decoder.config_of(r["source_file"]).key == "tduct_td00_sweep"]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # correlation-range warnings; do not pollute the guard
+        records = [hc.solve_case(r) for r in sweep]
+    cases = sd.build_cases(records, archive_index, decoder)
+    band = _band_rows(cases)
+    conv = [c for c in band if c["status"] == "converged"]
+    out: dict[str, dict] = {}
+    for ch in ("TPR30", "TPR70"):
+        meas = _fit_with_se(band, ch, "x_true")
+        mod = _fit_with_se(conv, ch, "x_model")
+        out[ch] = {
+            "measured_pct_per_mil": meas["pct_per_mil"],
+            "model_pct_per_mil": mod["pct_per_mil"],
+            "ratio": mod["pct_per_mil"] / meas["pct_per_mil"],
+            "meas_ci95": meas["ci95_pct_per_mil"],
+            "model_ci95": mod["ci95_pct_per_mil"],
+        }
+    return out
+
+
 def main() -> int:
     decoder = sd.load_decoder(sd.DECODER_PATH)
     archive_index = sd.load_archive_index(sd.ARCHIVE_DEFAULT, decoder)
