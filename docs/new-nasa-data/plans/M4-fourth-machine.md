@@ -13,6 +13,24 @@ tree. It is written to be executed from **a clean session** with no other contex
 
 ---
 
+## Master sequence — M4 is step 1 of 3 (set 2026-07-18)
+
+The programme now runs strictly in this order:
+
+1. **Finish all studies & validation → execute M4 (this doc)** to its **terminal state**: either a
+   de-confounding *scored* result, or the documented *"de-confounding machine not accessible"*
+   finding. Validation is not "finished" until M4 concludes one way or the other.
+2. **Archive v1 documentation** — freeze the current `docs/paper/` manuscript as `docs/paper/v1/`
+   (`docs/paper/PAPERS-V2-PLAN.md` §3).
+3. **Organize & write v2** — the **updated base** (`docs/paper/tex` machinery + regenerated numbers)
+   plus the **two new papers** (A: modelling + validation; B: design tutorial), with the completed
+   validation **including M4's outcome** folded in.
+
+**v2 does not begin until M4 reaches its terminal state.** Each step is fired in a **clean session**
+from its plan doc.
+
+---
+
 ## 0. The signed errors (established; cite, do not re-type as a "result")
 
 One coefficient set, all machines, no per-machine retuning. Current signed stage-PR errors
