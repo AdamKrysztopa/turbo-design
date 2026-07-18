@@ -227,7 +227,10 @@ def score(p, nasa):
             m += 0.02
     if not ePR or last is None:
         return None
-    rms = lambda v: math.sqrt(sum(x * x for x in v) / len(v))
+
+    def rms(v):
+        return math.sqrt(sum(x * x for x in v) / len(v))
+
     return rms(ePR), rms(eETA), last / TARGET_CHOKE - 1.0, len(ePR)
 
 

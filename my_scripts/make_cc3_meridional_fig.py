@@ -1,4 +1,7 @@
-import csv, numpy as np, matplotlib
+import csv
+
+import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
