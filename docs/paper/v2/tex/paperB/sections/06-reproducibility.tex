@@ -1,0 +1,83 @@
+% =====================================================================
+%  Paper B, Section 6 -- Reproducibility.
+%  Shell/command listings are wrapped in numbers:exempt regions.
+% =====================================================================
+\section{Reproducibility: running it yourself}
+\label{sec:reproducibility}
+
+Every number in these papers is generated, and the pipeline that generates them is the same one you run
+to reproduce the worked design. This section is the operational recipe.
+
+\subsection{Install and run the drivers}
+
+The project uses \texttt{uv}. From the repository root, the two validation drivers reproduce the two
+machines discussed here --- HECC (the full stage) and Eckardt (the impeller-only, decisive machine).
+
+% <!-- numbers:exempt START -- run commands, docs/paper CLAUDE.md commands block -->
+\begin{lstlisting}[language=bash]
+uv run python my_scripts/hecc_stage.py       # HECC stage: design point + speedline
+uv run python my_scripts/eckardt_stage.py    # Eckardt rotor O: impeller-only, 5 points
+uv run python my_scripts/eckardt_stage.py --sensitivity   # + the sensitivity gate
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+Each driver prints its design-point table --- model against measured, with the honest deltas --- and
+writes a summary and a figure into \texttt{my\_scripts/outputs/}. The drivers are also documentation:
+every geometric input in them carries a sourced comment, and where the model misses, the miss is
+printed rather than hidden.
+
+\subsection{The test suite}
+
+The suite is the guardrail. The everyday run is fast; the validation-marked tests (including the
+numbers guards described below) run under an explicit marker.
+
+% <!-- numbers:exempt START -- test commands, docs/paper CLAUDE.md commands block -->
+\begin{lstlisting}[language=bash]
+uv run pytest -q                     # unit + oracle: the fast suite
+uv run pytest -q -m validation       # the validation tier, incl. the numbers guards
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+The oracle tests are worth understanding: each loss and slip correlation reproduces its source paper's
+own worked example, so a coefficient cannot drift from its published value without a test failing. The
+frozen-coefficient test asserts the code's \texttt{FROZEN} dict and the ledger in
+\texttt{data/coefficients.md} agree byte-for-byte in both directions --- no undocumented knobs, no
+phantom ledger rows.
+
+\subsection{Why every number is a generated macro}
+
+No number in either paper is typed by hand. The reason is empirical: in this project a hand-typed number
+has gone stale repeatedly, most memorably inside a paragraph written to warn about hand-typed numbers.
+So the numbers flow one way only, from a live solve to the page:
+
+\begin{enumerate}
+  \item \texttt{my\_scripts/current\_numbers.py} re-solves every machine and regenerates
+        \texttt{docs/paper/CURRENT-NUMBERS.md}, the canonical set of values.
+  \item \texttt{my\_scripts/paper\_numbers\_tex.py} emits \texttt{docs/paper/tex/generated/numbers.tex},
+        a file of \texttt{\textbackslash newcommand} macros that the shared preamble inputs. Every
+        quantity in the prose is one of these macros --- \texttt{\textbackslash PRHecc},
+        \texttt{\textbackslash ERcDeltaRatio}, and the rest --- so it always displays the current solved
+        value.
+  \item A test (\texttt{test\_paper\_numbers\_tex.py}) checks the macros still match a fresh solve, and a
+        second test (\texttt{test\_paper\_numbers.py}) scans every paper source for a bare numeric
+        literal that resolves to no canonical value and no sourced allowlist entry --- catching a typed
+        number the moment it appears.
+\end{enumerate}
+
+% <!-- numbers:exempt START -- regenerate commands, my_scripts/current_numbers.py -->
+\begin{lstlisting}[language=bash]
+uv run python my_scripts/current_numbers.py     # regenerate CURRENT-NUMBERS.md
+uv run python my_scripts/paper_numbers_tex.py   # regenerate generated/numbers.tex
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+The practical consequence for a reader extending this work: never transcribe a result into the prose.
+Add a macro to the generator, cite the macro, and let the guard keep it honest. A number that is not a
+macro is, in this project, a number that is already wrong or about to be.
+
+\subsection{Building the papers}
+
+The papers build with a standard \LaTeX\ toolchain from their own directories; the shared preamble
+inputs the generated macros automatically, so a paper always compiles against the latest solved
+numbers. If a macro is missing, the draft shows a loud placeholder rather than a silent wrong value ---
+which is exactly the failure mode the whole pipeline exists to prevent.

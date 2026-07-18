@@ -1,0 +1,83 @@
+% =====================================================================
+%  Paper B, Section 0 -- Motivation and scope.
+%  LEADS WITH THE HONEST ENVELOPE. Every prose quantity is a \-macro or
+%  \TODOnum. Equations/code sit inside numbers:exempt regions (invisible
+%  LaTeX comments) that cite a source, so the numbers guard accepts them.
+% =====================================================================
+\section{Why this tutorial begins with its limits}
+\label{sec:motivation}
+
+Most design guides tell you what a tool can do and leave you to discover, in production, what it
+cannot. This one is written the other way round. \texttt{turbo-design}'s \texttt{centrifugal}
+module is a self-contained one-dimensional meanline solver for radial compressor stages: a
+rothalpy-conserving state chain, a slip model, and a suite of internal and parasitic loss
+correlations, all driven by a single, frozen coefficient set. It is genuinely useful --- you can
+lay out an impeller and a diffuser, set boundary conditions, and read back a stage pressure ratio,
+an efficiency, velocity triangles, and a resolved loss budget in a fraction of a second. But
+before any of that is worth teaching, you need to know how far the answers can be trusted, because
+the honest answer is: \emph{not as far as the polished output table suggests}.
+
+\subsection{The verdict you are inheriting}
+
+In a companion falsification study (Paper~A), this exact coefficient set was applied without any
+per-machine retuning to three centrifugal compressors --- Eckardt's rotor~O, NASA's HECC, and
+NASA's CC3. The result is not a validation. The signed stage pressure-ratio errors do not share a
+sign or a magnitude across the three machines (\PREck, \PRHecc, \PRCthree), and the residual is
+\emph{structural} rather than random. On HECC --- the machine with the richest archive --- that
+residual has been localised, three independent ways, to the \emph{vaned diffuser}: the
+impeller-level prediction is sound, while the vaned-diffuser pressure recovery is over-predicted.
+The cleanest statement of that is the vaned-versus-vaneless differential, where the model
+over-predicts the measured delta by a factor of \ERcDeltaRatio.
+
+So the model taught in these pages is \emph{falsified on the multi-machine map}. That sentence is
+the result of the study, not a disclaimer bolted onto it, and nothing in this tutorial walks it
+back. What follows teaches you to drive a model whose failure mode is known and, better, is
+\emph{localised}.
+
+\subsection{What you can and cannot trust}
+
+The envelope is specific, and it is the single most important thing to carry out of this document:
+
+\begin{itemize}
+  \item \textbf{Trust the impeller.} Within the validated envelope the impeller work input (the
+        work factor $\psi$) and the impeller-only pressure rise track the measurements. On HECC the
+        impeller-only pressure-ratio error is \ImpOnlyErrHecc\ --- far tighter than the full-stage
+        miss. The Euler work, slip, and the impeller internal-loss channels are the parts of this
+        model that earned their keep.
+  \item \textbf{Trust choke on the meridional Mach number.} The solver bounds mass flow on
+        $\Ma_m = 1$, not on the absolute Mach number, which routinely exceeds unity at a radial
+        impeller exit without the machine choking. This is a physics-correct capacity limit ---
+        though note the \emph{magnitude} of the choke flow is a separate, loss-independent matter
+        discussed in Section~\ref{sec:offdesign}.
+  \item \textbf{Do not trust absolute stage pressure ratio through a vaned diffuser.} This is where
+        the model is falsified. The vaned-diffuser recovery is over-predicted, and the full-stage
+        $PR$ inherits that error.
+  \item \textbf{Do not trust anything outside the correlations' published validity range.} Aungier's
+        mixing correlation is the only source in the set that publishes a numeric range
+        ($PR \le \AungierPRMax$), inherited by \NCorrelationsWithRange\ correlations in all;
+        \NOutOfRangeOnAllSix. HECC's vaned diffuser, in particular, runs at a cascade loading past the
+        range any published correlation was fitted to, and the solver flags it. A correlation used
+        outside its fitted range is an error, not an extrapolation.
+  \item \textbf{The internal-versus-parasitic loss split is not measurable here.} None of the three
+        machines' archives carries a torque channel, so parasitic work (which adds shaft work
+        without adding pressure) cannot be separated from internal loss by measurement. The model
+        keeps the two apart by construction; the data cannot confirm the partition.
+\end{itemize}
+
+\subsection{Who this is for, and what it is not}
+
+This is for an engineer who wants to lay out a centrifugal stage at the meanline level, understand
+every input the solver consumes, and read every output it returns --- with a calibrated sense of
+which outputs are load-bearing and which are decorative. It is not a black-box sizing wizard, and
+it will not hand you a design point to trust blindly. The whole point of leading with the envelope
+is that you should treat the impeller results as engineering estimates inside the validated
+envelope, and treat the vaned-diffuser stage pressure ratio as a number the model is known to get
+wrong in a known direction.
+
+The remainder is organised as the method (Section~\ref{sec:method}), the inputs
+(Section~\ref{sec:setup}), a complete worked design with code (Section~\ref{sec:worked}), the
+off-design map (Section~\ref{sec:offdesign}), the validation envelope in full
+(Section~\ref{sec:envelope}), and how to reproduce every number
+(Section~\ref{sec:reproducibility}). The full falsification argument lives in Paper~A; the equation
+derivations live in the C1 equations companion; the limitations are catalogued in the C3
+limitations companion. This tutorial cites all three rather than restating them.

@@ -1,0 +1,80 @@
+\section{Machines and data}
+\label{sec:machines}
+
+The test set comprises three centrifugal stages chosen to span blade class and loading while every
+one carries a public measured stage total-pressure ratio. Their key design descriptors, as the model
+sees them, are collected in Table~\ref{tab:machines}.
+
+\subsection{Eckardt Rotor~O}
+
+Eckardt's Rotor~O \citep{eckardt1976,eckardt1978} is a splitter-free, radial-bladed impeller of
+moderate pressure ratio, discharging into a vaneless space. It is the reference against which most of
+the loss set in Section~\ref{sec:methods} was originally calibrated, and its design flow coefficient
+$\PhiflowEck$ and pressure ratio place it \emph{inside} the only published correlation-validity range
+in our source set (Aungier's, $\mathrm{PR} \le \AungierPRMax$). Its measured band is \textbf{STATED}
+by the test report.
+
+\subsection{NASA HECC and its archive}
+
+The NASA High-Efficiency Centrifugal Compressor (HECC) is a splittered, high-pressure-ratio stage
+with a vaned diffuser \citep{mckain1997,braunscheidel2014}. Its design flow coefficient $\PhiflowHecc$
+and pressure ratio place it \emph{outside} Aungier's published range. HECC is the pivot of this study
+because its data archive is exceptionally complete. In place of the single assumed geometry and single
+stage number that public data usually affords, the archive provides:
+
+\begin{itemize}
+  \item the \emph{as-manufactured} impeller coordinates---hot, with fillets---rather than the
+        design-intent geometry, together with inspection reports;
+  \item a measured vaned map of many provenanced rows across several speeds, so the anchor
+        total-pressure ratio is checkable against its own instrument rather than against a design
+        target;
+  \item impeller-only readings (\texttt{TPR30}, \texttt{ETA30}) on every row, which retire the
+        stage-versus-impeller-only confound that earlier HECC modelling had to argue around;
+  \item stage inlet flow-angle surveys;
+  \item backface labyrinth-seal differential-pressure channels, including a set at essentially zero
+        seal $\Delta P$ ($\mathrm{CLSDP}\approx 0$), permitting a within-machine leakage test;
+  \item a \emph{vaneless} build of the \emph{same} impeller, giving a second, independent stage-level
+        measurement of one impeller behind a different diffusion system \citep{harrison2023}.
+\end{itemize}
+
+The anchor stage total-pressure ratio is \PRmeasHecc\ with a \textbf{STATED} band of $\PRBandHecc$
+($2\sigma$); the vaneless build is measured separately with its own, wider band. These are the
+inputs against which the model is denominated in Sections~\ref{sec:campaign}--\ref{sec:results}.
+
+\subsection{NASA CC3}
+
+CC3 is a second splittered, high-pressure-ratio NASA stage with a vaned diffuser
+\citep{mckain1997,medic2014}. Its design flow coefficient $\PhiflowCthree$ likewise places it outside
+Aungier's range. Its public data reach us as a digitised map, so its measurement band is
+\textbf{SCALED}---an assumed floor, not a stated instrument uncertainty---and, per the tier rules of
+Section~\ref{sec:methods}, that band can bound our confidence but can never buy a passing comparison.
+
+\subsection{What the data cannot do: no torque channel}
+
+One limitation is shared by all three machines and is decisive for the interpretation in
+Section~\ref{sec:discussion}: \emph{there is no torque (shaft-power) channel anywhere in the set.}
+Without a measured input work, the parasitic work-adding losses of Eq.~\eqref{eq:eta}---disc friction,
+recirculation, leakage---cannot be separated from the internal pressure-destroying losses by
+measurement. Any experiment that moves both, such as the clearance sweep of
+Section~\ref{sec:results}, can therefore score only their \emph{sum}, and attributes to neither
+mechanism alone. This is not a gap we can close with the archive in hand; it is a standing property of
+the available instrumentation, and we state it plainly wherever it bears on a result.
+
+\begin{table}[t]
+  \centering
+  \caption{The three test machines, as the frozen model sees them. Flow coefficient $\phi$; blade
+    class; position relative to the only published correlation-validity range (Aungier,
+    $\mathrm{PR}\le\AungierPRMax$); measured stage total-pressure ratio and the provenance tier of its
+    band.}
+  \label{tab:machines}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    Machine & $\phi$ (design) & Blade class & Aungier range & Measured stage PR & Band tier \\
+    \midrule
+    Eckardt Rotor~O & \PhiflowEck   & splitter-free, vaneless & in-range      & \PRmeasEck    & STATED \\
+    NASA HECC       & \PhiflowHecc  & splittered, vaned       & out-of-range  & \PRmeasHecc   & STATED \\
+    NASA CC3        & \PhiflowCthree& splittered, vaned       & out-of-range  & \PRmeasCthree & SCALED \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

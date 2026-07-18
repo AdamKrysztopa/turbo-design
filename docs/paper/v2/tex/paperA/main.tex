@@ -1,0 +1,63 @@
+% =====================================================================
+%  PAPER A — arXiv (physics.flu-dyn). Meanline modelling and validation
+%  of centrifugal compressors: a falsification study.
+%
+%  *** NEVER TYPE A NUMBER. *** Every derived number is a \-macro from
+%  ../../../tex/generated/numbers.tex (live, guarded). A number with no
+%  macro yet is \TODOnum{...}. See ../FACT-BASE.md.
+%
+%  Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main
+%  (run from this directory, docs/paper/v2/tex/paperA/)
+% =====================================================================
+\documentclass[11pt]{article}
+\input{../shared/preamble}
+
+\title{Meanline modelling and validation of centrifugal compressors:\\
+       a falsification study}
+\author{Adam Krysztopa\thanks{Correspondence: krysztopa@gmail.com. Affiliation: \TODOaff.}}
+\date{\today}
+
+% Placeholder for an affiliation to be supplied before submission.
+\newcommand{\TODOaff}{\textcolor[HTML]{B2182B}{[affiliation TBD]}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Meanline (one-dimensional) design codes for centrifugal compressors combine roughly a dozen
+empirical loss correlations with a slip model, and can be tuned to reproduce any single measured
+design point. Hitting one point therefore proves nothing. We test a self-contained meanline model
+under a stricter rule: \emph{one coefficient set, applied to every machine, with no per-machine
+retuning}, and we report what fails rather than tuning it away. Across three machines --- Eckardt
+Rotor~O, NASA HECC, and NASA CC3 --- the signed stage total-pressure-ratio errors do not share a
+sign or a magnitude (\PREck, \PRHecc, and \PRCthree, respectively), each many times its own
+measurement band. The model is thus falsified on the map, and the residual is structural rather
+than a tuning offset. Using the NASA HECC archive --- as-manufactured geometry, a measured vaned
+map, impeller-only readings, and a vaneless build of the same impeller --- we localise the residual
+to the vaned diffuser. Three independent lines corroborate this: a decomposition placing the
+residual downstream of a within-band impeller; a vaned-versus-vaneless differential the model
+over-predicts (\ERcDeltaRatio, ``right impeller, wrong diffuser''); and a clearance sweep whose
+sign the model predicts blind but whose magnitude it under-states. Because the archive's Phase-0
+geometry verdict closed against us --- the design-intent-versus-as-manufactured difference is itself
+commensurate with the residual --- the HECC falsification leg is reported as \emph{suspended} on the
+input side, not withdrawn. The three-machine sign split remains confounded across blade class, Mach
+number, loading, and the one correlation set's published validity range; breaking it requires a
+fourth machine in an empty region of that space, which a literature search found to be inaccessible
+with adequate provenance. What we report is a localised, thrice-corroborated structural residual on
+HECC, denominated for the first time in measured inputs: not a clean falsification, and not a
+vindication.
+\end{abstract}
+
+\input{sections/00-introduction}
+\input{sections/01-methods}
+\input{sections/02-machines-and-data}
+\input{sections/03-validation-campaign}
+\input{sections/04-results}
+\input{sections/05-discussion}
+\input{sections/06-conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{../shared/refs}
+
+\end{document}

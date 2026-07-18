@@ -1,0 +1,70 @@
+% =====================================================================
+%  Paper B, Section 4 -- Off-design and the map.
+% =====================================================================
+\section{Off-design: building a speedline}
+\label{sec:offdesign}
+
+A single design point tells you almost nothing about a model with a dozen correlations --- it can be
+made to pass by tuning. The map is where behaviour is exposed. Building a speedline is a loop over mass
+flow at fixed shaft speed and inlet state: call \texttt{solve} at each flow, collect the outputs, and
+stop when the solver reports \texttt{Choked}.
+
+\subsection{Sweeping mass flow}
+
+% <!-- numbers:exempt START -- speedline sweep, my_scripts/hecc_stage.py main -->
+\begin{lstlisting}[language=Python]
+from turbodesign.centrifugal import InletState
+
+flows, prs, etas = [], [], []
+m = 4.60
+while m <= 5.90:
+    try:
+        op = stage.solve(mdot=m, rpm=21789.0,
+                         inlet=InletState(P0=101325.0, T0=288.15))
+    except Exception:            # Choked / no subsonic root -- the map simply ends
+        break
+    if op.stage_PR and op.stage_PR > 1.0:
+        flows.append(m)
+        prs.append(op.stage_PR)
+        etas.append(op.stage_eta_poly_realgas)
+    m += 0.02
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+The loop terminates naturally: when a station cannot pass the requested flow at meridional Mach one,
+\texttt{solve} raises, and the last flow appended is the model's choke point. There is no need to guess
+a choke flow in advance --- the physics finds it.
+
+\subsection{Reading choke, and reading it critically}
+
+The right-hand end of the speedline is choke, and it is set by the meridional Mach number reaching
+unity at the limiting throat --- on HECC that is the vaned-diffuser throat, not the inducer. This is
+where a practitioner must be careful, because the model gets the choke \emph{mechanism} right and the
+choke \emph{magnitude} wrong. The model chokes at \ChokeModel\ while the machine chokes at \ChokeNasa,
+a capacity error of \ChokeErr. That error is loss-independent: no loss coefficient appears in the
+choke-flow expression, which is set by throat area, the corrected total state, and the ratio of
+specific heats alone. It therefore cannot be absorbed by any tuning, and it is a separate defect from
+the pressure-ratio over-prediction. When you read a model speedline, read its choke flow as a distinct
+claim from its pressure ratio, and hold each to its own evidence.
+
+\subsection{Reading stall}
+
+The left-hand (low-flow) end of a real speedline is bounded by surge or stall, an inherently unsteady
+phenomenon. A steady-state meanline solver does not model the onset of instability; it will keep
+returning converged points to lower flow than the machine can actually run. The module does carry
+physical guards --- the diffusion-factor warning fires when a cascade is past its separation limit, and
+the recirculation term has an exit-swirl tripwire --- but these are warnings that the flow is in a
+regime where the correlations were never fitted, not a predicted stall line. Treat the low-flow end of
+a model speedline as unbounded by physics you can trust, and do not read a stall margin off it.
+
+\subsection{What the map does and does not capture}
+
+The map captures the correct qualitative shape of a speedline and the correct choke \emph{mechanism};
+it captures the impeller work faithfully across flow. It does \emph{not} capture the absolute stage
+pressure ratio through the vaned diffuser (over-predicted), the absolute choke flow (high, by
+\ChokeErr, loss-independently), or the stall boundary (not modelled). A further, structural caution
+applies to comparing a model speedline against archived rig data: a throttle point is only real once
+the pressure instrumentation has settled at the end of its dwell, so only the settled tail of each
+speed's sweep is a legitimate steady-state comparison --- an early or transient reading is a value the
+instrument had not yet reached, and scoring a steady model against it is meaningless. Validate against
+settled points only.

@@ -1,0 +1,78 @@
+\section{The validation campaign}
+\label{sec:campaign}
+
+\subsection{The structure is the pre-registration}
+
+The HECC archive replaced inputs we had previously assumed---design-intent geometry, a nominal exit
+clearance, design-intent inlet conditions, a negligible seal leakage, an anchor whose provenance we
+had not verified, and a stage-only measurand---with instrument readings. Because those inputs each
+have a physically predictable effect on the modelled pressure ratio, a campaign written after seeing
+the results would be indistinguishable from one fitted to them. We therefore adopted the discipline
+that the structure of the write-up \emph{is} the pre-registration: the framing---what we assumed,
+what it is now, and what we changed---was committed in writing before the first result-bearing solve,
+and the results section was left blank until the runs were done. If the record of what we changed had
+needed editing once the results were known, that edit would itself have been reported as a finding,
+not silently absorbed.
+
+Two commitments in that pre-registration bear repeating because they constrain what follows. First,
+the rule is unchanged from the three-machine test: \emph{one coefficient set, all machines, no
+per-machine retuning}; the archive is one machine and buys no exemption. Second, the four input
+upgrades---geometry, clearance, inlet, and seal---were adopted as a single block on physics grounds,
+never one at a time, so that no individual input could be toggled to chase agreement. A pre-committed
+withdrawal clause stated that if the better inputs drove the HECC error across zero, we would report
+the earlier falsification as contingent on assumed inputs---a retraction of the claim's strength, not
+a vindication of the model.
+
+\subsection{The phases}
+
+The campaign ran in seven strictly sequential phases, P0 through P6.
+
+\begin{description}
+  \item[P0 --- Provenance.] Establish which geometry is the machine and whether the anchor is a
+    measurement. The anchor was confirmed measured. The design-intent-versus-as-manufactured geometry
+    difference was adjudicated by two independent arbiters and found to be a real cross-thermal-state
+    CFD effect, not a hot-versus-cold artefact---a result that closed \emph{against} us and is carried
+    into Section~\ref{sec:discussion}.
+  \item[P1 --- Inputs.] Adopt the four-input block, decided on physics before running. The verdict was
+    that the measured inputs make the model look \emph{worse}, not better; the block was adopted
+    anyway.
+  \item[P2 --- Instrument.] Account for convergence over the archive and repair the driver. This phase
+    found and fixed a flow-convention bug in our own harness that had fabricated spurious chokes; it
+    is a driver defect, not a model finding. After the fix the model converges on every archive case.
+  \item[P3 --- Baseline.] Score the anchor as a formal $k$--$\sigma$ result and decompose the
+    residual. This phase carries the headline HECC number and the diffuser localisation reported in
+    Section~\ref{sec:results}.
+  \item[P4 --- Vaneless.] Build the $90^\circ$ bend so the vaneless build of the same impeller becomes
+    a runnable full stage, then score the vaned-versus-vaneless differential.
+  \item[P5 --- Studies.] The clearance sweep, the backface seal-$\Delta P$ study, the transition-duct
+    inlet study, and the per-configuration provenance table.
+  \item[P6 --- Verdict.] Conclusions, written only after P5 reported.
+\end{description}
+
+\subsection{The E-R13 legs}
+
+The result-bearing work of P3--P5 is organised as the E-R13 experiment family, whose predictions were
+committed at signing under the pre-registration above.
+
+\begin{description}
+  \item[E-R13a] --- housekeeping: replace the legacy digitised vaned map (a small number of rows with
+    no provenance) with a mechanical extraction of the fully provenanced archive map. This is not a
+    decision---no coefficient moves and no result depended on the legacy file---and the map swap was
+    deferred after a compatibility audit flagged several downstream consumers.
+  \item[E-R13b] --- the decomposition: split the stage residual into an
+    \{impeller~+~vaneless-space\} bucket and a \{vaned-diffuser~+~bend~+~exit\} bucket, each scored at
+    a natively measured plane with no cross-plane propagation, to locate where the residual lives. It
+    was computed during the residual-tool build and is recorded as a computed result, not a blind
+    prediction.
+  \item[E-R13c] --- the differential: the same impeller behind two diffusers (vaned and vaneless),
+    scored as the vaned-minus-vaneless stage-PR delta. Genuinely blind; it could not be run until the
+    P4 bend model existed.
+  \item[E-R13d] --- the clearance sweep: $d(\mathrm{PR})/d(\text{clearance})$ across a four-clearance,
+    vaneless-only sweep. The \emph{sign} was committed blind before the slope was computed; the slope
+    magnitude was the falsifiable quantity.
+  \item[E-R13e] --- the flow-convention retraction: the earlier reading that the model choked far
+    below the measured flow was withdrawn as an artefact of the P2 driver bug, not physics.
+\end{description}
+
+Throughout, every reported number is regenerated from a solve rather than recalled, a null is
+reported with the same weight as a hit, and no coefficient was touched.

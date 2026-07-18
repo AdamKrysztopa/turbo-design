@@ -1,0 +1,148 @@
+% =====================================================================
+%  Paper B, Section 2 -- Setting up a design (the inputs).
+%  Code listings are wrapped in numbers:exempt regions.
+% =====================================================================
+\section{Setting up a design: the inputs}
+\label{sec:setup}
+
+A stage is assembled from four kinds of input: the meridional flow path, the rotating impeller, the
+stationary downstream components, and the boundary conditions of the operating point you want to
+solve. The empirical coefficients are \emph{not} an input you tune --- they are frozen. This section
+walks each object of the real API, using the field names the solver actually reads.
+
+\subsection{The meridional path}
+
+Geometry enters through exactly one door: \texttt{MeridionalPath.from\_csv}, which reads a hub curve
+and a shroud curve, each a table of $(x, r)$ coordinates in metres (SI everywhere internally; convert
+from inches or lbm at the I/O boundary, never inside a formula).
+
+% <!-- numbers:exempt START -- meridional path construction, my_scripts/hecc_stage.py -->
+\begin{lstlisting}[language=Python]
+from turbodesign.centrifugal import MeridionalPath
+
+path = MeridionalPath.from_csv(
+    "data/hecc/flowpath_hub.csv",     # x_m, r_m  (SI, metres)
+    "data/hecc/flowpath_shroud.csv",
+)
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+The path supplies the radii and passage heights that Eq.~\eqref{eq:area} needs at each station. It is
+the only object that reads the flow-path shape; every other geometric quantity the loss models need is
+passed explicitly (see below), so a reconstructed or approximate path cannot silently perturb a loss.
+
+\subsection{The impeller}
+
+\texttt{Impeller} is a frozen dataclass. Its required fields are the blade count, the backsweep angle
+(degrees at the user edge; the solver converts to radians internally), and the exit (trailing-edge)
+radius; everything else has a default and is supplied when the machine's coordinate tables give it.
+
+% <!-- numbers:exempt START -- impeller inputs, my_scripts/hecc_stage.py IMPELLER dict -->
+\begin{lstlisting}[language=Python]
+from turbodesign.centrifugal import Impeller
+
+impeller = Impeller(
+    n_blades=15,                 # full blades
+    n_splitters=15,              # splitter blades (0 if none)
+    backsweep_deg=-36.0,         # deg from meridional; NASA Fig 18, span-averaged
+    r_te=0.21581,                # exit (trailing-edge) radius, m
+    tip_clearance=0.000305,      # m
+    blockage=0.015837,           # solid TE metal blockage fraction, geometric
+    le_blade_thickness=0.00418982,   # LE tangential blade thickness, m
+    inducer_blade_angle_deg=45.46,   # RMS-streamline inducer angle, deg
+    l_main_m=0.209875,           # main-blade meridional camberline length, m
+    l_splitter_m=0.145580,       # splitter meridional length, m
+    l_blade_m=0.237875,          # true 3-D camberline length, m (friction + mixing)
+    throat_area=0.020525,        # inducer throat area, m^2 (min blade-to-blade)
+    splitter_le_r=0.0675,        # splitter leading-edge radius, m
+    dbeta_dm_te=-4.8255,         # signed d(beta)/dm at TE, rad/m (Qiu slip only)
+)
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+Three things are worth calling out for a practitioner. First, \texttt{backsweep\_deg} is measured from
+meridional, so a radial-bladed impeller is \texttt{0.0} and a backswept one is negative; on HECC the
+work factor is strongly sloped in this angle, which makes it the most leveraged single input in the
+model. Second, \texttt{blockage} is the \emph{solid metal} fraction, not an aerodynamic
+boundary-layer blockage --- the latter is a free knob this project deliberately does not carry. Third,
+every geometric length is passed explicitly rather than derived from a single blade angle: the true
+camberline length \texttt{l\_blade\_m} feeds friction and mixing, while \texttt{l\_main\_m} feeds
+leakage, and they are genuinely different quantities.
+
+\subsection{The stationary components}
+
+The downstream flow path is an ordered list of stationary components, each a frozen dataclass in
+\texttt{diffusion.py}: \texttt{VanelessSpace}, \texttt{VanedDiffuser}, \texttt{RadialToAxialBend}, and
+\texttt{ExitGuideVanes}. Each exposes a \texttt{solve} that takes the upstream \texttt{FlowState} and
+returns the downstream one, so the list is a simple hand-off chain.
+
+% <!-- numbers:exempt START -- stationary components, my_scripts/hecc_stage.py diffusion_system -->
+\begin{lstlisting}[language=Python]
+from turbodesign.centrifugal.diffusion import (
+    VanelessSpace, VanedDiffuser, RadialToAxialBend, ExitGuideVanes,
+)
+
+components = [
+    VanelessSpace(r3=0.23133, b3=0.014199),
+    VanedDiffuser(
+        r3=0.23133, r4=0.28459, b=0.014199,
+        n_vanes=20, n_splitters=20,
+        beta_le_deg=79.64, beta_te_deg=36.71,   # deg from meridional, Appendix C
+        chord=0.053264,
+        chord_splitter=0.0358396, splitter_le_r=0.248798,
+        blockage=0.031,          # geometric vane metal blockage
+        throat_area=0.005983,    # m^2, 20 passages
+    ),
+    RadialToAxialBend(r_exit=0.306222, b_exit=0.012200, length_m=0.037),
+    ExitGuideVanes(
+        r_mean=0.306222, b=0.012200, n_vanes=60, chord=0.061824,
+        beta_le_deg=48.1, beta_te_deg=3.2,
+    ),
+]
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+The vaned diffuser is exactly the component whose recovery the study shows the model over-predicts, so
+its geometry is where a design's least-trustworthy output is decided. Note the vaned diffuser carries
+both a full vane count (for the wetted-passage friction and deviation cascade) and a splitter-aware
+effective count (for the loading loss) --- another case of the same physical row appearing with two
+distinct counts because it answers two distinct questions.
+
+\subsection{Boundary conditions and assembling the stage}
+
+The operating point is set by the inlet total state and, at solve time, the mass flow and shaft speed.
+The \texttt{Stage} ties the path, impeller, slip model, loss set, fluid, and component list together.
+
+% <!-- numbers:exempt START -- stage assembly + BCs, my_scripts/hecc_stage.py build/solve -->
+\begin{lstlisting}[language=Python]
+from turbodesign.centrifugal import (
+    Air, InletState, OhLossSet, Stage, WiesnerSlip,
+)
+
+stage = Stage(
+    path=path,
+    impeller=impeller,
+    slip=WiesnerSlip(),      # frozen default slip model
+    losses=OhLossSet(),      # the frozen impeller loss set
+    fluid=Air(),
+    components=components,
+)
+
+op = stage.solve(
+    mdot=4.9269,             # kg/s (corrected)
+    rpm=21789.0,
+    inlet=InletState(P0=101325.0, T0=288.15),   # Pa, K
+)
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+\subsection{The coefficient set is frozen --- and that is deliberate}
+
+Notice what is \emph{not} in any of the constructors above: not one loss coefficient, slip constant, or
+deviation number. Those live only in \texttt{coefficients.py} and are shared, unchanged, across every
+machine. This is the load-bearing discipline of the whole exercise. If you find yourself wanting to nudge
+a coefficient so a design point lands where you expected, stop: \texttt{data/coefficients.md} records
+every value with its source, and a test fails if the code and the ledger disagree. Changing a value to
+fit a case does not fix the model, it hides the miss --- and on this model, the miss is the result worth
+reporting. What you \emph{do} vary per machine is geometry, and only geometry, read from that machine's
+own published coordinates.

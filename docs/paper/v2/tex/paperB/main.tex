@@ -1,0 +1,63 @@
+% =====================================================================
+%  PAPER B — Tutorial / engineering guide.
+%  "Design your own centrifugal compressor with turbo-design."
+%
+%  *** NEVER TYPE A NUMBER. *** Every derived number is a \-macro from
+%  ../../../tex/generated/numbers.tex (live, guarded). A number with no
+%  macro yet is \TODOnum{...}. See ../FACT-BASE.md.
+%
+%  *** LEAD WITH THE HONEST VALIDATION ENVELOPE, NOT MARKETING. ***
+%  This tutorial teaches a model that is falsified on the map.
+%
+%  Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main
+%  (run from this directory, docs/paper/v2/tex/paperB/)
+% =====================================================================
+\documentclass[11pt]{article}
+\input{../shared/preamble}
+
+\title{Design your own centrifugal compressor with \texttt{turbo-design}:\\
+       a meanline tutorial and its honest validation envelope}
+\author{Adam Krysztopa\thanks{Correspondence: krysztopa@gmail.com. Affiliation: \TODOaff.}}
+\date{\today}
+
+\newcommand{\TODOaff}{\textcolor[HTML]{B2182B}{[affiliation TBD]}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This is a practitioner's guide to designing a centrifugal compressor stage at the meanline level
+with the open \texttt{turbo-design} \texttt{centrifugal} module, worked end to end on one machine.
+It is written to be usable, and it begins where a design guide usually ends: with the limits of the
+tool. The model taught here is a self-contained one-dimensional solver --- a rothalpy-conserving
+state chain, a slip model, and a set of internal and parasitic loss correlations under a single,
+frozen coefficient set. In a companion falsification study that same coefficient set is shown to be
+\emph{falsified on the multi-machine map}: applied without retuning to three compressors, its signed
+stage pressure-ratio errors do not share a sign, and on the NASA HECC machine the residual is
+localised to the vaned diffuser --- the impeller-level prediction is within the measurement band,
+while the vaned-diffuser pressure recovery is over-predicted (\ERcDeltaRatio\ on the
+vaned-versus-vaneless differential). On HECC the falsification leg is itself suspended on the input
+side, a geometry-anchor provenance question, so the overall verdict is neither a clean falsification
+nor a vindication.
+We therefore teach the method with its envelope attached: the state chain, slip, and loss
+accounting; how to set up a stage's geometry, boundary conditions, and the coefficient set; a
+complete worked design with code; and how to read the off-design map. At each step we mark which
+outputs are trustworthy within the validated envelope (impeller work and pressure rise, choke on
+the meridional Mach number) and which are not (absolute stage pressure ratio through a vaned
+diffuser, and any operating point outside the correlations' published validity range). The aim is a
+reader who can drive the tool correctly \emph{and} knows exactly how far to trust what it returns.
+\end{abstract}
+
+\input{sections/00-motivation-and-scope}
+\input{sections/01-the-method}
+\input{sections/02-setting-up-a-design}
+\input{sections/03-worked-design}
+\input{sections/04-offdesign-and-the-map}
+\input{sections/05-validation-envelope-and-limitations}
+\input{sections/06-reproducibility}
+
+\bibliographystyle{plainnat}
+\bibliography{../shared/refs}
+
+\end{document}

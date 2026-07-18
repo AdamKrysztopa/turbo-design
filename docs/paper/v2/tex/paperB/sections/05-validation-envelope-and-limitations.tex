@@ -1,0 +1,84 @@
+% =====================================================================
+%  Paper B, Section 5 -- The validation envelope, in full.
+%  This is the honest core. Never un-falsify.
+% =====================================================================
+\section{The validation envelope and its limitations}
+\label{sec:envelope}
+
+This section states, in full, what the model has been validated to do and what it has not. It is the
+part of the tutorial you should re-read before trusting any output on your own machine. The framing
+throughout is the study's own: this is a localised, thrice-corroborated structural residual on HECC,
+denominated for the first time in measured inputs --- not a clean falsification, and emphatically not
+a vindication.
+
+\subsection{The headline result: falsified on the map}
+
+Applied without per-machine retuning to \NExperiments\ experiments across three compressors, the single
+frozen coefficient set produces signed stage pressure-ratio errors that do not share a sign or a
+magnitude: \PREck\ on Eckardt, \PRHecc\ on HECC, \PRCthree\ on CC3. As multiples of each machine's own
+measurement band these are \KPREck, \KPRHecc, and \KPRCthree\ --- the errors sit outside the
+instruments, and they disagree with each other. That disagreement is the finding: the residual is
+structural, not scatter. Because machine class, Mach number, loading, and Aungier's validity range are
+all confounded across these three machines, the sign split cannot be attributed to any one of them; it
+would take a fourth machine in an empty quadrant of that design space to break the confound, and no
+such machine with adequate provenance was found. The study reached that limit and stopped there, as a
+declared, legitimate terminal outcome.
+
+\subsection{What is trustworthy inside the envelope}
+
+\begin{itemize}
+  \item \textbf{Impeller work.} The work factor $\psi$ tracks the measured work input. This is the
+        Euler-plus-slip core of the model and it is sound.
+  \item \textbf{Impeller pressure rise.} The impeller-only pressure-ratio error on HECC is
+        \ImpOnlyErrHecc, far inside the full-stage miss. When the diffusion system is removed and the
+        model is scored impeller-only, the diffusion apparatus is shown not to be load-bearing --- the
+        impeller is right.
+  \item \textbf{Choke on the meridional Mach number.} The capacity limit is set on $\Ma_m = 1$, the
+        physically correct criterion for a radial machine, and the choke \emph{mechanism} (which
+        throat limits the flow) is captured.
+  \item \textbf{The vaneless build corroborates the impeller.} On the vaneless variant of the same
+        HECC impeller, the vaneless impeller-only pressure ratio is \ERcVanelessImpModel\ against a
+        measured \ERcVanelessImpMeas\ --- right impeller.
+\end{itemize}
+
+\subsection{What is not trustworthy}
+
+\begin{itemize}
+  \item \textbf{Absolute stage pressure ratio through a vaned diffuser.} This is where the residual
+        lives. Three independent corroborations converge on it. A decomposition places the residual in
+        the vaned diffuser with the impeller within band. The vaned-versus-vaneless comparison on the
+        same impeller shows the model over-predicts the measured vaned-minus-vaneless pressure-ratio
+        delta by a factor of \ERcDeltaRatio\ (model delta \ERcDeltaModel, measured \ERcDeltaMeas) ---
+        right impeller, wrong diffuser, and the ninety-degree bend did not rescue it. A clearance sweep
+        reproduces the blind-committed sign of the clearance sensitivity but at too shallow a magnitude
+        (\TODOnum{E-R13d model/measured clearance-slope ratio, findings/17}). If your design's
+        pressure ratio is set by a vaned diffuser, treat the predicted stage $PR$ as over-optimistic in
+        a known direction.
+  \item \textbf{Anything outside the correlations' published validity range.} Aungier's is the only
+        source that publishes a numeric range ($PR \le \AungierPRMax$), inherited by
+        \NCorrelationsWithRange\ correlations; \NOutOfRangeOnAllSix. HECC's vaned diffuser, in
+        particular, runs at a cascade loading past Lieblein's separation limit (the solver flags it at
+        the scored point), so its loading and blockage are extrapolations with no published loss law
+        behind them --- and that diffusion factor is itself an axial-cascade metric used as a radial
+        diagnostic. This is a stated limit, not a licence to extrapolate.
+  \item \textbf{The internal-versus-parasitic loss split.} There is no torque channel in any of the
+        three archives, so parasitic work cannot be separated from internal loss by measurement. Where
+        the clearance sweep scores a sensitivity it scores the clearance-loss-plus-leakage \emph{sum},
+        attributing to neither alone. The accounting rule (Eq.~\eqref{eq:eta}) keeps the two apart by
+        construction, unaided by data. Say so when you report a loss budget.
+  \item \textbf{The HECC anchor itself carries a caveat.} NASA's design-intent-versus-as-manufactured
+        geometry figure is a real CFD result at a pressure-ratio scale commensurate with the residual,
+        so the geometric anchor may itself embed design intent. HECC's falsification leg is therefore
+        \emph{suspended} on the input side; the HECC work localises and corroborates the residual, it
+        does not by itself re-open the three-machine sign-split claim.
+\end{itemize}
+
+\subsection{Where the fuller accounts live}
+
+The complete falsification argument --- the pre-registered structure, the experiment register, and the
+adjudication of each result --- is Paper~A, the companion falsification study; read it before drawing
+any conclusion stronger than the ones stated here. The equation derivations behind
+Section~\ref{sec:method} are in the C1 equations companion. The catalogue of limitations, dead terms,
+and out-of-range correlations is the C3 limitations companion. This tutorial deliberately does not
+oversell: the model is a competent impeller predictor with a known, localised, and unrepaired
+diffuser residual, and that is exactly how far it should be trusted.

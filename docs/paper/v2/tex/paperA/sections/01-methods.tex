@@ -1,0 +1,108 @@
+\section{The meanline model}
+\label{sec:methods}
+
+The model is a self-contained one-dimensional stage solver. It carries its own thermodynamic state
+chain, geometry, slip model, and loss suite, and shares no code with the axial turbomachinery paths
+it sits alongside, because those paths assume a straight-through machine ($U_1 = U_2$, zero meridional
+inclination) and a centrifugal stage violates both assumptions. This section states the physics the
+solver enforces; the frozen coefficient set and its provenance are given in
+Section~\ref{sec:results} and its supporting table.
+
+\subsection{State chain and frame discipline}
+
+Across a rotor the conserved quantity is not enthalpy but rothalpy,
+\begin{equation}
+  I = h + \tfrac{1}{2} W^2 - \tfrac{1}{2} U^2 ,
+  \label{eq:rothalpy}
+\end{equation}
+where $W$ is the relative velocity and $U$ the blade speed. The $-\tfrac{1}{2}U^2$ term vanishes
+identically only when $U$ is constant along the streamline; in a centrifugal impeller, where the
+radius---and hence $U$---roughly doubles from inducer to exit, that term carries the majority of the
+work input. A state chain written in enthalpy is correct for an axial stage and silently wrong for a
+radial one, so the solver advances rothalpy through the rotor and recovers the absolute state from
+the local velocity triangle.
+
+Loss is booked in the frame in which it is physically generated. For a rotor that is the
+\emph{relative} frame: the absolute total pressure $P_0$ is dominated by the change of reference
+frame across a radial rotor and is nearly uninformative about loss. Accordingly the exit relative
+total pressure is compared against its own ideal, obtained by carrying the inlet relative total
+pressure isentropically to the exit relative total temperature,
+\begin{equation}
+  P_{0R2,\mathrm{is}} = P_{0R1} \left( \frac{T_{0R2}}{T_{0R1}} \right)^{\gamma/(\gamma-1)} ,
+  \label{eq:p0ris}
+\end{equation}
+never against $P_{0R1}$ itself. Using $P_{0R1}$ as the ideal exit reference---correct for a machine
+with $U_1 = U_2$---would attribute the frame change to loss and corrupt every downstream efficiency.
+
+\subsection{Geometry: one area law at any inclination}
+
+The passage area at any station is
+\begin{equation}
+  A = 2 \pi r \, b \, (1 - B) ,
+  \label{eq:area}
+\end{equation}
+with $r$ the local radius, $b$ the passage height, and $B$ the aerodynamic blockage. This one law is
+applied at every station, axial or radial, with no branch on whether a station ``looks axial.'' The
+subtlety it guards is the impeller-exit passage height: at a radial station the hub and shroud lie at
+the \emph{same} radius and are separated along the axial coordinate $x$, so $b_2$ must be measured
+along $x$. Measuring it along $r$ collapses it toward zero and drives the exit area---and therefore
+every exit velocity and Mach number---badly wrong. Enforcing Eq.~\eqref{eq:area} uniformly removes
+the class of error in which a formula validated on a straight-through machine fails silently on a
+radial one.
+
+\subsection{Choking on the meridional Mach number}
+
+Choking is evaluated on the \emph{meridional} Mach number, $\mathit{Ma}_m = 1$, not on the absolute
+Mach number. At a centrifugal impeller exit the absolute Mach number routinely exceeds unity without
+the passage choking, because the large tangential velocity component contributes to $\mathit{Ma}$ but
+not to the mass flux through the throat. A choke test written on the absolute Mach number would flag
+spurious chokes across the high-loading portion of the map; the solver tests only the meridional
+component.
+
+\subsection{Slip as a velocity deficit}
+
+Slip is the centrifugal analogue of deviation, but it enters the exit velocity triangle as a
+\emph{velocity} deficit, not as an additive flow angle:
+\begin{equation}
+  V_{\theta 2} = \sigma\, U_2 + C_{m2} \tan \beta_{2b} ,
+  \label{eq:slip}
+\end{equation}
+where $\sigma$ is the slip factor, $C_{m2}$ the exit meridional velocity, and $\beta_{2b}$ the blade
+backsweep angle. The default closure is the Wiesner correlation \citep{wiesner1967}. A slip model is
+applied only where a rotating passage generates the Coriolis field it derives from; it is never
+applied in a vaned diffuser, where $\omega = 0$ makes the Coriolis term vanish and the derivation
+collapses. Deviation in the vaned diffuser is closed instead with Carter's rule \citep{carter1950}.
+We note here, and return to it in Section~\ref{sec:discussion}, that a dedicated slip experiment on
+this model (run R12) \emph{refuted} slip as the cause of the residual reported below: at the frozen
+operating points the inferred slip deficits do not carry the sign or magnitude the residual would
+require.
+
+\subsection{Internal and parasitic losses are different physics}
+
+The loss suite separates two categories that are physically distinct and must not be summed into a
+single pressure-loss coefficient.
+
+\emph{Internal} losses---incidence, blade and skin friction, clearance drag, mixing, and shock---
+destroy total pressure but do no net work on the fluid. \emph{Parasitic} losses---disc friction,
+recirculation, and leakage---add work to the fluid (they raise the exit total temperature) but
+produce no pressure rise. The two enter the efficiency on opposite sides of the ledger,
+\begin{equation}
+  \eta = \frac{\Delta h_{\mathrm{Euler}} - \Delta h_{\mathrm{int}} - \Delta h_{\mathrm{stat}}}
+              {\Delta h_{\mathrm{Euler}} + \Delta h_{\mathrm{par}}} ,
+  \label{eq:eta}
+\end{equation}
+with the parasitic term in the denominator. Lumping parasitic and internal contributions into one
+coefficient makes the efficiency rollover irreproducible at any single coefficient value, because a
+term that should raise the work input is being asked to remove pressure. Keeping the categories
+distinct is also what makes the parasitic gate of Section~\ref{sec:results} meaningful: a parasitic
+term, by construction, cannot move the impeller pressure ratio.
+
+\subsection{Uncertainty tiers}
+
+Every band reported in this paper is labelled with one of three provenance tiers, and the tier is
+printed next to the number, because a model cannot be validated tighter than the rig can resolve.
+A \textbf{STATED} band is published by the test report with a page or table reference. A
+\textbf{DERIVED} band is propagated from stated quantities---traceable and re-computable, not a
+guess. A \textbf{SCALED} band is assumed from a similar rig; it is not a measurement, and a scaled
+band can never, by itself, buy a passing comparison. Where a source publishes a band value but states
+no coverage factor on the propagated quantity, we say so and do not silently assume one.

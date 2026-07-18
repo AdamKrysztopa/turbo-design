@@ -1,0 +1,154 @@
+% =====================================================================
+%  Paper B, Section 3 -- A complete worked design.
+%  All numeric literals live inside lstlisting numbers:exempt regions.
+%  Every RESULT quoted in prose is a \-macro or \TODOnum.
+% =====================================================================
+\section{A worked design, end to end}
+\label{sec:worked}
+
+We now build one machine completely and read every output. The machine is NASA's HECC stage, because
+it has the richest public archive and because it is the machine on which the model's failure has been
+localised --- which makes it the most honest thing to hand a first-time user. Every geometric input
+below is sourced from NASA's own reports; nothing is tuned. The complete driver is
+\texttt{my\_scripts/hecc\_stage.py}; the listing here is the same API, trimmed to the design point.
+
+\subsection{Build, set boundary conditions, solve}
+
+% <!-- numbers:exempt START -- worked HECC build+solve, my_scripts/hecc_stage.py -->
+\begin{lstlisting}[language=Python]
+from turbodesign.centrifugal import (
+    Air, Impeller, InletState, MeridionalPath, OhLossSet, Stage, WiesnerSlip,
+)
+from turbodesign.centrifugal.diffusion import (
+    VanelessSpace, VanedDiffuser, RadialToAxialBend, ExitGuideVanes,
+)
+
+IN = 0.0254  # inch -> metre, applied only at the I/O boundary
+
+path = MeridionalPath.from_csv(
+    "data/hecc/flowpath_hub.csv", "data/hecc/flowpath_shroud.csv",
+)
+
+impeller = Impeller(
+    n_blades=15, n_splitters=15,
+    backsweep_deg=-36.0,             # NASA CR-2014-218114 Fig 18, span-averaged
+    r_te=0.21581, tip_clearance=0.000305, blockage=0.015837,
+    le_blade_thickness=0.00418982, inducer_blade_angle_deg=45.46,
+    l_main_m=0.209875, l_splitter_m=0.145580, l_blade_m=0.237875,
+    throat_area=0.020525, splitter_le_r=0.0675, dbeta_dm_te=-4.8255,
+)
+
+components = [
+    VanelessSpace(r3=9.1074 * IN, b3=0.559 * IN),
+    VanedDiffuser(
+        r3=9.1074 * IN, r4=11.2044 * IN, b=0.559 * IN,
+        n_vanes=20, n_splitters=20,
+        beta_le_deg=79.64, beta_te_deg=36.71, chord=2.097 * IN,
+        chord_splitter=0.0358396, splitter_le_r=0.248798,
+        blockage=0.031, throat_area=0.005983,
+    ),
+    RadialToAxialBend(r_exit=12.056 * IN, b_exit=0.4803 * IN, length_m=0.037),
+    ExitGuideVanes(
+        r_mean=12.056 * IN, b=0.4803 * IN, n_vanes=60, chord=2.434 * IN,
+        beta_le_deg=48.1, beta_te_deg=3.2,
+    ),
+]
+
+stage = Stage(path=path, impeller=impeller, slip=WiesnerSlip(),
+              losses=OhLossSet(), fluid=Air(), components=components)
+
+op = stage.solve(mdot=4.9269, rpm=21789.0,
+                 inlet=InletState(P0=101325.0, T0=288.15))
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+\subsection{Reading the top-line performance}
+
+The solved \texttt{OperatingPoint} exposes the stage numbers you compare against a measurement. Read
+them from the \texttt{stage\_}-prefixed fields, \emph{not} the bare \texttt{PR}/\texttt{eta\_poly}
+fields --- those are impeller-only and are comparable to nothing measured at stage exit.
+
+% <!-- numbers:exempt START -- reading top-line outputs, my_scripts/hecc_stage.py -->
+\begin{lstlisting}[language=Python]
+print(op.psi)                       # work factor, Cp*dT0 / U2^2
+print(op.stage_PR)                  # stage total-to-total pressure ratio, P0_exit/P01
+print(op.stage_eta_poly_realgas)    # stage polytropic efficiency (real-gas exponent)
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+Against NASA's measured design point the model returns a work factor of \PsiHecc\ (measured
+\PsiMeasHecc), a stage pressure ratio of \PRmodelHecc\ (measured \PRmeasHecc), and a polytropic
+efficiency of \EtaHecc\ (measured \EtaMeasHecc). Expressed as errors relative to the measurement
+bands, the pressure-ratio miss is \PRHecc\ --- \KPRHecc\ times the measurement's own uncertainty band,
+i.e. outside the instrument. This is the falsification, at the design point, in one line: the shape
+is broadly right but the absolute stage pressure ratio is over-predicted, and the miss is dominated by
+the vaned diffuser (Section~\ref{sec:envelope}). Report \texttt{stage\_eta\_poly\_realgas}, not the
+constant-$c_p$ \texttt{stage\_eta\_poly}, which is inflated by roughly \TODOnum{constant-cp eta
+inflation, points, my\_scripts/hecc\_stage.py} of a point because the internal solve freezes the gas.
+
+\subsection{Reading the velocity triangles}
+
+The per-station kinematic state is on \texttt{op.stations}. For the impeller exit --- the station that
+sets the work --- the fields are the meridional velocity, the absolute tangential velocity, the blade
+speed, and the relative velocity magnitude.
+
+% <!-- numbers:exempt START -- reading velocity triangle, my_scripts/eckardt_stage.py -->
+\begin{lstlisting}[language=Python]
+import math
+te = op.stations.impeller_te
+print(te.Vm, te.Vt, te.U, te.W)     # m/s: meridional, tangential, blade, relative
+alpha2 = math.degrees(math.atan2(te.Vt, te.Vm))   # absolute exit flow angle, deg
+print(alpha2)
+V2 = math.hypot(te.Vm, te.Vt)                     # absolute velocity magnitude, m/s
+mach_abs = V2 / stage.fluid.speed_of_sound(te.T)  # absolute Mach (can exceed 1 unchoked)
+mach_merid = te.Vm / stage.fluid.speed_of_sound(te.T)   # the one choke is judged on
+print(mach_abs, mach_merid)
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+The exit swirl $\Vt{}_{,2}$ is set by Eq.~\eqref{eq:slip}: the slip factor times the blade speed, plus
+the meridional velocity times the tangent of the backsweep angle. Because the absolute exit flow angle
+$\alpha_2$ is large (the impeller runs at $\alpha_2 = \AlphaTwoHecc$), the absolute Mach number at exit
+is near or above unity while the meridional Mach number stays low --- the reason choke is judged on the
+meridional component alone (Section~\ref{sec:offdesign}). The blade speed $U_2$ differs from the
+inducer $U_1$ by the radius ratio, which is exactly why the rothalpy term of Eq.~\eqref{eq:rothalpy}
+carries most of the work.
+
+\subsection{Reading the loss budget}
+
+The resolved losses are on \texttt{op.losses}, split into the two dictionaries the accounting rule
+demands: \texttt{internal} (destroy pressure, no work) and \texttt{parasitic} (add work, no pressure),
+each keyed by the correlation's class name, plus their totals.
+
+% <!-- numbers:exempt START -- reading loss budget, my_scripts/eckardt_stage.py -->
+\begin{lstlisting}[language=Python]
+for name, dh in sorted(op.losses.internal.items()):
+    print("internal ", name, dh)     # J/kg
+for name, dh in sorted(op.losses.parasitic.items()):
+    print("parasitic", name, dh)     # J/kg
+print(op.losses.internal_total, op.losses.parasitic_total)
+print(op.work_euler, op.work_actual) # work_actual = work_euler + parasitic_total
+\end{lstlisting}
+% <!-- numbers:exempt END -->
+
+Two habits make this budget useful and two cautions keep it honest. Read the internal total as the
+pressure-destroying loss and the parasitic total as the extra shaft work; on HECC the parasitic
+channels are dominated by recirculation, which alone accounts for the bulk of the parasitic work at
+this operating point. The first caution: the vaned-diffuser loading loss here is evaluated at a cascade
+diffusion factor past every published correlation's fitted range, so that line is
+an out-of-range extrapolation, flagged as such by the solver, not a trustworthy number. (The cascade
+diffusion factor is an axial metric, borrowed here as a radial-diffuser loading diagnostic; that
+borrowing is itself only approximate.) The
+second caution: because there is no torque channel in the archive, the internal/parasitic split you
+are reading cannot be checked against measurement --- the model asserts the partition, the data cannot
+confirm it. Treat the loss budget as a diagnostic of \emph{where} the model puts loss, not as a
+validated decomposition.
+
+\subsection{What the worked point tells a designer}
+
+The impeller half of this design is the trustworthy half: the work factor and the impeller-only
+pressure rise are within band (the impeller-only pressure-ratio error is \ImpOnlyErrHecc). The stage
+half is where the model is falsified: the stage pressure ratio is over-predicted through the vaned
+diffuser, and the capacity (choke flow) is separately off, as the next section shows. A designer using
+this output should size the impeller with some confidence and treat the predicted stage pressure ratio
+as an optimistic bound whose error direction is known.

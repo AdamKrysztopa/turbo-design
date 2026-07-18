@@ -1,0 +1,110 @@
+\section{Results}
+\label{sec:results}
+
+All numbers in this section are regenerated from the frozen coefficient set; none was tuned. This
+section reports the outcomes and reserves interpretation for Section~\ref{sec:discussion}.
+
+\subsection{The three-machine sign split}
+\label{sec:results-signsplit}
+
+Held to one coefficient set, the model's signed stage total-pressure-ratio errors are \PREck\ on
+Eckardt Rotor~O, \PRHecc\ on HECC, and \PRCthree\ on CC3 (model versus measured pressure ratios in
+Table~\ref{tab:signsplit}). The errors do not share a sign, and they do not share a magnitude.
+Expressed each as a multiple of its own measurement band, they are \KPREck, \KPRHecc, and \KPRCthree,
+respectively---so every machine sits outside its own band, and two of the three sit many band-widths
+outside it. (The bands are not like-for-like: Eckardt's and HECC's are \textbf{STATED} instrument
+uncertainties, whereas CC3's multiple is taken against the \textbf{SCALED} digitisation floor we
+adopted, so \KPRCthree\ bounds our confidence in CC3 rather than measuring CC3.) A single offset
+applied to the whole fleet cannot reconcile errors of opposite sign; the residual is structural
+rather than a common tuning bias.
+
+\begin{table}[t]
+  \centering
+  \caption{Signed stage total-pressure-ratio error under one frozen coefficient set. The errors
+    disagree in sign, so no single coefficient offset reconciles the fleet.}
+  \label{tab:signsplit}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    Machine & Model PR & Measured PR & Signed error & Error / band \\
+    \midrule
+    Eckardt Rotor~O & \PRmodelEck    & \PRmeasEck    & \PREck    & \KPREck    \\
+    NASA HECC       & \PRmodelHecc   & \PRmeasHecc   & \PRHecc   & \KPRHecc   \\
+    NASA CC3        & \PRmodelCthree & \PRmeasCthree & \PRCthree & \KPRCthree \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{The internal-loss budget}
+\label{sec:results-budget}
+
+The same errors can be restated as the internal-loss increment the measured pressure would demand of
+the model. That gap is $\GapIntKjEck$~kJ/kg on Eckardt, $\GapIntKjHecc$~kJ/kg on HECC, and
+$\GapIntKjCthree$~kJ/kg on CC3---or, relative to the internal loss the frozen set supplies,
+\GapIntRelEck, \GapIntRelHecc, and \GapIntRelCthree. Eckardt demands \emph{less} internal loss than
+the model supplies; HECC and CC3 demand \emph{more}. This restatement is not an independent
+corroboration of the sign split: the algebra collapses to
+$\mathrm{gap} = R\,T_2\,\ln(\mathrm{PR}_{\mathrm{model}}/\mathrm{PR}_{\mathrm{meas}})$, so its sign is
+identically the sign of the pressure error. It is the same finding expressed in the currency
+(J/kg) a loss modeller can act in.
+
+Within that budget, the dominant internal channel is the Coppage blade-loading loss, which supplies
+\CoppageShareEck, \CoppageShareHecc, and \CoppageShareCthree\ of the internal total on the three
+machines. The mixing loss, by contrast, is negligible at the operating points scored
+($\DhMixEck$, $\DhMixHecc$, and $\DhMixCthree$~J/kg), and cannot account for the residual.
+
+Crucially, the parasitic channels are barred from explaining the pressure residual by construction.
+Deleting the recirculation loss entirely collapses the modelled work coefficient by \ParaGateDPsiHecc\
+on HECC, while the impeller pressure ratio moves by only \ParaGateDPRHecc. A parasitic term adds work
+and no pressure; the parasitic gate quantifies exactly that. It follows that the out-of-range
+inlet-relative flow angle, however far past its fitted range it runs in a parasitic correlation,
+cannot be the pressure defect---this measurement forbids it.
+
+\subsection{Localising the HECC residual to the vaned diffuser (outcome O1)}
+\label{sec:results-o1}
+
+Three independent legs place the surviving HECC residual in the vaned diffuser.
+
+\paragraph{Decomposition (E-R13b).} Split at the two natively measured planes with no cross-plane
+propagation, the \{impeller~+~vaneless-space\} bucket falls within band, while the residual sits in
+the \{vaned-diffuser~+~bend~+~exit\} bucket. The impeller is not where the error lives.
+
+\paragraph{Vaned-versus-vaneless differential (E-R13c).} For the same impeller behind two diffusers,
+the model over-predicts the vaned-minus-vaneless stage-PR delta: \ERcDeltaModel\ modelled against
+\ERcDeltaMeas\ measured, a ratio of \ERcDeltaRatio. The vaneless impeller-only pressure ratio,
+however, is reproduced---\ERcVanelessImpModel\ modelled against \ERcVanelessImpMeas\ measured---so the
+impeller is right and the delta is missed in the diffuser-shaped direction. A model with a wrong
+impeller would have missed both levels; it did not. The $90^\circ$ bend did not rescue the model.
+
+\paragraph{Clearance sweep (E-R13d).} Across the four-clearance vaneless sweep, the model reproduces
+the blind-committed sign $d(\mathrm{PR})/d(\text{clearance}) < 0$, but its slope magnitude is too
+shallow: the modelled slope is \TODOnum{E-R13d model d(PR)/d(clearance), findings/17} against a
+measured slope of \TODOnum{E-R13d measured slope, findings/17}, a model-to-measured slope ratio of
+\TODOnum{E-R13d model/measured slope ratio, about one-half, findings/17}, with non-overlapping 95\%
+confidence intervals. The verdict is D3: correct sign, under-stated magnitude. A locked caveat applies, following
+directly from the absence of a torque channel (Section~\ref{sec:machines}): clearance moves both an
+internal loss and a parasitic leakage, so with no measured work this sweep scores the
+clearance-loss-plus-leakage \emph{sum} only, and is neither a validation nor a falsification of either
+mechanism alone.
+
+\subsection{The backface seal-$\Delta P$ null}
+\label{sec:results-seal}
+
+Using the archive's paired seal-$\Delta P$ configurations, including the near-zero-$\Delta P$ set, we
+isolated the seal effect on pressure ratio after removing the flow offset the model already responds
+to. The seal isolate is not resolvable: its residual-on-PR mean and standard error are
+\TODOnum{seal-$\Delta P$ residual-on-PR mean/SEM, findings/18}, i.e. buried in the point scatter and
+roughly two orders of magnitude below the structural residual this campaign is chasing. The model,
+which never sees the seal channel, already reproduces almost the entire raw measured pressure
+difference from the flow offset it does see. There is no resolvable seal-$\Delta P$ effect on pressure
+ratio to model.
+
+\subsection{The transition-duct inlet bound}
+\label{sec:results-inlet}
+
+At matched corrected flow, speed, and clearance, the two transition-duct builds (TD00 versus TD01)
+differ in measured stage pressure ratio by an amount the shared, inlet-free model reproduces as
+essentially zero. The measured difference therefore falls inside the documented inlet-not-modelled
+limitation: it is a measured \emph{bound} on what the unmodelled S-duct inlet contributes to the stage,
+not a residual the model can attribute, and it is reported as such rather than closed by inventing an
+inlet loss the identical downstream chain cannot constrain.

@@ -1,0 +1,148 @@
+% =====================================================================
+%  Paper B, Section 1 -- The method.
+%  Equations are wrapped in numbers:exempt regions (invisible LaTeX
+%  comments citing a source) because the numbers guard scans .tex and
+%  a raw exponent/coefficient would otherwise trip it.
+% =====================================================================
+\section{The method: what the solver actually conserves}
+\label{sec:method}
+
+The whole difference between a centrifugal meanline model and an axial one is that the blade speed
+changes across the rotor. Almost every formula that is safe for a straight-through machine has a
+term that is identically zero only when $U_1 = U_2$, and that term is the dominant one in a radial
+stage. This section teaches the small number of conservation and accounting rules that keep the
+solver honest when $U_1 \ne U_2$ and the flow turns through ninety degrees. The full derivations
+are in the C1 equations companion; here we give each rule, why the axial shortcut fails, and how it
+appears in the code.
+
+\subsection{Rothalpy, not enthalpy, is conserved across the rotor}
+
+The conserved quantity across a rotating blade row is the rothalpy $I$, not the enthalpy and not
+the absolute total pressure:
+
+% <!-- numbers:exempt START -- rothalpy identity, docs/paper/v1/tex/companions/C1-equations -->
+\begin{equation}
+  I \;=\; h + \tfrac{W^2}{2} - \tfrac{U^2}{2}
+  \qquad\text{(constant across the impeller).}
+  \label{eq:rothalpy}
+\end{equation}
+% <!-- numbers:exempt END -->
+
+The $-\,U^2/2$ term vanishes only when $U$ is constant, i.e. only for an axial machine. In a
+centrifugal impeller that term carries roughly half to two-thirds of the work, so a model that
+silently drops it --- as any enthalpy-conserving axial closure does --- is not making a small error,
+it is omitting the machine's main mechanism. In the code, the impeller-exit state is solved so that
+$I$ evaluated from Eq.~\eqref{eq:rothalpy} at the trailing edge equals $I$ at the leading edge; the
+solved state is exposed on \texttt{OperatingPoint.stations.impeller\_te} and carries its own
+\texttt{rothalpy} field for exactly this cross-check.
+
+\subsection{Frame discipline: losses live in the relative frame}
+
+For a rotor, loss is destruction of relative total pressure, not absolute total pressure. The
+absolute total pressure $P_0$ is dominated by the frame change across a radial machine and tells you
+almost nothing about how lossy the impeller is. The reference against which impeller loss is scored
+is the \emph{ideal} exit relative total pressure, computed by carrying the relative total
+temperature ratio isentropically:
+
+% <!-- numbers:exempt START -- ideal exit relative total pressure, docs/paper/v1/tex/companions/C1-equations -->
+\begin{equation}
+  P_{0R2,\text{is}}
+  \;=\; P_{0R1}\left(\frac{T_{0R2}}{T_{0R1}}\right)^{\!\gamma/(\gamma-1)} ,
+  \label{eq:p0r_is}
+\end{equation}
+% <!-- numbers:exempt END -->
+
+\emph{never} simply $P_{0R1}$. Getting this wrong makes a lossy machine look lossless, because
+$P_{0R2}$ genuinely rises across the rotor even with loss present. The solved state carries both the
+actual relative total pressure $P_{0R}$ and the ideal $P_{0R,\text{is}}$ side by side
+(\texttt{ThermoState.P0R} and \texttt{ThermoState.P0R\_is}) so that the loss --- the gap between
+them --- is always explicit and never inferred from an absolute-frame quantity.
+
+\subsection{The $b_2$ rule: one area formula at any flow angle}
+
+At a radial station the passage height is measured along the axial direction, not along the radius:
+hub and shroud share the same radius at the impeller exit and are separated in $x$. The area is
+computed by a single formula that is valid at any meridional flow angle $\varphi$:
+
+% <!-- numbers:exempt START -- passage area rule, docs/PHYSICS-RULES.md rule 4 -->
+\begin{equation}
+  A \;=\; 2\pi\, r\, b\,(1 - \text{blockage}),
+  \label{eq:area}
+\end{equation}
+% <!-- numbers:exempt END -->
+
+with $b$ the passage height and the blockage the solid metal fraction. The rule that matters for a
+practitioner is negative: \emph{never} branch on whether a station ``looks axial'' and switch the
+height from an $x$-measure to an $r$-measure. That branch is the classic radial bug --- it can set
+the exit area two orders of magnitude too small. The solver reads $r$ and $b$ from the meridional
+path and the component geometry and applies Eq.~\eqref{eq:area} unconditionally.
+
+\subsection{Choke is on the meridional Mach number}
+
+The solver bounds mass flow on the condition $\Ma_m = 1$, where $\Ma_m$ is the \emph{meridional}
+Mach number, not the absolute Mach number. At a backswept impeller exit the absolute Mach number is
+routinely around unity or above while the meridional Mach number is a few tenths, and the machine is
+nowhere near choking. Writing \texttt{if M > 1: choked} is a bug; the internal root-find is bracketed
+on the subsonic meridional branch precisely so that a physically valid, unchoked operating point with
+a supersonic absolute velocity is not rejected. When a station genuinely cannot pass the requested
+flow at $\Ma_m = 1$, the solver raises \texttt{Choked} by name rather than walking into a
+negative-temperature region.
+
+\subsection{Slip is a velocity deficit, not a deviation angle}
+
+Slip is the centrifugal analogue of deviation, but it does not enter as an additive angle. It enters
+as a tangential-velocity deficit at the impeller exit:
+
+% <!-- numbers:exempt START -- slip velocity relation, docs/paper/v1/tex/companions/C1-equations -->
+\begin{equation}
+  \Vt{}_{,2} \;=\; \sigma\,U_2 \;+\; \Vm{}_{,2}\,\tan\beta_{2b},
+  \label{eq:slip}
+\end{equation}
+% <!-- numbers:exempt END -->
+
+where $\sigma$ is the slip factor (the module's default is Wiesner's correlation, \texttt{WiesnerSlip}).
+Two cautions carry directly into practice. First, $\sigma$ multiplies $U_2$, so it is a strong,
+first-order lever on the work; a model that is \emph{insensitive} to slip or to backsweep is
+displaying a bug signature, not robustness. Second, a slip model must never be applied to a vaned
+diffuser: with $\omega = 0$ the Coriolis term that the slip derivation rests on vanishes, and the
+correct closure there is Carter's deviation rule (coefficient \CarterM\ in the frozen set). The
+module keeps these separate --- slip lives in \texttt{slip.py} and acts only at the impeller exit; the
+stationary cascades in \texttt{diffusion.py} use Carter's rule. R12 in the study specifically refuted
+slip as the cause of the map residual, so slip is not where the model's failure lives.
+
+\subsection{Internal and parasitic losses are different physics}
+
+The last rule is an accounting rule, and getting it wrong makes the efficiency behaviour
+irreproducible. Internal losses (incidence, skin friction, clearance, mixing, blade loading, shock)
+destroy total pressure but do \emph{not} change the work input. Parasitic losses (disc friction,
+recirculation, leakage) \emph{add} shaft work --- they raise the exit total temperature --- and add no
+pressure. The two enter the efficiency on opposite sides of the fraction:
+
+% <!-- numbers:exempt START -- internal/parasitic efficiency split, docs/PHYSICS-RULES.md rule 6 -->
+\begin{equation}
+  \eta \;=\;
+  \frac{\dhE - \dhint - \dh_{\mathrm{stat}}}{\dhE + \dhpar},
+  \label{eq:eta}
+\end{equation}
+% <!-- numbers:exempt END -->
+
+with the parasitic term in the \emph{denominator} and the stationary-component loss
+$\dh_{\mathrm{stat}}$ subtracted in the numerator. Lumping everything into one loss coefficient makes
+the efficiency rollover impossible to reproduce at any single coefficient value. The solver keeps the
+split structural: \texttt{OperatingPoint.losses} is an \texttt{EvaluatedLosses} object with separate
+\texttt{internal} and \texttt{parasitic} dictionaries and their totals, and \texttt{work\_actual}
+equals the Euler work plus the parasitic total, exactly. Of the module's parasitic channels, four of
+the sixteen catalogued centrifugal loss mechanisms are parasitic (disc friction, both recirculation
+forms, leakage); wiring them into a single pressure-loss coefficient would violate
+Eq.~\eqref{eq:eta}.
+
+\subsection{One frozen coefficient set}
+
+Every empirical constant above --- each loss coefficient, the slip exponent, Carter's $m$, the gas
+constants --- lives in one frozen mapping (\texttt{coefficients.py}, the \texttt{FROZEN} dict), and a
+test asserts it agrees byte-for-byte with the ledger in \texttt{data/coefficients.md}. The freeze is
+the reason a multi-machine result means anything: a code with \NCorrelations\ correlations plus a slip
+model has enough free parameters to hit any single design point by tuning. Per-machine
+\emph{geometry} (radii, blade counts, blockage, clearance) is read from each machine's own coordinate
+tables and is not part of the freeze --- that is reading geometry, not retuning. Changing a coefficient
+to rescue a case is forbidden and would invalidate the study's pre-registration.
