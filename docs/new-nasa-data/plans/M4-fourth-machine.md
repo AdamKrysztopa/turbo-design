@@ -135,3 +135,46 @@ explicit approval.
 Paper A (v2) cites M4 as **declared future work** — the named gap that would test the falsification
 further. **M4 is a separate campaign; do not start it inside the paper-writing effort.** This document
 is how that gap actually gets closed — or confirmed unclosable.
+
+---
+
+## Fire-prompts (continuity across context restarts)
+
+**Continuity rule.** Every step in the programme is run in a fresh session. So **at the end of each
+step, before you stop, emit a fenced copy-paste prompt for the *next* step** — one that orients a
+context-free session: the branch, what just finished and *where its result is recorded*, which plan
+doc to read, the exact next action, and the standing hard rules. **If a step's outcome changes the
+next action, update the relevant fire-prompt below as part of finishing the step.**
+
+### ▶ Start / resume Step 1 (M4) — paste into a clean session
+
+```
+Continue the centrifugal programme on branch feat/nasa-hecc. The HECC archive campaign (P0–P6)
+is closed and committed. Work the "next programme".
+
+Read first, in order:
+  1. docs/new-nasa-data/plans/README.md  → "Beyond P6 — the next programme" (master sequence).
+  2. docs/new-nasa-data/plans/M4-fourth-machine.md  → the step to execute.
+
+Execute STEP 1 ONLY: M4, the fourth machine. Do NOT touch the v2 papers (gated on M4 finishing).
+Begin at M4-0 (write the acceptance gate: quadrant Q_A splitter-free+high-PR OR Q_B splittered+
+low-PR; measured/traceable/scoreable/in-capability) and M4-1 (literature search for a machine in
+that empty quadrant; use the deep-research skill). Deliver a ranked candidate table (each machine's
+class/PR/Mach/Aungier-range coordinates + data availability), then STOP and show me before M4-2.
+
+Hard rules (CLAUDE.md / docs/DO-NOT-FIT.md): one coefficient set, no per-machine retuning; never fit
+to close a gap; never un-falsify (HECC leg SUSPENDED); measured/traceable/scoreable-only; a
+correlation outside its range is an error; never type a number; don't touch upstream turbodesign/
+outside centrifugal/; scope ruff to `my_scripts tests`; R12 already refuted slip. Pre-register any
+prediction (signed, blind); leave-one-out train/test. Nothing committed/pushed/outward-facing without
+my approval. "not found" at M4-2 is a legitimate terminal result — do not lower the gates.
+
+At the end of this step, emit the next-step fire-prompt per the continuity rule.
+```
+
+### ▶ When M4 reaches its terminal state → hand off to v2
+
+M4 is done when M4-2 selects a machine and M4-3..5 score it, **or** M4-2 concludes the ceiling
+("no accessible fourth machine"). Record the outcome in a new `../findings/` result doc. Then **emit
+the v2 kickoff fire-prompt**, which lives at the tail of **`../../paper/PAPERS-V2-PLAN.md`**
+("Fire-prompts"). v2 must fold M4's recorded outcome in.

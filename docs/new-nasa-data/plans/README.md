@@ -125,6 +125,14 @@ Standing rules carry throughout: **one coefficient set / no per-machine retuning
 un-falsify**, **macro-only numbers**, failures reported not tuned, and **nothing outward-facing (a
 submission or push) without explicit approval**.
 
+> **Continuity protocol (context-restart hand-off).** Each step is fired in a fresh session, so **at
+> the end of every step, before stopping, emit a fenced copy-paste prompt for the next step** — enough
+> to orient a context-free session (branch, what finished + where recorded, doc to read, exact next
+> action, hard rules). The ready-to-paste **fire-prompts live at the tail of each plan doc**:
+> `M4-fourth-machine.md` (start M4; hand off to v2) and `../../paper/PAPERS-V2-PLAN.md` (start v2
+> Steps 2–3; finalize). Keep them current — if an outcome changes the next action, update that doc's
+> prompt as part of finishing the step.
+
 ### Step 1 · Finish all studies & validation — M4, the fourth machine (`M4-fourth-machine.md`)
 
 Break the sign-split confound (**class ↔ PR/Mach/Aungier-range**, which separates Eckardt from
