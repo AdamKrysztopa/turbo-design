@@ -64,6 +64,32 @@ def _pct(x: float) -> str:
     return f"{x:+.2f}\\%"
 
 
+def _er13c_vaned_vaneless() -> dict:
+    """E-R13c: the vaned-vs-vaneless stage-PR differential (outcome O1 corroboration).
+
+    Two live solves of the SAME impeller behind two diffusers -- no archive, no tuning --
+    reusing the committed driver my_scripts/hecc_er13c.py so the geometry and the measured
+    targets stay single-sourced. Returns the model and measured (vaned - vaneless) PR deltas
+    and their ratio. The model OVER-predicts the delta: the residual lives in the vaned
+    diffuser. See docs/new-nasa-data/findings/13-p4-er13c-result.md.
+    """
+    import hecc_er13c as e13c  # function-local: keeps the top import block bare-import-only
+
+    op_v = e13c._solve_vaned(e13c.VANED_MDOT)
+    op_l = e13c._solve_vaneless(e13c.VANELESS_MDOT, e13c.hs.BEND_LEN_VANELESS)
+    d_mod = op_v.stage_PR - op_l.stage_PR
+    d_meas = e13c.VANED_PR_MEAS - e13c.VANELESS_PR_MEAS
+    return {
+        "pr_l": op_l.stage_PR,
+        "imp_l": op_l.stage_states[0].P0 / e13c.hs.P01,  # vaneless impeller-only PR at r3
+        "d_mod": d_mod,
+        "d_meas": d_meas,
+        "ratio": d_mod / d_meas,
+        "vaneless_meas": e13c.VANELESS_PR_MEAS,
+        "imp_meas": e13c.VANELESS_IMP_PR_MEAS,
+    }
+
+
 def build() -> str:
     L: list[str] = []
     w = L.append
@@ -1196,6 +1222,32 @@ def build() -> str:
     w("\\newcommand{\\NWithPublishedRange}{one}  % AUTHORS (Aungier alone)")
     w("\\newcommand{\\NCorrelationsWithRange}{six}  % CORRELATIONS -- all six are Aungier's")
     w("\\newcommand{\\NOutOfRangeOnAllSix}{HECC and CC3 are outside it on all six}")
+
+    # ==================================================================================
+    # P5/P6 VALIDATION RESULTS -- the HECC-archive campaign.
+    #
+    # E-R13c (the vaned-vs-vaneless differential) is COMPUTED LIVE here: two solves of the
+    # SAME impeller behind two diffusers, no archive, no tuning. The model OVER-predicts the
+    # (vaned - vaneless) PR delta -- the residual is localised in the vaned diffuser
+    # (outcome O1). findings/13-p4-er13c-result.md.
+    #
+    # ⚠️ E-R13d (clearance slope, verdict D3) and the seal-DP null are DELIBERATELY NOT
+    # emitted here. Their drivers read my_scripts/outputs/results.jsonl (UNTRACKED) and an
+    # uncommitted scratchpad script; importing that chain into this generator -- which runs
+    # inside tests/validation/test_paper_numbers_tex.py -- would crash the guard on a clean
+    # checkout. The v2 papers cite those two results with \TODOnum until a self-contained
+    # driver (or a committed data snapshot) exists. findings/17-er13d-result.md, 18-seal-dp-study.md;
+    # docs/paper/v2/tex/FACT-BASE.md S7.
+    # ==================================================================================
+    _e13c = _er13c_vaned_vaneless()
+    w(f"\\newcommand{{\\ERcVanelessPRmodel}}{{{_e13c['pr_l']:.4f}}}")
+    w(f"\\newcommand{{\\ERcVanelessPRmeas}}{{{_e13c['vaneless_meas']:.4f}}}")
+    w(f"\\newcommand{{\\ERcVanelessImpModel}}{{{_e13c['imp_l']:.4f}}}")
+    w(f"\\newcommand{{\\ERcVanelessImpMeas}}{{{_e13c['imp_meas']:.4f}}}")
+    w(f"\\newcommand{{\\ERcDeltaModel}}{{{_e13c['d_mod']:+.4f}}}")
+    w(f"\\newcommand{{\\ERcDeltaMeas}}{{{_e13c['d_meas']:+.4f}}}")
+    w(f"\\newcommand{{\\ERcDeltaRatio}}{{\\ensuremath{{{_e13c['ratio']:.2f}\\times}}}}")
+
     return "\n".join(L) + "\n"
 
 
