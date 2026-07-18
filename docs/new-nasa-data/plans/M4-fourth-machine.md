@@ -1,0 +1,119 @@
+# M4 — The Fourth Machine: breaking the sign-split confound
+
+**Status: PLAN — not started.** This is the one outstanding *validation* leg of the centrifugal
+programme (the "can we actually improve the result?" track). Grounded 2026-07-18 against the current
+tree. It is written to be executed from **a clean session** with no other context.
+
+> **Read first:** "improving the results" is downstream of *attribution*. The model is FALSIFIED on
+> the map under one coefficient set, and that is the result. You cannot honestly improve agreement
+> until you can attribute the residual to a mechanism — and you cannot attribute it without breaking
+> the confound below. Breaking the confound needs a **fourth machine we do not hold.** Everything
+> here is that search. It may terminate in "not found", which is a legitimate, publishable outcome —
+> **not** a licence to lower the gates until a candidate squeezes through.
+
+---
+
+## 0. The signed errors (established; cite, do not re-type as a "result")
+
+One coefficient set, all machines, no per-machine retuning. Current signed stage-PR errors
+(sources: `docs/centrifugal/46-r12-result.md`, `docs/paper/CURRENT-NUMBERS.md` — **regenerate, never
+recall**):
+
+| machine | signed stage-PR error |
+|---|---|
+| Eckardt Rotor O | **−2.73 %** |
+| NASA HECC | **+1.94 %** (post-P4 bend; was +2.05 %) |
+| NASA CC3 | **+15.52 %** (and CC3 **can only fail or be inconclusive — never pass**, `docs/DO-NOT-FIT.md` §1c) |
+
+They do not share a sign or a magnitude. The residual is **structural**. `R12`
+(`docs/centrifugal/46-r12-result.md`) already **refuted slip** as the cause — 3-for-3 sign flip
+present, but on Eckardt it dies inside its own ±0.0316 band and no admissible slip model beats the
+frozen one. **Do not relitigate slip.**
+
+## 1. The design space (the confound)
+
+The three machines lock **blade class** and **PR / Mach / Aungier-validity-range** together —
+they never vary independently:
+
+| machine | class | PR | Mach / Aungier range | loading ψ |
+|---|---|---|---|---|
+| Eckardt Rotor O | splitter-free (20 blades) | ~2.1 | low / **inside** PR≤3.5 | low |
+| NASA HECC | splittered 15+15 | 4.68 | high / **outside** | 0.81 |
+| NASA CC3 | splittered 15+15 | 4.0 | high / **outside** | 0.60 |
+
+Sources: `CLAUDE.md:132–136`, `docs/centrifugal/STATUS.md:42–44`, the validation-matrix content now
+in `docs/paper/v1/tex/companions/C2-experiments/`. Note HECC vs CC3 already isolate **loading**
+(same tip speed 492 m/s, same rpm, same r₂; only ψ differs). The remaining **locked cut** is
+**class ↔ PR/Mach/range**: Eckardt (splitter-free / low-PR / low-Mach / in-range) sits alone against
+{HECC, CC3} (splittered / high-PR / out-of-range) on *every* axis at once.
+
+**The two empty cells that break the cut** (fill EITHER):
+
+- **Q_A = splitter-free AND high-PR** (out-of-range), or
+- **Q_B = splittered AND low-PR** (in-range).
+
+Filling either isolates class from compressibility — it tells you whether the residual tracks
+*blades/splitters* or *PR/Mach/Aungier-range*.
+
+## 2. Candidate roster — and why none held today fits
+
+Verbatim causes from `docs/DO-NOT-FIT.md` §1f (`:83–89`).
+
+| machine | why it "cannot run" today | acquirable vs structural | quadrant / verdict |
+|---|---|---|---|
+| **LSCC** | design table only; "no measured value exists to score against" (would need TM-105339 or Wood/Adam/Buggele 1983) | **DATA-ACQUIRABLE** | splitter-free + very-low-PR (~1.13) — **Eckardt's own quadrant**; varies no new axis |
+| **Eckardt Rotor A** | "no measured PR, η or map in any held source" — data is in a paywalled 1979/80 ASME paper | **DATA-ACQUIRABLE** | same rig as Rotor O with 30° backsweep — isolates **loading/backsweep only**; still splitter-free/low-PR/in-range |
+| **LUT** | headline is total-to-STATIC past a volute (no volute model in code); the TT value "is physically taken and NEVER PRINTED"; six geometry inputs would be invented | **STRUCTURAL today** (unprinted data + missing model capability) | not scoreable today |
+| **SRV2 (Krain)** | no stated uncertainty; no inlet P₀/T₀ in any held source; transonic inducer with no validated shock/choke path; source verdict: **"would confound, not discriminate"** | **MIXED / mostly STRUCTURAL** | splittered + PR 6.2 + transonic — moves class/PR/Mach all at once, further out |
+
+**Conclusion:** the de-confounding machine (Q_A or Q_B) is **not among the known candidates**. LSCC and
+Eckardt Rotor A reinforce Eckardt's leg; SRV2 confounds further and lacks a code path; LUT is
+unscoreable today. So M4 is genuinely a **search**, not a "run the next fixture" task.
+
+## 3. The plan
+
+- **M4-0 · Specify the target.** Write the acceptance gate: sits in Q_A or Q_B; **measured** total-to-
+  total PR *and* η (not a design table — the LSCC trap); **traceable** geometry (blade angles, radii,
+  clearance — not invented, the SRV2/LUT trap); a **real uncertainty band** (not scaled — the CC3
+  trap); **inside code capability** (no volute-only measurement; a validated path for its Mach regime).
+- **M4-1 · Literature search** (deep, sourced; the `deep-research` skill fits). Sweep for a centrifugal
+  stage in Q_A or Q_B with measured integral performance + geometry + uncertainty. Pools: the NASA TM
+  series (HECC/CC3/LSCC lineage), Eckardt family, Krain/SRV, university rigs (Aachen, Whittle, …),
+  ERCOFTAC / open ASME/IGTI datasets. Deliverable: a ranked candidate table with each machine's
+  4-axis coordinates and data-availability.
+- **M4-2 · DO-NOT-FIT triage → pick one, or STOP.** Run every candidate through the §1/§2 gates
+  (measured? traceable? scoreable? in-capability?). Pick the single best that needs **no new model
+  capability**. **STOP condition:** if nothing clears the gates, the deliverable is the finding
+  *"the de-confounding machine is not accessible with adequate provenance"* — the sign-split ceiling
+  is confirmed structural and unbreakable with available data. Terminal and publishable. **Do not
+  lower the gates.**
+- **M4-3 · Acquire + provision** (only if M4-2 selects one). Obtain the data (request / ILL /
+  purchase the paywalled paper). Build a driver mirroring `my_scripts/eckardt_stage.py` /
+  `hecc_stage.py`; SI at the I/O boundary; geometry cited to source; an independent oracle
+  cross-check. Any capability the machine needs (a **sourced** volute model, a **validated** shock/
+  choke path) is its **own** sub-project with its own worked-example test — never a knob added to
+  close a gap.
+- **M4-4 · Pre-register the prediction** (signed, *before* the solve; mirror
+  `docs/new-nasa-data/plans/03-prereg-r13.md`). Commit, in ignorance, what the **frozen** set predicts,
+  and what each outcome *means*: if the new machine's error groups with **same-class** machines
+  regardless of PR → residual is a **blade-class/splitter** effect; if it groups with **same-PR/Mach**
+  machines regardless of class → residual is a **compressibility / validity-range** effect. Declare
+  **leave-one-out train/test** up front: this is a **pure test point**; the frozen set stays frozen;
+  if anyone fits to it, it leaves the test set. Lock an outcome table.
+- **M4-5 · Run once, score, fold into the verdict.** Update the sign-split to whatever survives;
+  report failure if it fails.
+
+## 4. Integrity rules (carried, non-negotiable)
+
+One coefficient set, all machines, no per-machine retuning (`CLAUDE.md`, `data/coefficients.md` §10).
+Train/test declared in advance — **leave-one-out**; fitting on a machine removes it from the test set
+(`docs/new-nasa-data/plans/06-campaign-design.md` §6 rule 2). Never fit to close a gap; **measured-
+only, traceable-only, scoreable-only** (`docs/DO-NOT-FIT.md`). A correlation outside its fitted range
+is an error, not an extrapolation. Slip is settled (R12). Nothing outward-facing ships without
+explicit approval.
+
+## 5. Relationship to the papers
+
+Paper A (v2) cites M4 as **declared future work** — the named gap that would test the falsification
+further. **M4 is a separate campaign; do not start it inside the paper-writing effort.** This document
+is how that gap actually gets closed — or confirmed unclosable.
