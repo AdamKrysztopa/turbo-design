@@ -476,3 +476,215 @@
 \newcommand{\SealResSEM}{0.00067}
 \newcommand{\SealResMeanSEM}{-0.63}
 \newcommand{\ConstCpEtaInflation}{0.7}
+
+% ====================================================================
+%  EXPLORATORY -- POST-CAMPAIGN -- NOT PRE-REGISTERED. (findings 24, 25 & 26)
+%  Drafters MUST label these EXPLORATORY in the text. They amend NO verdict,
+%  and \Anat*, \Choke* and \Env* are ONE defect seen THREE TIMES -- they
+%  corroborate each other and they DO NOT ADD UP. Never present a number from
+%  two of these families as two independent results.
+% ====================================================================
+\newcommand{\AnatNRows}{147}
+\newcommand{\AnatNSpeedlines}{7}
+% Whole-map residual, both channels, over the same rows: the impeller-exit channel
+% stays inside a few percent while the stage channel spans tens of percent.
+\newcommand{\AnatTPRthirtyMedian}{+2.43\%}
+\newcommand{\AnatTPRthirtyMin}{-3.37\%}
+\newcommand{\AnatTPRthirtyMax}{+4.12\%}
+\newcommand{\AnatTPRthirtyMeanAbs}{2.21\%}
+\newcommand{\AnatTPRseventyMedian}{-5.14\%}
+\newcommand{\AnatTPRseventyMin}{-42.18\%}
+\newcommand{\AnatTPRseventyMax}{+1.58\%}
+% The worst stage residual on the map, and TPR30 ON THE SAME ROW -- the contrast
+% that carries 'downstream-only'. One row, two channels, no pooling.
+\newcommand{\AnatWorstTPRseventy}{-42.18\%}
+\newcommand{\AnatWorstTPRthirty}{-3.16\%}
+\newcommand{\AnatWorstNc}{105}
+% The tight-flow-window discriminator at the top speed: a near-vertical throttle
+% traverse. The corrected flow is pinned; the stage exit pressure is not. A model
+% that returns one PR per (speed, flow) cannot represent this BY CONSTRUCTION.
+\newcommand{\AnatTightNc}{105}
+\newcommand{\AnatTightNRows}{9}
+\newcommand{\AnatTightFlowWindow}{0.28\%}
+\newcommand{\AnatTightTPRthirtySpan}{0.25}
+\newcommand{\AnatTightTPRseventySpan}{26.1}
+% Band drop = the VERTICAL extent of a speedline over its top flow band, as a % of
+% its own maximum. Used instead of d(PR)/d(mdot) because the flow SATURATES there and
+% the measured slope changes sign between speedlines -- a slope is the wrong
+% instrument on a vertical line. Lo/Hi are the range endpoints across the speedlines.
+\newcommand{\AnatDropSeventyMeasLo}{9.7\%}
+\newcommand{\AnatDropSeventyMeasHi}{23.7\%}
+\newcommand{\AnatDropSeventyModelLo}{0.5\%}
+\newcommand{\AnatDropSeventyModelHi}{1.6\%}
+\newcommand{\AnatDropSeventyRatioLo}{\ensuremath{10.8\times}}
+\newcommand{\AnatDropSeventyRatioHi}{\ensuremath{45.4\times}}
+\newcommand{\AnatDropThirtyMeasLo}{0.27\%}
+\newcommand{\AnatDropThirtyMeasHi}{1.32\%}
+\newcommand{\AnatDropThirtyModelLo}{0.10\%}
+\newcommand{\AnatDropThirtyModelHi}{0.95\%}
+\newcommand{\AnatDropThirtyRatioMax}{\ensuremath{2.6\times}}
+% Droop onset: the smallest flow fraction above which EVERY settled point has a stage
+% residual past the threshold. Uniform across all seven speedlines -- the divergence
+% is governed by flow coefficient, essentially not by speed.
+\newcommand{\AnatPhiOnsetLo}{0.932}
+\newcommand{\AnatPhiOnsetHi}{0.957}
+\newcommand{\AnatPhiOnsetMedian}{0.950}
+\newcommand{\AnatNAboveOnset}{90}
+\newcommand{\AnatFracAboveOnset}{61\%}
+% The P06 tap is CAMPAIGN-DEPENDENT (FACT-BASE S2a verdict 12): in one campaign it
+% reads BELOW the stage exit in nearly every row -- total pressure rising across a
+% stationary row, which is impossible. The 'downstream of station 3' localisation
+% SURVIVES the campaign split (the two Ltot medians agree closely); the
+% diffuser-versus-EGV APPORTIONMENT does not, and must never be quoted tighter than
+% \AnatLdiffCampaignGap. This is CLAUDE.md rule 7b's two-campaign trap, caught.
+\newcommand{\AnatLtotCampaignGap}{0.44}
+\newcommand{\AnatLdiffCampaignGap}{9.3}
+\newcommand{\AnatPsixBelowOneFrac}{98\%}
+% ---------- finding 25: the model's choke path. It EXISTS and fires LATE.
+% 🛑 Any statement that the model 'has no choke model' or 'cannot choke' is FALSE
+%    and must not be written (FACT-BASE S2a verdict 9).
+% \ChokeNChoked is a COMPUTED COUNT over the scored map, not an assertion: it is
+% tallied from the live re-solve. Zero rows choke, so the flat model speedline is a
+% genuine prediction -- no row is dropped and no plot is truncated.
+\newcommand{\ChokeNRowsScored}{147}
+\newcommand{\ChokeNConverged}{147}
+\newcommand{\ChokeNChoked}{0}
+% The structural wiring defect, REPORTED NOT FIXED (FACT-BASE S2a verdict 10):
+% continuity is bracketed on the diffuser EXIT ANNULUS while the geometric throat is
+% read only inside a loss term. Correcting it alone does NOT move the choke point
+% materially (E-R6) -- so it is a real defect and NOT the cause of the late choke.
+% Report both halves of that sentence together.
+\newcommand{\ChokeThroatArea}{0.005983}
+\newcommand{\ChokeAnnulusArea}{0.024602}
+\newcommand{\ChokeAreaRatio}{\ensuremath{4.1\times}}
+% Pushed past the measured edge at 100% Nc the model produces a violent collapse of
+% the same character as the measured one -- displaced in mass flow, landing beyond the
+% last row the rig ever ran. The failure is one of PLACEMENT, not of absence.
+\newcommand{\ChokeCollapseTPRseventyHi}{4.688}
+\newcommand{\ChokeCollapseTPRseventyLo}{1.828}
+\newcommand{\ChokeCollapsePct}{-61\%}
+\newcommand{\ChokeMeasEndMdot}{5.244}
+\newcommand{\ChokeModelRefusedMdot}{5.624}
+\newcommand{\ChokeDisplacement}{+7.1\%}
+\newcommand{\ChokeStationHundred}{bladed diffuser row}
+\newcommand{\ChokeStationOhFive}{inducer throat}
+% At the highest settled row of the top two speedlines -- the very points at which the
+% RIG is choking -- the model's diffuser throat is comfortably OPEN. Cd = 1, no fitted
+% blockage. Sonic capacity is linear in P0, so the excess below is exactly the factor
+% by which the model's diffuser-inlet total pressure exceeds the value that would just
+% choke the geometric throat at that flow. THE CHOKE DEFECT IS A SYMPTOM OF THE
+% PRESSURE DEFECT, not an independent fault -- do not double-count it (verdict 11).
+\newcommand{\ChokeThroatMachHundred}{0.720}
+\newcommand{\ChokeCapMarginHundred}{7.5\%}
+\newcommand{\ChokePzeroThreeExcessHundred}{+8.1\%}
+\newcommand{\ChokeThroatMachOhFive}{0.677}
+\newcommand{\ChokeCapMarginOhFive}{10.1\%}
+\newcommand{\ChokePzeroThreeExcessOhFive}{+11.2\%}
+% Stage droop, measured vs model, peak of speedline -> highest-flow settled row. The
+% model droops in the RIGHT DIRECTION on every speedline; it is short by this factor,
+% and the deficit grows monotonically with speed.
+\newcommand{\ChokeDroopDeficitLo}{\ensuremath{5.0\times}}
+\newcommand{\ChokeDroopDeficitHi}{\ensuremath{12.1\times}}
+% The decomposition, and the sharpest number in finding 25: the downstream section
+% (vaned diffuser + bend + EGV) loses this much of its recovery ratio across every
+% measured speedline, and the model reproduces almost none of it.
+% ⚠️ \ChokeDownstreamFactor* spans only the speedlines where the model has the
+%    CORRECT SIGN. On \ChokeDownstreamSignFlipNc the model's downstream section
+%    IMPROVES while the rig's collapses -- a meas/model ratio there is meaningless,
+%    so that line is EXCLUDED rather than absorbed into an inflated upper bound.
+\newcommand{\ChokeDownstreamMeasLo}{11.7\%}
+\newcommand{\ChokeDownstreamMeasHi}{24.3\%}
+\newcommand{\ChokeDownstreamModelLo}{0.27\%}
+\newcommand{\ChokeDownstreamModelHi}{1.03\%}
+\newcommand{\ChokeDownstreamFactorLo}{\ensuremath{18.9\times}}
+\newcommand{\ChokeDownstreamFactorHi}{\ensuremath{55.6\times}}
+\newcommand{\ChokeDownstreamSignFlipNc}{105}
+\newcommand{\ChokeDownstreamSignFlipModel}{+0.13\%}
+\newcommand{\ChokeDownstreamSignFlipMeas}{-16.66\%}
+% The one term that reads the true throat area never reaches its steep regime: the
+% linear and high-power branches reach parity only at \ChokeXParity, and the largest
+% onset variable anywhere on the map is \ChokeXMax. As shipped it is a small linear
+% correction, not a collapse mechanism -- and it goes INERT at the top speed.
+\newcommand{\ChokeXMax}{0.516}
+\newcommand{\ChokeXParity}{0.607}
+% ---------- finding 26: the BOUNDED ENVELOPE across all eight builds.
+% 🛑 NOT an acquittal. The model remains FALSIFIED on the map; a bounded region
+%    of small residual is not a partial acquittal, and the falsification does not
+%    weaken because the region where it does not bite has now been measured.
+\newcommand{\EnvNRows}{574}
+\newcommand{\EnvNBuilds}{8}
+% MEASURAND HONESTY, carried IN the macro set so it can never be quoted apart:
+% agreement on these channels is NOT a passed band test (finding 26 Sec 7.1).
+\newcommand{\EnvScoreableThirty}{diagnostic-only}
+\newcommand{\EnvScoreableSeventy}{no stated band, banded}
+% THE ENVELOPE STATEMENT: below this flow coefficient, on ALL eight builds and at
+% BOTH channels, the residual lies inside these bounds. \EnvPhiOnset is the SAME
+% boundary \AnatPhiOnsetMedian locates independently -- corroboration, not a
+% second result. \EnvNBelowOnset counts SETTLED ROWS (each contributes two
+% channel residuals, so the residual count is \EnvNBelowResiduals).
+\newcommand{\EnvPhiOnset}{0.95}
+\newcommand{\EnvBoundLo}{-4.32\%}
+\newcommand{\EnvBoundHi}{+4.12\%}
+\newcommand{\EnvNBelowOnset}{407}
+\newcommand{\EnvNBelowResiduals}{814}
+\newcommand{\EnvBelowTPRthirtyMedian}{+1.82\%}
+\newcommand{\EnvBelowTPRseventyMedian}{+0.79\%}
+% Below the onset even the VANED build's stage channel sits inside the same
+% envelope as everything else: its collapse is a phi > onset phenomenon, so
+% architecture governs what happens ABOVE the onset, not whether the model works.
+\newcommand{\EnvBelowVanedTPRseventyLo}{-3.30\%}
+\newcommand{\EnvBelowVanedTPRseventyHi}{+1.58\%}
+% THE SPLIT INDEX: the stage-channel residual spread divided by the impeller-exit
+% spread ON THE SAME ROWS. ~1 = the two planes agree equally well; >>1 is the
+% impeller-right/stage-wrong signature. No overlap, no intermediate case.
+% ⛔ NEVER quote these without \EnvFracTopBandVaned and the exposure caveat.
+\newcommand{\EnvSplitVaned}{6.51}
+\newcommand{\EnvSplitOtherLo}{0.96}
+\newcommand{\EnvSplitOtherHi}{1.15}
+\newcommand{\EnvSplitRatio}{\ensuremath{5.7\times}}
+% High-flow departure: mean stage residual over the 3 highest-flow settled points
+% minus the 3 lowest, in points -- finding 24's contrast verbatim, per build.
+\newcommand{\EnvDepartureVaned}{-22.85\%}
+\newcommand{\EnvDepartureOtherLo}{-6.26\%}
+\newcommand{\EnvDepartureOtherHi}{-1.85\%}
+% ⛔ THE EXPOSURE ASYMMETRY (Sec 7.5) -- the most important limit on every positive
+% number above. The vaned campaign DWELLS on the near-vertical throttle line; the
+% other seven builds barely visit it. An absence of failure in a regime that was
+% barely visited is WEAK EVIDENCE and may not be quoted as a challenge passed.
+\newcommand{\EnvTopBandPhi}{0.98}
+\newcommand{\EnvFracTopBandVaned}{44\%}
+\newcommand{\EnvNTopBandVaned}{65}
+\newcommand{\EnvFracTopBandOtherLo}{8\%}
+\newcommand{\EnvFracTopBandOtherHi}{15\%}
+\newcommand{\EnvMaxPerLineVaned}{15}
+\newcommand{\EnvMaxPerLineOtherLo}{1}
+\newcommand{\EnvMaxPerLineOtherHi}{4}
+% Whole-map medians across the seven NON-VANED builds, both channels -- the range
+% the family spans. The seal-dP~0 build the maintainer inspected is TYPICAL of its
+% family, not exceptional; that is why the range is published, not one build.
+\newcommand{\EnvMedOtherTPRthirtyLo}{-1.52\%}
+\newcommand{\EnvMedOtherTPRthirtyHi}{+2.75\%}
+\newcommand{\EnvMedOtherTPRseventyLo}{-2.73\%}
+\newcommand{\EnvMedOtherTPRseventyHi}{+1.76\%}
+% 🛑 'SOUND END-TO-END ON THE NON-VANED BUILDS' IS NOT SUPPORTED AND MUST NOT BE
+% WRITTEN. In the top flow band EVERY build degrades, at BOTH channels together --
+% a COMMON-MODE error already present at station 3 and merely carried downstream,
+% not a downstream-specific deficit. Smaller than the vaned collapse, but not zero.
+\newcommand{\EnvTopBandOtherTPRthirtyPfive}{-8.46\%}
+\newcommand{\EnvTopBandOtherTPRseventyPfive}{-9.04\%}
+% The vaned build in the same top band, for the contrast that carries the split:
+% its stage channel collapses while its impeller-exit channel does not move.
+\newcommand{\EnvTopBandVanedTPRseventyMedian}{-16.23\%}
+\newcommand{\EnvTopBandVanedTPRseventyPfive}{-37.25\%}
+\newcommand{\EnvTopBandVanedTPRthirtyMedian}{+1.59\%}
+% Clearance drift, ladder confound REMOVED (all four builds restricted to 100% Nc
+% and to the corrected-flow interval all four span). Monotonic in both channels:
+% as the gap opens the residual goes MORE NEGATIVE, i.e. the model does not lose
+% enough PR as clearance opens -- consistent in sign and order with verdict D3.
+% ⛔ A DIFFERENT ESTIMATOR, NOT A RE-DERIVATION. D3 stands; quote \ERdSlopeRatio.
+% ⛔ The ladder is VANELESS-ONLY: architecture is confounded with clearance and the
+%    trend CANNOT be transferred to the vaned build (Sec 7.2).
+\newcommand{\EnvClearanceDriftTPRthirty}{-0.101}
+\newcommand{\EnvClearanceDriftTPRseventy}{-0.108}
+\newcommand{\EnvClearanceMilLo}{12}
+\newcommand{\EnvClearanceMilHi}{30}

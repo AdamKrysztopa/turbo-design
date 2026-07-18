@@ -54,6 +54,71 @@ Sources: `docs/new-nasa-data/plans/04-paper-outline.md` §4; `findings/23-m4-ter
    loss by measurement. E-R13d therefore scores the **clearance-loss + leakage SUM**, attributing to
    neither alone. CLAUDE.md rule 6 stands unaided. **Say so.**
 
+## 2a. AMENDMENT 2026-07-18 — exploratory flow-resolved anatomy (findings 24 & 25)
+
+**Logged amendment.** This section is an addition to §2, made after the campaign closed, on the
+maintainer's explicit decision. §2's seven locked verdicts are **unchanged**: nothing below amends,
+softens, or re-opens any of them. What follows is *new material of a different evidential class*,
+and its class must travel with it wherever it is used.
+
+**STATUS: EXPLORATORY. Post-campaign. NOT pre-registered.** These two studies were run *after*
+inspecting the measured map, prompted by the maintainer's reading of the scorecard. They carry no
+blind commitment, no locked prediction, and no withdrawal clause. Every drafter who uses them
+**must say so in the text** — in the abstract and at the section opener, not in a footnote. The
+rest of Paper A earns its credibility from pre-registration; material that did not go through it
+cannot borrow that credibility silently.
+
+Sources: `docs/new-nasa-data/findings/24-exploratory-map-anatomy.md` (empirical),
+`findings/25-exploratory-choke-mechanism.md` (mechanistic). Drivers: `my_scripts/hecc_map_anatomy.py`,
+`my_scripts/hecc_choke_anatomy.py`.
+
+8. **The high-flow residual is DOWNSTREAM-ONLY.** Across the vaned map the impeller-exit channel
+   (TPR30) tracks the measurement while the stage channel (TPR70) departs at high flow; inside a
+   0.3 % flow window at the top speed the TPR30 residual is flat to a fraction of a point while the
+   TPR70 residual spans tens of points. The divergence collapses onto a **single curve in normalised
+   flow** across all seven speedlines — governed by flow coefficient, essentially not by speed —
+   with a uniform onset near φ ≈ 0.95. This **adds flow-resolved anatomy to O1 (verdict 2)**; it
+   does not amend it.
+9. **The model's choke mechanism EXISTS, is rule-5 clean, and fires LATE — it is not absent.**
+   Seven mechanisms, all on mass-flux peaks, never on raw absolute Mach. **Zero rows choke** on the
+   scored map (574/574 converged): the flat model speedline is a genuine prediction, not dropped
+   points. Pushed past the measured edge the model produces a violent collapse, displaced several
+   per cent in mass flow. Cause: the diffuser-inlet total pressure feeding the mechanism is too
+   high. **Any statement that the model "has no choke model" or "cannot choke" is FALSE and must not
+   be written.**
+10. **A structural wiring defect is REPORTED, NOT FIXED** (maintainer's decision, 2026-07-18,
+    consistent with `docs/DO-NOT-FIT.md`): the vaned-diffuser `throat_area` is consumed only inside
+    the choke-loss term, while continuity uses the annulus area — several times larger. Correcting
+    it alone does **not** move the choke point materially, so it is a real defect and *not* the
+    cause of the late choke. Report both halves of that sentence together.
+11. **ONE defect, TWO signatures — do not double-count.** Findings 24 and 25 are the empirical and
+    mechanistic views of the same downstream deficit. They corroborate each other; they are not two
+    independent results and must never be presented as adding up.
+12. **The station-6 (P06) tap is CAMPAIGN-DEPENDENT and its level is untrustworthy.** In one
+    campaign P06 reads below P07 in nearly all rows — total pressure rising across a stationary row,
+    which is impossible. The diffuser-versus-EGV apportionment therefore carries large tap
+    uncertainty and **must not be quoted tightly**; the leg split survives, the level does not. This
+    is `CLAUDE.md` rule 7b's two-campaign trap, caught by segmenting.
+
+**MACRO STATUS (updated 2026-07-18, later same day).** Findings 24 and 25 **are now wired**:
+families `\Anat*` (finding 24) and `\Choke*` (finding 25), computed live by
+`my_scripts/paper_numbers_tex.py::_exploratory_anatomy()` from `hecc_map_anatomy.py::map_anatomy_live()`
+and `hecc_choke_anatomy.py::choke_anatomy_live()`. Regenerate with
+`uv run python my_scripts/paper_numbers_tex.py`. Finding 26's family (`\Env*`) was wired after these
+two; verify it is present before quoting an envelope number. **Generator-backed is not
+pre-registered** — the EXPLORATORY labelling obligation above applies to every one of these macros
+regardless of the fact that a guard now computes them.
+
+13. **Recomputation is the authority, and it has already overruled the prose four times.** Wiring
+    these macros caught four numeric errors in the findings' own text: a stale choke-count reading
+    (withdrawn by the flow-convention fix in `8822bf2`), an unreproducible "20–100×" downstream
+    shortfall (correct: `\ChokeDownstreamFactorLo`–`\ChokeDownstreamFactorHi` over the correct-sign
+    speedlines, with the 105 % sign inversion reported separately), a transposed TPR30 model-drop
+    bound, and an understated agreement factor. A fifth was caught in the figure set: three map
+    generators labelled their axis `(model − rig)/rig` while plotting `(rig − model)/rig`, which
+    would have inverted every sign statement about the centrepiece figure. **Where prose and a live
+    macro disagree, the macro wins and the prose gets fixed.**
+
 ## 3. Integrity rules (mandatory for every drafter)
 
 - **NEVER un-falsify.** Do not write that the model matches, is validated, or is vindicated. The

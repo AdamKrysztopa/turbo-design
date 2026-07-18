@@ -62,6 +62,15 @@ def test_the_headline_macros_exist_and_are_not_empty():
         # --- the two nines, which MUST stay distinguishable
         "\\NHonestSourcingAway",
         "\\NStaleLiterals",
+        # --- EXPLORATORY, post-campaign (findings 24 & 25). NOT pre-registered: they add
+        # flow-resolved anatomy to O1 and amend no verdict. Guarded here only so the paper
+        # cannot silently lose the macros and fall back to typing a digit.
+        "\\AnatTPRthirtyMedian",
+        "\\AnatTPRseventyMedian",
+        "\\AnatPhiOnsetMedian",
+        "\\ChokeNChoked",
+        "\\ChokeDisplacement",
+        "\\ChokeDownstreamFactorHi",
     ]
     missing = [m for m in required if f"newcommand{{{m}}}" not in doc]
     assert not missing, f"load-bearing macros missing from numbers.tex: {missing}"

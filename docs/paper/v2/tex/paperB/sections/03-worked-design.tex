@@ -37,7 +37,14 @@ impeller = Impeller(
     l_main_m=0.209875, l_splitter_m=0.145580, l_blade_m=0.237875,
     throat_area=0.020525, splitter_le_r=0.0675, dbeta_dm_te=-4.8255,
 )
+\end{lstlisting}
+% <!-- numbers:exempt END -->
 
+That is the rotating half. The stationary half is the ordered component list, and the two are tied
+together by \texttt{Stage} before a single operating point is solved:
+
+% <!-- numbers:exempt START -- worked HECC components+stage+solve, my_scripts/hecc_stage.py -->
+\begin{lstlisting}[language=Python]
 components = [
     VanelessSpace(r3=9.1074 * IN, b3=0.559 * IN),
     VanedDiffuser(

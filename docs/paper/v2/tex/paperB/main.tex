@@ -15,6 +15,26 @@
 \documentclass[11pt]{article}
 \input{../shared/preamble}
 
+% =====================================================================
+%  LAYOUT: a code listing must never be split across a page break.
+%  Reported by the maintainer: figure/caption components and code blocks
+%  were breaking mid-component, which is unreadable in a tutorial where
+%  the listing IS the teaching unit. Every lstlisting is wrapped in an
+%  unbreakable minipage, so a listing that does not fit in the remaining
+%  space moves WHOLE to the next page instead of being torn in two.
+%  Done HERE, in Paper B's own preamble, and deliberately NOT in
+%  ../shared/preamble, which Paper A also inputs.
+% =====================================================================
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{lstlisting}{\par\medskip\noindent\begin{minipage}{\linewidth}}
+\AfterEndEnvironment{lstlisting}{\end{minipage}\par\medskip}
+
+% Discourage widow/orphan lines: a single stranded line of a paragraph at a
+% page boundary is the other half of the same complaint.
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
 \title{Design your own centrifugal compressor with \texttt{turbo-design}:\\
        a meanline tutorial and its honest validation envelope}
 \author{Adam Krysztopa\thanks{Correspondence: adam\_krysztopa@mechai.pl. Affiliation: \TODOaff.}}
@@ -46,7 +66,13 @@ accounting; how to set up a stage's geometry, boundary conditions, and the coeff
 complete worked design with code; and how to read the off-design map. At each step we mark which
 outputs are trustworthy within the validated envelope (impeller work and pressure rise, choke on
 the meridional Mach number) and which are not (absolute stage pressure ratio through a vaned
-diffuser, and any operating point outside the correlations' published validity range). The aim is a
+diffuser, and any operating point outside the correlations' published validity range). We also give
+the boundary between the two in a coordinate a designer can compute: across all eight builds of the
+HECC archive and at both measurement planes, the residual is small below a normalised flow
+coefficient of about \AnatPhiOnsetMedian\ and collapses through the vaned diffuser above it. That
+boundary comes from \emph{exploratory}, post-campaign studies that were not pre-registered and that
+score channels carrying no published measurement band; it is diagnostic guidance, not a passed
+validation test, and it softens the falsification verdict not at all. The aim is a
 reader who can drive the tool correctly \emph{and} knows exactly how far to trust what it returns.
 \end{abstract}
 
@@ -57,6 +83,20 @@ reader who can drive the tool correctly \emph{and} knows exactly how far to trus
 \input{sections/04-offdesign-and-the-map}
 \input{sections/05-validation-envelope-and-limitations}
 \input{sections/06-reproducibility}
+
+\section*{Acknowledgments}
+
+The author thanks Tammy Nguyen-Huynh (Aerospace Engineer, Turbomachinery and Turboelectric
+Systems Branch, NASA Glenn Research Center) for restoring access to the HECC Data Archive and for
+providing the dataset behind the validation envelope this tutorial is built around, and Paht
+Juangphanich (NASA Glenn Research Center), author and maintainer of the open-source
+\texttt{turbo-design} library that this tutorial extends. Thanks are due equally to the HECC
+program's authors and archive maintainers --- including H.~``Trey'' Harrison, the archive's former
+point of contact, and the teams behind the archive user's guide \citep{harrison2024archive} and the
+HECC design report \citep{medic2014} --- for documentation quality well above what is typical for
+public datasets; a tutorial that can tell its reader exactly how far to trust each output is only
+possible against an archive of that standard. Acknowledgement does not imply endorsement of the
+methods or conclusions presented here; all errors are the author's own.
 
 \bibliographystyle{plainnat}
 \bibliography{../shared/refs}

@@ -1,0 +1,146 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{The main finding}
+
+Held to one coefficient set across three machines, with no per-machine retuning, the model is
+falsified on the map: the signed total-pressure-ratio errors do not share a sign, so no common
+offset reconciles them. On HECC the surviving residual is localised to the vaned diffuser and
+corroborated three independent ways under pre-registration. A separate, exploratory analysis then
+resolves that residual in flow: it is confined to the stationary passages downstream of the
+impeller exit, it appears only above a threshold in flow coefficient, and the model's choke
+mechanism---which exists and is correctly posed on the meridional mass flux---fires late rather
+than being absent. What we report is a localised, thrice-corroborated structural residual on HECC,
+denominated for the first time in measured inputs: not a clean falsification, and not a
+vindication.
+
+\subsection{Two independent lines arriving at the same address}
+
+The value of the HECC archive is that it permits two methodologically unrelated arguments to be run
+against the same machine, and they converge.
+
+The first is empirical and pre-registered. The decomposition of Section~\ref{sec:results-o1}, the
+vaned-versus-vaneless differential, and the clearance sweep each score a different quantity at a
+different plane, and each places the residual downstream of an impeller that is reproduced within
+band. The differential is the sharpest of the three, because it holds the impeller physically
+constant and varies only the diffusion system: the model reproduces the impeller-only level and
+over-predicts the difference the diffuser makes.
+
+The second is mechanistic and exploratory. The choke audit of Section~\ref{sec:anatomy-choke} found
+the modelled diffuser throat comfortably open at the very flows at which the rig is choking, and
+identified the reason as a diffuser-inlet total pressure that is too high---an excess quantified
+directly by the throat's own capacity margin. A capacity limit fed by too high a pressure is
+displaced to too high a flow, which is precisely the observed signature: a collapse of the right
+shape at the wrong place.
+
+These two lines address the same defect from opposite directions, and it is important to be clear
+about what that does and does not buy. The empirical and mechanistic views \textbf{corroborate each
+other; they do not add up}, and neither the flow-resolved anatomy nor the choke audit constitutes a
+second falsification to be counted alongside the first. It is one defect seen twice.
+
+\subsection{A reported defect that is not the cause}
+
+The choke audit surfaced a structural wiring defect in the vaned diffuser: the geometric throat
+area is read only inside the choke-loss term, while continuity is bracketed on the exit annulus,
+several times larger. We report it and we do not fix it, for two reasons. The first is a standing
+rule of this study: a defect discovered after inspecting the data is reported, never quietly
+repaired in a way that would move the model toward the measurement. The second is empirical, and it
+is the more interesting half of the sentence: \textbf{correcting the wiring alone does not move the
+choke point materially}, so the defect is real and it is not the cause of the late choke. The cause
+lies upstream of the throat, in the pressure delivered to it. Reporting only the first half would
+invite the wrong repair; reporting only the second would suppress a genuine defect.
+
+\subsection{Why the HECC leg is suspended, not withdrawn}
+
+One input the campaign could not vindicate is the geometry anchor itself. The Phase-0 adjudication
+of NASA's design-intent-versus-as-manufactured comparison closed against us: the difference is a
+real cross-thermal-state computational result, of order the residual itself in stage-pressure-ratio
+terms, and not a hot-versus-cold artefact. The anchor against which the residual is measured may
+therefore itself carry design intent rather than pure as-tested truth. We report the HECC
+\emph{falsification} leg as \textbf{suspended} on the input side, not withdrawn. The localisation
+and corroboration stand on their own footing; what is suspended is the strength of the claim that
+the HECC pressure error is a clean model falsification rather than, in part, an input-provenance
+question. The pre-committed withdrawal clause---which would have applied had the better inputs
+driven the error across zero---did not fire, because the error did not cross zero. It stands
+unused, as the commitment it was.
+
+\subsection{The confound the sign split cannot escape}
+
+The three-machine sign split is the sharper result and the one we cannot resolve. Eckardt sits
+alone against \{HECC, CC3\} on every discriminating axis at once: blade class (splitter-free versus
+splittered), pressure ratio and Mach number (moderate versus high), loading, and position relative
+to the one published correlation-validity range. Those axes are mutually confounded across the
+three machines we hold, so the split cannot be attributed to any one of them. The measurand and
+rating-station differences of Section~\ref{sec:results-signsplit} are stated for the same reason,
+and the station gate shows them to be much smaller than the opposite-signed spread they might
+otherwise be thought to explain. A dedicated slip experiment already refuted slip as the cause,
+removing the most obvious candidate. Breaking the remaining confound requires a fourth machine
+placed in an empty region of the design space---a splitter-free high-pressure-ratio stage, or a
+splittered low-pressure-ratio stage---to separate blade class from Mach number, loading, and
+validity range.
+
+\subsection{The fourth machine: a declared limit}
+
+We searched for that machine and report a pre-committed terminal outcome: it is not accessible with
+adequate provenance. A literature search surfaced seven candidates, which were run through a locked
+five-gate acceptance rubric fixed before the search. Six hard-failed---occupying an already-held
+quadrant, introducing a third blade class, offering only calculated rather than measured pressures,
+or being computational only. The single survivor on position, the RADIVER stage, fails the data
+gates on the open record: it publishes no uncertainty band on pressure ratio or efficiency, only on
+mass flow, and its one clean measured headline is a full-stage value taken through a vaned
+diffuser, whose scoring would require a vaned-diffuser capability that the model does not have and
+the rubric forbids adding as a knob. The empty splittered-low-pressure-ratio quadrant yielded no
+measured, banded, in-capability candidate at all. This is not a failure to be tuned away, and it is
+not a licence to lower the gates to admit a close-but-failing candidate; the gates stood and the
+data did not clear them. It is the study's \textbf{declared limit}.
+
+\subsection{What is novel here}
+
+Three elements of this study are not, to our knowledge, available elsewhere in the open literature
+on meanline centrifugal modelling. The first is a frozen-coefficient falsification denominated in
+as-manufactured geometry and in measured inlet, clearance, and seal inputs rather than assumed
+ones. The second is a component-level localisation of the residual obtained by holding one physical
+impeller constant behind two different diffusion systems, which is possible only because the
+archive contains both builds. The third is the flow-resolved anatomy: the residual is not a
+stage-level constant but a bounded region of the map with a threshold in flow coefficient, and
+below that threshold, across all eight builds and both measured planes, the residual is small.
+That last statement is an envelope and is reported as one. It is not a partial acquittal, and the
+falsification does not weaken because the region in which it does not bite has now been measured.
+
+\subsection{Relation to prior work}
+
+Our result is not in conflict with the close agreement reported by studies that calibrate loss
+coefficients per machine, often by genetic algorithm \citep{kovar2021,yang2023}; it is a different
+measurement. Those studies fit a machine and score it, and they establish that the correlation
+family is flexible enough to represent a given stage once its coefficients are free---a useful
+demonstration of sufficiency, and one our data do not contradict. Our design holds the coefficients
+fixed across machines and asks instead whether the family \emph{predicts}. The two results are
+complementary: sufficient free parameters reproduce any one point, which is exactly why reproducing
+one point cannot be evidence of predictive physics, and why a frozen-coefficient comparison across
+machines is the more demanding test.
+
+The correlation sets themselves \citep{coppage1956,jansen1970,oh1997,aungier2000} were assembled
+from machines of a particular era and duty, and our results are consistent with the ranges their
+authors state. Aungier is the only source in our set that publishes a numeric validity range, and
+two of our three machines sit outside it. Where a correlation is evaluated beyond its fitted range
+we flag that rather than treat the number as an extrapolation. That the residual concentrates in
+the vaned diffuser is, in that light, coherent with the provenance of the loss set: the diffuser
+suite is the part of it with the least primary-source support at this duty, and our source set
+offers no representative of a steep high-incidence branch there.
+
+\subsection{Limitations}
+
+We own the limitations that condition every result above. First, there is no torque channel
+anywhere in the data set, so parasitic work-adding losses cannot be separated from internal
+pressure-destroying losses by measurement; the internal-versus-parasitic distinction of
+Eq.~\eqref{eq:eta} stands on physics alone, unaided by a measured input work, and the clearance
+sweep scores only the clearance-plus-leakage sum. Second, two of the three machines run outside the
+only published correlation-validity range in our source set: \NCorrelationsWithRange\ correlations
+carry a validity range, all inherited from Aungier ($\mathrm{PR}\le\AungierPRMax$), and
+\NOutOfRangeOnAllSix. Third, the inlet is not modelled, so the measured transition-duct difference
+is reported as a bound rather than attributed. Fourth, the flow-resolved anatomy and the build
+envelope of Section~\ref{sec:anatomy} are exploratory and post-hoc, they rest on channels for which
+no uncertainty band is published, and the intermediate station-6 tap is campaign-dependent, so the
+diffuser-versus-guide-vane apportionment is quoted only as a leg split and never as a level.
+Fifth, that anatomy and that envelope are single-machine: all eight builds are HECC, and nothing in
+Section~\ref{sec:anatomy} speaks to the three-machine confound.

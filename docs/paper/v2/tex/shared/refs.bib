@@ -299,6 +299,16 @@
              quote its numbers, but reproduce NONE of its figures.}
 }
 
+@techreport{harrison2024archive,
+  author      = {Harrison, III, Herbert M.},
+  title       = {User's Guide for the {NASA} High Efficiency Centrifugal Compressor Data Archive},
+  institution = {NASA}, number = {TM-20240003692/REV1}, year = {2024},
+  note        = {HELD (research/papers/harrison\_2024\_NASA-TM-20240003692-REV1\_hecc-data-archive-guide.pdf).
+                 The archive read-me: file naming, formats, corrected-parameter provenance, and the
+                 vaneless data set (\S 5.2/\S 7). Same author as harrison2023; NOT harrison2020,
+                 the Purdue slip dissertation by a different Harrison.}
+}
+
 @inproceedings{harrison2023,
   author    = {Harrison, Herbert M. and McNichols, Ezra O. and Blaha, Matthew R.},
   title     = {{NASA} Small Engine Components Compressor Test Facility: High Efficiency Centrifugal
@@ -311,4 +321,74 @@
                build -- a DIFFERENT machine from the vaned HECC of braunscheidel2014/medic2014, and
                rated at a THIRD radius. NOT the same document as harrison2020, which is the Purdue
                slip-factor dissertation by a different Harrison. Do not conflate the two.}
+}
+
+% =====================================================================
+%  ADDED FOR COMPANION C2 (v2): the NASA HECC Data Archive and its
+%  publications. Titles/authors/paper numbers read off the PDFs' own
+%  title pages in data/NASA-HECC-Data-Archive/Publications/ -- not from
+%  a citing paper, and not from memory.
+% =====================================================================
+
+@inproceedings{roblesvega2024part1,
+  author    = {Robles Vega, Gregorio and Bosshart, Alec J. and Ni, Michael and Ni, Ron-Ho and
+               Harrison, Herbert M. and Nguyen-Huynh, Tammy},
+  title     = {{NASA HECC} Geometry and Performance Review Part 1: Validation of a Computational
+               Model for the Vaneless Diffuser Configuration with As-Manufactured Impeller Geometry},
+  booktitle = {Proceedings of ASME Turbo Expo 2024},
+  series    = {GT2024-125128},
+  address   = {London, United Kingdom},
+  year      = {2024},
+  note      = {HELD (in the archive's Publications/, read in full). Post-test CFD of the VANELESS
+               build. ``(c) 2024 by ASME'' on every page; 4 of 6 authors are private-sector --
+               NOT a US-Gov work: quote under fair use, reproduce no figures. Its Table-3 CFD
+               error was achieved with the AS-MANUFACTURED COLD geometry -- a CFD error quoted
+               without its geometry is not a number.}
+}
+
+@inproceedings{roblesvega2024part2,
+  author    = {Robles Vega, Gregorio and Bosshart, Alec J. and Ni, Michael and Ni, Ron-Ho and
+               Harrison, Herbert M. and Nguyen-Huynh, Tammy},
+  title     = {{NASA HECC} Geometry and Performance Review Part 2: Geometric Differences Between
+               the As-Manufactured and Design-Intent Impeller Geometry and Their Effects on the
+               Vaneless Diffuser Configuration Performance},
+  booktitle = {Proceedings of ASME Turbo Expo 2024},
+  series    = {GT2024-125360},
+  address   = {London, United Kingdom},
+  year      = {2024},
+  note      = {HELD (in the archive's Publications/, read in full). THE PHASE-0 SOURCE: the
+               design-intent-vs-as-manufactured CFD delta (\S3.2), the splitter-LE mechanism
+               (\S5.5), and the cross-thermal-state admission (\S6 recommends ``the completion of
+               a cold-to-hot transformation of the As-Manufactured geometry''). No rights line
+               printed on any page -- treat as ASME copyright anyway; reproduce no figures.}
+}
+
+@inproceedings{harrison2024part3,
+  author    = {Harrison, Herbert M. and Nguyen-Huynh, Tammy and Mathison, Randall M.},
+  title     = {{NASA HECC} Geometry and Performance Review Part 3: A Numerical and Experimental
+               Investigation of Tip Clearance Effects on the Vaneless Diffuser Configuration},
+  booktitle = {Proceedings of ASME Turbo Expo 2024},
+  series    = {GT2024-121641},
+  address   = {London, United Kingdom},
+  year      = {2024},
+  note      = {HELD (in the archive's Publications/, read in full). The clearance-sweep companion
+               (E-R13d's rig context): the stepper ``axially traverses the impeller'', moving BOTH
+               gaps at once, and creates ``a variable forward facing step'' whose impact ``is not
+               considered''. Carries neither an ASME copyright line nor a US-Gov-work statement --
+               its rights status is not documented on its face.}
+}
+
+@misc{heccarchive2025,
+  author       = {{NASA Glenn Research Center}},
+  title        = {{NASA HECC} Data Archive},
+  howpublished = {Public data release: vaned and vaneless configuration data, design-intent and
+                  as-manufactured (cold and hot) impeller coordinates, STEP models, inspection
+                  reports, channel dictionaries, and six publications; with ``{HECC} Data
+                  Read-Me'', REV1},
+  year         = {2025},
+  note         = {HELD (data/NASA-HECC-Data-Archive/, 226 files, 180 MB, read-only and untracked).
+                  The archive NASA GRC sent in answer to our request for the as-manufactured
+                  impeller coordinates and the vaneless data set. Census, traps and provenance:
+                  docs/new-nasa-data/ (inputs/00-what-arrived.md, inputs/08-design-space.md).
+                  Only DERIVED numbers reach the papers; the archive itself never does.}
 }

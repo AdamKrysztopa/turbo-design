@@ -6,47 +6,46 @@ aerodynamics. They trace a single mean streamline through the machine, close the
 triangles with a slip model at the impeller exit, and account for the departure from ideal work
 with a stack of empirical loss correlations---incidence, blade and skin friction, clearance,
 mixing, diffusion, disc friction, recirculation, and leakage. Because they cost milliseconds per
-operating point, they are used to size machines, to seed higher-fidelity CFD, and to explore
-design spaces that a Navier--Stokes campaign could never cover. The correlations themselves are old
-and durable: many of the loss models in routine use today were fitted decades ago to a handful of
-rigs \citep{coppage1956,jansen1970,galvas1973}, consolidated into modern loss sets
-\citep{oh1997,aungier2000}, and are still being re-assessed against new data
+operating point, they are used to size machines, to seed higher-fidelity computational fluid
+dynamics, and to explore design spaces that a Navier--Stokes campaign could never cover. The
+correlations themselves are old and durable: many of the loss models in routine use today were
+fitted decades ago to a handful of rigs \citep{coppage1956,jansen1970,galvas1973}, consolidated
+into modern loss sets \citep{oh1997,aungier2000}, and are still re-assessed against new data
 \citep{meroni2018,agromayor2019}. Their standing rests on an implicit claim: that a coefficient set
 fitted to past machines predicts the next one.
 
-That claim is rarely tested in the form it is used. A meanline model of a centrifugal stage carries
-of order a dozen loss correlations and a slip factor, and between them they expose enough free
-parameters to reproduce \emph{any single} measured design point. Hitting one point therefore proves
-nothing about the physics; it demonstrates only that the parameter count exceeds the constraint
-count. The literature is not blind to this---several recent studies fit or re-calibrate loss
-coefficients per machine, often with a genetic algorithm, and report excellent agreement afterwards
-\citep{kovar2021,yang2023}. But a model tuned to a machine and then scored against that same machine
-has been fitted, not validated. The question that matters for a design tool is the opposite one:
-held to a \emph{single} coefficient set, does the model predict machines it was not tuned to, and
-where does it fail?
+That claim is rarely tested in the form in which it is used. A meanline model of a centrifugal
+stage carries of order a dozen loss correlations and a slip factor, and between them they expose
+enough free parameters to reproduce \emph{any single} measured design point. Hitting one point
+therefore proves nothing about the physics; it demonstrates only that the parameter count exceeds
+the constraint count. The literature is not blind to this---several recent studies fit or
+re-calibrate loss coefficients per machine, often with a genetic algorithm, and report close
+agreement afterwards \citep{kovar2021,yang2023}. A model tuned to a machine and then scored against
+that same machine has been fitted, not validated. Two questions therefore remain open, and they are
+the gap this study addresses: held to a \emph{single} coefficient set, does the model predict
+machines it was not tuned to; and when it fails, can the failure be localised to a component and
+bounded to a region of the operating map, rather than merely recorded as a stage-level discrepancy?
 
-We therefore adopt a deliberately unforgiving protocol. We assembled a self-contained meanline model
-of a centrifugal stage---its own solver, state chain, geometry, slip model, and loss suite---and
-froze one coefficient set, every constant traceable to a primary source. We then applied that frozen
-set to every machine in our test set \emph{with no per-machine retuning}, and we report what fails
-rather than tuning it away. A coefficient changed from its published value is recorded as such, with
-the cases it was validated against; a null result is reported with the same weight as a hit. This
-inverts the usual incentive: the interesting outcome is not agreement but a residual that survives
-the measurement uncertainty, because only such a residual is diagnostic of the model rather than of
-the fit.
+We tested a self-contained meanline model of a centrifugal stage under a deliberately unforgiving
+protocol. We froze one coefficient set, with every constant traceable to a primary source, applied
+it to every machine in the test set \emph{with no per-machine retuning}, and reported what failed
+rather than tuning it away. The choice of test data is what makes the protocol bite. Public
+compressor data usually reach a modeller as a stage total-pressure ratio at a few speeds, with the
+impeller and the diffuser confounded and the as-tested geometry unpublished. The NASA
+High-Efficiency Centrifugal Compressor (HECC) archive is unusually complete: it provides the
+as-manufactured impeller coordinates, a fully provenanced measured vaned map, impeller-only
+readings on every row, inlet-survey flow angles, backface labyrinth-seal pressure channels, and a
+vaneless build of the \emph{same} impeller. That combination allowed us to denominate a
+falsification in \emph{measured} inputs rather than assumed ones, and to ask not merely
+\emph{whether} the model is wrong but \emph{where} in the machine, and \emph{where} on the map, the
+error lives.
 
-The choice of test machines is what makes the protocol bite, and it is why the NASA High-Efficiency
-Centrifugal Compressor (HECC) archive is central to this work. Public compressor data usually
-reaches a modeller as a stage total-pressure ratio at a few speeds, with the impeller and the
-diffuser confounded and the as-tested geometry unpublished. The HECC archive is unusually complete:
-it provides the as-manufactured (hot, filleted) impeller coordinates, a fully provenanced measured
-vaned map, impeller-only readings on every row, inlet-survey flow angles, backface labyrinth-seal
-pressure channels, and---decisively---a vaneless build of the \emph{same} impeller. That combination
-lets us denominate a falsification in \emph{measured} inputs rather than assumed ones, and lets us
-ask not merely \emph{whether} the model is wrong but \emph{where} in the machine the error lives.
-
-The remainder of this paper reports the outcome of that test. We find the model falsified on the map
-under one coefficient set; we localise the surviving residual to the vaned diffuser and corroborate
-that localisation three independent ways; and we are explicit about the one leg of the argument the
-archive closed against us and the one confound that a fourth machine---which we searched for and
-could not obtain with adequate provenance---would have been needed to break.
+This paper reports four things. First, under one coefficient set the model is falsified on the map:
+the signed pressure-ratio errors on three machines do not share a sign. Second, on HECC the
+surviving residual is localised to the vaned diffuser, corroborated three independent ways under a
+pre-registered campaign. Third---in a post-hoc, exploratory study that is labelled as such wherever
+it appears---the residual is resolved in flow: it is confined to the stationary passages downstream
+of the impeller exit and appears only above a threshold in flow coefficient, and the model's choke
+mechanism is shown to exist and to fire late rather than to be absent. Fourth, we state the one leg
+of the argument the archive closed against us, and the one confound that a fourth machine---which
+we searched for and could not obtain with adequate provenance---would have been needed to break.

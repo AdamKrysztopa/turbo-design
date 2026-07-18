@@ -1,41 +1,105 @@
 % =====================================================================
 %  Paper B, Section 5 -- The validation envelope, in full.
-%  This is the honest core. Never un-falsify.
+%  This is the honest core. Never un-falsify -- and never over-correct
+%  into gloom either: reporting the genuine BOUNDED agreement is the
+%  whole point of an envelope.
+%
+%  The FIGURE that used to sit here (fig02_the_map, the three-machine
+%  sign split) has been REMOVED. It is Paper A's headline argument, not
+%  teaching material; this section states the envelope in prose and
+%  defers to Paper A by citation.
 % =====================================================================
 \section{The validation envelope and its limitations}
 \label{sec:envelope}
 
-This section states, in full, what the model has been validated to do and what it has not. It is the
-part of the tutorial you should re-read before trusting any output on your own machine. The framing
-throughout is the study's own: this is a localised, thrice-corroborated structural residual on HECC,
-denominated for the first time in measured inputs --- not a clean falsification, and emphatically not
-a vindication.
+This section states what the model has been shown to do, what it has not, and --- the part a user
+actually needs --- \emph{where the boundary between them lies}. It is the part of the tutorial to
+re-read before trusting any output on your own machine. The framing throughout is the study's own:
+this is a localised, thrice-corroborated structural residual, denominated in measured inputs --- not
+a clean falsification, and emphatically not a vindication.
 
-\subsection{The headline result: falsified on the map}
+\subsection{The headline verdict, in one paragraph}
 
-Applied without per-machine retuning to \NExperiments\ experiments across three compressors, the single
-frozen coefficient set produces signed stage pressure-ratio errors that do not share a sign or a
-magnitude: \PREck\ on Eckardt, \PRHecc\ on HECC, \PRCthree\ on CC3. As multiples of each machine's own
-measurement band these are \KPREck, \KPRHecc, and \KPRCthree\ --- the errors sit outside the
-instruments, and they disagree with each other. That disagreement is the finding: the residual is
-structural, not scatter. Because machine class, Mach number, loading, and Aungier's validity range are
-all confounded across these three machines, the sign split cannot be attributed to any one of them; it
-would take a fourth machine in an empty quadrant of that design space to break the confound, and no
-such machine with adequate provenance was found. The study reached that limit and stopped there, as a
-declared, legitimate terminal outcome.
+Applied without per-machine retuning to \NExperiments\ experiments across three compressors, the
+single frozen coefficient set produces signed stage pressure-ratio errors that do not share a sign or
+a magnitude: \PREck\ on Eckardt, \PRHecc\ on HECC, \PRCthree\ on CC3. As multiples of each machine's
+own measurement band these are \KPREck, \KPRHecc, and \KPRCthree --- the errors sit outside the
+instruments, and they disagree with each other, which is what makes the residual structural rather
+than scatter. Machine class, Mach number, loading, and Aungier's validity range are all confounded
+across those three machines, so the sign split cannot be attributed to any one of them; breaking the
+confound would take a fourth machine in an empty quadrant of that design space, and none with adequate
+provenance was found. The study reached that limit and stopped there, as a declared terminal outcome.
+\textbf{The model is falsified on the multi-machine map.} That argument, with its pre-registered
+structure and its per-result adjudications, is Paper~A's; this tutorial states the verdict, uses it,
+and does not re-argue it.
+
+\subsection{Where the model is trustworthy: the flow-coefficient boundary}
+\label{sec:phi-boundary}
+
+The most useful thing this study can hand a designer is not the verdict but its \emph{boundary}, and on
+the machine with the richest archive that boundary turns out to be drawn in flow, not in architecture.
+
+\paragraph{Evidential status --- read this before using the rest of the subsection.} The three studies
+behind this boundary are \textbf{exploratory}. They were run \emph{after} the validation campaign
+closed and after the measured map had been inspected; they carry no blind commitment and no locked
+prediction, and they were \emph{not} pre-registered. Furthermore, essentially no channel used here
+carries a published measurement band, so none of what follows is a passed band test --- it is a
+\emph{descriptive spread of residuals}, and no ``within uncertainty'' or pass/fail language may be
+attached to it. The rest of this tutorial's claims earn their standing from pre-registration; these do
+not, and cannot borrow it. They are reported because a bounded region of small residual is
+operationally valuable, and because measuring where a falsified model does \emph{not} bite is not the
+same as un-falsifying it.
+
+\paragraph{The coordinate.} Normalise corrected mass flow by the largest corrected flow that build and
+speedline actually reached, giving a flow coefficient that runs from the throttled end up to unity at
+the choke end. Normalising per speedline is what makes the boundary sharp: different builds choke at
+different flows, and a single global normaliser smears exactly the high-flow end that matters.
+
+\paragraph{The envelope statement.} Below a flow coefficient of about \AnatPhiOnsetMedian, on every one
+of the eight builds in the archive, at both measurement planes --- impeller exit and stage exit --- and
+across the full speed range, the model's residual stays within a few points of the measurement. That
+includes the vaned build's \emph{stage} channel, which is where the model's known defect lives: below
+the boundary even that channel sits inside the same band as everything else. Above the boundary, only
+the vaned build collapses --- its stage-channel residual falls away to \AnatTPRseventyMin\ at worst,
+while its impeller-exit channel on the very same rows stays near \AnatTPRthirtyMedian.
+
+\paragraph{The onset is a property of flow, not of speed.} Located independently on the vaned build,
+the divergence between the two measurement planes collapses onto a single curve in normalised flow
+across all \AnatNSpeedlines\ speedlines, with the onset falling between \AnatPhiOnsetLo\ and
+\AnatPhiOnsetHi. So the practical rule does not need a speed correction: it is the flow coefficient
+that tells you which side of the boundary a design point sits on. Note how much of a real map lives
+above it --- on the vaned campaign, \AnatFracAboveOnset\ of the settled rows.
+
+\paragraph{Two honest qualifications, which travel with the statement.}
+\begin{itemize}[nosep,topsep=2pt]
+  \item \textbf{``No downstream-specific deficit'' is not ``no deficit''.} The builds without a vaned
+        diffuser do not show the impeller-right/stage-wrong split at all --- but every one of them
+        still degrades as it approaches choke, at both planes \emph{together}, in common mode. The
+        error is already present at the impeller-exit plane and is merely carried downstream. What is
+        vaned-specific is the \emph{split}, not the existence of a high-flow error.
+  \item \textbf{The clean builds are thinly tested where the vaned build fails.} The vaned campaign
+        dwells on the near-vertical throttle line; the other builds put only a handful of points
+        there. Their clean result is therefore partly ``not tested in that regime'' rather than
+        ``handled correctly in that regime'', and it may not be quoted as if the model had been
+        challenged there and passed.
+\end{itemize}
+
+\paragraph{So, as a working rule.} Size and screen designs whose operating points sit below the
+boundary, at either plane, with the confidence a few-points residual supports --- and treat any point
+above it, through a vaned diffuser, as one the model is known to get wrong in a known direction and by
+a large margin.
 
 \subsection{What is trustworthy inside the envelope}
 
-\begin{itemize}
+\begin{itemize}[nosep,topsep=2pt]
   \item \textbf{Impeller work.} The work factor $\psi$ tracks the measured work input. This is the
         Euler-plus-slip core of the model and it is sound.
   \item \textbf{Impeller pressure rise.} The impeller-only pressure-ratio error on HECC is
-        \ImpOnlyErrHecc, far inside the full-stage miss. When the diffusion system is removed and the
-        model is scored impeller-only, the diffusion apparatus is shown not to be load-bearing --- the
-        impeller is right.
+        \ImpOnlyErrHecc, far inside the full-stage miss. Scored impeller-only, the diffusion apparatus
+        is shown not to be load-bearing --- the impeller is right.
   \item \textbf{Choke on the meridional Mach number.} The capacity limit is set on $\Ma_m = 1$, the
-        physically correct criterion for a radial machine, and the choke \emph{mechanism} (which
-        throat limits the flow) is captured.
+        physically correct criterion for a radial machine, and the mechanism (which throat limits the
+        flow) is captured --- with the late-firing caveat of Section~\ref{sec:offdesign}.
   \item \textbf{The vaneless build corroborates the impeller.} On the vaneless variant of the same
         HECC impeller, the vaneless impeller-only pressure ratio is \ERcVanelessImpModel\ against a
         measured \ERcVanelessImpMeas\ --- right impeller.
@@ -43,17 +107,16 @@ declared, legitimate terminal outcome.
 
 \subsection{What is not trustworthy}
 
-\begin{itemize}
-  \item \textbf{Absolute stage pressure ratio through a vaned diffuser.} This is where the residual
-        lives. Three independent corroborations converge on it. A decomposition places the residual in
-        the vaned diffuser with the impeller within band. The vaned-versus-vaneless comparison on the
-        same impeller shows the model over-predicts the measured vaned-minus-vaneless pressure-ratio
-        delta by a factor of \ERcDeltaRatio\ (model delta \ERcDeltaModel, measured \ERcDeltaMeas) ---
-        right impeller, wrong diffuser, and the ninety-degree bend did not rescue it. A clearance sweep
-        reproduces the blind-committed sign of the clearance sensitivity but at too shallow a magnitude
-        (a model-to-measured slope ratio of \ERdSlopeRatio). If your design's
-        pressure ratio is set by a vaned diffuser, treat the predicted stage $PR$ as over-optimistic in
-        a known direction.
+\begin{itemize}[nosep,topsep=2pt]
+  \item \textbf{Absolute stage pressure ratio through a vaned diffuser, at high flow.} This is where
+        the residual lives, and three independent corroborations converge on it. A station-by-station
+        decomposition places the residual in the vaned diffuser with the impeller within band. The
+        vaned-versus-vaneless comparison on the same impeller shows the model over-predicts the
+        measured vaned-minus-vaneless pressure-ratio delta by a factor of \ERcDeltaRatio\ (model delta
+        \ERcDeltaModel, measured \ERcDeltaMeas) --- right impeller, wrong diffuser, and the
+        ninety-degree bend did not rescue it. A clearance sweep reproduces the blind-committed sign of
+        the clearance sensitivity but at too shallow a magnitude (a model-to-measured slope ratio of
+        \ERdSlopeRatio).
   \item \textbf{Anything outside the correlations' published validity range.} Aungier's is the only
         source that publishes a numeric range ($PR \le \AungierPRMax$), inherited by
         \NCorrelationsWithRange\ correlations; \NOutOfRangeOnAllSix. HECC's vaned diffuser, in
@@ -66,6 +129,12 @@ declared, legitimate terminal outcome.
         the clearance sweep scores a sensitivity it scores the clearance-loss-plus-leakage \emph{sum},
         attributing to neither alone. The accounting rule (Eq.~\eqref{eq:eta}) keeps the two apart by
         construction, unaided by data. Say so when you report a loss budget.
+  \item \textbf{A known wiring defect in the vaned diffuser, reported and unrepaired.} The vaned
+        diffuser's \texttt{throat\_area} is consumed only inside the choke-loss term, while continuity
+        uses the annulus area, several times larger (\ChokeAreaRatio). It is a real defect and it is
+        deliberately left in place rather than patched, because correcting it alone does \emph{not}
+        move the choke point materially --- so it is not the cause of the late choke either. Both
+        halves of that sentence belong together, and a user should know the term exists.
   \item \textbf{The HECC anchor itself carries a caveat.} NASA's design-intent-versus-as-manufactured
         geometry figure is a real CFD result at a pressure-ratio scale commensurate with the residual,
         so the geometric anchor may itself embed design intent. HECC's falsification leg is therefore
@@ -75,10 +144,11 @@ declared, legitimate terminal outcome.
 
 \subsection{Where the fuller accounts live}
 
-The complete falsification argument --- the pre-registered structure, the experiment register, and the
-adjudication of each result --- is Paper~A, the companion falsification study; read it before drawing
-any conclusion stronger than the ones stated here. The equation derivations behind
-Section~\ref{sec:method} are in the C1 equations companion. The catalogue of limitations, dead terms,
-and out-of-range correlations is the C3 limitations companion. This tutorial deliberately does not
-oversell: the model is a competent impeller predictor with a known, localised, and unrepaired
-diffuser residual, and that is exactly how far it should be trusted.
+The complete falsification argument --- the pre-registered structure, the experiment register, the
+three-machine sign split, and the adjudication of each result --- is Paper~A, the companion
+falsification study; read it before drawing any conclusion stronger than the ones stated here. The
+equation derivations behind Section~\ref{sec:method} are in the C1 equations companion. The catalogue
+of limitations, dead terms, and out-of-range correlations is the C3 limitations companion. This
+tutorial deliberately does not oversell: the model is a competent impeller predictor with a known,
+localised, and unrepaired diffuser residual that bites above a flow coefficient you can compute before
+you trust an answer --- and that is exactly how far it should be trusted.

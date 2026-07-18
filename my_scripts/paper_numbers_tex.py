@@ -1270,7 +1270,351 @@ def build() -> str:
 
     w(f"\\newcommand{{\\ConstCpEtaInflation}}{{{hstage.eta_inflation_points():.1f}}}")
 
+    w("")
+    _exploratory_anatomy(w)
+
     return "\n".join(L) + "\n"
+
+
+def _exploratory_anatomy(w) -> None:
+    """Findings 24 & 25 -- the EXPLORATORY flow-resolved anatomy of the HECC vaned map.
+
+    ==================================================================================
+    🛑 THESE ARE NOT PRE-REGISTERED RESULTS. DO NOT PRESENT THEM AS ONE.
+    ==================================================================================
+    Every other family in this file was produced under a pre-registration that was
+    written before the numbers were seen. THESE TWO WERE NOT. They were run AFTER the
+    P0-P6 / M4 campaign closed, prompted by the maintainer's inspection of the measured
+    scorecard. They carry no blind commitment, no locked prediction, no withdrawal
+    clause -- so they cannot borrow the credibility the rest of the paper earned by
+    pre-registering. FACT-BASE.md S2a: every drafter who uses one of these macros MUST
+    label the material EXPLORATORY in the text (abstract and section opener, not a
+    footnote).
+
+    They amend nothing. The seven locked verdicts of FACT-BASE S2 stand unchanged;
+    these ADD flow-resolved anatomy on top of outcome O1. Nothing here is fitted --
+    every gap is REPORTED, never closed (docs/DO-NOT-FIT.md), and no coefficient, area
+    or line of turbodesign/ was touched to produce any of it.
+
+    ⚠️ ONE DEFECT, TWO SIGNATURES (FACT-BASE S2a verdict 11). Finding 24 (empirical)
+    and finding 25 (mechanistic) are two VIEWS OF THE SAME downstream deficit. They
+    corroborate each other; they DO NOT ADD UP. Never present an \\Anat* number and a
+    \\Choke* number as two independent results.
+
+    Both entry points re-solve the 147 vaned rows LIVE through the frozen model -- they
+    do NOT read the untracked my_scripts/outputs/results.jsonl -- so this guard
+    reproduces on a clean checkout, the same reason E-R13d and the seal-DP null were
+    given self-contained drivers.
+
+    Sources: docs/new-nasa-data/findings/24-exploratory-map-anatomy.md (empirical),
+             docs/new-nasa-data/findings/25-exploratory-choke-mechanism.md (mechanistic).
+    """
+    import hecc_choke_anatomy as chk  # noqa: PLC0415
+    import hecc_map_anatomy as anat  # noqa: PLC0415
+
+    a = anat.map_anatomy_live()
+    c = chk.choke_anatomy_live()
+
+    def rat(x: float) -> str:
+        return f"\\ensuremath{{{x:.1f}\\times}}"
+
+    w("% ====================================================================")
+    w("%  EXPLORATORY -- POST-CAMPAIGN -- NOT PRE-REGISTERED. (findings 24, 25 & 26)")
+    w("%  Drafters MUST label these EXPLORATORY in the text. They amend NO verdict,")
+    w("%  and \\Anat*, \\Choke* and \\Env* are ONE defect seen THREE TIMES -- they")
+    w("%  corroborate each other and they DO NOT ADD UP. Never present a number from")
+    w("%  two of these families as two independent results.")
+    w("% ====================================================================")
+
+    # ---------- finding 24: where the residual lives, in (speed x flow)
+    w(f"\\newcommand{{\\AnatNRows}}{{{a['n_rows']}}}")
+    w(f"\\newcommand{{\\AnatNSpeedlines}}{{{a['n_speedlines']}}}")
+    w("% Whole-map residual, both channels, over the same rows: the impeller-exit channel")
+    w("% stays inside a few percent while the stage channel spans tens of percent.")
+    w(f"\\newcommand{{\\AnatTPRthirtyMedian}}{{{_pct(a['TPR30_median'])}}}")
+    w(f"\\newcommand{{\\AnatTPRthirtyMin}}{{{_pct(a['TPR30_min'])}}}")
+    w(f"\\newcommand{{\\AnatTPRthirtyMax}}{{{_pct(a['TPR30_max'])}}}")
+    w(f"\\newcommand{{\\AnatTPRthirtyMeanAbs}}{{{a['TPR30_mean_abs']:.2f}\\%}}")
+    w(f"\\newcommand{{\\AnatTPRseventyMedian}}{{{_pct(a['TPR70_median'])}}}")
+    w(f"\\newcommand{{\\AnatTPRseventyMin}}{{{_pct(a['TPR70_min'])}}}")
+    w(f"\\newcommand{{\\AnatTPRseventyMax}}{{{_pct(a['TPR70_max'])}}}")
+    w("% The worst stage residual on the map, and TPR30 ON THE SAME ROW -- the contrast")
+    w("% that carries 'downstream-only'. One row, two channels, no pooling.")
+    w(f"\\newcommand{{\\AnatWorstTPRseventy}}{{{_pct(a['worst_TPR70'])}}}")
+    w(f"\\newcommand{{\\AnatWorstTPRthirty}}{{{_pct(a['worst_TPR30'])}}}")
+    w(f"\\newcommand{{\\AnatWorstNc}}{{{a['worst_speed_bucket']:.0f}}}")
+    w("% The tight-flow-window discriminator at the top speed: a near-vertical throttle")
+    w("% traverse. The corrected flow is pinned; the stage exit pressure is not. A model")
+    w("% that returns one PR per (speed, flow) cannot represent this BY CONSTRUCTION.")
+    w(f"\\newcommand{{\\AnatTightNc}}{{{a['tight_speed_bucket']:.0f}}}")
+    w(f"\\newcommand{{\\AnatTightNRows}}{{{a['tight_n']}}}")
+    w(f"\\newcommand{{\\AnatTightFlowWindow}}{{{a['tight_flow_window_pct']:.2f}\\%}}")
+    w(f"\\newcommand{{\\AnatTightTPRthirtySpan}}{{{a['tight_TPR30_span']:.2f}}}")
+    w(f"\\newcommand{{\\AnatTightTPRseventySpan}}{{{a['tight_TPR70_span']:.1f}}}")
+    w("% Band drop = the VERTICAL extent of a speedline over its top flow band, as a % of")
+    w("% its own maximum. Used instead of d(PR)/d(mdot) because the flow SATURATES there and")
+    w("% the measured slope changes sign between speedlines -- a slope is the wrong")
+    w("% instrument on a vertical line. Lo/Hi are the range endpoints across the speedlines.")
+    w(f"\\newcommand{{\\AnatDropSeventyMeasLo}}{{{a['drop70_meas_lo']:.1f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropSeventyMeasHi}}{{{a['drop70_meas_hi']:.1f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropSeventyModelLo}}{{{a['drop70_model_lo']:.1f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropSeventyModelHi}}{{{a['drop70_model_hi']:.1f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropSeventyRatioLo}}{{{rat(a['drop70_ratio_lo'])}}}")
+    w(f"\\newcommand{{\\AnatDropSeventyRatioHi}}{{{rat(a['drop70_ratio_hi'])}}}")
+    w(f"\\newcommand{{\\AnatDropThirtyMeasLo}}{{{a['drop30_meas_lo']:.2f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropThirtyMeasHi}}{{{a['drop30_meas_hi']:.2f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropThirtyModelLo}}{{{a['drop30_model_lo']:.2f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropThirtyModelHi}}{{{a['drop30_model_hi']:.2f}\\%}}")
+    w(f"\\newcommand{{\\AnatDropThirtyRatioMax}}{{{rat(a['drop30_ratio_max'])}}}")
+    w("% Droop onset: the smallest flow fraction above which EVERY settled point has a stage")
+    w("% residual past the threshold. Uniform across all seven speedlines -- the divergence")
+    w("% is governed by flow coefficient, essentially not by speed.")
+    w(f"\\newcommand{{\\AnatPhiOnsetLo}}{{{a['phi_onset_lo']:.3f}}}")
+    w(f"\\newcommand{{\\AnatPhiOnsetHi}}{{{a['phi_onset_hi']:.3f}}}")
+    w(f"\\newcommand{{\\AnatPhiOnsetMedian}}{{{a['phi_onset_median']:.3f}}}")
+    w(f"\\newcommand{{\\AnatNAboveOnset}}{{{a['n_above_onset']}}}")
+    w(f"\\newcommand{{\\AnatFracAboveOnset}}{{{a['frac_above_onset']:.0f}\\%}}")
+    w("% The P06 tap is CAMPAIGN-DEPENDENT (FACT-BASE S2a verdict 12): in one campaign it")
+    w("% reads BELOW the stage exit in nearly every row -- total pressure rising across a")
+    w("% stationary row, which is impossible. The 'downstream of station 3' localisation")
+    w("% SURVIVES the campaign split (the two Ltot medians agree closely); the")
+    w("% diffuser-versus-EGV APPORTIONMENT does not, and must never be quoted tighter than")
+    w("% \\AnatLdiffCampaignGap. This is CLAUDE.md rule 7b's two-campaign trap, caught.")
+    w(f"\\newcommand{{\\AnatLtotCampaignGap}}{{{a['Ltot_campaign_gap']:.2f}}}")
+    w(f"\\newcommand{{\\AnatLdiffCampaignGap}}{{{a['Ldiff_campaign_gap']:.1f}}}")
+    w(f"\\newcommand{{\\AnatPsixBelowOneFrac}}{{{100.0 * a['p06_worst_frac_below_one']:.0f}\\%}}")
+
+    # ---------- finding 25: the choke mechanism -- real, correctly shaped, LATE
+    w("% ---------- finding 25: the model's choke path. It EXISTS and fires LATE.")
+    w("% 🛑 Any statement that the model 'has no choke model' or 'cannot choke' is FALSE")
+    w("%    and must not be written (FACT-BASE S2a verdict 9).")
+    w("% \\ChokeNChoked is a COMPUTED COUNT over the scored map, not an assertion: it is")
+    w("% tallied from the live re-solve. Zero rows choke, so the flat model speedline is a")
+    w("% genuine prediction -- no row is dropped and no plot is truncated.")
+    w(f"\\newcommand{{\\ChokeNRowsScored}}{{{c['n_rows']}}}")
+    w(f"\\newcommand{{\\ChokeNConverged}}{{{c['n_converged']}}}")
+    w(f"\\newcommand{{\\ChokeNChoked}}{{{c['n_choked']}}}")
+    w("% The structural wiring defect, REPORTED NOT FIXED (FACT-BASE S2a verdict 10):")
+    w("% continuity is bracketed on the diffuser EXIT ANNULUS while the geometric throat is")
+    w("% read only inside a loss term. Correcting it alone does NOT move the choke point")
+    w("% materially (E-R6) -- so it is a real defect and NOT the cause of the late choke.")
+    w("% Report both halves of that sentence together.")
+    w(f"\\newcommand{{\\ChokeThroatArea}}{{{c['A_throat']:.6f}}}")
+    w(f"\\newcommand{{\\ChokeAnnulusArea}}{{{c['A_exit']:.6f}}}")
+    w(f"\\newcommand{{\\ChokeAreaRatio}}{{{rat(c['area_ratio'])}}}")
+    _e100 = c["extension"][100]
+    w("% Pushed past the measured edge at 100% Nc the model produces a violent collapse of")
+    w("% the same character as the measured one -- displaced in mass flow, landing beyond the")
+    w("% last row the rig ever ran. The failure is one of PLACEMENT, not of absence.")
+    w(f"\\newcommand{{\\ChokeCollapseTPRseventyHi}}{{{_e100['TPR70_first']:.3f}}}")
+    w(f"\\newcommand{{\\ChokeCollapseTPRseventyLo}}{{{_e100['TPR70_last']:.3f}}}")
+    w(f"\\newcommand{{\\ChokeCollapsePct}}{{{_e100['collapse_pct']:.0f}\\%}}")
+    w(f"\\newcommand{{\\ChokeMeasEndMdot}}{{{_e100['mdot_measured_end']:.3f}}}")
+    w(f"\\newcommand{{\\ChokeModelRefusedMdot}}{{{_e100['mdot_refused']:.3f}}}")
+    w(f"\\newcommand{{\\ChokeDisplacement}}{{{_e100['past_measured_pct']:+.1f}\\%}}")
+    w(f"\\newcommand{{\\ChokeStationHundred}}{{{_e100['station'].split(' (')[0]}}}")
+    w(f"\\newcommand{{\\ChokeStationOhFive}}{{{c['extension'][105]['station'].split(' (')[0]}}}")
+    w("% At the highest settled row of the top two speedlines -- the very points at which the")
+    w("% RIG is choking -- the model's diffuser throat is comfortably OPEN. Cd = 1, no fitted")
+    w("% blockage. Sonic capacity is linear in P0, so the excess below is exactly the factor")
+    w("% by which the model's diffuser-inlet total pressure exceeds the value that would just")
+    w("% choke the geometric throat at that flow. THE CHOKE DEFECT IS A SYMPTOM OF THE")
+    w("% PRESSURE DEFECT, not an independent fault -- do not double-count it (verdict 11).")
+    for nc, s in ((100, "Hundred"), (105, "OhFive")):
+        v = c["per_speed"][nc]
+        w(f"\\newcommand{{\\ChokeThroatMach{s}}}{{{v['throat_mach']:.3f}}}")
+        w(
+            f"\\newcommand{{\\ChokeCapMargin{s}}}{{{100.0 * (1.0 - v['mdot_over_capacity']):.1f}\\%}}"
+        )
+        w(f"\\newcommand{{\\ChokePzeroThreeExcess{s}}}{{{v['p03_excess_pct']:+.1f}\\%}}")
+    w("% Stage droop, measured vs model, peak of speedline -> highest-flow settled row. The")
+    w("% model droops in the RIGHT DIRECTION on every speedline; it is short by this factor,")
+    w("% and the deficit grows monotonically with speed.")
+    w(f"\\newcommand{{\\ChokeDroopDeficitLo}}{{{rat(c['droop_deficit_lo'])}}}")
+    w(f"\\newcommand{{\\ChokeDroopDeficitHi}}{{{rat(c['droop_deficit_hi'])}}}")
+    w("% The decomposition, and the sharpest number in finding 25: the downstream section")
+    w("% (vaned diffuser + bend + EGV) loses this much of its recovery ratio across every")
+    w("% measured speedline, and the model reproduces almost none of it.")
+    w("% ⚠️ \\ChokeDownstreamFactor* spans only the speedlines where the model has the")
+    w("%    CORRECT SIGN. On \\ChokeDownstreamSignFlipNc the model's downstream section")
+    w("%    IMPROVES while the rig's collapses -- a meas/model ratio there is meaningless,")
+    w("%    so that line is EXCLUDED rather than absorbed into an inflated upper bound.")
+    w(f"\\newcommand{{\\ChokeDownstreamMeasLo}}{{{c['downstream_meas_lo']:.1f}\\%}}")
+    w(f"\\newcommand{{\\ChokeDownstreamMeasHi}}{{{c['downstream_meas_hi']:.1f}\\%}}")
+    w(f"\\newcommand{{\\ChokeDownstreamModelLo}}{{{c['downstream_model_lo']:.2f}\\%}}")
+    w(f"\\newcommand{{\\ChokeDownstreamModelHi}}{{{c['downstream_model_hi']:.2f}\\%}}")
+    w(f"\\newcommand{{\\ChokeDownstreamFactorLo}}{{{rat(c['downstream_factor_lo'])}}}")
+    w(f"\\newcommand{{\\ChokeDownstreamFactorHi}}{{{rat(c['downstream_factor_hi'])}}}")
+    w(f"\\newcommand{{\\ChokeDownstreamSignFlipNc}}{{{c['downstream_signflip_speeds'][0]}}}")
+    _sf = c["per_speed"][c["downstream_signflip_speeds"][0]]
+    w(f"\\newcommand{{\\ChokeDownstreamSignFlipModel}}{{{_sf['downstream_model_pct']:+.2f}\\%}}")
+    w(f"\\newcommand{{\\ChokeDownstreamSignFlipMeas}}{{{_sf['downstream_meas_pct']:+.2f}\\%}}")
+    w("% The one term that reads the true throat area never reaches its steep regime: the")
+    w("% linear and high-power branches reach parity only at \\ChokeXParity, and the largest")
+    w("% onset variable anywhere on the map is \\ChokeXMax. As shipped it is a small linear")
+    w("% correction, not a collapse mechanism -- and it goes INERT at the top speed.")
+    w(f"\\newcommand{{\\ChokeXMax}}{{{c['x_max']:.3f}}}")
+    w(f"\\newcommand{{\\ChokeXParity}}{{{c['x_parity']:.3f}}}")
+
+    _exploratory_envelope(w, rat)
+
+
+def _exploratory_envelope(w, rat) -> None:
+    """Finding 26 -- the EXPLORATORY bounded ENVELOPE across all EIGHT HECC builds.
+
+    ==================================================================================
+    🛑 NOT PRE-REGISTERED. THE POSITIVE COUNTERPART TO FINDINGS 24/25 -- AND THE ONE
+       FAMILY IN THIS FILE MOST LIKELY TO BE MISREAD AS AN ACQUITTAL. IT IS NOT ONE.
+    ==================================================================================
+    This study was run AFTER the campaign closed, prompted by the maintainer's
+    inspection of the scorecard's hardware filter. It carries no blind commitment, no
+    locked prediction and no withdrawal clause. FACT-BASE.md S2a: every drafter who
+    uses one of these macros MUST label the material EXPLORATORY in the text -- in the
+    abstract and at the section opener, not in a footnote.
+
+    ⚠️ EVERY \\Env* NUMBER IS A BOUNDED ENVELOPE STATEMENT, NEVER A VERDICT.
+    "On builds X, at channel Y, over flow range Z, the residual is R" is permitted and
+    is the point of the study. "The model matches / is validated / is vindicated" is
+    FORBIDDEN at any residual level (FACT-BASE S3), and is impossible here in any case:
+    \\EnvScoreableThirty and \\EnvScoreableSeventy record that the impeller-exit channel
+    is DIAGNOSTIC-ONLY on all eight builds and the stage channel is UNBANDED on 573 of
+    574 rows. AGREEMENT ON AN UNBANDED CHANNEL IS NOT A PASSED BAND TEST. No k-sigma,
+    "within uncertainty" or pass/fail language may attach to any macro below.
+
+    ⚠️ A POSITIVE MACRO MAY NOT BE WIRED WITHOUT ITS TWO CAVEATS IN THE SAME PROSE:
+      (1) no published band  -- Sec 7.1 of the finding;
+      (2) THIN EXPOSURE      -- Sec 7.5. The vaned campaign spends
+          \\EnvFracTopBandVaned of its rows on the near-vertical throttle line
+          (up to \\EnvMaxPerLineVaned per speedline); the other seven builds place
+          \\EnvMaxPerLineOtherLo-\\EnvMaxPerLineOtherHi points there per speedline.
+          Their clean split index is therefore "NOT TESTED THERE", not "handled
+          correctly there". Quote \\EnvSplit* and \\EnvFracTopBand* together or not
+          at all.
+
+    ⚠️ ONE DEFECT, THREE VIEWS (FACT-BASE S2a verdict 11). \\Anat* (empirical, one
+    build), \\Choke* (mechanistic) and \\Env* (eight builds, positive direction) are
+    THE SAME downstream deficit. They corroborate; THEY DO NOT SUM. \\EnvPhiOnset is
+    deliberately the same flow boundary \\AnatPhiOnsetMedian locates independently --
+    that is corroboration, not a second result.
+
+    ⚠️ \\EnvClearanceDrift* IS NOT E-R13d. It is a median-of-residuals trend over a
+    wide flow band; D3 is an OLS regression inside the near-design matched-flow band.
+    Same sign, same order, DIFFERENT ESTIMATOR. D3's slope, its CIs and its
+    clearance-loss-plus-leakage SUM caveat stand untouched and still govern. Report
+    \\EnvClearanceDrift* for DIRECTION only, alongside \\ERdSlopeRatio, never instead.
+
+    SIGN CONVENTION, stated once and identical to the \\Anat* family and to Sec 6 of
+    Paper A: Delta = (measured - model)/measured, in percentage points. A NEGATIVE
+    residual means THE MODEL OVER-PREDICTS the pressure ratio. (This is the opposite
+    sign to \\PREck/\\PRHecc/\\PRCthree, which are (model - rig)/rig; the two families
+    measure different things at different planes and each states its own convention
+    where it is used.)
+
+    Re-solved LIVE: build_envelope_live() solves all \\EnvNRows archive rows through
+    the frozen model rather than reading the untracked my_scripts/outputs/results.jsonl,
+    so this guard reproduces on a clean checkout.
+
+    Source of record: docs/new-nasa-data/findings/26-exploratory-build-envelope.md.
+    """
+    import hecc_build_envelope as env  # noqa: PLC0415
+
+    e = env.build_envelope_live()
+
+    w("% ---------- finding 26: the BOUNDED ENVELOPE across all eight builds.")
+    w("% 🛑 NOT an acquittal. The model remains FALSIFIED on the map; a bounded region")
+    w("%    of small residual is not a partial acquittal, and the falsification does not")
+    w("%    weaken because the region where it does not bite has now been measured.")
+    w(f"\\newcommand{{\\EnvNRows}}{{{e['n_rows']}}}")
+    w(f"\\newcommand{{\\EnvNBuilds}}{{{e['n_builds']}}}")
+    w("% MEASURAND HONESTY, carried IN the macro set so it can never be quoted apart:")
+    w("% agreement on these channels is NOT a passed band test (finding 26 Sec 7.1).")
+    # The raw flags carry underscores, which are LaTeX actives -- render them as prose so a
+    # drafter cannot break the build by quoting the caveat that must travel with the numbers.
+    _flag = {
+        "diagnostic_only": "diagnostic-only",
+        "no_band": "no stated band",
+        "yes": "banded",
+    }
+    _s30 = ", ".join(_flag.get(s, str(s)) for s in e["scoreable"]["TPR30"])
+    _s70 = ", ".join(_flag.get(s, str(s)) for s in e["scoreable"]["TPR70"])
+    w(f"\\newcommand{{\\EnvScoreableThirty}}{{{_s30}}}")
+    w(f"\\newcommand{{\\EnvScoreableSeventy}}{{{_s70}}}")
+    w("% THE ENVELOPE STATEMENT: below this flow coefficient, on ALL eight builds and at")
+    w("% BOTH channels, the residual lies inside these bounds. \\EnvPhiOnset is the SAME")
+    w("% boundary \\AnatPhiOnsetMedian locates independently -- corroboration, not a")
+    w("% second result. \\EnvNBelowOnset counts SETTLED ROWS (each contributes two")
+    w("% channel residuals, so the residual count is \\EnvNBelowResiduals).")
+    w(f"\\newcommand{{\\EnvPhiOnset}}{{{e['phi_envelope']:.2f}}}")
+    w(f"\\newcommand{{\\EnvBoundLo}}{{{_pct(e['env_below_lo'])}}}")
+    w(f"\\newcommand{{\\EnvBoundHi}}{{{_pct(e['env_below_hi'])}}}")
+    w(f"\\newcommand{{\\EnvNBelowOnset}}{{{e['env_below_n_rows']}}}")
+    w(f"\\newcommand{{\\EnvNBelowResiduals}}{{{e['env_below_n']}}}")
+    w(f"\\newcommand{{\\EnvBelowTPRthirtyMedian}}{{{_pct(e['env_below_TPR30_median'])}}}")
+    w(f"\\newcommand{{\\EnvBelowTPRseventyMedian}}{{{_pct(e['env_below_TPR70_median'])}}}")
+    w("% Below the onset even the VANED build's stage channel sits inside the same")
+    w("% envelope as everything else: its collapse is a phi > onset phenomenon, so")
+    w("% architecture governs what happens ABOVE the onset, not whether the model works.")
+    w(f"\\newcommand{{\\EnvBelowVanedTPRseventyLo}}{{{_pct(e['env_below_vaned_TPR70_lo'])}}}")
+    w(f"\\newcommand{{\\EnvBelowVanedTPRseventyHi}}{{{_pct(e['env_below_vaned_TPR70_hi'])}}}")
+    w("% THE SPLIT INDEX: the stage-channel residual spread divided by the impeller-exit")
+    w("% spread ON THE SAME ROWS. ~1 = the two planes agree equally well; >>1 is the")
+    w("% impeller-right/stage-wrong signature. No overlap, no intermediate case.")
+    w("% ⛔ NEVER quote these without \\EnvFracTopBandVaned and the exposure caveat.")
+    w(f"\\newcommand{{\\EnvSplitVaned}}{{{e['split_vaned']:.2f}}}")
+    w(f"\\newcommand{{\\EnvSplitOtherLo}}{{{e['split_other_lo']:.2f}}}")
+    w(f"\\newcommand{{\\EnvSplitOtherHi}}{{{e['split_other_hi']:.2f}}}")
+    w(f"\\newcommand{{\\EnvSplitRatio}}{{{rat(e['split_vaned'] / e['split_other_hi'])}}}")
+    w("% High-flow departure: mean stage residual over the 3 highest-flow settled points")
+    w("% minus the 3 lowest, in points -- finding 24's contrast verbatim, per build.")
+    w(f"\\newcommand{{\\EnvDepartureVaned}}{{{_pct(e['departure_vaned_TPR70'])}}}")
+    w(f"\\newcommand{{\\EnvDepartureOtherLo}}{{{_pct(e['departure_other_TPR70_lo'])}}}")
+    w(f"\\newcommand{{\\EnvDepartureOtherHi}}{{{_pct(e['departure_other_TPR70_hi'])}}}")
+    w("% ⛔ THE EXPOSURE ASYMMETRY (Sec 7.5) -- the most important limit on every positive")
+    w("% number above. The vaned campaign DWELLS on the near-vertical throttle line; the")
+    w("% other seven builds barely visit it. An absence of failure in a regime that was")
+    w("% barely visited is WEAK EVIDENCE and may not be quoted as a challenge passed.")
+    w(f"\\newcommand{{\\EnvTopBandPhi}}{{{e['plateau_phi']:.2f}}}")
+    w(f"\\newcommand{{\\EnvFracTopBandVaned}}{{{100.0 * e['frac_top_band_vaned']:.0f}\\%}}")
+    w(f"\\newcommand{{\\EnvNTopBandVaned}}{{{e['n_top_band_vaned']}}}")
+    w(f"\\newcommand{{\\EnvFracTopBandOtherLo}}{{{100.0 * e['frac_top_band_other_lo']:.0f}\\%}}")
+    w(f"\\newcommand{{\\EnvFracTopBandOtherHi}}{{{100.0 * e['frac_top_band_other_hi']:.0f}\\%}}")
+    w(f"\\newcommand{{\\EnvMaxPerLineVaned}}{{{e['max_per_speedline_vaned']}}}")
+    w(f"\\newcommand{{\\EnvMaxPerLineOtherLo}}{{{e['max_per_speedline_other_lo']}}}")
+    w(f"\\newcommand{{\\EnvMaxPerLineOtherHi}}{{{e['max_per_speedline_other_hi']}}}")
+    w("% Whole-map medians across the seven NON-VANED builds, both channels -- the range")
+    w("% the family spans. The seal-dP~0 build the maintainer inspected is TYPICAL of its")
+    w("% family, not exceptional; that is why the range is published, not one build.")
+    w(f"\\newcommand{{\\EnvMedOtherTPRthirtyLo}}{{{_pct(e['med_other_TPR30_lo'])}}}")
+    w(f"\\newcommand{{\\EnvMedOtherTPRthirtyHi}}{{{_pct(e['med_other_TPR30_hi'])}}}")
+    w(f"\\newcommand{{\\EnvMedOtherTPRseventyLo}}{{{_pct(e['med_other_TPR70_lo'])}}}")
+    w(f"\\newcommand{{\\EnvMedOtherTPRseventyHi}}{{{_pct(e['med_other_TPR70_hi'])}}}")
+    w("% 🛑 'SOUND END-TO-END ON THE NON-VANED BUILDS' IS NOT SUPPORTED AND MUST NOT BE")
+    w("% WRITTEN. In the top flow band EVERY build degrades, at BOTH channels together --")
+    w("% a COMMON-MODE error already present at station 3 and merely carried downstream,")
+    w("% not a downstream-specific deficit. Smaller than the vaned collapse, but not zero.")
+    w(f"\\newcommand{{\\EnvTopBandOtherTPRthirtyPfive}}{{{_pct(e['topband_other_TPR30_p5'])}}}")
+    w(f"\\newcommand{{\\EnvTopBandOtherTPRseventyPfive}}{{{_pct(e['topband_other_TPR70_p5'])}}}")
+    w("% The vaned build in the same top band, for the contrast that carries the split:")
+    w("% its stage channel collapses while its impeller-exit channel does not move.")
+    w(
+        f"\\newcommand{{\\EnvTopBandVanedTPRseventyMedian}}{{{_pct(e['topband_vaned_TPR70_median'])}}}"
+    )
+    w(f"\\newcommand{{\\EnvTopBandVanedTPRseventyPfive}}{{{_pct(e['topband_vaned_TPR70_p5'])}}}")
+    w(
+        f"\\newcommand{{\\EnvTopBandVanedTPRthirtyMedian}}{{{_pct(e['topband_vaned_TPR30_median'])}}}"
+    )
+    _cl = e["clearance_matched"]
+    w("% Clearance drift, ladder confound REMOVED (all four builds restricted to 100% Nc")
+    w("% and to the corrected-flow interval all four span). Monotonic in both channels:")
+    w("% as the gap opens the residual goes MORE NEGATIVE, i.e. the model does not lose")
+    w("% enough PR as clearance opens -- consistent in sign and order with verdict D3.")
+    w("% ⛔ A DIFFERENT ESTIMATOR, NOT A RE-DERIVATION. D3 stands; quote \\ERdSlopeRatio.")
+    w("% ⛔ The ladder is VANELESS-ONLY: architecture is confounded with clearance and the")
+    w("%    trend CANNOT be transferred to the vaned build (Sec 7.2).")
+    w(f"\\newcommand{{\\EnvClearanceDriftTPRthirty}}{{{_cl['TPR30_drift_pct_per_mil']:+.3f}}}")
+    w(f"\\newcommand{{\\EnvClearanceDriftTPRseventy}}{{{_cl['TPR70_drift_pct_per_mil']:+.3f}}}")
+    w(f"\\newcommand{{\\EnvClearanceMilLo}}{{{_cl['builds'][0]['clearance_mil']:.0f}}}")
+    w(f"\\newcommand{{\\EnvClearanceMilHi}}{{{_cl['builds'][-1]['clearance_mil']:.0f}}}")
 
 
 def main() -> None:

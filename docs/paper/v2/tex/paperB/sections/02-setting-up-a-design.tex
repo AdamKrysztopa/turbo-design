@@ -31,6 +31,32 @@ The path supplies the radii and passage heights that Eq.~\eqref{eq:area} needs a
 the only object that reads the flow-path shape; every other geometric quantity the loss models need is
 passed explicitly (see below), so a reconstructed or approximate path cannot silently perturb a loss.
 
+The first thing to do with a freshly loaded path is to plot it. Figure~\ref{fig:geometry} is the
+project's geometry sheet for the three machines of the validation set, drawn from the same CSVs and
+driver constants the solver reads --- nothing in it is retyped. A geometry nothing plots is a
+geometry nothing checks: an earlier encoding of the HECC path in this project self-intersected ---
+hub outboard of shroud, negative passage area --- and survived every numeric test until a person
+looked at exactly this kind of plot. Draw yours before you solve it, and check that the wall-to-wall
+span stays well clear of the zero line.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig01_geometry}
+  \caption{The meridional passage the solver actually reads, for the three machines of the
+    validation set: Eckardt rotor~O (impeller-only, no splitters), NASA HECC (the full stage worked
+    in this tutorial), and NASA CC3 (impeller-only). Top row: hub and shroud walls in the $(x,r)$
+    plane, from the same flow-path CSVs that \texttt{MeridionalPath.from\_csv} hands the solver,
+    with the exit passage height $b_2$ drawn as an arrow \emph{along} $x$ --- at a radial station
+    hub and shroud share the same radius and are separated axially, which is why the area formula of
+    Eq.~\eqref{eq:area} must never branch on whether a station ``looks axial''. Each panel states
+    its published $b_2$, the resulting exit area, and the machine's signed stage pressure-ratio
+    error under the single frozen coefficient set. Bottom row: wall-to-wall span against normalised
+    meridional position, with the zero line drawn underneath --- a passage that touches it has
+    negative area. Every curve and scalar is read from the sources the solver itself uses; generated
+    by \texttt{my\_scripts/figures/fig01\_geometry.py}.}
+  \label{fig:geometry}
+\end{figure}
+
 \subsection{The impeller}
 
 \texttt{Impeller} is a frozen dataclass. Its required fields are the blade count, the backsweep angle
