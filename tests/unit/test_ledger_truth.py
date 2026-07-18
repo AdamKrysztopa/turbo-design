@@ -262,10 +262,8 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # which normalises. Delta_h_sf 1213.8 -> 4426.7 J/kg; stage PR error +5.50% -> +2.05%.
 # These pins are UPDATED, not relaxed: the tolerance is still rel=1e-12.
 PSI_AFTER_S5 = 0.8127325809383643  # W-bar fix; was 0.82479529307983035 (E-R11)
-STAGE_PR_AFTER_S5 = (
-    4.780524485318113  # W-bar fix; was 4.9424308497058096 (+5.50% -> +2.05% vs NASA)
-)
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.853991995752914  # W-bar fix; was 0.86204978793140929
+STAGE_PR_AFTER_S5 = 4.77581004112902  # P4 90-deg bend on the vaned build; was 4.780524485318113 (+2.05% -> +1.94% vs NASA)
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.853453436533119  # P4 bend; was 0.853991995752914
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

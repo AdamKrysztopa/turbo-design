@@ -11,8 +11,8 @@
 \newcommand{\PREck}{-2.73\%}
 \newcommand{\PRmodelEck}{2.1584}
 \newcommand{\PRmeasEck}{2.2190}
-\newcommand{\PRHecc}{+2.05\%}
-\newcommand{\PRmodelHecc}{4.7805}
+\newcommand{\PRHecc}{+1.94\%}
+\newcommand{\PRmodelHecc}{4.7758}
 \newcommand{\PRmeasHecc}{4.6847}
 \newcommand{\PRCthree}{+15.52\%}
 \newcommand{\PRmodelCthree}{4.8132}
@@ -73,7 +73,7 @@
 %     DIGITIZATION FLOOR WE INVENTED -- \KPRCthree bounds OUR confidence, it does
 %     not measure CC3. Never present the three multiples as like-for-like.
 \newcommand{\KPREck}{\ensuremath{1.82\times}}
-\newcommand{\KPRHecc}{\ensuremath{12.95\times}}
+\newcommand{\KPRHecc}{\ensuremath{12.31\times}}
 \newcommand{\KPRCthree}{\ensuremath{7.76\times}}
 
 % ---------- the HECC anchor. ONLY PR IS FALSIFIED BEYOND ITS INSTRUMENT.
@@ -105,7 +105,7 @@
 %  *** \PRBandHeccCoverage IS DELETED ON PURPOSE. DO NOT REINSTATE IT. ***
 \newcommand{\HeccBandCoverage}{NOT STATED BY THE SOURCE}
 \newcommand{\EckBandCoverage}{NOT STATED BY THE SOURCE}
-\newcommand{\KPRHeccDoubled}{\ensuremath{6.47\times}}
+\newcommand{\KPRHeccDoubled}{\ensuremath{6.16\times}}
 \newcommand{\KPREckDoubled}{\ensuremath{0.91\times}}
 
 % ---------- E-R12, THE SLIP EXPERIMENT (46-r12-result.md). VERDICT: H_null.
@@ -164,14 +164,14 @@
 \newcommand{\MachGateRpmEck}{18000}
 
 % ---------- efficiency: NOT SCOREABLE. eta_poly has NO PUBLISHED BAND.
-\newcommand{\EtaHecc}{0.8540}
+\newcommand{\EtaHecc}{0.8535}
 \newcommand{\EtaMeasHecc}{0.8553}  % POLYTROPIC
 % Braunscheidel Table 5: the +/-1.1 pt band belongs to the ADIABATIC efficiency
 % (0.822), a DIFFERENT quantity. The POLYTROPIC value (0.855) is published with NO
 % band. \KEta USED TO DIVIDE ONE BY THE OTHER. IT IS DELETED. Do not resurrect it,
 % and NEVER write 'the polytropic efficiency is inside its band' -- IT HAS NO BAND.
 \newcommand{\EtaBandHecc}{none published}
-\newcommand{\EtaErrHecc}{-0.13}  % pp, UNSCOREABLE
+\newcommand{\EtaErrHecc}{-0.18}  % pp, UNSCOREABLE
 
 % ---------- choke (E-R6: ONE DEFECT, TWO SIGNATURES -- do NOT double-count)
 \newcommand{\ChokeModel}{5.60}
@@ -192,11 +192,11 @@
 \newcommand{\GapIntKjEck}{-2.6}
 \newcommand{\GapIntUsqEck}{-3.01\%}
 \newcommand{\GapIntRelEck}{-69\%}
-\newcommand{\DhIntReqHecc}{12368}
-\newcommand{\GapIntHecc}{+2312}
-\newcommand{\GapIntKjHecc}{+2.3}
-\newcommand{\GapIntUsqHecc}{+0.95\%}
-\newcommand{\GapIntRelHecc}{+23\%}
+\newcommand{\DhIntReqHecc}{12255}
+\newcommand{\GapIntHecc}{+2199}
+\newcommand{\GapIntKjHecc}{+2.2}
+\newcommand{\GapIntUsqHecc}{+0.91\%}
+\newcommand{\GapIntRelHecc}{+22\%}
 \newcommand{\DhIntReqCthree}{24932}
 \newcommand{\GapIntCthree}{+16436}
 \newcommand{\GapIntKjCthree}{+16.4}
@@ -218,9 +218,9 @@
 \newcommand{\ParaGateDPsiEck}{-0.63\%}
 \newcommand{\ParaGateRatioEck}{\ensuremath{3984\times}}
 \newcommand{\ParaGateShareHecc}{80\%}
-\newcommand{\ParaGateDPRHecc}{-0.178\%}
+\newcommand{\ParaGateDPRHecc}{-0.177\%}
 \newcommand{\ParaGateDPsiHecc}{-4.50\%}
-\newcommand{\ParaGateRatioHecc}{\ensuremath{25\times}}
+\newcommand{\ParaGateRatioHecc}{\ensuremath{26\times}}
 \newcommand{\ParaGateShareCthree}{88\%}
 \newcommand{\ParaGateDPRCthree}{-0.129\%}
 \newcommand{\ParaGateDPsiCthree}{-7.76\%}
@@ -239,7 +239,7 @@
 \newcommand{\ImpOnlyPRmodelHecc}{5.1289}
 \newcommand{\ImpOnlyPRmeasHecc}{5.0720}
 \newcommand{\ImpOnlyErrHecc}{+1.12\%}
-\newcommand{\ImpOnlyStageErrHecc}{+2.05\%}
+\newcommand{\ImpOnlyStageErrHecc}{+1.95\%}
 \newcommand{\ImpOnlyNFlows}{6}
 \newcommand{\ImpOnlyNPositive}{5}
 \newcommand{\ImpOnlyErrLowestHecc}{-0.17\%}
@@ -285,7 +285,7 @@
 \newcommand{\GeomGateBar}{\ensuremath{3\times}}
 \newcommand{\GeomGateEck}{0.59}
 \newcommand{\GeomGateRatioEck}{\ensuremath{4.6\times}}
-\newcommand{\GeomGateHecc}{1.55}
+\newcommand{\GeomGateHecc}{1.56}
 \newcommand{\GeomGateRatioHecc}{\ensuremath{1.3\times}}
 \newcommand{\GeomGateCthree}{4.44}
 \newcommand{\GeomGateRatioCthree}{\ensuremath{3.5\times}}
@@ -303,28 +303,28 @@
 %  Re-solved via my_scripts/preadoption_control.py (the closures recovered from git),
 %  and guarded cell-for-cell against the published table by a test. NOT transcribed.
 \newcommand{\AdoptControlEck}{-5.12\%}
-\newcommand{\AdoptControlHecc}{+2.68\%}
+\newcommand{\AdoptControlHecc}{+2.58\%}
 \newcommand{\AdoptControlCthree}{+16.53\%}
 \newcommand{\AdoptMixEck}{-2.32\%}
-\newcommand{\AdoptMixHecc}{+4.47\%}
+\newcommand{\AdoptMixHecc}{+4.37\%}
 \newcommand{\AdoptMixCthree}{+18.02\%}
 \newcommand{\AdoptLeakEck}{-5.12\%}
-\newcommand{\AdoptLeakHecc}{+2.70\%}
+\newcommand{\AdoptLeakHecc}{+2.60\%}
 \newcommand{\AdoptLeakCthree}{+16.54\%}
 \newcommand{\AdoptFcEck}{-5.82\%}
-\newcommand{\AdoptFcHecc}{-0.08\%}
+\newcommand{\AdoptFcHecc}{-0.18\%}
 \newcommand{\AdoptFcCthree}{\textsc{choked}}
 \newcommand{\AdoptMixLeakEck}{-2.32\%}
-\newcommand{\AdoptMixLeakHecc}{+4.49\%}
+\newcommand{\AdoptMixLeakHecc}{+4.39\%}
 \newcommand{\AdoptMixLeakCthree}{+18.02\%}
 \newcommand{\AdoptAllEck}{-2.73\%}
-\newcommand{\AdoptAllHecc}{+2.05\%}
+\newcommand{\AdoptAllHecc}{+1.94\%}
 \newcommand{\AdoptAllCthree}{+15.52\%}
 
 % ---------- what Aungier's f_c ALONE recovers, in percentage points of |error|.
 %  It is the ONLY one of the three that helps -- and IT DOES NOT SAVE THE MODEL.
 \newcommand{\FcRecoveryEck}{-0.70}
-\newcommand{\FcRecoveryHecc}{+2.60}
+\newcommand{\FcRecoveryHecc}{+2.40}
 \newcommand{\FcRecoveryCthree}{\textsc{choked}}
 % ---------- ⭐ NOT ONE CORRECTION IMPROVES ALL THREE MACHINES.
 %  C1 helps Eckardt and hurts HECC and CC3. C3 (f_c) does the exact reverse.
@@ -347,10 +347,10 @@
 %  Coppage's k was a DEAD DIMENSION in the identifiability Monte-Carlo: sampled,
 %  never passed. Swept here. It CAN zero HECC. It CANNOT reconcile the three --
 %  it drives Eckardt further negative. The signs still disagree. ASSERTED above.
-\newcommand{\KloadRescue}{0.0741}
-\newcommand{\KloadRatio}{1.48}
-\newcommand{\PREckAtKload}{-3.60\%}
-\newcommand{\PRCthreeAtKload}{+13.22\%}
+\newcommand{\KloadRescue}{0.0729}
+\newcommand{\KloadRatio}{1.46}
+\newcommand{\PREckAtKload}{-3.55\%}
+\newcommand{\PRCthreeAtKload}{+13.33\%}
 
 % ---------- ⭐ THE COMBINED k: geometry (+) measurement, in quadrature (GUM).
 %  The paper reported these in SEPARATE tables and quoted the LARGER multiple.
@@ -358,7 +358,7 @@
 %  This number is not flattering and it is going in the paper.
 \newcommand{\KCombEck}{\ensuremath{1.70\times}}
 \newcommand{\UCombEck}{1.61\%}
-\newcommand{\KCombHecc}{\ensuremath{1.31\times}}
+\newcommand{\KCombHecc}{\ensuremath{1.24\times}}
 \newcommand{\UCombHecc}{1.56\%}
 \newcommand{\KCombCthree}{\ensuremath{3.18\times}}
 \newcommand{\UCombCthree}{4.87\%}

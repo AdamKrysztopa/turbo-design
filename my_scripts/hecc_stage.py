@@ -31,7 +31,12 @@ from turbodesign.centrifugal import (
     Stage,
     WiesnerSlip,
 )
-from turbodesign.centrifugal.diffusion import ExitGuideVanes, VanedDiffuser, VanelessSpace
+from turbodesign.centrifugal.diffusion import (
+    ExitGuideVanes,
+    RadialToAxialBend,
+    VanedDiffuser,
+    VanelessSpace,
+)
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "my_scripts" / "outputs"
@@ -160,8 +165,33 @@ BACKSWEEP = (
 )  # NASA CR-2014-218114/REV1 Fig 18, span-averaged. +-0.5 deg read, ~1 deg span-weighting.
 
 
+# --- 90-degree radial-to-axial bend geometry (P4) -------------------------------------
+# BOTH HECC builds turn radial->axial through a 90-degree bend before the EGV (Harrison 2024
+# NASA-TM-20240003692 station list: bend statics 61/62, EGV statics 63/64; Medic 2017 §3.8
+# "Radial-to-Axial Bend Design"). The bend is shared HARDWARE -- only the diffuser upstream
+# differs -- so it is modelled the SAME way in both builds (one Cf, RadialToAxialBend).
+#
+# EXIT PLANE = the EGV operating plane (r_mean 12.056 in, b 0.4803 in): the same plane the
+# EGV solves at, so the bend hands off cleanly. LENGTH = the MEAN-LINE meridional arc from
+# the diffuser-exit radius to where the shipped flowpath returns to axial (phi < 5 deg),
+# averaged over the hub and shroud _Curve arcs (geometry.py). GEOMETRY, not an empirical
+# knob -- derived from data/hecc/flowpath_{hub,shroud}.csv:
+#   vaned    (diffuser exit r4 = 11.2044 in -> axial): mean arc 0.037 m (hub 0.0296 / shroud 0.0444)
+#   vaneless (flow turns near ~10.55 in     -> axial): mean arc 0.054 m (hub 0.0467 / shroud 0.0618)
+BEND_R_EXIT = 12.056 * IN
+BEND_B_EXIT = 0.4803 * IN
+BEND_LEN_VANED = 0.037
+BEND_LEN_VANELESS = 0.054
+
+
+def radial_to_axial_bend(length_m: float) -> RadialToAxialBend:
+    """The 90-degree bend, delivering to the shared EGV inlet plane. ``length_m`` is the
+    build's own meridional arc (vaned vs vaneless start at different radii)."""
+    return RadialToAxialBend(r_exit=BEND_R_EXIT, b_exit=BEND_B_EXIT, length_m=length_m)
+
+
 def diffusion_system() -> list:
-    """Vaneless space -> vaned diffuser -> EGV. Table 2 + Appendix C vane angles."""
+    """Vaneless space -> vaned diffuser -> 90-deg bend -> EGV. Table 2 + Appendix C angles."""
     return [
         VanelessSpace(r3=9.1074 * IN, b3=0.559 * IN),
         VanedDiffuser(
@@ -189,14 +219,41 @@ def diffusion_system() -> list:
             blockage=0.031,  # GEOMETRIC vane metal blockage, from the TE thicknesses
             throat_area=0.005983,  # 20 passages; splitters do NOT block it
         ),
-        ExitGuideVanes(
-            r_mean=12.056 * IN,
-            b=0.4803 * IN,
-            n_vanes=60,
-            chord=2.434 * IN,
-            beta_le_deg=48.1,  # Appendix C C.29/C.30
-            beta_te_deg=3.2,
-        ),
+        radial_to_axial_bend(BEND_LEN_VANED),  # r4 -> axial, P4 (was silently lumped into EGV)
+        exit_guide_vanes(),
+    ]
+
+
+def exit_guide_vanes() -> ExitGuideVanes:
+    """The axial deswirl row -- SHARED hardware between the vaned and vaneless builds
+    (Harrison 2024 §4.2: "station nomenclature is consistent between the vaned and vaneless
+    diffuser stages"; the impeller, bend and EGV are unchanged, only the diffuser is swapped)."""
+    return ExitGuideVanes(
+        r_mean=12.056 * IN,
+        b=0.4803 * IN,
+        n_vanes=60,
+        chord=2.434 * IN,
+        beta_le_deg=48.1,  # Appendix C C.29/C.30
+        beta_te_deg=3.2,
+    )
+
+
+def vaneless_diffusion_system(b3_m: float) -> list:
+    """The VANELESS build's downstream path: one continuous vaneless diffuser out to the
+    bend, then the SAME 90-degree bend + EGV as the vaned build (only the diffuser differs).
+
+    Modelled as TWO VanelessSpace segments so the r=9.1074 in rating plane (TPR30, the
+    vaned-diffuser-LE radius the vaneless build reuses, r3/r2=1.072) stays exposed as
+    ``stage_states[0]`` exactly as in the vaned build -- the split is a rating-plane marker,
+    not a hardware boundary (both segments share Cf, so it is physically one passage). The
+    second segment carries the flow to ~10.55 in, where the shipped flowpath begins its turn
+    (appendix-design-space.md D3: phi=88.7 deg at r=10.55 in), and the bend finishes it.
+    """
+    return [
+        VanelessSpace(r3=9.1074 * IN, b3=b3_m),  # -> TPR30 plane (stage_states[0])
+        VanelessSpace(r3=10.55 * IN, b3=b3_m),  # rest of the vaneless diffuser, to the turn
+        radial_to_axial_bend(BEND_LEN_VANELESS),  # the 90-degree turn to axial
+        exit_guide_vanes(),
     ]
 
 

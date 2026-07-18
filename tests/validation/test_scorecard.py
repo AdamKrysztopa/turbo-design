@@ -84,13 +84,27 @@ def test_design_point_is_the_only_tpr70_row_with_a_band(tmp_path):
         assert c["channels"]["TPR70"]["scoreable"] != "yes"
 
 
-def test_non_vaned_configs_never_get_a_model_tpr70(tmp_path):
-    """No 90-degree bend model exists yet (08 census: 'Blocked'; P4) -- these
-    configs must never carry a model TPR70 value, only measured."""
+def test_non_vaned_configs_now_get_a_model_tpr70(tmp_path):
+    """P4 gave the vaneless build a 90-degree bend, so it is now a FULL STAGE (vaneless
+    diffuser -> bend -> EGV -> station 7) and MUST carry a model TPR70 -- that is the E-R13c
+    surface. The gate is structural (a full stage has >= 3 stationary states), not by config
+    name. Every CONVERGED non-vaned case must have a model TPR70; and it must never be marked
+    scoreable (only the vaned design point carries a stated band)."""
     cases, _ = _cases(tmp_path)
+    saw_converged_non_vaned = False
     for c in cases:
-        if c["config_key"] != "vaned":
-            assert c["channels"]["TPR70"]["x_model"] is None
+        if c["config_key"] == "vaned":
+            continue
+        if c["status"] != "converged":
+            continue
+        saw_converged_non_vaned = True
+        assert c["channels"]["TPR70"]["x_model"] is not None, (
+            f"{c['config_key']} is a full stage post-P4 and must carry a model TPR70"
+        )
+        assert c["channels"]["TPR70"]["scoreable"] != "yes", (
+            "only the vaned design point has a stated band"
+        )
+    assert saw_converged_non_vaned, "expected at least one converged non-vaned case in the archive"
 
 
 def test_convergence_kpis_match_the_stated_current_truth(tmp_path):

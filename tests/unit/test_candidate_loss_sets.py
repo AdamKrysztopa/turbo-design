@@ -58,7 +58,9 @@ from turbodesign.centrifugal.losses import ImpellerLossState  # noqa: E402
 # so this control legitimately moves with it, exactly as it did for C1/C2/C3.
 # docs/centrifugal/45-jansen-skinfriction-fix.md.
 PSI_FROZEN = 0.8127325809383643  # W-bar fix; was 0.82479529307983035 (E-R11)
-STAGE_PR_FROZEN = 4.780524485318113  # W-bar fix; was 4.9424308497058096 (+5.50% -> +2.05% vs NASA)
+STAGE_PR_FROZEN = (
+    4.77581004112902  # P4 90-deg bend; was 4.780524485318113 (+2.05% -> +1.94% vs NASA)
+)
 
 
 def test_oh_loss_set_is_unchanged():

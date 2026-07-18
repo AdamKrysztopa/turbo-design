@@ -27,7 +27,7 @@ Frozen ledger blob: `12bbda85284e870ca2b87641a2f939996020bab9`
 | machine | measurand | model PR_tt | measured PR_tt | **signed error** | measurement band (2σ) | k = err / band |
 |---|---|---|---|---|---|---|
 | **Eckardt Rotor O** (decisive: 14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED (TM-75232 Table 6.1) | 2.158352 | 2.2190 | **-2.73 %** | ±1.5 % *(STATED -- but the source NEVER STATES THE COVERAGE FACTOR. If it is 1-sigma, this machine is INSIDE its instrument and the sign split DIES.)* | 1.82× |
-| **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.780524 | 4.6847 | **+2.05 %** | ±0.16 % *(STATED)* | **12.9×** |
+| **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.775810 | 4.6847 | **+1.94 %** | ±0.16 % *(STATED)* | **12.3×** |
 | **NASA CC3** (ṁ_corr = 4.563 kg/s) | impeller-only, DIGITIZED (Kulkarni Fig. 8) | 4.813221 | 4.1667 | **+15.52 %** | ±2.0 % *(digitization floor)* | 7.76× |
 
 **The errors do not share a sign. There is no bias to calibrate out.**
@@ -39,11 +39,11 @@ Frozen ledger blob: `12bbda85284e870ca2b87641a2f939996020bab9`
 
 | quantity | model | measured | error | error / (2σ) | verdict |
 |---|---|---|---|---|---|
-| **stage PR_tt** | **4.780524485318113** | 4.6847 ± 0.0074 *(STATED)* | +0.095824 | **12.9×** | **FALSIFIED beyond the instrument** |
-| ψ = ΔH₀/U₂² (work factor, **real-gas**) | 0.8191204325778865 | 0.807313 ± 0.008 *(band DERIVED BY US — NASA states none)* | +0.011808 | 1.48× | past its band, but **9× less far than PR** |
-| η_poly (real-gas) | 0.853991995752914 | 0.8553 *(η_tt band ±1.1 pt)* | -0.001308 | 0.12× | **INSIDE its band — not evidence** |
+| **stage PR_tt** | **4.775810041129024** | 4.6847 ± 0.0074 *(STATED)* | +0.091110 | **12.3×** | **FALSIFIED beyond the instrument** |
+| ψ = ΔH₀/U₂² (work factor, **real-gas**) | 0.8191204325778865 | 0.807313 ± 0.008 *(band DERIVED BY US — NASA states none)* | +0.011808 | 1.48× | past its band, but **8× less far than PR** |
+| η_poly (real-gas) | 0.8534534365331193 | 0.8553 *(η_tt band ±1.1 pt)* | -0.001847 | 0.17× | **INSIDE its band — not evidence** |
 
-> **PR IS THE ONLY CHANNEL A SOURCE GIVES US A BAND FOR.** η is unscoreable (NASA publishes no band on η_poly); ψ is at **1.48× a 2σ band WE DERIVED** — past it, but **9× less far than PR**.
+> **PR IS THE ONLY CHANNEL A SOURCE GIVES US A BAND FOR.** η is unscoreable (NASA publishes no band on η_poly); ψ is at **1.48× a 2σ band WE DERIVED** — past it, but **8× less far than PR**.
 > **The falsification rests on PR — the only channel whose band is the source's.**
 
 > 🛑 **ψ IS NOW SCORED LIKE-FOR-LIKE, AND THE VERDICT REVERSED.** Braunscheidel Table 5
@@ -88,7 +88,7 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 >
 > **THE PAPER MUST NOT DOUBLE-COUNT THIS AS A SECOND FALSIFICATION.**
 > **ONE defect. TWO signatures.** The pressure error is not a constant offset — it **GROWS**
-> along the speedline (**+2.05 %** at the design point → **+11.9 %** at NASA's choke
+> along the speedline (**+1.94 %** at the design point → **+11.9 %** at NASA's choke
 > flow), and that flow-dependence is the sharpest surviving lead to the unidentified mechanism.
 >
 > ### ⚠️ THE THREE PRESSURE NUMBERS ABOVE (475.0 / 474.3 / 531.5 kPa, +11.9 %) ARE **PRE-ADOPTION**.
@@ -182,7 +182,7 @@ perturbed ONE AT A TIME within ITS OWN published band, re-solved.
 | machine | re-solved PR error | RSS band | linear worst case | ratio | interval | crosses zero? |
 |---|---|---|---|---|---|---|
 | **Eckardt O** | -2.73 % | 0.5889 pp | 1.0057 pp | **4.64×** | [-3.32, -2.14] % | **NO** |
-| **HECC** | +2.05 % | 1.5543 pp | 2.7367 pp | **1.32×** | [+0.49, +3.60] % | **NO** |
+| **HECC** | +1.94 % | 1.5550 pp | 2.7380 pp | **1.25×** | [+0.39, +3.50] % | **NO** |
 | **CC3** | +15.52 % | 4.4438 pp | 10.5402 pp | **3.49×** | [+11.07, +19.96] % | **NO** |
 
 **SIGN-FLIP-CAPABLE: NO.** No machine's error interval crosses zero,

@@ -32,7 +32,6 @@ import hecc_stage  # noqa: E402
 from hecc_cases import bcs_of, read_map_rows  # noqa: E402
 from hecc_decoder import load_decoder  # noqa: E402
 
-from turbodesign.centrifugal.diffusion import VanelessSpace  # noqa: E402
 from turbodesign.centrifugal.solver import Choked, InletState, NotConverged  # noqa: E402
 
 _DECODER_PATH = REPO / "data" / "hecc" / "archive_decoder.json"
@@ -95,7 +94,13 @@ def _stage_for_config(cfg) -> "hecc_stage.Stage":
         if cfg.diffuser == "vaned":
             stage = base
         else:
-            components = (VanelessSpace(r3=9.1074 * hecc_stage.IN, b3=cfg.b3_in * hecc_stage.IN),)
+            # P4: the vaneless build is now a FULL STAGE -- vaneless diffuser -> 90-deg bend
+            # -> EGV -> station 7 (Harrison 2024: bend + EGV are shared hardware, only the
+            # diffuser is swapped). Its own b3 (0.480 in), never the vaned 0.559 pinch. The
+            # transition-duct configs (TD00/TD01) share this downstream chain -- they differ
+            # only in the INLET hub, upstream of the impeller eye, which the meanline does not
+            # resolve; that is a documented limitation, not a per-config retune.
+            components = tuple(hecc_stage.vaneless_diffusion_system(cfg.b3_in * hecc_stage.IN))
             stage = dataclasses.replace(base, components=components)
         _STAGE_CACHE[cfg.key] = stage
     return _STAGE_CACHE[cfg.key]

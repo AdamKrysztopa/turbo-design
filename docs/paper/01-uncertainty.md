@@ -75,9 +75,9 @@ history.
 
 | quantity | model | measured | error | **error / (2σ)** |
 |---|---|---|---|---|
-| **stage PR_tt** | 4.780524485318113 | 4.6847 ± 0.0074 *(STATED)* | +0.095824 | **12.9×** |
+| **stage PR_tt** | 4.77581004112902 | 4.6847 ± 0.0074 *(STATED)* | +0.091110 | **12.3×** |
 | **ψ = ΔH₀/U₂²** *(real-gas)* | 0.8191204325778865 | **0.807313 ± 0.0080** *(band DERIVED BY US — NASA states none)* | +0.011808 | **1.48×** |
-| η_poly | 0.853991995752914 | 0.8553 *(NO STATED BAND — η_tt's ±1.1 pt quoted for scale only)* | -0.001308 | *(0.12× of η_tt's band)* |
+| η_poly | 0.853453436533119 | 0.8553 *(NO STATED BAND — η_tt's ±1.1 pt quoted for scale only)* | -0.001847 | *(0.17× of η_tt's band)* |
 
 > ## 🛑 **THE ψ ROW WAS SCORING TWO DIFFERENT QUANTITIES AGAINST EACH OTHER. IT IS FIXED, AND THE
 > ## VERDICT REVERSED — AGAINST US.**
@@ -95,7 +95,7 @@ history.
 
 > **η is UNSCOREABLE (NASA publishes no band on η_poly). ψ is past a band WE DERIVED (1.48×), in the
 > same direction as PR — so it CORROBORATES, on a ruler of our own making. PR is past the SOURCE's
-> own band by 12.9×.** **THE FALSIFICATION RESTS ON PR: the only channel whose band is not ours.**
+> own band by 12.3×.** **THE FALSIFICATION RESTS ON PR: the only channel whose band is not ours.**
 
 <!-- numbers:exempt START — the LEFT-HAND value of every arrow below is SUPERSEDED HISTORY (the pre-skin-friction-fix model, documented in docs/centrifugal/45-jansen-skinfriction-fix.md). It is narrated here precisely so the movement is visible; only the RIGHT-HAND values are live, and they are the ones in the table above, which current_numbers.py regenerates. -->
 > ### ⚠️ ψ MOVED TOWARD ITS BAND (IT DID **NOT** CROSS INTO IT — SEE THE RETRACTION ABOVE), AND η CHANGED SIGN. BOTH ARE CONSEQUENCES OF THE SKIN-FRICTION FIX.

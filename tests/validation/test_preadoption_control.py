@@ -51,13 +51,16 @@ import preadoption_control as pac  # noqa: E402
 #    before. The old harness would have SILENTLY scored a neighbouring flow under the decisive
 #    point's name (a bare `min` over the surviving points); preadoption_control.solve_cc3 now
 #    raises DecisivePointChoked instead, and this cell is honestly empty.
+# HECC column shifted ~-0.10 pp by the P4 90-deg bend on the vaned build (added to
+# hecc_stage.diffusion_system(); the bend is downstream of the impeller so ONLY the HECC stage
+# measurand moves -- Eckardt and CC3 are impeller-only, unchanged). ADOPTED +2.05 -> +1.94.
 PUBLISHED = {
-    "FROZEN (control)": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.68, "NASA CC3": +16.53},
-    "C1 mixing": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.47, "NASA CC3": +18.02},
-    "C2 leakage xU2": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.70, "NASA CC3": +16.54},
-    "C3 f_c": {"Eckardt Rotor O": -5.82, "NASA HECC": -0.08, "NASA CC3": None},
-    "C1+C2": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.49, "NASA CC3": +18.02},
-    "C1+C2+C3 (ADOPTED)": {"Eckardt Rotor O": -2.73, "NASA HECC": +2.05, "NASA CC3": +15.52},
+    "FROZEN (control)": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.58, "NASA CC3": +16.53},
+    "C1 mixing": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.37, "NASA CC3": +18.02},
+    "C2 leakage xU2": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.60, "NASA CC3": +16.54},
+    "C3 f_c": {"Eckardt Rotor O": -5.82, "NASA HECC": -0.18, "NASA CC3": None},
+    "C1+C2": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.39, "NASA CC3": +18.02},
+    "C1+C2+C3 (ADOPTED)": {"Eckardt Rotor O": -2.73, "NASA HECC": +1.94, "NASA CC3": +15.52},
 }
 
 # The table as published at af7088c, retained ONLY so the supersession is auditable from this file
