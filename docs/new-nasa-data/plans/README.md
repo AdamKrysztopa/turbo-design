@@ -151,10 +151,10 @@ a licence to lower the gates. R12 already refuted slip; do not relitigate.
 
 ### Step 2 · Archive v1 documentation (`../../paper/PAPERS-V2-PLAN.md` §3)
 
-- [ ] **Freeze the pre-archive manuscript as `docs/paper/v1/`** — minimal-breakage `git mv` of the
-  obsolete manuscript only (`main.tex`, `sections/`, `companions/`, `build-all.sh`, `PHASE-*` prompts);
-  **leave the number pipeline + guard tests + historical `.md` in place**; verify the three guard tests
-  (`test_current_numbers`, `test_paper_numbers`, `test_paper_numbers_tex`) stay green or revert.
+- [x] **DONE 2026-07-18 (commit `c2d32ef`).** v1 frozen at `docs/paper/v1/` (standalone-buildable
+  snapshot); live pipeline + guard tests + historical `.md` left in place; the three guard tests stay
+  green (14 passed). Note: a pre-existing red baseline (the git-excluded `PAPERS-V2-PLAN.md` tripping
+  the number guard) was fixed by classifying it `BRIEF` in `test_paper_numbers.py` ROLES.
 
 ### Step 3 · Organize & write v2 — the documentation / papers update (`../../paper/PAPERS-V2-PLAN.md`)
 
@@ -162,15 +162,19 @@ a licence to lower the gates. R12 already refuted slip; do not relitigate.
 validation, **M4 included**. Base = the **updated `docs/paper/tex` machinery** (regenerated numbers,
 reusable companions) **+ two new papers**.
 
-- [ ] Regenerate the base + extend the number macros for the P5/P6 (and M4) results — **computed, never
-  typed**; guard tests green.
-- [ ] **Paper A — arXiv, modelling + validation** (IMRAD): model + losses + slip, one-coefficient-set,
-  three-machine validation, the P0–P6 campaign, O1 localisation, E-R13d D3, SUSPENDED leg, M4 outcome,
-  honest limits.
-- [ ] **Paper B — "Design your own centrifugal compressor with turbo-design"** (full tutorial /
-  engineering guide): an end-to-end worked design, **leading with the honest validation envelope**.
-- [ ] **Adversarial review** before either is called done: physics + integrity (never un-falsify) +
-  paper-writing checklist (`scientific-paper-writing-skills`) + stale-number scan.
+- [x] **DONE (commit `3d9f493`).** E-R13c vaned-vs-vaneless macros computed live in
+  `paper_numbers_tex.py` (`\ERcDeltaRatio` etc.). E-R13d slope + seal-ΔP null left as `\TODOnum`
+  (their drivers read untracked `results.jsonl` / an uncommitted script — see `PAPERS-V2-PLAN.md`
+  §4 and `docs/paper/v2/tex/FACT-BASE.md` §7b). Guard tests green.
+- [x] **Paper A DONE (commit `177c0b1`)** — `docs/paper/v2/tex/paperA/` (main.tex + 7 sections);
+  compiles (pdflatex, 0 undefined refs), macro-only.
+- [x] **Paper B DONE (commit `177c0b1`)** — `docs/paper/v2/tex/paperB/`; leads with the honest
+  envelope; real-API worked design; compiles.
+- [x] **Adversarial review DONE.** physics-reviewer CLEAN; integrity/no-un-falsify auditor CLEAN on
+  all six axes; stale-number guard green (14 passed). Additional fixes: `\DfHecc` mis-attribution,
+  `\NOutOfRangeOnAllSix` phrase-macro misuse, a compile-blocking unescaped underscore.
+  **Remaining before submission (maintainer):** fill `\TODOnum`/`[affiliation TBD]`; choose venues
+  (Paper A → arXiv physics.flu-dyn; Paper B → TBD); nothing pushed/submitted without approval.
 
 **Obsolescence note:** the current `docs/paper/` manuscript predates the archive — its punchline
 ("mechanism unidentified", "reconstructed flowpath / vacuous gates", stage-only confound) is reversed
