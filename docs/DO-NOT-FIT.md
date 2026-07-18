@@ -99,6 +99,7 @@ ever measured or published it. NO. NEVER FIT IT.**)*
 5. **NEVER invent a number for a §1 gap.** **REPORT IT.** *(PI ruling, E-R6.)*
 6. **NEVER edit a locked pre-registration.** Supersede it; never revise it.
 7. **A correlation outside its fitted range is an ERROR, not an extrapolation.** *(HECC's vaned diffuser runs at Df = 1.14, outside every fitted range. This is a STATED CONFOUND, not a hidden one.)*
+8. **NEVER invent the 90° bend's curvature/secondary-flow loss to close the E-R13c delta.** *(P4.)* The bend (`RadialToAxialBend`) is **friction-only** — Agromayor 2019 Eq. 21, C_f shared with the vaneless space; the dedicated curvature law is in the **un-held Aungier 1993** and is **omitted**, so the bend is a *lower bound* on the loss. E-R13c over-predicts the vaned-vaneless delta (~1.4×); a **shorter bend arc or an added curvature term would close it** — that is the forbidden move. The bend arc is derived from the flowpath and C_f is frozen; the delta is reported with its **bend-length sensitivity as a limit, not tuned away** (`docs/new-nasa-data/13-p4-er13c-result.md`).
 
 ---
 

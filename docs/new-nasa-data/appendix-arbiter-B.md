@@ -187,8 +187,8 @@ comparison, F3 and geometry.md) and FALSE for the exit radius.
   = ~2.3-2.4% of stage PR. Conservative floor (splitter hybrid alone, itself still embedding
   the splitter's cold TE + fillets): 0.0614 = 1.35%.
 - Anchor quoted from docs/paper/CURRENT-NUMBERS.md (grepped this session, lines 30/42):
-  "| **stage PR_tt** | **4.780524485318113** | 4.6847 ± 0.0074 *(STATED)* | +0.095824 |
-  **12.9×** | **FALSIFIED beyond the instrument** |" — our residual +2.05%, band ±0.16%.
+  "| **stage PR_tt** | **4.77581004112902** | 4.6847 ± 0.0074 *(STATED)* | +0.091110 |
+  **12.3×** | **FALSIFIED beyond the instrument** |" — our residual +1.94%, band ±0.16%.
 - Even the conservative 1.35% floor is ~8x the ±0.16% band; the central genuine estimate
   (~2.3%) exceeds the entire +2.05% residual.
 
@@ -215,7 +215,7 @@ Consequence for the stake: **the geometry explanation LIVES** — but through th
 blockage channel, not exit radius. Claim B correctly killed the r2/Euler-work channel (hot-hot
 r2 delta +0.0005 in, <=0.16% on work) but then implicitly priced the WHOLE geometry question at
 <=0.16%; that bound only ever applied to r2. NASA's own CFD prices the surviving differences at
-~1.3-2.4% of stage PR — the size of our +2.05% residual. Transfer caveats (vaneless config,
+~1.3-2.4% of stage PR — the size of our +1.94% residual. Transfer caveats (vaneless config,
 standard-day inlet, CFD-priced not measured, hybrid contamination) mean this is a PLAUSIBILITY,
 not a demonstration; but "FALSIFIED beyond the instrument" cannot be asserted while an input-
 geometry effect of the residual's own size stands unexcluded in print.

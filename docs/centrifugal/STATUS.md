@@ -15,7 +15,7 @@ share a sign** (`docs/paper/CURRENT-NUMBERS.md` §1):
 | machine | signed PR error |
 |---|---|
 | **Eckardt Rotor O** (decisive point) | **-2.73 %** |
-| **NASA HECC** (design point) | **+2.05 %** |
+| **NASA HECC** (design point) | **+1.94 %** |
 | **NASA CC3** (ṁ_corr = 4.563 kg/s) | **+15.52 %** |
 
 **There is no bias to calibrate out.** The single splitter-free machine (Eckardt) is low; both
@@ -58,9 +58,9 @@ is tracked in §4 item 3). No coefficient tuned. η is **real-gas**.
 
 | quantity | model | measured | error | verdict |
 |---|---|---|---|---|
-| stage PR_tt | 4.780524485318113 | 4.6847 ± 0.0074 | **+2.05 %** (12.9× the 2σ band) | **FALSIFIED beyond the instrument** |
+| stage PR_tt | 4.77581004112902 | 4.6847 ± 0.0074 | **+1.94 %** (12.3× the 2σ band) | **FALSIFIED beyond the instrument** |
 | ψ = ΔH₀/U₂² (work factor, real-gas) | 0.8191204325778865 | 0.807313 ± 0.008 (band derived by us; NASA prints 0.81 to 2 s.f.) | 1.48× the band | **outside** its band, but 9× less far than PR |
-| stage η_poly (real-gas) | 0.853991995752914 | 0.8553 | 0.12× the band | INSIDE its band — not evidence |
+| stage η_poly (real-gas) | 0.853453436533119 | 0.8553 | 0.12× the band | INSIDE its band — not evidence |
 | choke flow (100 % speedline) | 5.60 kg/s | 5.24 kg/s | **+6.9 %** | — |
 
 (`docs/paper/CURRENT-NUMBERS.md` §2–§3.)
@@ -166,7 +166,7 @@ measurement you compare against didn't make it.**
 
 | | Gap | Bounded? | Can tuning hide it? |
 |---|---|---|---|
-| **A** | **The model over-delivers PRESSURE: PR +2.05 %, and choke +6.9 % follows from it** | ✅ **now localised — see below** | **NO** |
+| **A** | **The model over-delivers PRESSURE: PR +1.94 %, and choke +6.9 % follows from it** | ✅ **now localised — see below** | **NO** |
 | B | Work (ψ) is outside its band — 1.48× it, work error +1.44 %. **A SEPARATE error from A** — see below | ✅ bounded | ⚠️ it is the parasitic budget |
 | C | Oh recirculation dominates the parasitic budget on all three machines (0.560 % / 3.661 % / 6.265 % of ΔH_Euler for Eckardt/HECC/CC3, vs parasitic totals 1.35 % / 4.56 % / 7.10 %; `CURRENT-NUMBERS.md` §7) (debt D7) | ✅ named | ⚠️ it *is* the ψ result |
 | D | Incidence minimum still **+10.6 %** above design | ✅ bounded | unexplained |

@@ -117,8 +117,8 @@ window prescribed by `11-blade-angle-discrepancy.md` §2; β₁b given both raw 
    |AM − DI| ≤ **0.007 in** at every span (0.08 % of r₂ = 8.5 in). DI R_TE spans
    8.4938 -> 8.4997 in (hub->shroud); AM spans 8.5000 -> 8.4976 in. The two definitions put the
    impeller exit at the same radius to <0.1 %. Since Δh_Euler ~ U₂² ~ r₂², 0.08 % on r₂ is
-   **0.16 % on work** — i.e. exactly at the ±0.16 % band, and **12.9× too small** to explain the
-   +2.05 % PR residual. **Exit radius is exonerated.**
+   **0.16 % on work** — i.e. exactly at the ±0.16 % band, and **12.3× too small** to explain the
+   +1.94 % PR residual. **Exit radius is exonerated.**
 
 2. **Splitter LE metal angle — REAL, LARGE, and the email was right to flag it.**
    AM is **up to +6.2° less wrapped** than DI at 50–75 % span (clear-window), span-mean +3.30°.
@@ -190,7 +190,7 @@ At r₂ = 0.21574 m (= 8.4938 in):
 b₂ -> 0 and a 129× area error) is **not present**. `nasa-hecc.py:82-104` documents that it was
 found and fixed earlier; the archive independently confirms the fix.
 
-**b₂ is NOT a candidate explanation for the +2.05 % PR residual — it is 51× too small.**
+**b₂ is NOT a candidate explanation for the +1.94 % PR residual — it is 51× too small.**
 
 ---
 
@@ -202,7 +202,7 @@ found and fixed earlier; the archive independently confirms the fix.
 > geometries does to the HECC PR residual. The argument below is from physics only. Written
 > 2026-07-17, after §1-3 (pure geometry extraction) and before §5 onward.
 >
-> **Why this ordering is enforced here:** the model is **+2.05 % HIGH** on stage PR
+> **Why this ordering is enforced here:** the model is **+1.94 % HIGH** on stage PR
 > (`docs/paper/CURRENT-NUMBERS.md` §1-2, quoted verbatim in §6 below). As-manufactured geometry
 > adds fillets, adds blockage and adds real clearance — **every one of which pushes PR DOWN**.
 > The physically-correct change therefore points **straight at the zero crossing**. When the sign
@@ -265,7 +265,7 @@ as-manufactured fidelity that motivated the switch.
 5. **Predicted sign, stated in advance so it cannot be claimed after the fact:** every effect in
    (3) — fillet blockage, thicker blades, real clearance — reduces effective exit area and adds
    loss, so each pushes **model PR DOWN**, i.e. toward the measurement. **This prediction is not
-   evidence for the change.** If applying (3) shrinks the +2.05 % residual, that is the
+   evidence for the change.** If applying (3) shrinks the +1.94 % residual, that is the
    *expected* direction and must NOT be reported as corroboration; it may only be reported as a
    **band**. Per CLAUDE.md, a coefficient or input moved because it improves agreement is a fit.
 6. **What would actually change my answer:** NASA supplying an **as-manufactured HOT STAGE**
@@ -326,7 +326,7 @@ as-manufactured** — it is **thermal + centrifugal growth**, not manufacture.
 smaller than reported, **and the opposite sign**.
 
 Per-span |ΔR_TE| ≤ **0.007 in (0.08 %)** (§2). Since Δh_Euler ∝ U₂² ∝ r₂², that is **≤0.16 % on
-work — exactly the ±0.16 % band, and 12.9× too small to touch the +2.05 % residual.**
+work — exactly the ±0.16 % band, and 12.3× too small to touch the +1.94 % residual.**
 
 > **The impeller exit radius is exonerated, and the reason it ever looked guilty is that NASA's
 > own summary table mixes two thermal states in one comparison.** Anyone reading Table 3 without
@@ -404,14 +404,14 @@ Two facts overturn part of §4's argument (c):
   Read-Me §4.6 p.10 states *"**Numerical simulations show that the Design-Intent Geometry
   achieves improved performance relative to the As-Manufactured Geometry.**"*
   ⇒ **NASA confirms, independently and in advance, that DI -> AM moves performance DOWN.** The
-  model is +2.05 % HIGH. **The switch is predicted to move the residual toward zero before it is
+  model is +1.94 % HIGH. **The switch is predicted to move the residual toward zero before it is
   run.** That is precisely the configuration in which a favourable result is worthless as
   evidence.
 - **Therefore: make the switch because it is right, and pre-commit to reporting it as a BAND, not
   a validation.** If the residual shrinks, that is the *expected* direction and must be reported
   as "geometry-definition uncertainty of size X", never as corroboration. If it *grows* or
   *changes sign*, that is genuinely informative — it would mean the geometry error and the model
-  error have opposite signs, and the residual is *worse* than +2.05 % once geometry is corrected.
+  error have opposite signs, and the residual is *worse* than +1.94 % once geometry is corrected.
 - **§4(a) is unaffected and absolute: NEVER solve on the Cold set.**
 - The email's request should be **re-scoped**: the archive already contains the AM Hot impeller.
   What is still missing is an **as-manufactured hot FLOWPATH** (hub/shroud). The AM Hot directory
@@ -450,14 +450,14 @@ All 24 feature-control frames, parsed (`lo/hi actual` = the as-built deviation e
 **22 Passed, 2 Failed. Both failures are TRAILING EDGES** — the splitter TE1 at 166 % of
 tolerance is the worst feature on the part.
 
-### Is the scatter large enough to matter at the 2.05 % / 0.16 % scale? **NO.**
+### Is the scatter large enough to matter at the 1.94 % / 0.16 % scale? **NO.**
 
 - **On blade angle:** the worst deviation is **0.0033 in**, and β is a *derivative*. Over the
   clean [65 %, 88 %]M fit window the meridional lever arm is ~1.1 in, so a full 0.0033 in
   tangential displacement of the TE maps to **Δβ₂b ≈ atan(0.0033/1.1) ≈ 0.17°**. Even against a
   short 0.75 in lever arm it is **≈0.25°**. The model's existing β₂b uncertainty is **~1.5°**
   (`11-blade-angle-discrepancy.md` §4) ⇒ **manufacturing scatter is ~6–9× smaller than the
-  uncertainty already carried.** It is invisible at the 2.05 % scale.
+  uncertainty already carried.** It is invisible at the 1.94 % scale.
 - **On thickness:** PS and SS each within ±0.0012 in ⇒ thickness envelope **±0.0024 in** on a
   shroud t_max of 0.128 in = **±1.9 %**. Blockage scales with thickness, so this is a
   sub-0.2 % area effect — **at or below the ±0.16 % band.**
@@ -495,7 +495,7 @@ confirms it, and the ledger is not stale.**
 > 🔎 **OPEN ITEM (flagged, not resolved):** if the model feeds **12 mil** to a clearance-loss
 > correlation, it is using the **circumferential maximum** where the correlation wants a
 > representative (≈ mean) gap of **~10.5 mil** — a **~14 % overestimate of the clearance gap**.
-> **Sign check: that makes the model LOSE MORE and PR LOWER.** The model is already **+2.05 %
+> **Sign check: that makes the model LOSE MORE and PR LOWER.** The model is already **+1.94 %
 > HIGH**, so this error is pushing the residual *toward* zero — i.e. **fixing it would make the
 > disagreement WORSE.** That is the direction that cannot be dismissed as motivated reasoning,
 > and it is worth a look. (Note `TCKN1` sd = 1.068 mil, 5× `TCEX1`'s — the knee gap is the least
@@ -571,14 +571,14 @@ Anchor, quoted from `docs/paper/CURRENT-NUMBERS.md` §1 and §2 (generated; **no
 memory):
 
 > | machine | measurand | model PR_tt | measured PR_tt | **signed error** | measurement band (2σ) | k = err / band |
-> | **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.780524 | 4.6847 | **+2.05 %** | ±0.16 % *(STATED)* | **12.9×** |
+> | **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.775810 | 4.6847 | **+1.94 %** | ±0.16 % *(STATED)* | **12.3×** |
 
 > | quantity | model | measured | error | error / (2σ) | verdict |
-> | **stage PR_tt** | **4.780524485318113** | 4.6847 ± 0.0074 *(STATED)* | +0.095824 | **12.9×** | **FALSIFIED beyond the instrument** |
+> | **stage PR_tt** | **4.77581004112902** | 4.6847 ± 0.0074 *(STATED)* | +0.091110 | **12.3×** | **FALSIFIED beyond the instrument** |
 
-| candidate | measured size | effect on work/PR | vs +2.05 % residual | verdict |
+| candidate | measured size | effect on work/PR | vs +1.94 % residual | verdict |
 |---|---|---|---|---|
-| **Impeller exit radius** (Hot vs Hot) | +0.0021 in (+0.025 %); ≤0.007 in (0.08 %) per span | ≤0.16 % (∝ r₂²) | **≤1/12.9** | **EXONERATED** — the "−0.016 in" is hot-vs-cold |
+| **Impeller exit radius** (Hot vs Hot) | +0.0021 in (+0.025 %); ≤0.007 in (0.08 %) per span | ≤0.16 % (∝ r₂²) | **≤1/12.3** | **EXONERATED** — the "−0.016 in" is hot-vs-cold |
 | **b₂** | our 0.60925 in vs archive 0.60900 in (+0.041 %) | +0.04 % on A₂ | **1/51** | **CORRECT** |
 | **Blade count** | 15/15, both DI and AM | — | — | **CORRECT** (diffuser is 20/20; EGV 60) |
 | **Backsweep at TE** | AM−DI = −0.35° main / −1.56° splitter | ≲2 % (at 1.5° existing unc.) | inside existing uncertainty | **not a new lever** |
@@ -588,8 +588,8 @@ memory):
 | **Splitter LE metal angle** | **up to +6.2° at mid-span** (real, survives every window) | incidence/loss, **not Euler work** | **the one real geometry difference** | **REAL — but a LOSS-side lever** |
 | **Tip clearance** | model 12 mil = circumferential **max**; mean ≈10.5 mil | ~14 % gap overestimate ⇒ PR **too low** | pushes residual **toward** zero | **would make disagreement WORSE — investigate** |
 
-**No geometry candidate found this session is large enough to explain a +2.05 % PR residual at
-12.9× the instrument band.** The largest real geometric difference — the splitter LE metal angle —
+**No geometry candidate found this session is large enough to explain a +1.94 % PR residual at
+12.3× the instrument band.** The largest real geometric difference — the splitter LE metal angle —
 acts on **incidence and loss**, not on Euler work, and `11-blade-angle-discrepancy.md` §5 already
 identifies **~6–7° of one-signed unexplained positive incidence** as *"the last open item, and it
 is a loss-model question, not a geometry question."* **This session's measurements are consistent

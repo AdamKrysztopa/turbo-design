@@ -47,7 +47,7 @@ provenance header and no coefficient moves. Guard it with a test.
 
 The entire falsification rests on one comparison (`docs/paper/CURRENT-NUMBERS.md` §2):
 
-> stage PR_tt: model **4.780524485318113** vs measured **4.6847 ± 0.0074** → **+2.05 %, 12.9× the
+> stage PR_tt: model **4.77581004112902** vs measured **4.6847 ± 0.0074** → **+1.94 %, 12.3× the
 > 2σ band — FALSIFIED beyond the instrument.**
 >
 > "**PR IS THE ONLY CHANNEL A SOURCE GIVES US A BAND FOR.** […] **The falsification rests on PR —
@@ -66,7 +66,7 @@ stage's **10.85 lbm/s / PR 4.68 / η 82.1 %, "which ARE Medic's design intent."*
 This is not a hypothetical: the archive contains the actual measured vaned map (147 rows). **The
 anchor is now checkable against the instrument that produced it.** Three outcomes:
 
-- **(a) 4.6847 is measured** → anchor stands, k = 12.9× stands, the paper is unharmed and now
+- **(a) 4.6847 is measured** → anchor stands, k = 12.3× stands, the paper is unharmed and now
   independently corroborated. Best case, and it costs one query.
 - **(b) 4.6847 is design intent, and the measured value is close** → the *number* survives, the
   *claim* must be reworded, and the band must be re-sourced. Moderate.

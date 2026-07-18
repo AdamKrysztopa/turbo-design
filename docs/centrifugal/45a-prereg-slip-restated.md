@@ -45,7 +45,7 @@ sensitivity row stays in the probe's output — but as a **sensitivity**, not as
 | machine | measurand | model PR_tt | measured PR_tt | **signed error** | *(was)* |
 |---|---|---|---|---|---|
 | **Eckardt O** (14 000 rpm, 5.31 kg/s) | impeller-only, MEASURED | **2.158352** | 2.2190 | **−2.73 %** | *(−2.02 %)* |
-| **NASA HECC** (design point) | **STAGE**, MEASURED | **4.780524** | 4.6847 | **+2.05 %** | *(+5.50 %)* |
+| **NASA HECC** (design point) | **STAGE**, MEASURED | **4.775810** | 4.6847 | **+1.94 %** | *(+5.50 %)* |
 | **NASA CC3** (ṁ_corr = 4.563) | impeller-only, DIGITIZED | **4.813221** | 4.1667 | **+15.52 %** | *(+19.09 %)* |
 
 > ### **NEW max-minus-min spread of the signed errors: `+15.52 − (−2.73)` = 18.25 pp.**

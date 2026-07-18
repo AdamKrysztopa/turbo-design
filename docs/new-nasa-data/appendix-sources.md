@@ -9,7 +9,7 @@ Rule: every number below was read this session, with page/section cited.
 
 | # | finding | severity | action |
 |---|---|---|---|
-| **1** | **NASA's own 3D RANS over-predicts HECC stage PR by +1.90%; we over-predict by +2.05%.** Same sign, same order. NASA states post-test CFD *"tended to overestimate"* the **vaned** config too. (§5a) | 🛑 **REFRAMES THE PAPER** | **The word "FALSIFIED" cannot stand unqualified.** A 1D method matching NASA's 3D error is not a falsified model. **Put Part 1 Table 3 in the paper.** |
+| **1** | **NASA's own 3D RANS over-predicts HECC stage PR by +1.90%; we over-predict by +1.94%.** Same sign, same order. NASA states post-test CFD *"tended to overestimate"* the **vaned** config too. (§5a) | 🛑 **REFRAMES THE PAPER** | **The word "FALSIFIED" cannot stand unqualified.** A 1D method matching NASA's 3D error is not a falsified model. **Put Part 1 Table 3 in the paper.** |
 | **2** | **We model DESIGN-INTENT geometry; NASA measured AS-MANUFACTURED. NASA says DI inflates stage PR by ≈0.1 (≈2.2%) — the size of our whole error.** (§5b, §6-II) | 🛑 **INVALIDATES THE RESIDUAL** | **Rebuild HECC on the As-Manufactured Hot coordinates (now held, §6.1.3).** Pre-register first. |
 | **3** | **Our model runs at 14.696 Pa-equivalent standard day; the rig ran at 10.3–10.9 psia (archive `P00`, measured).** NASA's design deck puts −1.03% of PR on it. CC3 is handled correctly; HECC is not. (§2b, §2f) | 🛑 **~HALF THE ERROR** | **Re-run at per-reading `P00`.** Pre-register. |
 | **4** | **`4.6847` matches NEITHER Braunscheidel Table 5 (`4.68`) NOR any archive CSV row (nearest: `4.662645`).** Provenance string is wrong. (§2f, §3b) | 🛑 **UNTRACEABLE NUMBER** | **Trace it or mark `# UNVERIFIED`.** Fix `test_paper_numbers.py:120`. |
@@ -168,14 +168,14 @@ changed."* Table 5 is not among them.
 > defines `Re = ρ_in·U₂·D₂/μ_in` and `n`, *"exponent of Reynolds number correlation"*, so they
 > correlated it explicitly).
 >
-> **Our model's `4.780524` is compared against `4.6847`, giving +2.05%. If our model is being run at
-> 14.7 psia while the anchor was measured at 11 psia, roughly HALF of our +2.05% discrepancy could
+> **Our model's `4.775810` is compared against `4.6847`, giving +1.94%. If our model is being run at
+> 14.7 psia while the anchor was measured at 11 psia, roughly HALF of our +1.94% discrepancy could
 > be an inlet-pressure bookkeeping error rather than physics.**
 >
 > 🛑 **I did NOT verify which inlet pressure our HECC case uses. THIS MUST BE CHECKED BEFORE THE
 > PAPER SHIPS.** It is exactly the class of silent, plausible-number error CLAUDE.md warns about, and
-> it bears directly on the headline falsification. **If our case runs at 14.7 psia, the +2.05% and
-> its 12.9× k-factor are both compromised.**
+> it bears directly on the headline falsification. **If our case runs at 14.7 psia, the +1.94% and
+> its 12.3× k-factor are both compromised.**
 >
 > *(Corroborating: Braunscheidel Table 5's measured inlet flow 10.85 lbm/s vs 11.1 design-intent at
 > 11 psia — the Read-Me §5.2's "10.85" is likewise the measured column, not intent.)*
@@ -193,11 +193,11 @@ total-pressure (Station 0) set to approximately p₀,₀ = 11 psia."*
 
 > ## THE MODEL IS RUN AT 14.7 psia. THE MEASUREMENT IT IS FALSIFIED AGAINST WAS TAKEN AT 11 psia.
 > **NASA's own design deck says that difference is worth −1.03% of PR (4.85 → 4.80, Table 5).**
-> **Our reported error is +2.05%. The sign is the SAME DIRECTION as the mismatch** — a standard-day
+> **Our reported error is +1.94%. The sign is the SAME DIRECTION as the mismatch** — a standard-day
 > model sees a higher Reynolds number, less friction loss, and therefore MORE pressure ratio.
 >
-> **Roughly half of the headline +2.05% may be an inlet-condition bookkeeping error, not physics.**
-> If so, `k` falls from **12.9×** toward **~6×**. **The falsification would SURVIVE but its
+> **Roughly half of the headline +1.94% may be an inlet-condition bookkeeping error, not physics.**
+> If so, `k` falls from **12.3×** toward **~6×**. **The falsification would SURVIVE but its
 > headline magnitude would not.**
 
 ### ⚠️ AND THE PROJECT ALREADY KNOWS THIS — IT DID IT CORRECTLY FOR CC3 AND NOT FOR HECC
@@ -229,7 +229,7 @@ suppressed-inlet"* effect.
   **The `mdot` handling is self-consistent** (MDOT_DESIGN is corrected flow, and at P0 = Pref
   corrected = physical), so this is a **Reynolds-number / loss-level** mismatch, not a flow error.
 - 🛑 **REQUIRED:** re-run HECC at P0 = 11 psia (≈75 842 Pa) with the correctly converted physical
-  mass flow and report the delta. **Until that is run, the +2.05% / 12.9× headline is NOT SAFE.**
+  mass flow and report the delta. **Until that is run, the +1.94% / 12.3× headline is NOT SAFE.**
   This is a pre-registerable experiment, and it must be pre-registered — it will move the headline
   number, and the rule against tuning-toward-a-target applies with full force.
 
@@ -475,7 +475,7 @@ different instruments on different builds and must not be interchanged.**
 
 ---
 
-## 5. ⭐⭐⭐ WHAT THE 2024 REVIEW REPORTS — **NASA'S OWN 3D RANS MISSES THIS MACHINE BY +1.90%. WE MISS BY +2.05%.**
+## 5. ⭐⭐⭐ WHAT THE 2024 REVIEW REPORTS — **NASA'S OWN 3D RANS MISSES THIS MACHINE BY +1.90%. WE MISS BY +1.94%.**
 
 *(Robles Vega et al. Parts 1 & 2, GT2024-125128 / GT2024-125360, read in full this session.)*
 
@@ -497,15 +497,15 @@ percent difference** which indicates **higher losses occurred in the experiment 
 were predicted by the simulation.**"*
 
 > ## ⭐ NASA'S CONVERGED 3D RANS, ON THE AS-BUILT GEOMETRY, OVER-PREDICTS STAGE PR BY **+1.90%**.
-> ## OUR 1D MEANLINE OVER-PREDICTS BY **+2.05%** (`CURRENT-NUMBERS.md` §1).
+> ## OUR 1D MEANLINE OVER-PREDICTS BY **+1.94%** (`CURRENT-NUMBERS.md` §1).
 > ## **SAME SIGN. SAME ORDER. ~0.15 pp APART.**
 >
 > ⚠️ **NOT LIKE-FOR-LIKE and must not be sold as such:** NASA's +1.90% is the **VANELESS** stage vs
-> its own CFD; our +2.05% is the **VANED** stage vs Braunscheidel. Different builds, different
+> its own CFD; our +1.94% is the **VANED** stage vs Braunscheidel. Different builds, different
 > measurands, different reductions. **But the comparison cannot be waved away either.**
 >
 > **This is a serious problem for the word "FALSIFIED."** The paper's headline is that a 1D meanline
-> model is falsified at 12.9× the instrument band. **NASA's own state-of-the-art 3D RANS, run by the
+> model is falsified at 12.3× the instrument band. **NASA's own state-of-the-art 3D RANS, run by the
 > people who own the rig, on the geometry they actually built, lands at essentially the same error
 > with the same sign.** A 1D method performing at the level of the best available 3D tool is not
 > obviously a falsified model — it is a model that has hit **the machine's shared, unexplained
@@ -515,7 +515,7 @@ were predicted by the simulation.**"*
 efficiency was less accurate, **as is typical for numerical models of turbomachinery**, but considered
 well within the bounds of acceptable for the uses of the numerical model in the present work."*
 
-### 5b. 🛑🛑 **NASA STATES THE DESIGN-INTENT GEOMETRY INFLATES STAGE PR BY ~0.1 (≈2.2%). OUR ERROR IS +2.05%.**
+### 5b. 🛑🛑 **NASA STATES THE DESIGN-INTENT GEOMETRY INFLATES STAGE PR BY ~0.1 (≈2.2%). OUR ERROR IS +1.94%.**
 
 **Part 2, §3.2, p.4**, verbatim:
 
@@ -527,7 +527,7 @@ well within the bounds of acceptable for the uses of the numerical model in the 
 **0.1 on a stage PR of ≈4.54 is ≈ +2.2%.** *(Arithmetic on their stated numbers.)*
 
 > ## 🛑 **WE MODEL THE DESIGN-INTENT GEOMETRY (§6-II). NASA SAYS THAT ALONE IS WORTH ≈ +2.2% OF STAGE PR.**
-> ## **OUR ENTIRE HECC ERROR IS +2.05%.**
+> ## **OUR ENTIRE HECC ERROR IS +1.94%.**
 >
 > **The paper's headline discrepancy is the same size as a geometry error NASA has already
 > quantified, in print, in the direction that explains it.** Combined with the 11 psia Reynolds
@@ -535,7 +535,7 @@ well within the bounds of acceptable for the uses of the numerical model in the 
 > being reported as a falsification.**
 >
 > ⚠️ **These are NASA's CFD deltas on the VANELESS build, not measured deltas on our VANED case, and
-> they do not simply add.** **Nothing is concluded here.** What IS established: **the +2.05% cannot be
+> they do not simply add.** **Nothing is concluded here.** What IS established: **the +1.94% cannot be
 > attributed to loss-model physics until the geometry and inlet-pressure errors are removed.** Until
 > then the falsification is **not safe**, and `02-experiment-register.md`'s *"the falsification anchor
 > for everything else"* rests on it.
@@ -563,7 +563,7 @@ well within the bounds of acceptable for the uses of the numerical model in the 
 
 > ⭐ **"Post-test CFD ... tended to OVERESTIMATE the total pressure ratio ... of the HECC VANED-diffuser
 > configuration."** That is **our** configuration and **our** sign. **Everyone who models this machine
-> over-predicts its pressure ratio.** Our +2.05% is not a discovery about our loss set — it is the
+> over-predicts its pressure ratio.** Our +1.94% is not a discovery about our loss set — it is the
 > HECC family resemblance.
 >
 > ⭐ **And NASA names "Reynolds number effects from running the experiment at less-than-atmospheric
@@ -572,7 +572,7 @@ well within the bounds of acceptable for the uses of the numerical model in the 
 
 **NASA's CFD makes the SAME inlet mistake we do:** Part 1 §4.3 p.4 / Part 2 §3.1.2 p.3 — the
 simulations used **14.7 psi and 518.7 °R** inlet total conditions, i.e. **standard day, not the rig's
-suppressed inlet.** *(Which is why their +1.90% and our +2.05% may share a cause.)*
+suppressed inlet.** *(Which is why their +1.90% and our +1.94% may share a cause.)*
 
 ### 5c. Part 2's decomposition of the geometry deficit (all at 11 lbm/s)
 
@@ -853,7 +853,7 @@ accurately captured."* ⚠️ **No error magnitude is printed — no %, no RMS, 
 
 > ⭐ **THIRD independent statement that NASA's own CFD OVER-PREDICTS this machine's pressure ratio**
 > (with Robles Vega Part 1 Table 3's +1.90% and Part 1 p.2's *"post-test CFD... tended to
-> overestimate"*). **Our +2.05% has the same sign as every 3D model NASA has run.**
+> overestimate"*). **Our +1.94% has the same sign as every 3D model NASA has run.**
 
 ### ⭐⭐ THE QUOTE THAT SHOULD OPEN OUR PAPER'S DISCUSSION — GT2023-103128, pp.1–2, verbatim:
 
@@ -1025,7 +1025,7 @@ Design-Intent coordinate tables**. Likewise `coefficients.md:241` derives `beta2
 >
 > **And the direction is against us.** NASA states *"the Design-Intent Geometry achieves IMPROVED
 > PERFORMANCE relative to the As-Manufactured Geometry."* We model the better machine and score it
-> against the worse one. **Our HECC error is +2.05% HIGH. The bias points the same way.**
+> against the worse one. **Our HECC error is +1.94% HIGH. The bias points the same way.**
 >
 > **Deltas (both DI → AM, from Table 3):** `r₂` **8.497 → 8.481 in (−0.19%)**; `b₂` **0.609 → 0.600 in
 > (−1.48%)**; splitter LE hub radius **2.658 → 2.630 in (−1.05%)**. Since work ∝ U₂² ∝ r₂², the radius
