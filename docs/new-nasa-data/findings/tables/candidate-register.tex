@@ -28,20 +28,25 @@
 %
 %  If you find yourself typing a digit that our solver produced, stop and add a macro.
 %
-%  ⚠️ MACROS REQUIRED BY THIS TABLE THAT DO NOT YET EXIST IN
-%     docs/paper/tex/generated/numbers.tex -- add them to my_scripts/paper_numbers_tex.py
-%     BEFORE this file will compile:
+%  ✅ MACROS REQUIRED BY THIS TABLE -- ALL FIVE NOW EXIST (added at E6 to
+%     my_scripts/paper_numbers_tex.py::_w3c_candidate_register, regenerated into
+%     docs/paper/tex/generated/numbers.tex). NONE of them may be typed as a digit:
 %         \DfDiffuserLo   \DfDiffuserHi     -- Lieblein Df range on the 70 % Nc line
 %         \DiffExitAngle                    -- the frozen Carter exit flow angle, deg
 %         \VaneArcMain                      -- true 3-D camberline arc, m (F1)
 %         \VaneChordMeridional              -- the superseded meridional chord, m (F1)
 %         \GalvasNvalues                    -- count of tabulated Cp** values
-%     Until then the table will raise "Undefined control sequence", which is the correct
-%     failure: it is louder than a stale number.
+%     ⚠️ TWO OF THEM MOVED WHEN F1 LANDED (the vane chord became the true camberline arc,
+%     so solidity rose): \DiffExitAngle is NO LONGER 46.445 and \DfDiffuserLo/Hi are NO
+%     LONGER 0.996/1.1265. Those literals appear in plans/29 and findings/30 and are now
+%     stale THERE -- which is precisely the failure mode these macros exist to prevent.
 %
-%  ⏳ ROWS MARKED \inflight ARE NOT YET RESULTS. They are under construction at the time
-%     of writing and must not be cited as validated. Remove the marker only when the
-%     corresponding guard tests are green AND the work is committed.
+%  ⏳ ROWS MARKED \inflight ARE NOT YET RESULTS. Remove the marker only when the
+%     corresponding guard tests are green AND the work is committed-ready.
+%     E6 STATUS (2026-07-22): D1's three sub-rows are DAGGER-FREE -- the 20 guards in
+%     tests/unit/test_diffusion_galvas_candidate.py are green and D1 ran on all 147 settled
+%     vaned rows. The daggers are replaced by OUTCOMES, not by checkmarks: D1 LOST.
+%     Full adjudication: docs/new-nasa-data/findings/32-w3c-bakeoff.md (outcome B4).
 % =====================================================================================
 
 \providecommand{\inflight}{\textsuperscript{\textdagger}}
@@ -54,9 +59,11 @@
   \caption[The vaned-diffuser candidate register]{%
     \textbf{The vaned-diffuser candidate register.} Every model considered, admitted or
     blocked, with the reason. The count of candidates tried is part of the result: a
-    bake-off that reports only its winner is a silent multiple comparison. Rows marked
-    \inflight{} are under construction and are \emph{not} results.
-    Sources marked \blocked{} were opened and rejected -- holding a paper is not reading it.}
+    bake-off that reports only its winner is a silent multiple comparison.
+    \textbf{There is no winner:} both arms of the contest fail both pre-registered gates
+    (outcome B4). Sources marked \blocked{} were opened and rejected, or are structurally
+    inapplicable -- holding a paper is not reading it, and an untestable target is not a
+    passed test. No row carries \inflight{} any longer.}
   \label{tab:candidate-register}
   \begin{tabular}{@{}p{0.20\textwidth} p{0.20\textwidth} p{0.36\textwidth} c@{}}
     \toprule
@@ -83,17 +90,24 @@
       & $\dot m/A=\rho_{02}a_{02}\!\left[\tfrac{2}{\gamma+1}\right]^{\frac{\gamma+1}{2(\gamma-1)}}$
       & \tested \\
     \addlinespace
-    \textbf{D1} --- challenger & Galvas (1973), NASA TN~D-7487 & the three rows below & \inflight \\
+    \textbf{D1} --- challenger & Galvas (1973), NASA TN~D-7487 & the five rows below & \tested{} \textbf{lost} \\
     \quad recovery & listing p.~26
       & $C_p^{**}(M_{th},\,\text{blockage},\,AR)$, \GalvasNvalues{} tabulated values
       & \tested \\
-    \quad loss conversion & printed p.~6, \emph{unnumbered in the source}
+    \quad loss conversion & printed p.~7, \emph{unnumbered in the source}
       & $\Delta h_{VD}=c_pT_3'\!\left[\left(\tfrac{p_6}{p_6'}\right)^{\frac{\gamma-1}{\gamma}}
         -\left(\tfrac{p_6}{p_5'}\right)^{\frac{\gamma-1}{\gamma}}\right]$
-      & \inflight \\
-    \quad choke rule & printed p.~6
+      & \tested \\
+    \quad choke rule & printed p.~8
       & $C_p := 0$ at throat choke \emph{(author's stated approximation)}
-      & \inflight \\
+      & \blocked{} never fires: $M_{th}\!\le\!0.83$ \\
+    \quad area ratio (derived) & nomenclature p.~18, $AR=A_6/A_5$
+      & $A_6=2\pi r_4 b(1-B)\cos\beta_{TE}$ --- the \emph{channel} exit, not the annulus
+      & \tested \\
+    \quad throat blockage (derived) & method printed p.~7, constants \textbf{not printed}
+      & $\delta=0.37x/Re_x^{1/5}$, $\delta^{*}\!=\!\delta/8$, $B_5\!=\!2\delta^{*}/b$,
+        $x=(r_3-r_2)/\cos\alpha$; recomputed every row
+      & \tested{} \emph{unverified} \\
     \midrule
     \multicolumn{4}{@{}l}{\textit{Blocked --- opened, then rejected}}\\
     \midrule
@@ -124,6 +138,14 @@
     H1 & Hong \textit{et al.} (2019); Dixon Eqs.~(7.59)/(7.60)
       & governing choke element switches with speed
       & \blocked{} untestable: no impeller element in the ledger \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Held-out transfer --- a test that cannot exist}}\\
+    \midrule
+    HECC vaneless build & --- & \multicolumn{1}{p{0.36\textwidth}}{no vaned diffuser: no throat
+      area, no TE metal angle, so no $AR$ and no $C_p^{**}$ query} & \blocked{} N/A \\
+    Eckardt Rotor~O; NASA CC3 & --- & \multicolumn{1}{p{0.36\textwidth}}{both modelled and both
+      \emph{rated} as impeller + vaneless space only; neither rating plane lies downstream of a
+      vaned row} & \blocked{} N/A \\
     \bottomrule
   \end{tabular}
 

@@ -76,7 +76,7 @@ Per `model-bakeoff` §0. **One commit, one category.**
 >
 > | was | now | reason |
 > |---|---|---|
-> | **D3 — Dixon §7.13**, a separate candidate | **already in the code** | C1's `throat_capacity` **IS** Dixon Eq. (7.60), and Galvas p. 6 prescribes it independently. Scoring D0+D3 vs D0 would score the code against itself |
+> | **D3 — Dixon §7.13**, a separate candidate | **already in the code** | C1's `throat_capacity` **IS** Dixon Eq. (7.60), and Galvas p. 7 prescribes it independently. Scoring D0+D3 vs D0 would score the code against itself |
 > | **D2 — Rodgers 1964 Fig. 6**, a `PROXY` candidate | **BLOCKED** | a digitised *figure*; the read uncertainty is itself an adjustable quantity. Blocked unless a tabulated form appears |
 > | Hong 2019, Kurz 2013 as admitted sources | **not models** | Kurz has **no equation** for diffuser recovery or loss; Hong is a **design** method whose two governing equations are Dixon's (7.59)/(7.60). Both move to a second, non-scored column |
 >

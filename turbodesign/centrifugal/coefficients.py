@@ -242,6 +242,27 @@ CANDIDATES: Mapping[str, Coefficient] = MappingProxyType(
         # E-R2b Step 2, `ImpellerMixingBounded` / `MixingBoundedLossSet` -- A DIAGNOSTIC PROBE,
         # NEVER A VALIDATED MODEL, A CORRELATION, OR A RECOMMENDATION.
         "candidate.mixing_bounded.z_reference": 25.0,
+        # ---------------------------------------------------------------- W3c D1 (Galvas 1973)
+        # The two constants of the TURBULENT FLAT-PLATE boundary-layer thickness relation
+        #     delta/x = C / Re_x**n,      C = 0.37,  n = 1/5
+        # used by `diffusion_candidates.galvas_throat_blockage` to DERIVE Galvas's vaned-diffuser
+        # throat blockage B5 from the live vaneless-space state, rather than pinning it.
+        #
+        # ⚠️ STATUS: `# UNVERIFIED -- NO HELD PRIMARY PRINTS THESE TWO NUMBERS.` Galvas states the
+        # METHOD in his own words (TN D-7487, printed p.7: *"a one-seventh power velocity
+        # distribution in the boundary layer along the vaneless space endwalls ... used to
+        # calculate the displacement thickness representing vaned diffuser throat blockage"*) but
+        # he does NOT print C or n, and neither does any source in `research/`. They are the
+        # standard textbook values; that is not the same as a citation, and the distinction is
+        # recorded here rather than smoothed over. See `findings/32-w3c-bakeoff.md` §7.
+        #
+        # ⚠️ THEY ARE NOT FITTED AND MUST NEVER BE. B5 is the ONE place D1 could smuggle in a free
+        # parameter (`diffusion_candidates` ambiguity (D)): `Cp**` falls monotonically with
+        # blockage across all five of Galvas's arrays, so moving C would move the answer smoothly.
+        # Nothing in W3c changed either value from its textbook form, and `data/coefficients.md`
+        # §12 carries the row that makes any future change visible.
+        "candidate.galvas_throat_blockage.plate_c": 0.37,
+        "candidate.galvas_throat_blockage.re_exponent": 0.2,
     }
 )
 

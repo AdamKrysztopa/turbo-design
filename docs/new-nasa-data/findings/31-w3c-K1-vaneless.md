@@ -56,7 +56,7 @@ no vaned throat at all**, and its tightest element sits at **0.46** — barely h
 *mechanism*, not just his conclusion, is what the ledger shows: remove the vaned throat and the
 element that was at 95 % of choke ceases to exist.
 
-*(The `geometric throat` criterion is the one C1 wired in — Dixon Eq. (7.60) / Galvas p. 6,
+*(The `geometric throat` criterion is the one C1 wired in — Dixon Eq. (7.60) / Galvas p. 7,
 `findings/30` §1.1, §1.4. Before C1 this row would have read the exit annulus and shown ~0.33.)*
 
 ### On the φ-binned residuals — a trap, recorded

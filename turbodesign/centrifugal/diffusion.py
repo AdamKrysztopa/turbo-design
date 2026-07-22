@@ -713,7 +713,7 @@ class VanedDiffuser:
         7th ed., section 7.13, Eq. (7.60)**, which states the diffuser case explicitly: *"The
         relation for the choking flow, Eq. (7.57) holds for the diffuser passages, it being
         noted that stagnation conditions now refer to the DIFFUSER and not the inlet."*
-        Independently prescribed by **Galvas 1973, NASA TN D-7487, p. 6**: *"Vaned diffuser
+        Independently prescribed by **Galvas 1973, NASA TN D-7487, p. 7**: *"Vaned diffuser
         choke is predicted from one-dimensional continuity using the computed values of weight
         flow, total temperature, total pressure, aerodynamic blockage, and the geometric throat
         area."* (Galvas also applies an aerodynamic blockage there; we do NOT -- see below.)

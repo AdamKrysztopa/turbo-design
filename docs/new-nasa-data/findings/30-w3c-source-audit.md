@@ -120,7 +120,7 @@ flagged and deferred. It is **not** a Cp candidate and must never be scored on t
 
 ### 1.4 `research/papers/galvas_1973_NASA-TN-D-7487` — **RE-READ, and it changes two things** ✅ **ADMITTED (the leading candidate)**
 
-The listing (p. 26) and the method text (p. 6) were both read directly from the scan.
+The listing (p. 26) and the method text (p. 7-8) were both read directly from the scan.
 
 **Table axes, read off the `DATA` statements — not inferred:**
 - `AMT` = throat Mach `{0.2, 0.4, 0.6, 0.8}`

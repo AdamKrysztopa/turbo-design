@@ -1298,8 +1298,48 @@ def build() -> str:
 
     w("")
     _exploratory_anatomy(w)
+    w("")
+    _w3c_candidate_register(w)
 
     return "\n".join(L) + "\n"
+
+
+def _w3c_candidate_register(w) -> None:
+    """The five macros ``findings/tables/candidate-register.tex`` needs to compile (W3c E6).
+
+    ``plans/32`` §8.2 lists them as MACRO DEBT and says, in as many words, that until they
+    exist the table raises *"Undefined control sequence"* -- **which is the correct failure.
+    A missing macro is loud; a stale digit is silent. Do not 'fix' it by typing the number.**
+    So they are added here, computed, and never typed.
+
+    ⚠️ TWO OF THEM MOVED WHEN F1 LANDED, WHICH IS THE ENTIRE ARGUMENT FOR MACROS. The vaned
+    chord went from the meridional extent to the true camberline arc, so the solidity rose,
+    so BOTH the Carter exit flow angle and the Lieblein ``Df`` range changed. Every prose
+    figure written before F1 (46.445 deg; ``Df`` 0.996-1.1265) is now stale, and any of them
+    still typed into a document is wrong.
+
+    🛑 NOTHING HERE IS PRE-REGISTERED AS A RESULT. These are the register's descriptive
+    cells. The bake-off's VERDICT lives in ``docs/new-nasa-data/findings/32-w3c-bakeoff.md``,
+    adjudicated against the outcome table signed at ``ec24419``.
+    """
+    import w3c_bakeoff as bk  # noqa: PLC0415
+
+    w("% ---------- W3c candidate register (findings/tables/candidate-register.tex)")
+    w("% D0's Lieblein Df across the 70 % Nc SELECTION line, on the CONVERGED diffuser")
+    w("% states -- i.e. the value the control's own loading loss saw. Lieblein's fitted")
+    w("% limit is ~0.6, so the whole line is outside it: an ERROR, not an extrapolation.")
+    lo, hi = bk.df_range(0.70, "vaned")
+    w(f"\\newcommand{{\\DfDiffuserLo}}{{{lo:.3f}}}")
+    w(f"\\newcommand{{\\DfDiffuserHi}}{{{hi:.3f}}}")
+    w("% D0's frozen, FLOW-INDEPENDENT diffuser exit flow angle (Carter deviation on the")
+    w("% TE metal angle) -- the M2 defect. D1 has no exit angle at all, by construction.")
+    w(f"\\newcommand{{\\DiffExitAngle}}{{{bk.carter_exit_angle_deg():.3f}}}")
+    w("% F1: the true 3-D camberline arc now carried, and the meridional chord it replaced")
+    w("% (which was exactly r4 - r3). Both read off the live geometry object.")
+    w(f"\\newcommand{{\\VaneArcMain}}{{{bk.vane_arc_main():.6f}}}")
+    w(f"\\newcommand{{\\VaneChordMeridional}}{{{bk.vane_chord_meridional():.6f}}}")
+    w("% Galvas's tabulated Cp** values, COUNTED from the transcription, never asserted.")
+    w(f"\\newcommand{{\\GalvasNvalues}}{{{bk.galvas_n_values():d}}}")
 
 
 def _exploratory_anatomy(w) -> None:
@@ -1481,7 +1521,9 @@ def _exploratory_anatomy(w) -> None:
     if _flips:
         w(f"\\newcommand{{\\ChokeDownstreamSignFlipNc}}{{{_flips[0]}}}")
         _sf = c["per_speed"][_flips[0]]
-        w(f"\\newcommand{{\\ChokeDownstreamSignFlipModel}}{{{_sf['downstream_model_pct']:+.2f}\\%}}")
+        w(
+            f"\\newcommand{{\\ChokeDownstreamSignFlipModel}}{{{_sf['downstream_model_pct']:+.2f}\\%}}"
+        )
         w(f"\\newcommand{{\\ChokeDownstreamSignFlipMeas}}{{{_sf['downstream_meas_pct']:+.2f}\\%}}")
     else:
         w("\\newcommand{\\ChokeDownstreamSignFlipNc}{none}")

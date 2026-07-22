@@ -109,7 +109,7 @@ annulus at **AR = 4.11**, that is a real omission, not a modelling simplificatio
 **Source requirement (skill §1, all four or blocked):** equation + published coefficients +
 stated validity range + a reproducible test. **Candidate sources, to be OPENED first —
 holding is not reading:** Agromayor 2019 (annular diffuser model, held), Kosuge 1982 (stall
-limits, held), Galvas's own diffuser-loss equation (p. 6, **cut off in OCR — must be read off
+limits, held), Galvas's own diffuser-loss equation (p. 7, **cut off in OCR — must be read off
 the scan**), Dixon §7.12 (`ηD`, `Cp`, total-pressure recovery definitions).
 
 **If none supplies all four → F2 is reported BLOCKED with the reason, and the missing exit
@@ -230,3 +230,41 @@ A missing macro is loud; a stale digit is silent. Do not "fix" it by typing the 
 - The **stated-range footnote**: D0 outside Lieblein's fitted limit; D1 inside Galvas's axes on
   the selection line and *leaving* them above ~85 % Nc — reported as a stated-limit failure,
   never extrapolated.
+
+---
+
+## 9. FOLLOW-UP (queued, NOT part of the bake-off) — `FROZEN[...]` typing hole
+
+**Reported by the maintainer 2026-07-22, from a Pylance diagnostic on `ExitGuideVanes.Cf`.**
+
+`coefficients.Coefficient = Union[float, Tuple[Tuple[float, float], ...]]` — the union exists
+because some entries genuinely ARE tables (the real-gas `cp(T)` pairs). So every scalar field
+defaulted from `FROZEN[...]` is statically `Coefficient`, not `float`:
+
+    Cf: float = FROZEN["diffuser.egv.cf"]   # Coefficient is not assignable to float
+
+**Runtime is correct** — those entries are scalars — so this is a typing hole, not a bug. It
+affects every such field in `diffusion.py` (`VanedDiffuser.Cf`, `f_inc`, the four `choke_*`,
+`VanelessSpace.Cf`, both `ExitGuideVanes` fields), not just the one the diagnostic landed on.
+
+**Fix (category 1 — types only, no physics, no coefficient):** a typed accessor in
+`coefficients.py` rather than a cast at each call site —
+
+```python
+def scalar(key: str) -> float:
+    """A FROZEN entry that must be a single number. Raises if it is a table."""
+    v = FROZEN[key]
+    if not isinstance(v, float):
+        raise TypeError(f"{key!r} is a table, not a scalar coefficient")
+    return v
+```
+
+This also buys a REAL guard: pointing a scalar field at the `cp(T)` table would fail loudly
+instead of silently producing nonsense downstream.
+
+> ### ⛔ DO NOT APPLY UNTIL THE BAKE-OFF IS ADJUDICATED (E6).
+> `diffusion.py` holds **D0, the CONTROL**. It must stay byte-identical for D0-vs-D1 to mean
+> anything, and E2/E4 run under the hard constraint that
+> `git diff turbodesign/centrifugal/diffusion.py` is empty. Editing the control mid-experiment
+> to silence a type annotation would invalidate the comparison. **Queued deliberately; commits
+> on its own afterwards.**

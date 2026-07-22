@@ -65,6 +65,12 @@ PHYSICS_MODULES = (
     CENTRIFUGAL / "diffusion.py",
     CENTRIFUGAL / "state.py",
     CENTRIFUGAL / "candidates.py",
+    # ``diffusion_candidates.py`` -- the W3c vaned-diffuser bake-off candidates (`plans/32` E1b).
+    # D1 (Galvas 1973) declares NO coefficient of its own: every number it uses is either a
+    # per-machine geometry input the caller supplies or one of the 120 values Galvas printed,
+    # which live in ``galvas_tables.py``. Listing the path here is what MAKES that checkable --
+    # guard 4 below now fails the moment a bare empirical literal appears in a candidate diffuser.
+    CENTRIFUGAL / "diffusion_candidates.py",
 )
 
 # The machine-readable block in the ledger. Everything between these markers is the frozen set.
