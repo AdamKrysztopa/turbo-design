@@ -39,3 +39,61 @@ which is itself the finding.
 
 
 ---
+
+### snapshot · `032bedc` · ledger `48d41294223c` · VANED · 147 rows
+
+| Nc | n | n top | meas drop % | model drop % | droop deficit | campaign spread % |
+|---|---:|---:|---:|---:|---:|---:|
+| 70% | 14 | 3 | 9.90 | 0.92 | 10.8 | 4.94 |
+| 75% | 13 | 3 | 9.70 | 0.49 | 19.8 | - |
+| 85% | 23 | 8 | 19.18 | 0.93 | 20.6 | 8.33 |
+| 90% | 27 | 13 | 21.83 | 1.60 | 13.7 | 16.90 |
+| 95% | 24 | 11 | 21.98 | 1.11 | 19.8 | 11.35 |
+| 100% | 29 | 15 | 22.82 | 0.89 | 25.7 | 19.11 |
+| 105% | 17 | 12 | 23.66 | 0.52 | 45.4 | - |
+
+| phi bin | n | TPR70 resid median % | worst % |
+|---|---:|---:|---:|
+| 0.00-0.90 | 31 | 0.74 | -0.27 |
+| 0.90-0.95 | 32 | -0.86 | -3.30 |
+| 0.95-0.98 | 19 | -4.98 | -7.74 |
+| 0.98-1.01 | 65 | -16.23 | -42.18 |
+
+**Diffuser Cp at 70 % Nc, highest flow (RDG 8676, UFLAG 1):** measured **-0.1430** (tap spread 0.1050) vs model **0.7141**.
+
+> Records only. No threshold, no target, no verdict -- whether a delta is an
+> improvement is a human judgement against a pre-registered outcome table.
+
+*note: C1 BEFORE: throat continuity defect not yet fixed*
+
+
+---
+
+### snapshot · `032bedc` · ledger `48d41294223c` · VANED · 147 rows
+
+| Nc | n | n top | meas drop % | model drop % | droop deficit | campaign spread % |
+|---|---:|---:|---:|---:|---:|---:|
+| 70% | 14 | 3 | 9.90 | 0.92 | 10.8 | 4.94 |
+| 75% | 13 | 3 | 9.70 | 0.49 | 19.8 | - |
+| 85% | 23 | 8 | 19.18 | 0.93 | 20.6 | 8.33 |
+| 90% | 27 | 13 | 21.83 | 1.60 | 13.7 | 16.90 |
+| 95% | 24 | 11 | 21.98 | 1.11 | 19.8 | 11.35 |
+| 100% | 29 | 15 | 22.82 | 0.89 | 25.7 | 19.11 |
+| 105% | 17 | 12 | 23.66 | 0.52 | 45.4 | - |
+
+| phi bin | n | TPR70 resid median % | worst % |
+|---|---:|---:|---:|
+| 0.00-0.90 | 31 | 0.74 | -0.27 |
+| 0.90-0.95 | 32 | -0.86 | -3.30 |
+| 0.95-0.98 | 19 | -4.98 | -7.74 |
+| 0.98-1.01 | 65 | -16.23 | -42.18 |
+
+**Diffuser Cp at 70 % Nc, highest flow (RDG 8676, UFLAG 1):** measured **-0.1430** (tap spread 0.1050) vs model **0.7141**.
+
+> Records only. No threshold, no target, no verdict -- whether a delta is an
+> improvement is a human judgement against a pre-registered outcome table.
+
+*note: C1 AFTER: geometric throat wired into continuity (defect fix, Cd=1, no coefficient)*
+
+
+---

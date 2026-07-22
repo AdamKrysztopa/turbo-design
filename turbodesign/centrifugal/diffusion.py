@@ -704,6 +704,36 @@ class VanedDiffuser:
             f_inc=self.f_inc,
         )
 
+    def throat_capacity(self, inlet: FlowState, fluid: Air) -> Optional[float]:
+        """The most mass flow the GEOMETRIC THROAT can pass, kg/s. ``None`` if unsupplied.
+
+            mdot_max = A_th * rho0 * a0 * [2/(gamma+1)] ** ((gamma+1) / (2*(gamma-1)))
+
+        Textbook 1-D sonic capacity of a fixed area. **Cd = 1. No blockage. No discharge
+        coefficient** -- ``docs/DO-NOT-FIT.md`` section 1a forbids one here by name, because a
+        Cd at this station closes the measured Cp gap *exactly* and would therefore be
+        indistinguishable from having fitted it. Guarded by
+        ``tests/unit/test_vaned_diffuser_throat_continuity.py``.
+
+        THE SAME EQUATION AS ``_choke_loss``, READ THE OTHER WAY. That method forms the
+        critical area ``A*`` needed to pass ``mdot``; this forms the ``mdot`` that fills
+        ``A_th``. They meet exactly at ``A_th = A*``, i.e. at Aungier's onset variable
+        ``x = 10*(1.1 - A_th/A*) = 1.0`` -- asserted in the guard, so the loss term and the
+        continuity constraint can never drift into describing different throats.
+
+        EVALUATED AT THE INLET STAGNATION STATE, deliberately. The throat sits between LE
+        and TE, so its true P0 is the inlet P0 less the LE incidence loss. Using the inlet
+        state (a) matches ``_choke_loss``'s own basis, and (b) OVERSTATES the capacity, so
+        this constraint declares choke LATER than a fuller accounting would. It cannot
+        manufacture a collapse; it errs toward making its own effect look smaller.
+        """
+        if self.throat_area is None:
+            return None
+        g = fluid.gamma
+        rho0 = inlet.P0 / (fluid.R * inlet.T0)
+        a0 = fluid.speed_of_sound(inlet.T0)
+        return self.throat_area * rho0 * a0 * (2.0 / (g + 1.0)) ** ((g + 1.0) / (2.0 * (g - 1.0)))
+
     def _choke_loss(self, inlet: FlowState, mdot: float, fluid: Air) -> float:
         """Aungier's choke-onset loss, applied to the DIFFUSER throat.
 
@@ -756,6 +786,31 @@ class VanedDiffuser:
         #                impeller's own friction d_h already does with Z_eff (both are
         #                the same Aungier construct one component apart --
         #                data/coefficients.md S3.4a).
+        # CONTINUITY IS CONSTRAINED BY THE GEOMETRIC THROAT (W3c task C1, a category-1
+        # DEFECT fix -- no coefficient added, no model selected).
+        #
+        # THE DEFECT. Everything below closes continuity on `area4`, the EXIT ANNULUS
+        # (HECC: 0.024602 m2), and `_vm_at_angle` is the row's only route to declaring
+        # `Choked` -- so the model's whole answer to "can this row pass this flow" was
+        # given at a passage 4.11x LARGER than the real minimum. `throat_area` (0.005983
+        # m2), whose own docstring calls it "THE ELEMENT THAT CHOKES THE MACHINE", was read
+        # by exactly one thing: `_choke_loss`, as a loss term. It constrained nothing.
+        #
+        # WHY THE MAGNITUDE MISLEADS, AND WHY THE TEST PINS THE MECHANISM. At the
+        # representative HECC diffuser-inlet state the incumbent first chokes at 5.7752
+        # kg/s against this throat's 5.7693 kg/s -- 0.10 % apart. That is an ACCIDENT: the
+        # loss loop collapses P0 until the annulus, at alpha = 46.4 deg, peaks nearby. The
+        # tell is that halving `throat_area` moved the incumbent's reported capacity by a
+        # factor of 1.0000. A defect whose magnitude is small today is still a defect, and
+        # it will not stay small at another state.
+        throat_cap = self.throat_capacity(inlet, fluid)
+        if throat_cap is not None and mdot > throat_cap:
+            raise Choked(
+                f"vaned diffuser GEOMETRIC THROAT (A_th={self.throat_area:.6f} m2)",
+                mdot,
+                mdot_choke=throat_cap,
+            )
+
         cas = self._cascade
         cas_load = self._cascade_loading
         r_mean = 0.5 * (self.r3 + self.r4)

@@ -64,9 +64,9 @@ Frozen ledger blob: `12bbda85284e870ca2b87641a2f939996020bab9`
 
 | quantity | model | NASA measured | error |
 |---|---|---|---|
-| choke flow (100 % speedline) | **5.60 kg/s** | **5.24 kg/s** | **+6.9 %** |
+| choke flow (100 % speedline) | **5.56 kg/s** | **5.24 kg/s** | **+6.1 %** |
 
-**The model passes ~7 % more flow than the rig before choking.** The measured line goes
+**The model passes ~6 % more flow than the rig before choking.** The measured line goes
 vertical into choke (PR collapses 4.8 → 3.4 at essentially constant flow); the model stays
 nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design point.**
 
@@ -97,7 +97,7 @@ nearly flat. **The speedline has the wrong SHAPE, not merely the wrong design po
 > as **HARD-CODED PROSE**, which means **THIS GUARD CANNOT SEE THEM GO STALE** — the exact
 > defect class this file exists to prevent, found *inside* the file that prevents it.
 >
-> **The choke-flow error above is LIVE and has moved to +6.9 %.**
+> **The choke-flow error above is LIVE and has moved to +6.1 %.**
 > **The +11.9 % pressure error has NOT been re-measured post-adoption, so the *'they are the
 > same number'* identity is NOT currently verified against the adopted set.** `f_c` lowers the
 > internal-loss-bearing exit pressure, so it should move — **and it is a NEW EXPERIMENT (E-R6b),
