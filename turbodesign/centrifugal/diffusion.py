@@ -41,7 +41,7 @@ import warnings
 from dataclasses import dataclass
 from typing import Optional, Protocol, runtime_checkable
 
-from .coefficients import FROZEN
+from .coefficients import frozen_scalar
 from .state import Air, Choked, entropy
 
 
@@ -201,7 +201,7 @@ class VanelessSpace:
     r3: float  # vane leading-edge radius, m
     b3: float  # channel height at r3, m (may differ from b2 -- HECC has a pinch)
     blockage: float = 0.0
-    Cf: float = FROZEN["diffuser.vaneless.cf"]  # see docstring; # UNVERIFIED
+    Cf: float = frozen_scalar("diffuser.vaneless.cf")  # see docstring; # UNVERIFIED
     n_steps: int = 50
     name: str = "VanelessSpace"
 
@@ -298,7 +298,7 @@ class RadialToAxialBend:
     b_exit: float  # exit passage height at r_exit, m
     length_m: float  # meridional arc length of the 90-degree turn, m
     blockage: float = 0.0
-    Cf: float = FROZEN["diffuser.bend.cf"]  # see docstring / coefficients.md; # UNVERIFIED
+    Cf: float = frozen_scalar("diffuser.bend.cf")  # see docstring / coefficients.md; # UNVERIFIED
     n_steps: int = 50
     name: str = "RadialToAxialBend"
 
@@ -361,7 +361,7 @@ def carters_deviation(camber_deg: float, solidity: float) -> float:
     """
     if solidity <= 0.0:
         raise ValueError(f"solidity must be > 0, got {solidity}")
-    return FROZEN["diffuser.carter.m"] * camber_deg / math.sqrt(solidity)
+    return frozen_scalar("diffuser.carter.m") * camber_deg / math.sqrt(solidity)
 
 
 def _with_entropy(out: FlowState, inlet: FlowState, fluid: Air) -> FlowState:
@@ -398,12 +398,12 @@ class _Cascade:
     # fractional.
     n_vanes: float
     chord: float  # m
-    Cf: float = FROZEN["diffuser.cascade.cf"]
-    f_inc: float = FROZEN[
+    Cf: float = frozen_scalar("diffuser.cascade.cf")
+    f_inc: float = frozen_scalar(
         "diffuser.cascade.f_inc"
-    ]  # incidence loss coefficient, same basis as the impeller's Conrad
-    blade_loading_k: float = FROZEN["diffuser.cascade.blade_loading_k"]
-    df_warn_threshold: float = FROZEN["diffuser.cascade.df_warn_threshold"]
+    )  # incidence loss coefficient, same basis as the impeller's Conrad
+    blade_loading_k: float = frozen_scalar("diffuser.cascade.blade_loading_k")
+    df_warn_threshold: float = frozen_scalar("diffuser.cascade.df_warn_threshold")
 
     def solidity(self, r_mean: float) -> float:
         pitch = 2.0 * math.pi * r_mean / self.n_vanes
@@ -539,7 +539,9 @@ class VanedDiffuser:
     legal at its own station:
       - :attr:`_cascade` (n_vanes + n_splitters, 40) -- deviation ONLY. A
         TRAILING-EDGE quantity, and the splitters DO reach the TE.
-      - :attr:`_cascade_loading` (:attr:`Z_eff_loading`, ~33.4575) -- the diffusion
+      - :attr:`_cascade_loading` (:attr:`Z_eff_loading`, ~31.6451 for HECC since
+        W3c F1 put BOTH chords on the true camberline arc; it read 33.4575 while
+        both were meridional) -- the diffusion
         factor / loading loss (an LE -> TE quantity where the splitter is absent over
         the first third) AND skin-friction hydraulic diameter `d_h` (R10: `d_h` is a
         WETTED-PERIMETER quantity -- count the passages that actually exist over the
@@ -560,20 +562,25 @@ class VanedDiffuser:
     beta_te_deg: float  # derived, Appendix C
     n_splitters: int = 0
     blockage: float = 0.0
-    Cf: float = FROZEN["diffuser.vaned.cf"]
-    f_inc: float = FROZEN["diffuser.vaned.f_inc"]
-    choke_k_low: float = FROZEN[
+    Cf: float = frozen_scalar("diffuser.vaned.cf")
+    f_inc: float = frozen_scalar("diffuser.vaned.f_inc")
+    choke_k_low: float = frozen_scalar(
         "diffuser.choke.k_low"
-    ]  # Aungier choke constants, reused at the diffuser throat
-    choke_high_power: float = FROZEN["diffuser.choke.high_power"]
-    choke_onset_scale: float = FROZEN["diffuser.choke.onset_scale"]
-    choke_onset_threshold: float = FROZEN["diffuser.choke.onset_threshold"]
-    # True vane chord, m, from NASA Appendix C (main vane 2.097 in = 0.053264 m). If None,
-    # it is estimated from the radial extent and the mean metal angle -- a fallback, since
-    # the real chord IS tabulated and should be used.
+    )  # Aungier choke constants, reused at the diffuser throat
+    choke_high_power: float = frozen_scalar("diffuser.choke.high_power")
+    choke_onset_scale: float = frozen_scalar("diffuser.choke.onset_scale")
+    choke_onset_threshold: float = frozen_scalar("diffuser.choke.onset_threshold")
+    # TRUE vane chord, m, i.e. the 3-D CAMBERLINE ARC from NASA Appendix C (HECC main vane
+    # 0.128920 m). ⚠️ NOT the meridional extent: 2.097 in = 0.053264 m is exactly r4 - r3
+    # and was supplied here until W3c F1 corrected it. If None, it is estimated from the
+    # radial extent and the mean metal angle -- a fallback, since the real arc IS tabulated
+    # (arc_len_m in data/hecc/vane_angles.csv) and should be used.
     chord: Optional[float] = None
-    # SPLITTER VANE chord, m, from NASA Appendix C Tables C.27/C.28 (HECC: 1.411 in =
-    # 0.0358396 m, my_scripts/extract_hecc_vane_angles.py). Feeds ONLY Z_eff_loading
+    # SPLITTER VANE chord, m, from NASA Appendix C Tables C.27/C.28 -- the CAMBERLINE ARC
+    # (HECC: 0.075065 m; the meridional 1.411 in = 0.0358396 m it replaced at W3c F1 is NOT
+    # the same kind of length). Z_eff_loading is a RATIO L_splitter/L_main, so this and
+    # ``chord`` must be the same kind of length. my_scripts/extract_hecc_vane_angles.py.
+    # Feeds ONLY Z_eff_loading
     # below -- docs/centrifugal/17-tdd-plan.md slice S5. Ignored when n_splitters <= 0.
     chord_splitter: Optional[float] = None
     # SPLITTER VANE leading-edge radius, m (HECC: 0.248798 m, same source as chord_splitter).
@@ -643,8 +650,10 @@ class VanedDiffuser:
 
         with L_main/L_splitter the vane CHORDS (LE -> TE), not a radial-extent proxy.
         Preferred: ``chord``/``chord_splitter`` from NASA Appendix C Tables C.25-C.28
-        (my_scripts/extract_hecc_vane_angles.py). HECC: L_main = 0.0532632 m
-        (2.097 in), L_splitter = 0.0358396 m (1.411 in) -> Z_eff,vd = 33.4575.
+        (my_scripts/extract_hecc_vane_angles.py). HECC, since W3c F1: L_main = 0.128920 m,
+        L_splitter = 0.075065 m -- both CAMBERLINE ARCS -> Z_eff,vd = 31.6451.
+        *(SUPERSEDED: while both were MERIDIONAL -- 0.0532632 m / 0.0358396 m -- this read
+        33.4575. Both lengths must be the same kind; mixing them rescales the vane count.)*
 
         Bit-identical to ``n_vanes`` when ``n_splitters <= 0`` (no splitter to weight) --
         Eckardt-scale unsplittered machines are untouched.
@@ -690,7 +699,7 @@ class VanedDiffuser:
     @property
     def _cascade_loading(self) -> _Cascade:
         """DIFFUSION FACTOR / LOADING LOSS view, AND (since R10) the FRICTION `d_h`
-        view: :attr:`Z_eff_loading` (33.4575 for HECC, NOT 40). For the loading loss
+        view: :attr:`Z_eff_loading` (31.6451 for HECC since W3c F1, NOT 40). For the loading loss
         this is an LE->TE quantity, where the splitter is absent over the first third of
         the passage (docs/centrifugal/17-tdd-plan.md slice S5). For `d_h` it is the
         wetted-perimeter convention, matching the impeller's own friction `d_h`
@@ -789,7 +798,7 @@ class VanedDiffuser:
         #                the splitters DO reach the TE, so this is legal for deviation
         #                (exit_flow_angle_deg) and incidence (keyed off the LE metal
         #                angle, not vane count).
-        #   cas_load  -- Z_eff_loading (33.4575 for HECC, NOT 40). Used for (1) the
+        #   cas_load  -- Z_eff_loading (31.6451 for HECC since W3c F1, NOT 40). Used for (1) the
         #                diffusion factor and its loading loss, which span LE -> TE
         #                where the splitter is ABSENT over the first third of the
         #                passage (splitter LE at r=0.2488 m vs r3=0.23133 m ->
@@ -956,8 +965,8 @@ class ExitGuideVanes:
     beta_le_deg: float
     beta_te_deg: float
     blockage: float = 0.0
-    Cf: float = FROZEN["diffuser.egv.cf"]
-    f_inc: float = FROZEN["diffuser.egv.f_inc"]
+    Cf: float = frozen_scalar("diffuser.egv.cf")
+    f_inc: float = frozen_scalar("diffuser.egv.f_inc")
     name: str = "ExitGuideVanes"
 
     def solve(self, inlet: FlowState, mdot: float, fluid: Air) -> FlowState:

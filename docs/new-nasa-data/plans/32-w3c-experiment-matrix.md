@@ -67,6 +67,16 @@ own docstring says what it really is: `blade_angles_chord` → *"(r_le, beta1b, 
 | chord | 0.053264 m | **0.101007 m** | **1.896×** |
 | solidity `chord/pitch` @ r4 | 0.596 | **1.130** | 1.896× |
 
+> ### ⚠️ SUPERSEDED BY THE EXECUTION OF F1 (`f0c8618`). The column above is the PLAN'S ESTIMATE.
+> F1 did **not** adopt the `(r4−r3)/cos β̄` fallback in this table. It adopted the **TRUE 3-D
+> CAMBERLINE ARC** (`arc_len_m`, NASA Appendix C), the same method the impeller already used:
+> **chord = 0.128920 m** (not 0.101007 m) and **chord_splitter = 0.075065 m**, giving
+> **solidity 0.596 → 1.4419** (not 1.130) and **`Z_eff_loading` 33.4575 → 31.6451**.
+> The 0.101007 m / 1.130 figures are the pre-execution ESTIMATE and are not the shipped
+> geometry. Two downstream quantities moved with it: the frozen diffuser exit flow angle
+> (`\DiffExitAngle`, was 46.445°) and the Lieblein `Df` range (`\DfDiffuserLo`/`\DfDiffuserHi`,
+> was 0.996–1.1265). **Quote the macros; do not retype either the old or the new value.**
+
 **The impeller already does this correctly.** `blade_length_estimates` **explicitly REJECTED**
 the meridional/`cos β` estimate in favour of the true 3-D camberline arc length (0.237875 m).
 **Two conventions for the same quantity in adjacent components** — the exact signature the R10
@@ -138,7 +148,12 @@ constant with no Reynolds or relative-roughness dependence.
 | **L/W** | **2.528** | Clements & Artt 1988 (via Dixon §7.11): **> 2.13 → recovers no more than a VANELESS diffuser**; > 3.7 → no further gain |
 | equiv **2θ**, meridional length | **63.2°** | Dixon §7.11: design practice **8–10°** to control separation |
 | equiv **2θ**, true streamwise length | **36.0°** | same |
-| **AR** | **4.112** | Galvas table 1.2–5.0 (inside) |
+| **AR** (exit **ANNULUS** / throat, `0.024602/0.005983`) | **4.112** | Galvas table 1.2–5.0 (inside) |
+
+*(⚠️ **4.112 is the ANNULUS/throat ratio and is correct as such** — it is the right number for the
+L/W and 2θ channel-geometry argument in this table. It is **NOT Galvas's `AR = A6/A5`**, whose `A6`
+is the CHANNEL exit area: `findings/32` §4.1 derives that as **3.2965**. Both sit inside 1.2–5.0,
+so the range guard cannot arbitrate — which is why the distinction is written out here.)*
 
 **This is consistent with K1 and is the strongest physical story we have:** Clements & Artt say
 that past L/W = 2.13 a vaned channel gives no more than vaneless; HECC sits at **2.53**; and K1

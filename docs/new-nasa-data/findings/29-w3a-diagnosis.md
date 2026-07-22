@@ -1,5 +1,23 @@
 # 29 — W3a A0 · the 70 % speedline anatomy, promoted to a tracked instrument
 
+> ## ⚠️ EVERY NUMBER BELOW IS **PRE-F1**. THE DIFFUSER COLUMNS ARE SUPERSEDED.
+> This run predates W3c F1 (`f0c8618`), which corrected the vaned-diffuser chord from the
+> MERIDIONAL extent (0.053264 m, exactly `r4 − r3`) to the TRUE 3-D camberline arc
+> (0.128920 m). Solidity went 0.5957 → 1.4419, so two quantities printed throughout this
+> document **moved and are no longer the model's values**:
+>
+> | quantity | printed here (pre-F1) | current (generated macro) |
+> |---|---|---|
+> | `VanedDiffuser_exit` flow angle | 46.445° on all 14 rows | `\DiffExitAngle` |
+> | Lieblein `Df` across the line | 1.1265 → 0.9963 | `\DfDiffuserLo` – `\DfDiffuserHi` |
+>
+> They are **kept** because this document is the record of what the instrument showed on that
+> day, and the *findings* it supports — the angle is FLOW-INDEPENDENT (M2), and `Df` runs the
+> whole line outside Lieblein's fitted ≈0.6 (M5) — **both survive F1**; only the magnitudes
+> moved. **Do not copy either number forward.** In `docs/paper/` cite only the macros.
+> The current values live in `docs/paper/tex/generated/numbers.tex`; the post-F1 restatement
+> is `findings/32-w3c-bakeoff.md` §"macro debt".
+
 > ## 🟡 EXPLORATORY — **NOT PRE-REGISTERED.**
 > The W3a pre-registration (`plans/_executed/27-w3a-diffuser-and-choke.md` §3) is **NOT SIGNED**, and
 > A0 is deliberately un-pre-registered on the P2a precedent: *"P2a builds the instrument.

@@ -3,6 +3,19 @@
 Session date: 2026-07-17. Branch: feat/nasa-hecc.
 Rule: every number below was read this session, with page/section cited.
 
+> ## ⚠️ THE MODEL-SIDE ANCHOR IN THIS DOCUMENT IS PRE-F1. THE SOURCE-SIDE NUMBERS ARE NOT.
+> Everything read out of a NASA report here is unaffected. But **every occurrence of our own
+> `+1.94 %` / `12.3×` / `4.775810` below is SUPERSEDED**: W3c F1 (`f0c8618`) corrected the
+> vaned-diffuser chord from the meridional extent to the true camberline arc, and the HECC stage
+> PR moved to **4.806220575239092, +2.59 %, 16.4×** (`docs/paper/CURRENT-NUMBERS.md` §2 —
+> generated; **regenerate, never retype**). They are left in place because every comparison
+> below is *against a source figure fixed on 2026-07-17*, and rewriting one side of a paired
+> comparison is how this project has gone stale before. **No conclusion here has been re-derived
+> at +2.59 %, and the direction of the change is NOT uniform** — the inlet-pressure and
+> design-intent-geometry arguments (§ACTION 1, §5b) get larger residuals to explain, while the
+> "NASA's own RANS misses by +1.90 %, we miss by +1.94 %" coincidence (§5) is weakened.
+> **Re-derive before relying on any individual line, and cite the generator, not this file.**
+
 ---
 
 # ⚡ ACTION LIST — ordered by consequence
@@ -168,7 +181,11 @@ changed."* Table 5 is not among them.
 > defines `Re = ρ_in·U₂·D₂/μ_in` and `n`, *"exponent of Reynolds number correlation"*, so they
 > correlated it explicitly).
 >
-> **Our model's `4.775810` is compared against `4.6847`, giving +1.94%. If our model is being run at
+> **Our model's stage PR is compared against `4.6847`. As written on 2026-07-17 that was
+> `4.775810`, i.e. **+1.94%**; since W3c F1 (`f0c8618`) it is **`4.806220575239092`, i.e. +2.59%**
+> (`docs/paper/CURRENT-NUMBERS.md` §2 — generated). The argument below is unchanged and gets
+> *stronger*, since ~1.03% of an even larger residual would still be inlet-pressure bookkeeping.
+> If our model is being run at
 > 14.7 psia while the anchor was measured at 11 psia, roughly HALF of our +1.94% discrepancy could
 > be an inlet-pressure bookkeeping error rather than physics.**
 >

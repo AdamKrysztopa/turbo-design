@@ -3,6 +3,15 @@
 Session: 2026-07-17, branch `feat/nasa-hecc`. READ-ONLY analysis.
 All numbers below come from files parsed or computations run this session.
 
+> ## ⚠️ THE RESIDUAL THIS DOCUMENT SCORES CANDIDATES AGAINST IS PRE-F1.
+> Every *geometry* measurement below is unaffected. But the yardstick — **"+1.94 % PR residual,
+> 12.3× the band"** — is **SUPERSEDED**: W3c F1 (`f0c8618`) corrected the vaned-diffuser chord
+> from the meridional extent to the true camberline arc, and the anchor moved to **+2.59 %,
+> 16.4×** (`docs/paper/CURRENT-NUMBERS.md` §2, generated). The §10 anchor quote HAS been
+> re-quoted; the "vs residual" ratios elsewhere have **not** been recomputed. Every candidate
+> here was exonerated as ≤1/10 of the residual, so a *larger* residual cannot flip an
+> exoneration — but the ratios themselves are pre-F1. **Do not copy 1.94 / 12.3 forward.**
+
 ## 1. Coordinate file formats (decoded)
 
 Three impeller definitions, all in the same coordinate system:
@@ -571,10 +580,16 @@ Anchor, quoted from `docs/paper/CURRENT-NUMBERS.md` §1 and §2 (generated; **no
 memory):
 
 > | machine | measurand | model PR_tt | measured PR_tt | **signed error** | measurement band (2σ) | k = err / band |
-> | **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.775810 | 4.6847 | **+1.94 %** | ±0.16 % *(STATED)* | **12.3×** |
+> | **NASA HECC** (design point) | **STAGE**, MEASURED (Braunscheidel 2014) | 4.806221 | 4.6847 | **+2.59 %** | ±0.16 % *(STATED)* | **16.4×** |
 
 > | quantity | model | measured | error | error / (2σ) | verdict |
-> | **stage PR_tt** | **4.77581004112902** | 4.6847 ± 0.0074 *(STATED)* | +0.091110 | **12.3×** | **FALSIFIED beyond the instrument** |
+> | **stage PR_tt** | **4.806220575239092** | 4.6847 ± 0.0074 *(STATED)* | +0.121521 | **16.4×** | **FALSIFIED beyond the instrument** |
+
+> ⚠️ **RE-QUOTED FROM THE GENERATOR AFTER W3c F1.** The anchor read **4.77581004112902
+> (+1.94 %, 12.3×)** when this section was written on 2026-07-17; F1 (`f0c8618`) corrected the
+> vaned-diffuser chord and moved it. The **exoneration table below was computed against the
+> +1.94 % residual** and its "vs residual" column has not been recomputed — the candidates are
+> all ≤1/10 of either residual, so no verdict flips, but the ratios are pre-F1.
 
 | candidate | measured size | effect on work/PR | vs +1.94 % residual | verdict |
 |---|---|---|---|---|

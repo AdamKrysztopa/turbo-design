@@ -1,5 +1,19 @@
 # 30 — W3c · SOURCE AUDIT: the candidate set, admitted or blocked, after opening every paper
 
+> ## ⚠️ TWO CLASSES OF NUMBER IN THIS DOCUMENT ARE SUPERSEDED. READ THIS FIRST.
+> **1. Pre-F1 diffuser outputs.** W3c F1 (`f0c8618`) corrected the vaned chord from the
+> MERIDIONAL extent (0.053264 m = `r4 − r3`) to the TRUE camberline arc (0.128920 m), so
+> solidity went 0.5957 → 1.4419. The **46.445°** frozen exit angle and the **`Df` 0.996–1.1265**
+> range quoted below are the PRE-F1 values; the current ones are the generated macros
+> `\DiffExitAngle` and `\DfDiffuserLo`/`\DfDiffuserHi`. The *arguments* are unaffected — D1 still
+> has no exit angle at all, and D0's `Df` still runs the whole line outside Lieblein's ≈0.6 — but
+> **do not copy the magnitudes forward.**
+>
+> **2. §1.5's `AR = 4.112`.** That is the exit **ANNULUS** over throat and is arithmetically
+> correct as such, but it is **NOT Galvas's `AR = A6/A5`**, whose `A6` is the CHANNEL exit area.
+> `findings/32` §4.1 derives Galvas's `AR` as **3.2965** (`A6 = annulus · cos β_TE`). Both land
+> inside 1.2–5.0, so the "INSIDE HIS RANGE" verdict below stands — but on 3.2965, not 4.112.
+
 > ## 🟡 EXPLORATORY — **NOT PRE-REGISTERED.** No coefficient created, changed or fitted.
 > This document **reads sources and freezes a candidate table**. It runs no candidate, scores
 > no model, and adopts nothing. `plans/27` §0.1 binds it: nothing here says "the model is

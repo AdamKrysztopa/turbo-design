@@ -40,7 +40,7 @@ recall**):
 | machine | signed stage-PR error |
 |---|---|
 | Eckardt Rotor O | **−2.73 %** |
-| NASA HECC | **+1.94 %** (post-P4 bend; was +2.05 %) |
+| NASA HECC | **+2.59 %** (post-W3c-F1 vaned chord; was +1.94 % post-P4 bend, +2.05 % before that) |
 | NASA CC3 | **+15.52 %** (and CC3 **can only fail or be inconclusive — never pass**, `docs/DO-NOT-FIT.md` §1c) |
 
 They do not share a sign or a magnitude. The residual is **structural**. `R12`

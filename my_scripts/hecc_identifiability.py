@@ -176,7 +176,11 @@ def build(p) -> Stage:
                 n_splitters=20,
                 beta_le_deg=79.64,
                 beta_te_deg=36.71,
-                chord=2.097 * IN,
+                # W3c F1: the TRUE 3-D camberline arc, NOT the meridional extent. The old
+                # value here was `2.097 * IN` = 0.053264 m, which is exactly `r4 - r3`.
+                # Kept byte-identical to `my_scripts/hecc_stage.py::diffusion_system` -- the
+                # two drivers must describe the SAME hardware. See that function's F1 note.
+                chord=0.128920,
                 blockage=p["blk_dif"],
                 throat_area=0.005983,
                 Cf=p["Cf_dif"],

@@ -47,8 +47,12 @@ provenance header and no coefficient moves. Guard it with a test.
 
 The entire falsification rests on one comparison (`docs/paper/CURRENT-NUMBERS.md` §2):
 
-> stage PR_tt: model **4.77581004112902** vs measured **4.6847 ± 0.0074** → **+1.94 %, 12.3× the
+> stage PR_tt: model **4.806220575239092** vs measured **4.6847 ± 0.0074** → **+2.59 %, 16.4× the
 > 2σ band — FALSIFIED beyond the instrument.**
+>
+> *(Re-quoted from the generator after W3c F1 `f0c8618`; it read **4.77581004112902, +1.94 %,
+> 12.3×** when F2 was opened. F2's question — is the anchor measured or design intent? — is
+> untouched by the change.)*
 >
 > "**PR IS THE ONLY CHANNEL A SOURCE GIVES US A BAND FOR.** […] **The falsification rests on PR —
 > the only channel whose band is the source's.**"

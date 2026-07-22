@@ -285,6 +285,36 @@ def candidate(key: str) -> Coefficient:
         ) from None
 
 
+def frozen_scalar(key: str) -> float:
+    """A frozen coefficient that MUST be a single number, typed as ``float``.
+
+    WHY THIS EXISTS. :data:`Coefficient` is ``Union[float, Tuple[Tuple[float, float], ...]]``
+    because a few entries genuinely ARE tables -- the real-gas ``cp(T)`` pairs. So every
+    scalar dataclass field defaulted straight from ``FROZEN[...]`` is statically a
+    ``Coefficient``, not a ``float``, and a type checker correctly rejects it:
+
+        Cf: float = FROZEN["diffuser.egv.cf"]   # Coefficient is not assignable to float
+
+    Runtime was always fine -- those entries are scalars -- so this was a typing hole, not a
+    bug. Reported by the maintainer 2026-07-22 from a Pylance diagnostic on
+    ``ExitGuideVanes.Cf``; queued as ``plans/32`` §9 and applied only AFTER the W3c bake-off
+    was adjudicated, because ``diffusion.py`` holds D0, the bake-off CONTROL, and editing the
+    control mid-experiment to silence an annotation would have invalidated the comparison.
+
+    IT IS ALSO A REAL GUARD, not just a cast. Pointing a scalar field at the ``cp(T)`` table
+    would previously have sailed through and produced nonsense somewhere far downstream; now
+    it raises here, at the point of use, naming the key.
+    """
+    value = frozen(key)
+    if not isinstance(value, float):
+        raise TypeError(
+            f"{key!r} is a TABLE, not a scalar coefficient (got {type(value).__name__}). "
+            f"Use frozen() for tabulated entries such as the real-gas cp(T) pairs; "
+            f"frozen_scalar() is for single numbers only."
+        )
+    return value
+
+
 def frozen(key: str) -> Coefficient:
     """Read a frozen coefficient, failing loudly on a typo in the key.
 

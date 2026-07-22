@@ -200,6 +200,152 @@ def convex_hull(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return lower[:-1] + upper[:-1]
 
 
+# --------------------------------------------------------------- the envelope error metric
+#
+# THE ENVELOPES ALREADY EXIST; THIS IS THEIR SCALAR ERROR.
+#
+# Two hulls are drawn on every map panel -- the region the RIG reached and the region the
+# MODEL reached. Until now the comparison was left to the eye. IoU = |A n B| / |A u B| is
+# the scalar version of exactly what the eye is doing, and it is the right one here because
+# it punishes BOTH failure directions with one number:
+#
+#   UNDER-COVERAGE  the model hull is smaller -- the model refuses flows the rig reached;
+#   OVER-REACH      the model hull spills into a region the rig never visited.
+#
+# An area ratio, or a droop-deficit column, sees neither: a model hull of exactly the right
+# AREA sitting in the WRONG PLACE scores 1.00 on an area ratio and near 0 here. IoU is also
+# scale-free and bounded [0, 1], so vaned and vaneless -- and panel TPR30 against panel
+# TPR70 -- are on one comparable scale without any normalising constant being chosen.
+#
+# IT RECORDS. There is no threshold in this module and none in the figure that uses it.
+# Whether an IoU is "good" is a human judgement against a pre-registered outcome.
+#
+# THE FRAME. IoU is a ratio of areas in the plane it is computed in, so the plane must be
+# stated. `hull_iou` normalises BOTH hulls into the MEASURED hull's bounding box, i.e. the
+# measured data defines the frame. Note honestly what that does and does not buy: IoU is
+# invariant under ANY affine map applied to both polygons, so this normalisation cannot
+# change the number (tests/unit/test_iou_metric.py asserts exactly that). It pins the frame
+# to the data rather than to the plotting units, so a reader who works in lbm/s instead of
+# kg/s recovers the same value -- a reproducibility guarantee, not a correction.
+
+
+def polygon_area(poly: list[tuple[float, float]]) -> float:
+    """Absolute shoelace area. Orientation-blind: a hull is a region, not a direction."""
+    if len(poly) < 3:
+        return 0.0
+    s = 0.0
+    for i, (x1, y1) in enumerate(poly):
+        x2, y2 = poly[(i + 1) % len(poly)]
+        s += x1 * y2 - x2 * y1
+    return abs(s) / 2.0
+
+
+def _ccw(poly: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Orient a polygon counter-clockwise (positive signed area)."""
+    s = 0.0
+    for i, (x1, y1) in enumerate(poly):
+        x2, y2 = poly[(i + 1) % len(poly)]
+        s += x1 * y2 - x2 * y1
+    return poly if s >= 0.0 else list(reversed(poly))
+
+
+def polygon_intersection_area(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> float:
+    """Area of the intersection of two CONVEX polygons (Sutherland-Hodgman clipping).
+
+    Convexity is not an assumption we are sneaking in: the only polygons this project
+    feeds it are convex hulls, by construction. Degenerate input (fewer than 3 vertices,
+    or collinear points) has zero area and is returned as 0.0 rather than raising --
+    a speedline with two settled rows is a real thing in this archive.
+    """
+    if len(a) < 3 or len(b) < 3:
+        return 0.0
+    subject = _ccw(list(a))
+    clip = _ccw(list(b))
+
+    for i, cp1 in enumerate(clip):
+        cp2 = clip[(i + 1) % len(clip)]
+        ex, ey = cp2[0] - cp1[0], cp2[1] - cp1[1]
+
+        def inside(p, cp1=cp1, ex=ex, ey=ey):
+            # >= 0 keeps points ON the edge: touching hulls intersect in zero area, not
+            # in a negative one.
+            return ex * (p[1] - cp1[1]) - ey * (p[0] - cp1[0]) >= 0.0
+
+        out: list[tuple[float, float]] = []
+        if not subject:
+            return 0.0
+        s = subject[-1]
+        for e in subject:
+            if inside(e):
+                if not inside(s):
+                    out.append(_edge_cross(s, e, cp1, cp2))
+                out.append(e)
+            elif inside(s):
+                out.append(_edge_cross(s, e, cp1, cp2))
+            s = e
+        subject = out
+    return polygon_area(subject)
+
+
+def _edge_cross(s, e, cp1, cp2) -> tuple[float, float]:
+    """Intersection of segment s->e with the infinite line cp1->cp2."""
+    dcx, dcy = cp1[0] - cp2[0], cp1[1] - cp2[1]
+    dpx, dpy = s[0] - e[0], s[1] - e[1]
+    n1 = cp1[0] * cp2[1] - cp1[1] * cp2[0]
+    n2 = s[0] * e[1] - s[1] * e[0]
+    den = dcx * dpy - dcy * dpx
+    if den == 0.0:  # parallel -- keep the endpoint rather than divide by zero
+        return e
+    return ((n1 * dpx - n2 * dcx) / den, (n1 * dpy - n2 * dcy) / den)
+
+
+def iou(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> float:
+    """|A n B| / |A u B| for two convex polygons. Bounded [0, 1]; 0 for degenerate input.
+
+    Symmetric by construction. Invariant under any affine map applied to BOTH polygons,
+    because intersection and union areas both pick up the same |det| factor.
+    """
+    inter = polygon_intersection_area(a, b)
+    union = polygon_area(a) + polygon_area(b) - inter
+    if union <= 0.0:
+        return 0.0
+    return inter / union
+
+
+def normalise_to_bbox(
+    pts: list[tuple[float, float]], reference: list[tuple[float, float]]
+) -> list[tuple[float, float]]:
+    """Map `pts` into the frame in which `reference`'s bounding box is the unit square.
+
+    The reference is always the MEASURED point set: the rig's own extent defines the
+    frame, and the model is measured against it. Returns [] if the reference collapses
+    on either axis (a speedline at a single flow, or at a single pressure ratio).
+    """
+    if not reference:
+        return []
+    xs = [p[0] for p in reference]
+    ys = [p[1] for p in reference]
+    dx, dy = max(xs) - min(xs), max(ys) - min(ys)
+    if dx <= 0.0 or dy <= 0.0:
+        return []
+    return [((p[0] - min(xs)) / dx, (p[1] - min(ys)) / dy) for p in pts]
+
+
+def hull_iou(measured: list[tuple[float, float]], model: list[tuple[float, float]]) -> float:
+    """IoU of the measured and model CONVEX HULLS, in the measured hull's bbox frame.
+
+    This is the entry point the figures use. Hulls are built by the same monotone-chain
+    routine the scorecard draws with, so the number reported is the number plotted --
+    there is no second, kinder hull anywhere.
+    """
+    hm = convex_hull(list(measured))
+    hx = convex_hull(list(model))
+    ref = normalise_to_bbox(hm, hm)
+    if not ref:
+        return 0.0
+    return iou(ref, normalise_to_bbox(hx, hm))
+
+
 def draw_hull(ax, pts, color, dashed: bool, zorder: int) -> None:
     """Draw a hull as an outline (+ a whisper of fill). Never closed toward completeness."""
     hull = convex_hull(pts)

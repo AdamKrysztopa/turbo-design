@@ -95,7 +95,8 @@ history.
 
 > **η is UNSCOREABLE (NASA publishes no band on η_poly). ψ is past a band WE DERIVED (1.48×), in the
 > same direction as PR — so it CORROBORATES, on a ruler of our own making. PR is past the SOURCE's
-> own band by 12.3×.** **THE FALSIFICATION RESTS ON PR: the only channel whose band is not ours.**
+> own band by 16.4×** (`CURRENT-NUMBERS.md` §2, generated — this read **12.3×** before W3c F1
+> corrected the vaned-diffuser chord).** **THE FALSIFICATION RESTS ON PR: the only channel whose band is not ours.**
 
 <!-- numbers:exempt START — the LEFT-HAND value of every arrow below is SUPERSEDED HISTORY (the pre-skin-friction-fix model, documented in docs/centrifugal/45-jansen-skinfriction-fix.md). It is narrated here precisely so the movement is visible; only the RIGHT-HAND values are live, and they are the ones in the table above, which current_numbers.py regenerates. -->
 > ### ⚠️ ψ MOVED TOWARD ITS BAND (IT DID **NOT** CROSS INTO IT — SEE THE RETRACTION ABOVE), AND η CHANGED SIGN. BOTH ARE CONSEQUENCES OF THE SKIN-FRICTION FIX.

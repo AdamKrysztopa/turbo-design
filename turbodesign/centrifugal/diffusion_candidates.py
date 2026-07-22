@@ -141,7 +141,9 @@ nomenclature carries ``alpha`` only as far as ``AL3 = alpha_4``, the vaned diffu
 There is no ``alpha_5`` and no ``alpha_6`` in TN D-7487.
 
 So D1 has **no deviation rule, no Carter's rule, no exit-angle field and no exit-angle method** --
-the control's frozen 46.445° exit angle does not exist here, structurally rather than by tuning.
+the control's frozen exit angle (``\DiffExitAngle``, generated) does not exist here, structurally
+rather than by tuning. *(That angle read 46.445° before W3c F1 corrected the vane chord to the true
+camberline arc; do not retype either value -- quote the macro.)*
 ``tests/unit/test_diffusion_galvas_candidate.py`` asserts that by name.
 
 **How the velocity triangle closes without an angle** (the one construction in this module that
