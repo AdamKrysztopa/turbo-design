@@ -6,7 +6,7 @@
 > validated", and nothing here relocates, sharpens or retracts **O1**.
 
 **Date:** 2026-07-22. **Branch:** `feat/nasa-hecc`. **Follows:** C0 (`032bedc`), C1 (`61a5ff0`).
-**Governs:** `plans/29-w3c-diffuser-bakeoff.md` §3, which this document replaces in full.
+**Governs:** `plans/_executed/29-w3c-diffuser-bakeoff.md` §3, which this document replaces in full.
 
 ---
 

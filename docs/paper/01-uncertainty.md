@@ -75,9 +75,9 @@ history.
 
 | quantity | model | measured | error | **error / (2σ)** |
 |---|---|---|---|---|
-| **stage PR_tt** | 4.77581004112902 | 4.6847 ± 0.0074 *(STATED)* | +0.091110 | **12.3×** |
+| **stage PR_tt** | 4.806220575239092 | 4.6847 ± 0.0074 *(STATED)* | +0.121521 | **16.4×** |
 | **ψ = ΔH₀/U₂²** *(real-gas)* | 0.8191204325778865 | **0.807313 ± 0.0080** *(band DERIVED BY US — NASA states none)* | +0.011808 | **1.48×** |
-| η_poly | 0.853453436533119 | 0.8553 *(NO STATED BAND — η_tt's ±1.1 pt quoted for scale only)* | -0.001847 | *(0.17× of η_tt's band)* |
+| η_poly | 0.8569181093370178 | 0.8553 *(NO STATED BAND — η_tt's ±1.1 pt quoted for scale only)* | +0.001618 | *(0.15× of η_tt's band)* |
 
 > ## 🛑 **THE ψ ROW WAS SCORING TWO DIFFERENT QUANTITIES AGAINST EACH OTHER. IT IS FIXED, AND THE
 > ## VERDICT REVERSED — AGAINST US.**

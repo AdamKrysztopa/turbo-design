@@ -3,7 +3,7 @@
     uv run python my_scripts/figures/fig09_er13d_clearance.py
 
 THE ONE GENUINELY BLIND LEG OF THE CAMPAIGN. Before the slope was computed, the prereg
-(plans/03-prereg-r13.md Sec E-R13d) committed the SIGN:
+(plans/_executed/03-prereg-r13.md Sec E-R13d) committed the SIGN:
 
     d(PR)/d(clearance) < 0
 

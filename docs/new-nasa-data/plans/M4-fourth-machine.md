@@ -112,7 +112,7 @@ unscoreable today. So M4 is genuinely a **search**, not a "run the next fixture"
   choke path) is its **own** sub-project with its own worked-example test — never a knob added to
   close a gap.
 - **M4-4 · Pre-register the prediction** (signed, *before* the solve; mirror
-  `docs/new-nasa-data/plans/03-prereg-r13.md`). Commit, in ignorance, what the **frozen** set predicts,
+  `docs/new-nasa-data/plans/_executed/03-prereg-r13.md`). Commit, in ignorance, what the **frozen** set predicts,
   and what each outcome *means*: if the new machine's error groups with **same-class** machines
   regardless of PR → residual is a **blade-class/splitter** effect; if it groups with **same-PR/Mach**
   machines regardless of class → residual is a **compressibility / validity-range** effect. Declare

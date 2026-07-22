@@ -257,6 +257,37 @@ def blade_angles(pts: list[list[float]], axial: bool = False) -> tuple[float, fl
     return r_le, b1, r_te, b2
 
 
+def camberline_arc_length(pts: list[list[float]], axial: bool = False) -> float:
+    """TRUE 3-D camberline arc length, inches: ``s = INT sqrt(dm^2 + (r*dtheta)^2)``.
+
+    THIS IS NOT ``blade_angles_chord``'s FIFTH RETURN VALUE. That one is the **meridional**
+    chord (its own docstring says so). For a radial, heavily staggered row the two differ by a
+    large factor -- for the HECC diffuser main vane, **2.42x** -- and using the meridional
+    length as a cascade chord understates solidity and the friction path together (W3c F1,
+    tests/unit/test_diffuser_chord_is_the_true_arc.py).
+
+    THETA UNITS. ``theta`` is consumed RAW here, with no ``radians()`` conversion, because that
+    is the convention ``_beta_extrapolated`` already uses -- it forms ``atan(r*dtheta/dm)``
+    from the same column, and that pipeline is cross-checked against NASA Table 2. Applying
+    ``radians()`` here would make this function inconsistent with the beta it must agree with,
+    and would return ~1.0x the meridional length: a silently wrong answer that looks tidy.
+
+    VERIFIED, two independent routes through the same coordinates (HECC diffuser main vane):
+        this arc integral            5.0756 in
+        INT dm/cos(beta(m))          5.0518 in   (from the extracted beta profile)
+    They agree to 0.5 %, which is the check that fixes the theta convention. A row whose flow
+    angle runs 79.64 deg -> 36.71 deg from meridional MUST be ~2.4x its radial extent; a result
+    near 1.0x means the units were misread.
+    """
+    cam, _ = _camber(pts, axial=axial)
+    s = 0.0
+    for i in range(1, len(cam)):
+        m0, th0, r0 = cam[i - 1]
+        m1, th1, r1 = cam[i]
+        s += math.hypot(m1 - m0, 0.5 * (r0 + r1) * (th1 - th0))
+    return s
+
+
 def blade_angles_chord(
     pts: list[list[float]], axial: bool = False
 ) -> tuple[float, float, float, float, float]:

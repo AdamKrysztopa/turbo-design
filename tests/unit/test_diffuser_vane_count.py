@@ -55,6 +55,7 @@ cascade and the (unchanged) vaneless-space exit state, so it must be BIT-IDENTIC
 
 from __future__ import annotations
 
+import dataclasses
 import sys
 import warnings
 from pathlib import Path
@@ -81,7 +82,11 @@ from turbodesign.centrifugal.diffusion import VanedDiffuser  # noqa: E402
 # reproduce with:
 #   uv run python my_scripts/extract_hecc_vane_angles.py
 CHORD_MAIN_M = 0.0532632412  # Table C.25/C.26, diffuser main vane
-CHORD_SPLITTER_M = 0.0358396286  # Table C.27/C.28, diffuser splitter vane
+# W3c F1: the TRUE 3-D camberline arc, not the meridional chord. Z_eff_loading is a LENGTH
+# RATIO L_splitter/L_main, so both must be the SAME KIND of length -- pairing the new arc main
+# chord with the old meridional splitter chord gave Z_eff = 25.56, a number belonging to
+# neither convention. Both arcs -> 31.6451. data/hecc/vane_angles.csv, arc_len_m.
+CHORD_SPLITTER_M = 0.075065  # Table C.27/C.28 arc; was 0.0358396286 (meridional)
 SPLITTER_LE_R_M = 0.248797826  # diffuser splitter vane LE radius
 
 NASA_DIFFUSER_P0_LOSS_PCT = 7.168  # Table A.5, design-flow row (10.860 lbm/s corrected)
@@ -97,10 +102,23 @@ def _hecc_diffuser(**overrides) -> VanedDiffuser:
     return dataclasses.replace(base, **overrides)
 
 
-def _solve_design_point():
+def _solve_design_point(splitter_chord_data: bool = True):
+    """Solve the design point. With ``splitter_chord_data=False`` the vaned diffuser is rebuilt
+    WITHOUT chord_splitter/splitter_le_r, which collapses Z_eff_loading to the full 40 vanes --
+    the pre-S5-fix behaviour. That variant is this test's BASELINE, computed on the SAME
+    geometry as the fixed case rather than pinned to a literal from an older one."""
+    stage = build(BACKSWEEP)
+    if not splitter_chord_data:
+        comps = [
+            dataclasses.replace(c, chord_splitter=None, splitter_le_r=None)
+            if isinstance(c, VanedDiffuser)
+            else c
+            for c in stage.components
+        ]
+        stage = dataclasses.replace(stage, components=comps)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return build(BACKSWEEP).solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
+        return stage.solve(mdot=MDOT_DESIGN, rpm=RPM, inlet=InletState(P0=P01, T0=T01))
 
 
 def _diffuser_p0_loss_pct(op) -> float:
@@ -142,7 +160,7 @@ def test_deviation_uses_all_40_vanes_at_the_TE():
     )
     # And Z_eff_loading (33.4575, NOT 40) must differ from what deviation uses.
     assert d_with_chords.Z_eff_loading != pytest.approx(40.0)
-    assert d_with_chords.Z_eff_loading == pytest.approx(33.4575, abs=0.01)
+    assert d_with_chords.Z_eff_loading == pytest.approx(31.6451, abs=0.01)
 
 
 # --------------------------------------------------------------------- loading: length-weighted
@@ -156,7 +174,7 @@ def test_loading_loss_uses_the_length_weighted_count():
     """
     d = _hecc_diffuser(chord_splitter=CHORD_SPLITTER_M, splitter_le_r=SPLITTER_LE_R_M)
 
-    assert d.Z_eff_loading == pytest.approx(33.4575, abs=0.01)
+    assert d.Z_eff_loading == pytest.approx(31.6451, abs=0.01)
     assert d._cascade_loading.n_vanes == pytest.approx(d.Z_eff_loading)
     assert d._cascade_loading.n_vanes != d._cascade.n_vanes, (
         "the loading cascade's vane count must differ from the deviation/friction "
@@ -194,10 +212,24 @@ def test_diffuser_p0_loss_does_not_exceed_the_measurement():
         "(Table A.5) -- this is an OVERSHOOT FINDING, not a success. Report it; do not tune it down."
     )
     # And it must actually have MOVED toward the measurement (not be a no-op slice).
-    PRE_FIX_LOSS_PCT = 6.320
-    assert loss_pct > PRE_FIX_LOSS_PCT, (
-        "the length-weighted vane count must RAISE the diffuser loss relative to the "
-        "pre-fix (40-vane-everywhere) baseline of 6.32% -- Df rises when sigma falls"
+    #
+    # THE BASELINE IS COMPUTED, NOT PINNED (W3c F1, 2026-07-22). It used to be the literal
+    # 6.320 %, which was the 40-vane-everywhere loss AT THE OLD MERIDIONAL CHORD. When F1
+    # corrected the chord to the true 3-D camberline arc (0.053264 -> 0.128920 m) that literal
+    # became a number from a different machine, and comparing against it is apples-to-oranges:
+    # it made this test fail for a reason that had nothing to do with the vane count.
+    #
+    # So the baseline is now RE-DERIVED on whatever geometry is current, by solving the same
+    # stage with the splitter-chord data withheld (which is exactly the pre-fix
+    # 40-vanes-everywhere behaviour). Both sides then share every other input, so the
+    # comparison isolates the ONE thing this test is about -- the length-weighted vane count --
+    # and it cannot go stale when the geometry is corrected again.
+    baseline_pct = _diffuser_p0_loss_pct(_solve_design_point(splitter_chord_data=False))
+    assert loss_pct > baseline_pct, (
+        f"the length-weighted vane count must RAISE the diffuser loss relative to the "
+        f"40-vane-everywhere baseline: got {loss_pct:.4f}% vs baseline {baseline_pct:.4f}%. "
+        f"Df rises when sigma falls, so crediting 40 vanes over the whole chord understates "
+        f"the loading loss."
     )
 
 

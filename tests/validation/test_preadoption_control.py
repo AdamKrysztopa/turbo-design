@@ -54,13 +54,38 @@ import preadoption_control as pac  # noqa: E402
 # HECC column shifted ~-0.10 pp by the P4 90-deg bend on the vaned build (added to
 # hecc_stage.diffusion_system(); the bend is downstream of the impeller so ONLY the HECC stage
 # measurand moves -- Eckardt and CC3 are impeller-only, unchanged). ADOPTED +2.05 -> +1.94.
+# W3c F1 (2026-07-22) -- THE HECC COLUMN IS RE-DERIVED ON CORRECTED GEOMETRY.
+# The vaned diffuser's `chord` was the MERIDIONAL length (0.053264 m == r4 - r3), not the true
+# 3-D camberline arc (0.128920 m, NASA Appendix C). Solidity at r4: 0.596 -> 1.442. sigma sits
+# in Df's denominator, so the dominant diffuser loss changes and every HECC stage measurand
+# moves with it. See tests/unit/test_diffuser_chord_is_the_true_arc.py, plans/32 section 2.
+#
+# ONLY THE HECC COLUMN MOVES. Eckardt and CC3 are IMPELLER-ONLY measurands, so a diffuser
+# geometry error cannot reach them -- and it does not. That invariance is the check that F1
+# touched exactly what it should, and it is the same argument the P4-bend note above makes.
+#
+# ⚠️ THE CORRECTED GEOMETRY MAKES HECC AGREEMENT WORSE, NOT BETTER: ADOPTED +1.94 -> +2.59 %
+# against NASA. That is reported, not tuned away. A defect fix is not conditional on the
+# answer it gives; the model now over-predicts HECC by more, on geometry that is finally right.
 PUBLISHED = {
-    "FROZEN (control)": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.58, "NASA CC3": +16.53},
-    "C1 mixing": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.37, "NASA CC3": +18.02},
-    "C2 leakage xU2": {"Eckardt Rotor O": -5.12, "NASA HECC": +2.60, "NASA CC3": +16.54},
-    "C3 f_c": {"Eckardt Rotor O": -5.82, "NASA HECC": -0.18, "NASA CC3": None},
-    "C1+C2": {"Eckardt Rotor O": -2.32, "NASA HECC": +4.39, "NASA CC3": +18.02},
-    "C1+C2+C3 (ADOPTED)": {"Eckardt Rotor O": -2.73, "NASA HECC": +1.94, "NASA CC3": +15.52},
+    "FROZEN (control)": {"Eckardt Rotor O": -5.12, "NASA HECC": +3.25, "NASA CC3": +16.53},
+    "C1 mixing": {"Eckardt Rotor O": -2.32, "NASA HECC": +5.08, "NASA CC3": +18.02},
+    "C2 leakage xU2": {"Eckardt Rotor O": -5.12, "NASA HECC": +3.26, "NASA CC3": +16.54},
+    "C3 f_c": {"Eckardt Rotor O": -5.82, "NASA HECC": +0.43, "NASA CC3": None},
+    "C1+C2": {"Eckardt Rotor O": -2.32, "NASA HECC": +5.09, "NASA CC3": +18.02},
+    "C1+C2+C3 (ADOPTED)": {"Eckardt Rotor O": -2.73, "NASA HECC": +2.59, "NASA CC3": +15.52},
+}
+
+# The HECC column BEFORE F1, i.e. on the meridional-chord geometry. Retained, like
+# PUBLISHED_AT_AF7088C below, so the supersession is auditable from this file and cannot be
+# quietly forgotten. NOT asserted.
+HECC_BEFORE_F1_MERIDIONAL_CHORD = {
+    "FROZEN (control)": +2.58,
+    "C1 mixing": +4.37,
+    "C2 leakage xU2": +2.60,
+    "C3 f_c": -0.18,
+    "C1+C2": +4.39,
+    "C1+C2+C3 (ADOPTED)": +1.94,
 }
 
 # The table as published at af7088c, retained ONLY so the supersession is auditable from this file

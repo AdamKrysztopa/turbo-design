@@ -1,6 +1,6 @@
 """Guard for ``my_scripts/speedline_anatomy.py`` -- the W3a per-mechanism ledger.
 
-Plan: docs/new-nasa-data/plans/27-w3a-diffuser-and-choke.md, Task A0.1 Step 1.
+Plan: docs/new-nasa-data/plans/_executed/27-w3a-diffuser-and-choke.md, Task A0.1 Step 1.
 
 THE INSTRUMENT CONTRACT (plan [2a]). The driver RECORDS. It carries no threshold, no
 band and no verdict; every decision is made in the pre-registration's outcome tables,

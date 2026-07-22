@@ -58,9 +58,12 @@ from turbodesign.centrifugal.losses import ImpellerLossState  # noqa: E402
 # so this control legitimately moves with it, exactly as it did for C1/C2/C3.
 # docs/centrifugal/45-jansen-skinfriction-fix.md.
 PSI_FROZEN = 0.8127325809383643  # W-bar fix; was 0.82479529307983035 (E-R11)
-STAGE_PR_FROZEN = (
-    4.77581004112902  # P4 90-deg bend; was 4.780524485318113 (+2.05% -> +1.94% vs NASA)
-)
+# W3c F1 (2026-07-22): the diffuser chord was the MERIDIONAL length (0.053264 m == r4-r3),
+# not the true 3-D camberline arc (0.128920 m, NASA Appendix C). Solidity 0.596 -> 1.442.
+# This control moves with the corrected geometry, exactly as it moved for C1/C2/C3.
+# No coefficient changed; PSI_FROZEN is deliberately UNCHANGED, since a diffuser chord
+# cannot alter impeller work. See tests/unit/test_diffuser_chord_is_the_true_arc.py.
+STAGE_PR_FROZEN = 4.806220575239092  # W3c F1 true vane arc; was 4.77581004112902
 
 
 def test_oh_loss_set_is_unchanged():

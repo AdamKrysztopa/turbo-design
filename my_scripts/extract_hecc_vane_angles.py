@@ -58,6 +58,7 @@ from __future__ import annotations
 import csv
 
 from extract_hecc_blade_angles import (
+    camberline_arc_length,
     IN_TO_M,
     REPO,
     _lines,
@@ -124,6 +125,7 @@ def main() -> None:
             pts = parse_section(lines, *secs[sec])
             assert_prismatic(f"{kind} sec {sec}", pts, axial)
             r_le, b_le, r_te, b_te, chord = blade_angles_chord(pts, axial=axial)
+            arc = camberline_arc_length(pts, axial=axial)
             g = {
                 "row": key,
                 "section": sec,
@@ -132,7 +134,16 @@ def main() -> None:
                 "beta_le_deg": round(b_le, 2),
                 "r_te_m": round(r_te * IN_TO_M, 6),
                 "beta_te_deg": round(b_te, 2),
+                # `chord_m` is the MERIDIONAL chord -- blade_angles_chord says so in its own
+                # docstring. For a RADIAL, heavily staggered row it is NOT the vane length, and
+                # it must never be used as a chord for solidity or a friction path (W3c F1).
                 "chord_m": round(chord * IN_TO_M, 6),
+                # `arc_len_m` is the TRUE 3-D camberline length -- the quantity a cascade
+                # solidity and a friction path length actually require. Same method the
+                # impeller already uses (extract_hecc_blade_angles.blade_length_estimates,
+                # which explicitly REJECTED a meridional/cos-beta estimate in its favour).
+                "arc_len_m": round(arc * IN_TO_M, 6),
+                "arc_over_meridional": round(arc / chord, 4),
             }
             rows.append(g)
             geo[(key, sec)] = {

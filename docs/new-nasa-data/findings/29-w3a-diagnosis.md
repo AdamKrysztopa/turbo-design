@@ -1,7 +1,7 @@
 # 29 — W3a A0 · the 70 % speedline anatomy, promoted to a tracked instrument
 
 > ## 🟡 EXPLORATORY — **NOT PRE-REGISTERED.**
-> The W3a pre-registration (`plans/27-w3a-diffuser-and-choke.md` §3) is **NOT SIGNED**, and
+> The W3a pre-registration (`plans/_executed/27-w3a-diffuser-and-choke.md` §3) is **NOT SIGNED**, and
 > A0 is deliberately un-pre-registered on the P2a precedent: *"P2a builds the instrument.
 > Running it against the archive as evidence is P3, and P3 is gated on a prereg."*
 > **Everything below therefore wears this banner** — in the abstract and at the section

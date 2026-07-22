@@ -262,8 +262,21 @@ from hecc_stage import BACKSWEEP, MDOT_DESIGN, P01, RPM, T01, build  # noqa: E40
 # which normalises. Delta_h_sf 1213.8 -> 4426.7 J/kg; stage PR error +5.50% -> +2.05%.
 # These pins are UPDATED, not relaxed: the tolerance is still rel=1e-12.
 PSI_AFTER_S5 = 0.8127325809383643  # W-bar fix; was 0.82479529307983035 (E-R11)
-STAGE_PR_AFTER_S5 = 4.77581004112902  # P4 90-deg bend on the vaned build; was 4.780524485318113 (+2.05% -> +1.94% vs NASA)
-STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.853453436533119  # P4 bend; was 0.853991995752914
+# W3c F1 (2026-07-22) -- THE DIFFUSER CHORD WAS THE MERIDIONAL LENGTH, NOT THE VANE.
+# `hecc_stage.py` supplied chord = 2.097 in = 0.053264 m, which is EXACTLY r4 - r3. The true
+# 3-D camberline arc from NASA Appendix C is 0.128920 m -- 2.4204x longer. Solidity at r4 goes
+# 0.596 -> 1.442, and sigma sits in Df's denominator, so the dominant diffuser loss changes.
+# See tests/unit/test_diffuser_chord_is_the_true_arc.py and plans/32 section 2.
+#
+# EVERY PIN BELOW THAT MOVED, MOVED BECAUSE THE GEOMETRY WAS WRONG BEFORE, NOT BECAUSE THE
+# MODEL WAS TUNED. The pins are UPDATED, not relaxed: the tolerance is still rel=1e-12, and
+# no coefficient changed (the frozen ledger hash is unchanged).
+# `psi` is DELIBERATELY UNCHANGED at 0.8127325809383643 -- a diffuser chord cannot alter
+# impeller work, and that invariance is the check that F1 touched only what it should.
+STAGE_PR_AFTER_S5 = (
+    4.806220575239092  # W3c F1 true vane arc; was 4.77581004112902 (meridional chord)
+)
+STAGE_ETA_POLY_REALGAS_AFTER_S5 = 0.8569181093370178  # W3c F1; was 0.853453436533119
 
 
 def test_hecc_design_point_is_bit_identical_after_s5():

@@ -48,11 +48,11 @@ Named phases from `06-campaign-design.md`, strictly sequential. Status as of 202
 |---|---|---|---|
 | **P0 PROVENANCE** | anchor is MEASURED; DI-vs-AM geometry is a real cross-thermal-state CFD effect ≈ 2.3 % of stage PR | ✅ **done — G0 closed AGAINST us; falsification leg SUSPENDED** | `findings/05-phase0-geometry-verdict.md` |
 | **P1 INPUTS** | the four input upgrades, decided as a block, on physics | ✅ **done — verdict: the block makes us look worse, adopted anyway** | `findings/07-p1-inputs-verdict.md` |
-| **P2 INSTRUMENT** | fix the driver, account convergence; found + fixed the flow-convention bug | ✅ **done — 574/574 converge** | `inputs/08-design-space.md`, `plans/09-p2a-plan.md` |
-| **P3 BASELINE** | first shot, as-is; anchor k-σ; decomposition; clearance slope | ✅ **done — anchor falsified −2.05 % (12.8 σ); O1; D3** | `plans/10-p3-validation-plan.md`, `findings/11-p3-baseline-result.md` |
+| **P2 INSTRUMENT** | fix the driver, account convergence; found + fixed the flow-convention bug | ✅ **done — 574/574 converge** | `inputs/08-design-space.md`, `plans/_executed/09-p2a-plan.md` |
+| **P3 BASELINE** | first shot, as-is; anchor k-σ; decomposition; clearance slope | ✅ **done — anchor falsified −2.05 % (12.8 σ); O1; D3** | `plans/_executed/10-p3-validation-plan.md`, `findings/11-p3-baseline-result.md` |
 | **P4 VANELESS** | 90° bend model → vaneless stage runnable → E-R13c differential | ✅ **done — bend built+validated; 574/574; delta ×1.4, O1 corroborated** | `findings/13-p4-er13c-result.md` |
 | **P5 STUDIES** | clearance sweep (E-R13d), seal-ΔP, TD00-vs-TD01 inlet, "how every config was modelled" table | ✅ **done — E-R13d D3 (sign blind-confirmed, slope ~0.54× measured); seal-ΔP & inlet located and held out; I1 table built** | `findings/17`,`18`,`19`,`20`; decisions `findings/14` |
-| **P6 VERDICT** | fold into the second paper; withdraw the sign-split to whatever survives | ✅ **done — paper §4 filled (O1); verdict folded; falsification leg stays SUSPENDED** | `plans/04-paper-outline.md` §4 |
+| **P6 VERDICT** | fold into the second paper; withdraw the sign-split to whatever survives | ✅ **done — paper §4 filled (O1); verdict folded; falsification leg stays SUSPENDED** | `plans/_executed/04-paper-outline.md` §4 |
 
 ## 4. The documents
 
@@ -105,11 +105,11 @@ Grouped by bucket. The numeric `NN-` prefixes still encode the P0→P6 phase ord
 
 | file | what it is | status |
 |---|---|---|
-| `plans/03-prereg-r13.md` | **The pre-registration — SIGNED 2026-07-17.** E-R13a/b/c/d. | **signed** |
-| `plans/04-paper-outline.md` | The short second paper: assumed / now / changed / impact. **§4 filled (O1); §1–3 unchanged.** | §4 done |
+| `plans/_executed/03-prereg-r13.md` | **The pre-registration — SIGNED 2026-07-17.** E-R13a/b/c/d. | **signed** |
+| `plans/_executed/04-paper-outline.md` | The short second paper: assumed / now / changed / impact. **§4 filled (O1); §1–3 unchanged.** | §4 done |
 | `plans/06-campaign-design.md` | The campaign + scorecard design; the P0→P6 phase names. | approved |
-| `plans/09-p2a-plan.md` | P2a case matrix + driver plan. | done |
-| `plans/10-p3-validation-plan.md` | P3 plan (what P3 would score). | done |
+| `plans/_executed/09-p2a-plan.md` | P2a case matrix + driver plan. | done |
+| `plans/_executed/10-p3-validation-plan.md` | P3 plan (what P3 would score). | done |
 | `plans/IDEAS.md` | Forward backlog (I1 built → `findings/20-config-provenance.md`). | living |
 
 > **Appendices are raw.** The `appendix-*.md` files are specialist reports, verbatim — **not all

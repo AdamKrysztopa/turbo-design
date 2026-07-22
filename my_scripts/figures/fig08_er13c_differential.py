@@ -8,7 +8,7 @@ quantity that isolates the diffuser:
 
     A model whose impeller is right and whose diffuser is wrong gets the DELTA wrong in a
     DIAGNOSABLE DIRECTION; one whose impeller is wrong misses BOTH levels.
-    (docs/centrifugal/37-hecc-vaneless-acquisition.md; prereg plans/03-prereg-r13.md)
+    (docs/centrifugal/37-hecc-vaneless-acquisition.md; prereg plans/_executed/03-prereg-r13.md)
 
 WHAT THIS FIGURE CARRIES, AND WHAT IT MUST NOT BE READ AS
 

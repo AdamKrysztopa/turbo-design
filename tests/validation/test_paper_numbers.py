@@ -117,6 +117,10 @@ RECORD_BANNER = "the historical record, not a status report"
 # test_allowlist_entries_cite_a_source). "because the test failed" is not a source.
 # ----------------------------------------------------------------------------------------
 ALLOWLIST: dict[float, str] = {
+    # Journal VOLUME number in a citation, not a measurement: Ziegler, Puetz & Gallus,
+    # "The Impact of the Vaned Diffuser..." ASME J. Turbomach. **125**(1), 2003, Parts I-II.
+    125: "Ziegler et al. 2003, ASME J. Turbomach. vol. 125(1) -- journal volume, not a result",
+
     # ---- HECC, as measured. Braunscheidel, Welch, Skoch, Medic & Sharma (2014),
     #      NASA/TM-2014-218114 -- Table 5 (uncertainties) and the design point.
     4.6847: "Braunscheidel et al. 2014, Table 5 -- HECC measured stage PR_tt",
@@ -808,7 +812,11 @@ def test_guard_is_not_vacuous() -> None:
     # 4.78 = the LIVE canonical HECC stage PR (4.780524...). It was 4.94 until the skin-friction
     # (W-bar) fix -- docs/centrifugal/45-jansen-skinfriction-fix.md. This literal must track the
     # canonical document; that it had to be updated is the guard proving it is not inert.
-    assert resolves("4.78", canon), "The canonical HECC stage PR (4.7805) failed to resolve."
+    # W3c F1 (2026-07-22): the canonical HECC stage PR moved 4.7758 -> 4.8062 when the vaned
+    # diffuser chord was corrected from the meridional length to the true camberline arc.
+    # This is the guard's own VACUITY PROBE -- it must track the canonical value, or the guard
+    # silently stops proving that `resolves()` can succeed at all.
+    assert resolves("4.81", canon), "The canonical HECC stage PR (4.8062) failed to resolve."
 
 
 def test_every_number_in_the_paper_resolves_to_a_canonical_source() -> None:

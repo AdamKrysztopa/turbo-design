@@ -20,7 +20,7 @@ the rig. This is not a hedge; it is the result.
 
 ## 2. The locked verdict (never contradict; never soften)
 
-Sources: `docs/new-nasa-data/plans/04-paper-outline.md` §4; `findings/23-m4-terminal-ceiling.md`;
+Sources: `docs/new-nasa-data/plans/_executed/04-paper-outline.md` §4; `findings/23-m4-terminal-ceiling.md`;
 `findings/17-er13d-result.md`; `findings/13-p4-er13c-result.md`; `findings/11-p3-baseline-result.md`.
 
 1. **The model is FALSIFIED on the map.** One coefficient set, all machines, no per-machine

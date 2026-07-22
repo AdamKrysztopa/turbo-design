@@ -202,7 +202,17 @@ def diffusion_system() -> list:
             n_splitters=20,
             beta_le_deg=79.64,  # Appendix C C.25/C.26
             beta_te_deg=36.71,
-            chord=2.097 * IN,
+            # W3c F1 -- THE TRUE 3-D CAMBERLINE ARC LENGTH, not the meridional chord.
+            # This was `2.097 * IN` = 0.053264 m, which is EXACTLY r4 - r3. That is the
+            # MERIDIONAL length (blade_angles_chord says so in its own docstring), and a row
+            # staggered 79.64 deg -> 36.71 deg from meridional has a camberline 2.42x longer.
+            # Source: `arc_len_m` in data/hecc/vane_angles.csv, integrated from NASA Appendix C
+            # by camberline_arc_length() -- the SAME method the impeller already uses, and
+            # cross-checked against INT dm/cos(beta) to 0.5 %.
+            # Solidity at r4: 0.596 -> 1.442, i.e. an "open" row becomes the overlapped cascade
+            # it physically is. sigma sits in Df's DENOMINATOR, so this directly changes the
+            # dominant diffuser loss. No coefficient added -- this is measured geometry.
+            chord=0.128920,
             # SPLITTER VANE chord + LE radius -- docs/centrifugal/17-tdd-plan.md slice S5.
             # The splitter LE sits at r=0.2488 m, INSIDE the r3=0.23133 -> r4=0.28459 m
             # span -- only 20 (not 40) vanes exist over the first third of the passage,
@@ -214,7 +224,11 @@ def diffusion_system() -> list:
             # MEASURED, not estimated (my_scripts/extract_hecc_vane_angles.py, from NASA
             # Appendix C Tables C.27/C.28): chord_splitter = 1.4110 in = 0.0358396 m,
             # splitter_le_r = 9.7952 in = 0.248798 m -> Z_eff,vd = 33.4575.
-            chord_splitter=0.0358396286,
+            # Also the TRUE ARC (was 0.0358396286 meridional, ratio 2.0945). Z_eff_loading is a
+            # LENGTH RATIO L_splitter/L_main, so both must be the SAME KIND of length -- mixing
+            # a meridional main chord with an arc splitter chord silently rescales the effective
+            # vane count. Both arcs: Z_eff_loading 33.4575 -> 31.6451.
+            chord_splitter=0.075065,
             splitter_le_r=0.248797826,
             blockage=0.031,  # GEOMETRIC vane metal blockage, from the TE thicknesses
             throat_area=0.005983,  # 20 passages; splitters do NOT block it

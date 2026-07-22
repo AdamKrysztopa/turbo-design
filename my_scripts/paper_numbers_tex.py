@@ -1471,10 +1471,22 @@ def _exploratory_anatomy(w) -> None:
     w(f"\\newcommand{{\\ChokeDownstreamModelHi}}{{{c['downstream_model_hi']:.2f}\\%}}")
     w(f"\\newcommand{{\\ChokeDownstreamFactorLo}}{{{rat(c['downstream_factor_lo'])}}}")
     w(f"\\newcommand{{\\ChokeDownstreamFactorHi}}{{{rat(c['downstream_factor_hi'])}}}")
-    w(f"\\newcommand{{\\ChokeDownstreamSignFlipNc}}{{{c['downstream_signflip_speeds'][0]}}}")
-    _sf = c["per_speed"][c["downstream_signflip_speeds"][0]]
-    w(f"\\newcommand{{\\ChokeDownstreamSignFlipModel}}{{{_sf['downstream_model_pct']:+.2f}\\%}}")
-    w(f"\\newcommand{{\\ChokeDownstreamSignFlipMeas}}{{{_sf['downstream_meas_pct']:+.2f}\\%}}")
+    # W3c F1 (2026-07-22): with the diffuser chord corrected to the true camberline arc, the
+    # downstream SIGN FLIP NO LONGER OCCURS AT ANY SPEED -- this list went empty. That is a
+    # RESULT, not a missing value, so the macros say so explicitly instead of the generator
+    # crashing with an IndexError (which is what it did, because it assumed a flip always
+    # exists). A paper that \input{}s these will now render "none" and the reader sees the
+    # absence, rather than a stale speed left over from the previous geometry.
+    _flips = c["downstream_signflip_speeds"]
+    if _flips:
+        w(f"\\newcommand{{\\ChokeDownstreamSignFlipNc}}{{{_flips[0]}}}")
+        _sf = c["per_speed"][_flips[0]]
+        w(f"\\newcommand{{\\ChokeDownstreamSignFlipModel}}{{{_sf['downstream_model_pct']:+.2f}\\%}}")
+        w(f"\\newcommand{{\\ChokeDownstreamSignFlipMeas}}{{{_sf['downstream_meas_pct']:+.2f}\\%}}")
+    else:
+        w("\\newcommand{\\ChokeDownstreamSignFlipNc}{none}")
+        w("\\newcommand{\\ChokeDownstreamSignFlipModel}{n/a}")
+        w("\\newcommand{\\ChokeDownstreamSignFlipMeas}{n/a}")
     w("% The one term that reads the true throat area never reaches its steep regime: the")
     w("% linear and high-power branches reach parity only at \\ChokeXParity, and the largest")
     w("% onset variable anywhere on the map is \\ChokeXMax. As shipped it is a small linear")
