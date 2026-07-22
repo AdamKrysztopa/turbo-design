@@ -97,3 +97,27 @@ which is itself the finding.
 
 
 ---
+
+### snapshot · `ec24419` · ledger `48d41294223c` · VANELESS · 50 rows
+
+| Nc | n | n top | meas drop % | model drop % | droop deficit | campaign spread % |
+|---|---:|---:|---:|---:|---:|---:|
+| 85% | 10 | 1 | nan | nan | nan | - |
+| 90% | 11 | 1 | nan | nan | nan | - |
+| 95% | 15 | 1 | nan | nan | nan | - |
+| 100% | 14 | 1 | nan | nan | nan | - |
+
+| phi bin | n | TPR70 resid median % | worst % |
+|---|---:|---:|---:|
+| 0.00-0.90 | 33 | 2.06 | 0.71 |
+| 0.90-0.95 | 8 | 1.37 | 0.13 |
+| 0.95-0.98 | 5 | 0.42 | -0.99 |
+| 0.98-1.01 | 4 | -0.38 | -2.26 |
+
+> Records only. No threshold, no target, no verdict -- whether a delta is an
+> improvement is a human judgement against a pre-registered outcome table.
+
+*note: K1 (Kurz 2013), HELD-OUT: the VANELESS build. Never pooled with vaned -- separate snapshot, separate family.*
+
+
+---

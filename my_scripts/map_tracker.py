@@ -137,10 +137,20 @@ def snapshot(config: str = "vaned") -> dict:
 
     # The DIFFUSER's own recovery, at the diagnosis line (A2.2). One component number, so a
     # stage residual can never again be attributed to the diffuser by assertion alone.
+    #
+    # THE VANELESS BUILD HAS NO VANED-DIFFUSER TAP ARRAY, and that is physics, not a gap in the
+    # archive: there are no vanes to instrument. So K1 (Kurz 2013, plans/29 section 4.4) CANNOT
+    # be tested on Cp -- it is tested on the TPR droop above, which both builds do have.
+    # Recorded explicitly rather than silently returning an empty dict, because "no number here"
+    # and "the number is zero" must never look alike in a tracker.
     cp = {}
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        crows = dc.cp_profile(0.70, config)
+    crows = []
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            crows = dc.cp_profile(0.70, config)
+    except FileNotFoundError as exc:
+        cp = {"unavailable": f"{exc}"}
     if crows:
         hi = crows[-1]
         te = [t.cp_measured for t in hi.taps if t.r_m >= dc.R4_M * 0.98]
@@ -189,7 +199,14 @@ def _fmt(snap: dict) -> str:
             continue
         L.append(f"| {k} | {d['n']} | {d['median_pct']:.2f} | {d['min_pct']:.2f} |")
     c = snap["diffuser_cp"]
-    if c:
+    if c.get("unavailable"):
+        L.append("")
+        L.append(
+            "**Diffuser Cp: NOT MEASURABLE on this build** — a vaneless diffuser has no vanes "
+            "to instrument, so there is no tap array. This is physics, not a missing file. "
+            "K1 is therefore tested on the TPR droop above, which both builds have."
+        )
+    elif c:
         L.append("")
         L.append(
             f"**Diffuser Cp at 70 % Nc, highest flow (RDG {c['rdg_highest_flow']}, "
@@ -208,9 +225,24 @@ def main() -> None:
     ap.add_argument("--append", action="store_true", help="append the snapshot to the log")
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--note", default="", help="one line of context for this snapshot")
+    # K1 (Kurz et al. 2013, plans/29 section 4.4): the vaneless build is the held-out test of
+    # "the collapse is vaned-specific". snapshot() has always taken this argument; only the CLI
+    # was missing, which meant the test could not be run from a tracked command.
+    # VANED AND VANELESS ARE NEVER POOLED -- each --config produces its OWN snapshot block,
+    # labelled with its family. Two segregated families compared, never merged.
+    # The key is the DECODER's key, not a friendly name. The vaneless build is `vaneless_bmi`
+    # (50 DFLAG=1 rows); passing "vaneless" silently matched nothing and produced a 0-row
+    # snapshot -- which looked like "the vaneless build does not droop" rather than "you asked
+    # the wrong question". Constrained to the real keys so that failure mode cannot recur.
+    ap.add_argument(
+        "--config",
+        default="vaned",
+        choices=["vaned", "vaneless_bmi"],
+        help="decoder config key to snapshot (families are NEVER pooled)",
+    )
     args = ap.parse_args()
 
-    snap = snapshot()
+    snap = snapshot(args.config)
     block = _fmt(snap)
     if args.note:
         block += f"\n\n*note: {args.note}*\n"
