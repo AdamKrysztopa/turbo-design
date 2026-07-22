@@ -178,12 +178,20 @@ Per `plans/27` §0.1, restated because it binds every row above:
 
 ---
 
-## 8. DELIVERABLE — the candidate register goes in the paper (v3). **Do not lose this.**
+## 8. DELIVERABLE — the candidate register, STUDY DOCUMENTATION. **Do not lose this.**
 
-**File:** `docs/paper/v3/tex/tables/candidate-register.tex` (written 2026-07-22, `\input`-able).
-**Owner:** task **E6**. **Deliberately parked** until the bake-off has a result, because the
-register's content changes the moment E2 scores D0 vs D1 — and building paper prose around an
-unfinished result invites writing the conclusion before we have it.
+**File:** `docs/new-nasa-data/findings/tables/candidate-register.tex` (written 2026-07-22).
+**Owner:** task **E6**. **This is documentation of the diffuser-loss study, NOT a paper section.**
+
+> ### ⛔ THERE IS NO v3 PAPER, AND THIS DOES NOT CREATE ONE.
+> An earlier draft put this under `docs/paper/v3/`, which invented a paper tree that does not
+> exist and implied a v3 was underway. It is not. The register lives with the study that
+> produced it. It is written as `\input`-able LaTeX **only so that it can be lifted into a
+> paper unchanged when there is one** — the format is a convenience, not a claim.
+>
+> **Deliberately parked** until the bake-off has a result: the register's content changes the
+> moment E2 scores D0 vs D1, and writing paper prose around an unfinished result invites
+> writing the conclusion before we have it.
 
 > ### WHY IT IS A TABLE IN THE PAPER, NOT AN APPENDIX NOTE
 > **A bake-off that reports only its winner is a silent multiple comparison.** The COUNT of
