@@ -41,7 +41,7 @@ candidates through the same distortion and select on the residue. **Track F runs
 | **E2** | **Score D0 vs D1 vs F2 vs F3** | **2** | nothing | E1b, F2, F3 | **HECC 70 % Nc ⇒ TRAINING** | — | B1–B4 |
 | **E4** | **Transfer of the winner** | — | nothing | E2 | — | 75–105 %, vaneless, **Eckardt**, **CC3** | **B1 or B2** |
 | **H1** | **Does the choking element switch with speed?** | — | nothing | C1 | — | all speeds | prediction, not scored |
-| **E6** | **Adjudicate + write up** | — | docs | all | — | — | `findings/32` |
+| **E6** | **Adjudicate + write up** | — | docs | all | — | — | `findings/32` + the register, §8 |
 
 ### Explicitly NOT in this matrix
 
@@ -175,3 +175,50 @@ Per `plans/27` §0.1, restated because it binds every row above:
 - ❌ report only the winner. **Every candidate gets a row, including losers**, and the count of
   candidates tried is part of the result.
 - ✅ It **may** relocate, sharpen or partially retract **O1** — and K1 already has.
+
+---
+
+## 8. DELIVERABLE — the candidate register goes in the paper (v3). **Do not lose this.**
+
+**File:** `docs/paper/v3/tex/tables/candidate-register.tex` (written 2026-07-22, `\input`-able).
+**Owner:** task **E6**. **Deliberately parked** until the bake-off has a result, because the
+register's content changes the moment E2 scores D0 vs D1 — and building paper prose around an
+unfinished result invites writing the conclusion before we have it.
+
+> ### WHY IT IS A TABLE IN THE PAPER, NOT AN APPENDIX NOTE
+> **A bake-off that reports only its winner is a silent multiple comparison.** The COUNT of
+> candidates tried, and the REASON each loser fell, are part of the result. Currently:
+> **2 in the contest, 8 blocked, 3 predictions.** Blocked entries name *why* — "not held" is
+> distinguished from "not applicable", because the first tells the next reader that there is
+> something to go and get.
+
+### 8.1 Numeric policy — the register must not become a stale-number farm
+Cells are exactly two kinds and they are not interchangeable:
+- **bibliographic / structural** (author, year, equation number, page, the algebraic form of a
+  published equation, the blocking reason) → **literals are legitimate**: they are properties of
+  the LITERATURE and cannot go stale when our model changes;
+- **model output** (anything our solver computed) → **macros only, never typed.**
+
+### 8.2 🛑 MACRO DEBT — the table does not compile until these exist
+Add to `my_scripts/paper_numbers_tex.py` before E6:
+
+| macro | what |
+|---|---|
+| `\DfDiffuserLo`, `\DfDiffuserHi` | Lieblein `Df` range on the 70 % Nc line |
+| `\DiffExitAngle` | the frozen Carter exit flow angle |
+| `\VaneArcMain` | true 3-D camberline arc, m (F1) |
+| `\VaneChordMeridional` | the superseded meridional chord, m (F1) |
+| `\GalvasNvalues` | count of tabulated `Cp**` values |
+
+Until then the table raises **"Undefined control sequence"** — **which is the correct failure.**
+A missing macro is loud; a stale digit is silent. Do not "fix" it by typing the number.
+
+### 8.3 Rows that must be re-checked at E6, not copied forward
+- Every `\inflight` dagger (D1's loss conversion and `Cp := 0`) — **remove only when the guards
+  are green AND committed.** They are not results while the marker stands.
+- The **common-omission footnote**: no published exit/dump law exists in what we hold, so the
+  `AR = 4.11` dump is absent from **both** arms. That keeps the comparison internally valid and
+  neither arm absolutely correct. **Both halves get reported.**
+- The **stated-range footnote**: D0 outside Lieblein's fitted limit; D1 inside Galvas's axes on
+  the selection line and *leaving* them above ~85 % Nc — reported as a stated-limit failure,
+  never extrapolated.
