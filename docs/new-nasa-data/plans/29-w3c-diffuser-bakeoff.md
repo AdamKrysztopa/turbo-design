@@ -68,7 +68,24 @@ Per `model-bakeoff` §0. **One commit, one category.**
 
 ---
 
-## 3. The candidate set — fixed here, before any run
+## 3. The candidate set — ⛔ **SUPERSEDED by `findings/30-w3c-source-audit.md` §2**
+
+> ### 🛑 THE TABLE BELOW WAS FROZEN BEFORE THE SOURCES WERE OPENED. IT IS WRONG.
+> Every paper has now been read. **`findings/30-w3c-source-audit.md` §2 is the authoritative
+> candidate table.** What changed, and why:
+>
+> | was | now | reason |
+> |---|---|---|
+> | **D3 — Dixon §7.13**, a separate candidate | **already in the code** | C1's `throat_capacity` **IS** Dixon Eq. (7.60), and Galvas p. 6 prescribes it independently. Scoring D0+D3 vs D0 would score the code against itself |
+> | **D2 — Rodgers 1964 Fig. 6**, a `PROXY` candidate | **BLOCKED** | a digitised *figure*; the read uncertainty is itself an adjustable quantity. Blocked unless a tabulated form appears |
+> | Hong 2019, Kurz 2013 as admitted sources | **not models** | Kurz has **no equation** for diffuser recovery or loss; Hong is a **design** method whose two governing equations are Dixon's (7.59)/(7.60). Both move to a second, non-scored column |
+>
+> **The contest is D0 vs D1 on the recovery law, choke criterion held common.**
+> **G11 is CLOSED at `.652`** — see `findings/30` §1.4; the `.642` hypothesis below is refuted.
+>
+> The original text is kept below, struck, so the change is visible rather than silent.
+
+### ~~3.1 The original table (superseded)~~
 
 | id | model | recovery law | exit closure | choke criterion | source status |
 |---|---|---|---|---|---|
@@ -100,17 +117,46 @@ Per `model-bakeoff` §0. **One commit, one category.**
 
 ---
 
-## 4. Pre-registration — 🛑 NOT SIGNED. Sign between C1 and C2.
+## 4. Pre-registration — ✅ **SIGNED 2026-07-22**, after C1 (`61a5ff0`), before any candidate ran
 
-### 4.1 The selection metric, declared in advance
+> **Signed at:** commit `61a5ff0` + `findings/30-w3c-source-audit.md`. **Nothing in §2's
+> candidate set has been executed at signing time.** D1 is not implemented; no candidate has
+> been scored; the only numbers in hand are the incumbent's own anatomy (`findings/29`), the
+> measured `Cp` (A2.2) and the source audit (`findings/30`).
+> **Band and outcome table set by the maintainer's instruction, before results exist.**
+
+### 4.1 The selection metric and band, declared in advance
 - **Metric:** measured vs modelled **`Cp` at the diffuser TE**, across the **whole 70 % Nc
   flow sweep** — the shape, not one point.
 - **Why component-level, not stage PR:** a stage number is contaminated by every component
   upstream, so selecting on it picks the candidate that best *cancels other errors*. That
   is fitting through a side channel.
-- **The band must be declared against the data's own reproducibility (gate G5).** The
-  measured TPR70 campaign spread at matched corrected flow is **4.94 %** at 70 % Nc.
-  **A band chosen after seeing the scatter is not a band.**
+
+#### 🔒 THE BAND — two gates, and a candidate must pass BOTH to score B1
+
+**Gate 1 — MAGNITUDE, per-point, against the data's own reproducibility.**
+
+> `|Cp_model − Cp_measured| ≤ (that row's own exit-plane tap spread)` at **every settled
+> (`DFLAG=1`) row** of the 70 % Nc line.
+
+The band is the measurement's reproducibility **at that point**, so it tightens where the
+array agrees (0.0411 at φ = 0.756) and loosens where it does not (0.1050 at φ = 1.000). It is
+not a single number chosen for convenience, and it cannot be gamed by picking a favourable
+row. **The incumbent's gap at φ = 1.000 is 0.857 — 8.2× its band.**
+Cross-check on the same line, from gate G5: the measured **TPR70 campaign spread is 4.94 %**
+across an 18-month rebuild, and **only the 70 % number is trustworthy** (§6).
+
+**Gate 2 — SHAPE, promoted to its own gate so magnitude cannot stand in for physics.**
+
+> The model must reproduce **the sign of `dCp/dφ`** across the sweep **and actually reach
+> `Cp ≤ 0` at φ = 1.000.**
+
+The measured diffuser *stops diffusing* — `Cp` goes **negative**. A candidate that merely
+flattens `Cp` without reversing it has not reproduced the mechanism, however close its
+magnitude lands. **Such a candidate scores B3, never B1.** Recording this separately is the
+whole point: it is the difference between a model that is right and a model that is close.
+
+**Neither gate may be restated, widened or reinterpreted after any candidate has run.**
 
 ### 4.2 Pre-committed outcomes
 
@@ -126,6 +172,35 @@ Per `model-bakeoff` §0. **One commit, one category.**
 - **HECC 70 % Nc is the SELECTION line ⇒ it becomes TRAINING DATA the moment it picks a winner.**
 - Held-out: HECC 75/85/90/95/100/105 % Nc, the **vaneless** build, **Eckardt**, **CC3**.
 - **One coefficient set across all machines. No per-machine retuning.**
+
+#### 🔒 DECLARED IN ADVANCE: D1 WILL LEAVE ITS OWN VALIDITY RANGE ON THE HELD-OUT LINES
+
+Galvas's table is bounded at **`M_th ≤ 0.8`**. On the selection line HECC runs `M_th`
+**0.4622 → 0.7660** (`findings/30` §1.5) — inside. **`M_th` rises with speed, so the 85–105 %
+lines will cross 0.8 and leave the table.**
+
+> When that happens it is a **STATED-LIMIT FAILURE, REPORTED AS ONE.** Per `CLAUDE.md`, a
+> correlation outside its fitted range is **an error, not an extrapolation**. It is **not** a
+> licence to widen the table, extend the interpolation, or add a high-Mach branch. The range
+> guard must fire, and the affected rows are reported as *out of range*, never as *predictions*.
+>
+> **This is written down BEFORE the runs precisely so that a convenient result at 105 % cannot
+> later be reinterpreted as valid.**
+
+### 4.4 The second column — PREDICTIONS tested, never scored on the metric
+
+Per `findings/30` §2.2. These carry **no equation**, so they can never enter §4.1's band; they
+are tested against data and reported separately.
+
+| id | source | prediction | test |
+|---|---|---|---|
+| **K1** | Kurz et al. 2013 | the collapse is **vaned-specific**; *"vaneless diffusers offer no particular challenge for operations in choke"* | the **vaneless build**, already in the archive. **VANED and VANELESS rows are never pooled** — two segregated families, compared, never merged |
+| **K2** | Kurz et al. 2013 | vaned diffusers choke *"at high negative incidence angles"* | already **consistent** (LE incidence −2.88° → −7.72°, `findings/29` E′). **Consistency on one line is not confirmation** and must not be quoted as such |
+| **H1** | Hong 2019 Eq. (3)/(4) | impeller and diffuser choke together at `α = 1`; else one element governs | does the **governing element switch with speed**? (`findings/29` §5 deferred this) |
+
+> **If K1 is refuted — if the vaneless build collapses too — the vaned diffuser is not the
+> seat of the problem, and D1 winning on the vaned build would be a coincidence to distrust,
+> not a result.** K1 is therefore run **before** any winner is promoted.
 
 ### 4.4 §0.1 of `plans/27` STILL BINDS
 W3c may **relocate, sharpen or partially retract O1**. It may **not** conclude "the model is

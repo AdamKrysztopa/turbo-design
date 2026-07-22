@@ -709,6 +709,21 @@ class VanedDiffuser:
 
             mdot_max = A_th * rho0 * a0 * [2/(gamma+1)] ** ((gamma+1) / (2*(gamma-1)))
 
+        SOURCE -- **Dixon & Hall, *Fluid Mechanics and Thermodynamics of Turbomachinery*,
+        7th ed., section 7.13, Eq. (7.60)**, which states the diffuser case explicitly: *"The
+        relation for the choking flow, Eq. (7.57) holds for the diffuser passages, it being
+        noted that stagnation conditions now refer to the DIFFUSER and not the inlet."*
+        Independently prescribed by **Galvas 1973, NASA TN D-7487, p. 6**: *"Vaned diffuser
+        choke is predicted from one-dimensional continuity using the computed values of weight
+        flow, total temperature, total pressure, aerodynamic blockage, and the geometric throat
+        area."* (Galvas also applies an aerodynamic blockage there; we do NOT -- see below.)
+        Two sources, same criterion. Audited in docs/new-nasa-data/findings/30-w3c-source-audit.md.
+
+        NOT to be confused with Dixon Eq. (7.61), which refers the choking flow back to INLET
+        stagnation conditions and is derived for *"a radial blade impeller"* -- HECC is
+        backswept -36 deg, so (7.61) is outside its own derivation. (7.60) carries no such
+        restriction because it is evaluated at the diffuser's own stagnation state.
+
         Textbook 1-D sonic capacity of a fixed area. **Cd = 1. No blockage. No discharge
         coefficient** -- ``docs/DO-NOT-FIT.md`` section 1a forbids one here by name, because a
         Cd at this station closes the measured Cp gap *exactly* and would therefore be
