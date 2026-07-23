@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIT/Deniz vaned-diffuser component scorecard</title>
+<!-- Hand-authored front end. A design tool edits THIS file (+ style.css, app.js). Every value and
+     every honesty flag is read from scorecard-data.json (window.__SCORECARD_DATA__ when inlined by a
+     bundler); app.js only RENDERS the flags that file carries, it never decides them. No number is
+     hard-coded here or in app.js -- the JSON is the single source of truth. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div>
+      <div class="title" id="cardTitle">MIT/Deniz vaned-diffuser component scorecard</div>
+      <div class="subtitle mono" id="topbarMeta"></div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" type="button">Toggle dark / light</button>
+  </div>
+
+  <!-- header: what this card measures, the sources, and the legend contract (rendered verbatim) -->
+  <div class="panel">
+    <dl class="details-grid" id="headerMeta"></dl>
+    <div class="legend-strings" id="legendStrings"></div>
+  </div>
+
+  <!-- diffuser toggle: straight_channel vs discrete_passage -->
+  <div class="panel tab-panel">
+    <div class="tabs" id="diffuserTabs" role="tablist"></div>
+    <div class="verdict" id="verdict" role="status"></div>
+    <div class="geom-strip mono" id="geomStrip"></div>
+  </div>
+
+  <!-- main chart: Cp vs momentum-averaged inlet angle -->
+  <div class="panel">
+    <h2>Cp vs momentum-averaged inlet flow angle &alpha;&deg;</h2>
+    <p class="note" id="mainChartNote"></p>
+    <div class="chart-wrap">
+      <div id="cpAlphaWrap"></div>
+      <div id="cpAlphaTooltip" class="tooltip"></div>
+    </div>
+    <div id="cpAlphaLegend" class="chart-legend"></div>
+  </div>
+
+  <!-- choke / collapse: D0 Cp vs inlet Mach for the selected row -->
+  <div class="panel">
+    <h2>Choke &amp; collapse &mdash; D0 Cp vs inlet Mach (select a row below)</h2>
+    <div class="collapse-banner" id="collapseBanner"></div>
+    <p class="note" id="sweepNote"></p>
+    <div class="chart-wrap">
+      <div id="sweepWrap"></div>
+      <div id="sweepTooltip" class="tooltip"></div>
+    </div>
+    <div id="sweepLegend" class="chart-legend"></div>
+  </div>
+
+  <!-- honesty contract: one row per data row, non-converged shows the exception, never a blank -->
+  <div class="panel">
+    <h2>Row table &mdash; every curve row, honesty contract</h2>
+    <p class="note">Click a row to drive the Mach-sweep panel above. A non-converged sweep cell shows
+      the actual solver exception, never a blank. <b>k = |&Delta;| / band</b>; k&gt;1 &rArr; outside the
+      digitized band. &Delta; = Cp measured &minus; Cp D0.</p>
+    <div class="table-scroll">
+      <table id="rowTable">
+        <thead><tr>
+          <th class="num">&alpha;&deg;</th>
+          <th class="num">Cp meas &plusmn; band</th>
+          <th class="num">Cp D0</th>
+          <th class="num">&Delta;</th>
+          <th class="num">k</th>
+          <th>status</th>
+          <th>within band</th>
+          <th class="num">choke onset Mach</th>
+          <th>why / error</th>
+        </tr></thead>
+        <tbody id="rowTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

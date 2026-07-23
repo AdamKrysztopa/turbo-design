@@ -1,0 +1,63 @@
+# mit_deniz_cp_alpha.csv -- MIT GTL controlled-inlet diffuser: Cp = f(momentum-averaged inlet flow angle)
+# ---------------------------------------------------------------------------------------------------
+# THE component-level selection target for the M5 vaned-diffuser bake-off (BAKEOFF-PLAN.md sec 2).
+# Source: Deniz, Sabri (1997), "Effect of Inlet Flow Field Conditions on the Performance of
+#         Centrifugal Compressor Diffusers", MIT GTL report #225 (open access; 38094729.pdf).
+#         Local: research/new/mit-deniz/deniz_1997_GTL-225.pdf
+#
+# PROVENANCE / METHOD:
+#   Figure-DIGITIZED BY EYE from the thesis plots (not tabulated in the source). Each row is a
+#   band-CENTER read off a published scatter plot, with Cp_band = the observed half-width of the
+#   data scatter at that angle. This is a collapsed dataset: the whole point of the source is that
+#   the per-speed, per-Mach, per-blockage scatter COLLAPSES onto one Cp(alpha) curve, so the
+#   band-center trend -- not individual points -- IS the measurement of record.
+#   Digitized rows -> straight_channel from Fig. 4.4 (p.128, 5 speeds, no injection/suction) merged
+#   with the wider-angle envelope of Fig. 4.34 (p.160); discrete_passage from Fig. 4.34 (p.160).
+#   alpha is the MOMENTUM-averaged diffuser-inlet flow angle in degrees (from radial? NO -- from
+#   meridional/tangential per MIT convention: alpha measured from the radial direction, 90deg = pure
+#   swirl). Cp is the mass-averaged OVERALL diffuser static-pressure-recovery coefficient (Eq. 3.13),
+#   referenced to the availability/mass-averaged diffuser-INLET total pressure (diffuser-inlet frame).
+#
+# THE COLLAPSE (the falsifiable claim P1, BAKEOFF-PLAN.md): Cp(alpha) is ESSENTIALLY INDEPENDENT of
+#   diffuser-inlet Mach number (Fig. 4.5: flat 0.70-0.75 across M_inlet = 0.2 -> 1.15), blockage
+#   (Fig. 4.6), and axial/flow non-uniformity (Figs 4.7, 4.8, 4.19). Inlet Mach reaches > 1.0.
+#
+# STALL / OPERATING-RANGE LIMIT (rotating stall onset, momentum-averaged inlet angle, WITH coverage):
+#   straight_channel : alpha_crit = 70.5 +- 0.5 deg  (Deniz 1997 abstract; marked "Stall" in Fig. 4.4)
+#   discrete_passage : alpha_crit = 73.5 +- 0.5 deg  (Filipenco/Deniz 2000 Part 1; Fig. 4.34)
+#   -> also INDEPENDENT of the inlet flow field (abstract).
+#
+# WHAT IT CANNOT DO: component rig with a synthesised inlet -> certifies the diffuser, not a full
+#   stage match; pressure-only (no torque channel) -> cannot split parasitic/internal loss.
+#   Gate status: G B M U all met (mit-deniz.md). Straight-channel Cp ~10% > discrete-passage (abstract).
+#
+# columns:
+#   diffuser        straight_channel | discrete_passage
+#   alpha_deg       momentum-averaged diffuser-inlet flow angle [deg]
+#   Cp              mass-averaged overall diffuser pressure-recovery coefficient [-]
+#   Cp_band         +- half-width of the digitized scatter at this angle [-] (NOT a formal U unless kind=stall)
+#   kind            curve | stall
+#   source_fig      thesis figure the row was digitized from
+diffuser,alpha_deg,Cp,Cp_band,kind,source_fig
+straight_channel,63.0,0.575,0.030,curve,Fig4.34
+straight_channel,64.0,0.600,0.030,curve,Fig4.34
+straight_channel,65.0,0.630,0.030,curve,Fig4.34
+straight_channel,66.0,0.658,0.025,curve,Fig4.34
+straight_channel,66.5,0.670,0.020,curve,Fig4.4
+straight_channel,67.0,0.682,0.020,curve,Fig4.4
+straight_channel,67.5,0.690,0.020,curve,Fig4.4
+straight_channel,68.0,0.700,0.020,curve,Fig4.4
+straight_channel,68.5,0.712,0.020,curve,Fig4.4
+straight_channel,69.0,0.725,0.020,curve,Fig4.4
+straight_channel,69.5,0.738,0.020,curve,Fig4.4
+straight_channel,70.0,0.750,0.020,curve,Fig4.4
+straight_channel,70.5,0.760,0.020,curve,Fig4.4
+straight_channel,70.5,0.500,0.500,stall,Fig4.4
+discrete_passage,70.0,0.600,0.040,curve,Fig4.34
+discrete_passage,71.0,0.630,0.040,curve,Fig4.34
+discrete_passage,72.0,0.660,0.035,curve,Fig4.34
+discrete_passage,72.5,0.675,0.030,curve,Fig4.34
+discrete_passage,73.0,0.690,0.030,curve,Fig4.34
+discrete_passage,73.5,0.700,0.030,curve,Fig4.34
+discrete_passage,74.0,0.700,0.030,curve,Fig4.34
+discrete_passage,73.5,0.500,0.500,stall,Fig4.34

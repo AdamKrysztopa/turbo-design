@@ -176,7 +176,10 @@ def test_bundle_is_one_self_contained_html_file_no_network():
 
     with tempfile.TemporaryDirectory() as td:
         out = scb.bundle(
-            regen=False, results_path=scb.RESULTS_DEFAULT, out_path=Path(td) / "scorecard.html"
+            regen=False,
+            machine="hecc_vaned",
+            results_path=scb.RESULTS_DEFAULT,
+            out_path=Path(td) / "scorecard.html",
         )
         content = out.read_text(encoding="utf-8")
 

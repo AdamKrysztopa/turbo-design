@@ -1042,12 +1042,98 @@ def build_view_model(results_path: Path, baseline_path: Path | None, archive: Pa
     )
 
 
+# --------------------------------------------------------- component machines (M5, --machine)
+#
+# The HECC card above is a STAGE machine: maps, hardware builds, flowpath, stations. A COMPONENT
+# machine (mit_deniz) is different in kind (docs/plans/M5-validation-campaign.md Part 1): the
+# abscissa is diffuser-inlet flow angle, the ordinate is Cp, the "machine" panel is the
+# vaned-diffuser channel. Its baseline is solved by my_scripts/mit_deniz_baseline.py; this file
+# DERIVES the render-ready view-model from that solved JSON -- it NEVER solves (same contract as
+# the HECC path). Every honesty flag (scoreable/band/within-band/verdict) is baked in here so the
+# front end only RENDERS it.
+
+COMPONENT_MACHINES = {"mit_deniz"}
+
+
+def build_component_view_model(baseline_path: Path) -> dict:
+    """Render-ready component view-model from a *_baseline.json (mit_deniz_baseline.py output).
+
+    The solve already happened in the driver; here we only add the render fields the front end
+    must not decide for itself: per-row within-band boolean, per-diffuser axis bounds, and a
+    machine-level verdict string built from the counts (never from memory)."""
+    base = json.loads(baseline_path.read_text(encoding="utf-8"))
+    diffusers = base["diffusers"]
+
+    for blk in diffusers.values():
+        rows = blk["rows"]
+        for r in rows:
+            r["within_band"] = bool(r.get("k") is not None and r["k"] <= 1.0)
+        s = blk["summary"]
+        cps = [r["cp_meas"] for r in rows] + [
+            r["cp_model"] for r in rows if r["cp_model"] is not None
+        ]
+        # Axis bounds computed from the data every time (never hard-coded -> never stale).
+        blk["axis"] = {
+            "alpha_min": min(r["alpha_deg"] for r in rows),
+            "alpha_max": max(r["alpha_deg"] for r in rows),
+            "cp_min": min(cps) if cps else 0.0,
+            "cp_max": max(cps) if cps else 1.0,
+        }
+        n, within = s["n_scored"], s["n_within_band"]
+        if s["n_no_model"] == n == 0:
+            verdict = "no scoreable rows"
+        elif within == 0 and n > 0:
+            verdict = (
+                f"FALSIFIED: 0/{n} scored rows within band; D0 under-recovers "
+                f"(mean residual meas-model = {(s['mean_signed_residual'] or 0):+.3f} Cp), "
+                f"and chokes at inlet Mach {s['choke_onset_min_mach']} where MIT runs to "
+                f"{s['mit_mach_ceiling']:.2f}"
+            )
+        elif within == n:
+            verdict = f"all {n} scored rows within band"
+        else:
+            verdict = f"{within}/{n} scored rows within band"
+        blk["verdict"] = verdict
+
+    return {
+        "machine": base["machine"],
+        "kind": "component",
+        "measurand": base["measurand"],
+        "source": base["source"],
+        "model": base["model"],
+        "alpha_convention": base["alpha_convention"],
+        "generated_from": str(baseline_path),
+        "diffusers": diffusers,
+        # Honesty legend, baked so the page renders it verbatim (never re-decided in JS).
+        "legend": {
+            "band": "measured band = digitized scatter half-width (Cp_band); NOT a formal "
+            "coverage-factored U except the alpha_crit stall rows (+-0.5 deg)",
+            "reference_mach": "MIT Cp(alpha) is Mach-collapsed; D0 is not. The scalar residual is "
+            "scored at the highest inlet Mach with full-alpha-range convergence (data-driven, not "
+            "cherry-picked); the Mach sweep shows D0's collapse-failure.",
+            "cannot": "pressure-only (not an energy balance); no torque channel (no "
+            "parasitic/internal split); component rig with a synthesised inlet (certifies the "
+            "diffuser, not a full-stage match).",
+            "honesty": "a non-converged point shows the actual solver exception, never a blank.",
+        },
+    }
+
+
 def generate_data(
-    results_path: Path, out_path: Path, baseline_path: Path | None, archive: Path
+    results_path: Path,
+    out_path: Path,
+    baseline_path: Path | None,
+    archive: Path,
+    machine: str = "hecc_vaned",
 ) -> dict:
     """Write the view-model to ``out_path`` as JSON. Returns the view-model too, for callers
-    (scorecard_bundle.py, tests) that want it without re-reading the file."""
-    ctx = build_view_model(results_path, baseline_path, archive)
+    (scorecard_bundle.py, tests) that want it without re-reading the file. ``machine`` selects
+    the STAGE HECC path (default) or a COMPONENT path (e.g. mit_deniz), whose ``results_path``
+    is the driver's *_baseline.json rather than a results.jsonl."""
+    if machine in COMPONENT_MACHINES:
+        ctx = build_component_view_model(results_path)
+    else:
+        ctx = build_view_model(results_path, baseline_path, archive)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(ctx), encoding="utf-8")
     return ctx
@@ -1055,7 +1141,18 @@ def generate_data(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results", required=True, type=Path, help="results.jsonl to score")
+    parser.add_argument(
+        "--machine",
+        default="hecc_vaned",
+        help="hecc_vaned (STAGE, default) or a COMPONENT machine (mit_deniz); the component "
+        "path reads a *_baseline.json instead of results.jsonl",
+    )
+    parser.add_argument(
+        "--results",
+        required=True,
+        type=Path,
+        help="results.jsonl (stage) OR *_baseline.json (component) to score",
+    )
     parser.add_argument(
         "-o", "--out", required=True, type=Path, help="output scorecard-data.json path"
     )
@@ -1065,8 +1162,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive", type=Path, default=ARCHIVE_DEFAULT, help="archive root")
     args = parser.parse_args(argv)
 
-    ctx = generate_data(args.results, args.out, args.baseline, args.archive)
-    print(f"wrote {args.out} ({len(ctx['cases'])} cases)")
+    ctx = generate_data(args.results, args.out, args.baseline, args.archive, args.machine)
+    if ctx.get("kind") == "component":
+        n = sum(len(b["rows"]) for b in ctx["diffusers"].values())
+        print(f"wrote {args.out} (component {ctx['machine']}, {n} rows)")
+    else:
+        print(f"wrote {args.out} ({len(ctx['cases'])} cases)")
     return 0
 
 
