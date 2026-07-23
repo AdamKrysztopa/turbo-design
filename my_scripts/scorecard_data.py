@@ -1054,6 +1054,75 @@ def build_view_model(results_path: Path, baseline_path: Path | None, archive: Pa
 
 COMPONENT_MACHINES = {"mit_deniz"}
 
+# Thin single-measurand STAGE machines whose driver (stage_scorecard.py) emits a neutral
+# ``kind:"xy"`` baseline (pressure ratio vs mass flow). Different in kind from both the HECC map
+# and the MIT component card -- a single xy panel + the honesty table.
+XY_MACHINES = {"eckardt_O", "cc3"}
+
+
+def build_xy_view_model(baseline_path: Path) -> dict:
+    """Render-ready view-model for a thin xy stage card (Eckardt O, CC3) from a stage_scorecard.py
+    baseline. The driver already solved and scored each row; here we only add the render fields the
+    front end must not decide: per-row within-band, per-panel axis bounds, and a verdict string
+    built from the counts (never from memory)."""
+    base = json.loads(baseline_path.read_text(encoding="utf-8"))
+    panels = base["panels"]
+    for panel in panels.values():
+        rows = panel["rows"]
+        for r in rows:
+            r["within_band"] = bool(
+                r.get("scoreable") == "yes" and r.get("k") is not None and r["k"] <= 1.0
+            )
+        xs = [r["x"] for r in rows]
+        ys = [r["y_meas"] for r in rows] + [r["y_model"] for r in rows if r["y_model"] is not None]
+        ys += [r["y_meas"] + r["band"] for r in rows] + [r["y_meas"] - r["band"] for r in rows]
+        panel["axis"] = {
+            "x_min": min(xs),
+            "x_max": max(xs),
+            "y_min": min(ys),
+            "y_max": max(ys),
+        }
+        scoreable = [r for r in rows if r["scoreable"] == "yes"]
+        within = sum(1 for r in scoreable if r["within_band"])
+        if not scoreable:
+            signed = [r["delta"] for r in rows if r["y_model"] is not None]
+            mean = (sum(signed) / len(signed)) if signed else 0.0
+            direction = "over-predicts" if mean < 0 else "under-predicts"
+            panel["verdict"] = (
+                f"DIAGNOSTIC (no measured band): model {direction} by "
+                f"{abs(mean):.3f} on average across {len(rows)} rows -- can only fail or be "
+                "inconclusive, never a pass"
+            )
+        elif within == 0:
+            signed = [r["delta"] for r in scoreable]
+            mean = sum(signed) / len(signed)
+            direction = "over-predicts" if mean < 0 else "under-predicts"
+            panel["verdict"] = (
+                f"FALSIFIED: 0/{len(scoreable)} scored rows within band; model {direction} by "
+                f"{abs(mean):.3f} on average"
+            )
+        elif within == len(scoreable):
+            panel["verdict"] = f"all {within} scored rows within band"
+        else:
+            panel["verdict"] = f"{within}/{len(scoreable)} scored rows within band"
+    return {
+        "machine": base["machine"],
+        "kind": "xy",
+        "measurand": base["measurand"],
+        "model": base["model"],
+        "source": base["source"],
+        "abscissa_label": base["abscissa_label"],
+        "ordinate_label": base["ordinate_label"],
+        "band_note": base["band_note"],
+        "generated_from": str(baseline_path),
+        "panels": panels,
+        "legend": {
+            "band": base["band_note"],
+            "honesty": "a non-converged point shows the actual solver exception, never a blank; a "
+            "row with no measured band is diagnostic, never scored as a pass.",
+        },
+    }
+
 
 def build_component_view_model(baseline_path: Path) -> dict:
     """Render-ready component view-model from a *_baseline.json (mit_deniz_baseline.py output).
@@ -1132,6 +1201,8 @@ def generate_data(
     is the driver's *_baseline.json rather than a results.jsonl."""
     if machine in COMPONENT_MACHINES:
         ctx = build_component_view_model(results_path)
+    elif machine in XY_MACHINES:
+        ctx = build_xy_view_model(results_path)
     else:
         ctx = build_view_model(results_path, baseline_path, archive)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1166,6 +1237,9 @@ def main(argv: list[str] | None = None) -> int:
     if ctx.get("kind") == "component":
         n = sum(len(b["rows"]) for b in ctx["diffusers"].values())
         print(f"wrote {args.out} (component {ctx['machine']}, {n} rows)")
+    elif ctx.get("kind") == "xy":
+        n = sum(len(p["rows"]) for p in ctx["panels"].values())
+        print(f"wrote {args.out} (xy {ctx['machine']}, {n} rows)")
     else:
         print(f"wrote {args.out} ({len(ctx['cases'])} cases)")
     return 0

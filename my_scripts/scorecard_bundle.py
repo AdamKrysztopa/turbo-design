@@ -50,6 +50,17 @@ MACHINES = {
         "results": REPO / "my_scripts" / "outputs" / "mit_deniz_baseline.json",
         "out": BUNDLE_DIR / "scorecard-mit_deniz.html",
     },
+    # Thin single-measurand STAGE cards (kind:"xy"); driver: my_scripts/stage_scorecard.py.
+    "eckardt_O": {
+        "frontend": SCORECARD_DIR / "eckardt_O",
+        "results": REPO / "my_scripts" / "outputs" / "eckardt_O_baseline.json",
+        "out": BUNDLE_DIR / "scorecard-eckardt_O.html",
+    },
+    "cc3": {
+        "frontend": SCORECARD_DIR / "cc3",
+        "results": REPO / "my_scripts" / "outputs" / "cc3_baseline.json",
+        "out": BUNDLE_DIR / "scorecard-cc3.html",
+    },
 }
 
 # What the dev index.html uses to pull in the external CSS/JS. The bundle replaces these EXACT

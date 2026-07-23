@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stage scorecard</title>
+<!-- Hand-authored front end. A design tool edits THIS file (+ style.css, app.js). Every value and
+     every honesty flag is read from scorecard-data.json (window.__SCORECARD_DATA__ when inlined by a
+     bundler); app.js only RENDERS the flags that file carries, it never decides them. No number and
+     no machine name is hard-coded here or in app.js -- the JSON is the single source of truth. This
+     same app.js/style.css/index.html triplet serves BOTH machines; only the data JSON differs. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div>
+      <div class="title" id="cardTitle">stage scorecard</div>
+      <div class="subtitle mono" id="topbarMeta"></div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" type="button">Toggle dark / light</button>
+  </div>
+
+  <!-- header: what this card measures, the sources, and the legend contract (rendered verbatim) -->
+  <div class="panel">
+    <dl class="details-grid" id="headerMeta"></dl>
+    <div class="legend-strings" id="legendStrings"></div>
+  </div>
+
+  <!-- panel toggle (only shown when >1 panel) + the verdict headline -->
+  <div class="panel tab-panel">
+    <div class="tabs" id="panelTabs" role="tablist"></div>
+    <div class="verdict" id="verdict" role="status"></div>
+  </div>
+
+  <!-- main chart: ordinate (y) vs abscissa (x) -->
+  <div class="panel">
+    <h2 id="chartHeading">measured vs model</h2>
+    <p class="note" id="mainChartNote"></p>
+    <div class="chart-wrap">
+      <div id="xyWrap"></div>
+      <div id="xyTooltip" class="tooltip"></div>
+    </div>
+    <div id="xyLegend" class="chart-legend"></div>
+  </div>
+
+  <!-- honesty contract: one row per data row, non-converged shows the exception, never a blank -->
+  <div class="panel">
+    <h2>Row table &mdash; every point, honesty contract</h2>
+    <p class="note" id="tableNote"></p>
+    <div class="table-scroll">
+      <table id="rowTable">
+        <thead><tr>
+          <th class="num" id="thX">x</th>
+          <th>point</th>
+          <th class="num">y meas &plusmn; band</th>
+          <th class="num">y model</th>
+          <th class="num">&Delta;</th>
+          <th class="num">k</th>
+          <th>status</th>
+          <th>within band</th>
+          <th>scoreable</th>
+          <th>why / error</th>
+        </tr></thead>
+        <tbody id="rowTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
