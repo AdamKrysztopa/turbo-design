@@ -1,0 +1,514 @@
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+
+% =====================================================================
+%  COMPANION C2 (v3) -- THE EXPERIMENTS, re-centred on the VANED-DIFFUSER
+%  matching problem and the consolidated data/experiments/ store.
+%
+%  A REFERENCE, NOT AN ARGUMENT. Renders from data/experiments/ (index.yaml
+%  roster, datasets/ notes, BAKEOFF-PLAN.md, _sources.bib). The held six
+%  machines are compact; the vaned-diffuser component datasets are the core.
+%
+%  *** NEVER TYPE A NUMBER. *** No v2 data macros exist in the v3 preamble.
+%  Measured INPUTS live inside `numbers:exempt` regions that name a source;
+%  model OUTPUTS are described in words or deferred to \TODOnum -- never typed.
+% =====================================================================
+
+% ---- C2-local packages the v3 shared preamble does not carry.
+\usepackage{pdflscape}   % the cross-machine roster is landscape
+\usepackage{multicol}    % two-column bibliography
+
+% ---- What changed since v2, marked inline so a v2 reader sees it at a glance.
+\newcommand{\Newvthree}{\textcolor[HTML]{1B7837}{\textbf{[NEW v3]}}}
+
+\title{\textbf{The Experiments}\\[2pt]
+\large Companion C2 (v3): the vaned-diffuser data, in one store}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent A reference, not an argument. The residual this programme carries does not sit on the
+impeller; on NASA~HECC it localises to the \emph{vaned diffuser} --- right impeller, wrong diffuser
+--- as companion C4 establishes on the measured map. This companion is the roster of every
+experiment that can be pointed at that failing physics, machine-level \emph{and}
+vaned-diffuser-component level: what each one physically is, what it measured, and --- bluntly ---
+what its source does \emph{not} state. Every fact renders from the consolidated store
+\texttt{data/experiments/} (\texttt{index.yaml}, \texttt{datasets/}, \texttt{BAKEOFF-PLAN.md},
+\texttt{\_sources.bib}); no model output is typed here. This v3 supersedes the v2 companion's
+six-machine, rig-and-instrument roster: the held machines are compressed to their vaned-diffuser
+content and the new core is the component literature that tests the matching directly. For full
+rig-and-instrument detail on Eckardt, HECC and CC3, see the v2 C2 companion.
+
+\vspace{-0.2em}
+\noindent\rule{\textwidth}{0.4pt}
+
+% =====================================================================
+\section*{What v3 adds over v2}
+% =====================================================================
+The v2 companion was a rig-level census of six machines and one measured NASA archive, with the
+fourth-machine search closed at its terminal ceiling. v3 keeps all of that (compressed) and adds the
+component-level evidence the matching failure actually needs. The deltas, mirroring the way v2
+flagged its own changes over v1:
+
+% <!-- numbers:exempt START -- the v3-vs-v2 additions, enumerated from data/experiments/index.yaml, README.md and BAKEOFF-PLAN.md -->
+\begin{center}
+\fbox{\parbox{0.95\textwidth}{\footnotesize
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+  \item[\textbf{(a)}] \textbf{One store.} The consolidated \texttt{data/experiments/} directory is
+        now the single source of truth for the roster --- 4-axis coordinates, data gates and
+        verdicts in \texttt{index.yaml} --- replacing records scattered across
+        \texttt{data/<machine>/}, \texttt{my\_scripts/} and \texttt{research/}.
+  \item[\textbf{(b)}] \textbf{Vaned-diffuser \emph{component} datasets} --- absent from v2, which
+        held only machine-level stage cases: MIT/Deniz ($\Cp$ as a function of inlet angle, open,
+        with a band), Runstadler--Dean/Creare ($\Cp$ vs throat Mach and blockage), RADIVER
+        (adjustable stage, license-gated), Kang (channel diffusers), Gaetani (impeller--diffuser gap).
+  \item[\textbf{(c)}] \textbf{The non-US / Japanese tradition} --- the Kyushu (Senoo, Hayami) and
+        Hitachi (Yoshinaga) vaned-diffuser programme, added for breadth and independence from the
+        US canon; acquirable, not license-gated.
+  \item[\textbf{(d)}] \textbf{Two de-confounding leads} v2's closed M4 did not have: the
+        Q\textsubscript{A} Creare 8:1 stage (a provenance trap) and the Q\textsubscript{B}
+        Khoshkalam turbocharger (splittered, low-PR, no uncertainty band).
+  \item[\textbf{(e)}] \textbf{The matching bake-off plan} (\texttt{BAKEOFF-PLAN.md}): a category-2
+        selection among published $\Cp$ / matching models, selected on the MIT \emph{component}
+        measurement, then tested held-out on the stages.
+\end{enumerate}
+}}
+\end{center}
+% <!-- numbers:exempt END -->
+
+\FloatBarrier
+% =====================================================================
+\section{What a validation machine has to provide}
+% =====================================================================
+A meanline code is scored by predicting a measured number from a geometry at a tested boundary
+condition, and the score only means something against an uncertainty. A machine (or a component
+dataset) is usable only if it supplies \emph{all four}. Three of four is not partial credit; it is a
+non-entry. ``Not accessible with adequate provenance'' is a legitimate terminal verdict --- never a
+licence to lower a gate.
+
+\begin{enumerate}[leftmargin=2.0em,itemsep=0pt,topsep=1pt]
+  \item[\textbf{G}] \textbf{Geometry sufficient to build it} --- numbers, not a picture.
+  \item[\textbf{B}] \textbf{A boundary condition to run it at} --- the inlet state \emph{as tested},
+        the speed, the flow.
+  \item[\textbf{M}] \textbf{A measured channel to score}, with its rating station stated.
+  \item[\textbf{U}] \textbf{An uncertainty on that channel}, with a coverage factor. A bar marks a
+        missing band; a dagger, a band with no coverage factor.
+\end{enumerate}
+
+\noindent These are the same four letters the M4 acceptance rubric hardened into locked gates
+(\texttt{docs/new-nasa-data/findings/21-m4-acceptance-gate.md}). They are applied without mercy to
+every entry below, and to the whole roster in Table~\ref{tab:cross}.
+
+\FloatBarrier
+% =====================================================================
+\section{One store --- \texttt{data/experiments/}}\label{sec:store} \Newvthree
+% =====================================================================
+Everything in this companion renders from a single consolidated directory, which is also the
+accessible location for anyone reproducing the roster:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \texttt{index.yaml} --- \textbf{the roster.} Every machine and dataset, its 4-axis
+        coordinates (class, PR/Mach, loading, Aungier-range), its data gates G/B/M/U, its
+        accessibility, and a verdict. The source of truth.
+  \item \texttt{datasets/*.md} --- per-dataset understanding notes for the \emph{new}
+        vaned-diffuser sources: what is measured, at what station, its uncertainty, and what it can
+        and cannot score.
+  \item \texttt{BAKEOFF-PLAN.md} --- the validation plan: which matching model each dataset tests,
+        the leave-one-out train/test split, the pre-registered predictions, the STOP conditions.
+  \item \texttt{\_sources.bib} --- BibTeX for the sources not already in the shared library; every
+        entry primary or confirmed, with its accessibility annotated.
+\end{itemize}
+
+\noindent Held measured data is \emph{not} copied into the store: it stays where the drivers already
+read it (\texttt{data/hecc/}, \texttt{data/cc3/}, \texttt{data/eckardt/}, and the NASA archive), and
+\texttt{index.yaml} carries the path. Provenance-per-number for the held maps stays in
+\texttt{data/DIGITIZED\_README.md}, \texttt{data/hecc/UNCERTAINTY.md} and
+\texttt{data/coefficients.md}. The store adds the roster and the component literature; it does not
+duplicate the rigs.
+
+\FloatBarrier
+% =====================================================================
+\section{The machines we hold and score}\label{sec:held}
+% =====================================================================
+Three machines are held, on disk, and scored. They are compact here on purpose --- their full
+rig-and-instrument treatment is the body of the v2 C2 companion; what matters for v3 is their
+vaned-diffuser content.
+
+\paragraph{Eckardt Rotor~O (DFVLR Cologne) --- the clean impeller-only anchor.}
+A splitter-free impeller discharging into an \emph{unbladed} diffuser, so the impeller discharge can
+be analysed unfalsified. It carries no vaned-diffuser data at all, which is exactly why it is the
+decisive impeller anchor: it isolates the half of the machine the residual does \emph{not} sit on.
+% <!-- numbers:exempt START -- measured rig inputs; source: data/experiments/index.yaml (eckardt_O) and Eckardt 1978 NASA TM-75232 Table 6.1 / Eckardt 1976 ASME JFE 98 -->
+Twenty radial blades, no splitters, backsweep $0\degree$; the scored channel is the impeller-only
+total-to-total ratio $\Pi_{t,30}=2.219$ at \SI{14000}{rpm} / \SI{5.31}{kg/s}, rated at $R/R_2=1.017$;
+design inducer tip relative Mach $\approx 0.85$. It sits \emph{inside} Aungier's published validity
+ceiling ($\mathrm{PR}\le{\sim}3.5$).
+% <!-- numbers:exempt END -->
+Gates: G\,B\,M\,U$^{\dagger}$ (the band carries no coverage factor). \Corrob{} the impeller side
+\citep{eckardt1978,eckardt1976,kovar2021}.
+
+\paragraph{NASA HECC (GRC CE-18) --- the vaned anchor, and the localiser.}
+The one held machine with a real vaned diffuser \emph{and} a vaneless build of the same impeller ---
+which is the whole reason the residual could be localised.
+% <!-- numbers:exempt START -- measured rig inputs; source: data/experiments/index.yaml (hecc) and Braunscheidel 2014 / Medic 2017 NASA/CR-2014-218114/REV1 / Harrison 2023 -->
+Fifteen main $+$ fifteen splitter blades; spanwise backsweep $32$--$42\degree$ (nominal $30\degree$);
+$U_2=\SI{492}{m/s}$; a vaned diffuser of 20 vane/splitter pairs, a $90\degree$ bend and 60 exit guide
+vanes; measured stage total-to-total ratio $\mathrm{TPR}_{70}=4.6847$ at the design point (through
+the vaned diffuser). It is \emph{outside} Aungier's range.
+% <!-- numbers:exempt END -->
+The archive carries the stage $\mathrm{TPR}_{70}$ (through the vaned diffuser) and an impeller-only
+$\mathrm{TPR}_{30}$ on every vaned row; the \textbf{vaned-vs-vaneless differential} is what localises
+the residual to the vaned diffuser (finding E-R13c). Two caveats stand:
+$\mathrm{TPR}_{30}$ carries no stated band and is diagnostic only, and the HECC falsification leg is
+SUSPENDED on a Phase-0 geometry input effect (\texttt{docs/new-nasa-data/findings/13-p4-er13c-result.md};
+\texttt{05-phase0-geometry-verdict.md}). Gates: G\,B\,M\,U (design-point band only)
+\citep{braunscheidel2014,medic2014,harrison2023,heccarchive2025}.
+
+\paragraph{NASA CC3 (4:1 PR) --- the second high-PR splittered stage.}
+% <!-- numbers:exempt START -- measured rig inputs; source: data/experiments/index.yaml (cc3) and Kulkarni/Beach/Skoch 2014 / McKain & Holbrook 1997 NASA CR-204134 -->
+Fifteen main $+$ fifteen splitter blades, backsweep ${\sim}50\degree$; the \emph{scored} build is
+\emph{vaneless} (impeller-only total-to-total ratio $\mathrm{PR}_{tt}=4.167$ to $r/r_2=1.18$, deep in
+the vaneless diffuser). A 24-wedge \emph{vaned} configuration exists but is digitized as
+static-pressure ratio only, with no efficiency and no scoreable measured channel held --- so it is
+\emph{not} scored.
+% <!-- numbers:exempt END -->
+Its band is scaled from HECC, not measured, so CC3 can only fail or be inconclusive
+(\texttt{docs/DO-NOT-FIT.md} \S1c). Gates: G\,B\,M\,$\overline{\text{U}}$
+\citep{kulkarni2014,mckain1997}.
+
+\paragraph{Held but not scored.} For completeness the store also records geometry-only or
+partial-data machines that were considered and cancelled --- Eckardt Rotor~A (the backsweep twin, no
+measured performance held), DLR~SRV2 (transonic, same quadrant as HECC/CC3), NASA~LSCC (a flow-field
+source that publishes no integral PR/$\eta$), and the LUT hydrogen rig (design point only)
+\citep{hathaway1991,srv2gt2011}. None supplies a vaned-diffuser channel to score.
+
+\FloatBarrier
+% =====================================================================
+\section{The vaned-diffuser component datasets --- the matching physics}\label{sec:component} \Newvthree
+% =====================================================================
+This is the new core. The model the programme gets wrong is, at bottom, a claim about what the
+vaned-diffuser static-pressure recovery $\Cp$ and the operating range \emph{depend on}. These
+datasets measure that dependence directly --- some on a component rig with a controlled inlet, some
+on a real stage --- and they are what the earlier stage-level bake-off lacked.
+
+\paragraph{MIT GTL controlled-inlet diffuser (Deniz / Filipenco) --- the primary target.}
+A straight-channel (wedge-vane) diffuser fed by a \emph{purpose-built facility that supplies a
+controlled, independently characterised inlet}, so inlet Mach, flow angle, blockage and axial
+non-uniformity can be varied \emph{separately} --- the one thing no full-stage rig can do. The
+central result, verbatim from the open thesis: expressing overall diffuser $\Cp$ as a function of
+the momentum-averaged inlet flow angle yields a relationship \emph{essentially independent of inlet
+distortion, blockage, or Mach number}, and the operating range is limited by rotating-stall onset at
+a critical inlet angle that is likewise independent of the inlet field.
+% <!-- numbers:exempt START -- measured component inputs; source: data/experiments/datasets/mit-deniz.md and Deniz 1997 GTL #225 / Filipenco & Deniz 2000 J. Turbomach. 122(1) -->
+Straight-channel build: 30 vanes, stall at $\alpha_{\mathrm{crit}}=70.5\pm0.5\degree$
+(momentum-averaged inlet angle); discrete-passage build: 30 and 38 passages, stall at
+$73.5\pm0.5\degree$; inlet Mach swept up to ${>}1.0$.
+% <!-- numbers:exempt END -->
+This is $\Cp=f(\text{inlet angle})$ with a stated band, on a real vaned diffuser, \emph{open access}
+--- the correct \emph{component-level} selection target. Gates: G\,B\,M\,U --- all four. What it
+cannot do: it is a component rig with a \emph{synthesised} inlet, so it certifies the diffuser's
+behaviour, not a full-stage match; and with no torque channel it cannot separate parasitic from
+internal loss. \Used{} as the bake-off training target \citep{deniz1997,deniz2000,filipenco2000}.
+
+\paragraph{Runstadler--Dean / Creare $\Cp$ catalog --- the Mach-and-blockage core.}
+The classic Creare straight-channel (plane, 2-D) test programme --- the source of the recovery charts
+most centrifugal meanline codes still use for the vaned-diffuser channel. It maps $\Cp$ against
+\emph{throat Mach and throat blockage} (area ratio, length ratio, divergence), the \emph{complement}
+to MIT's angle collapse.
+% <!-- numbers:exempt START -- measured component range; source: data/experiments/datasets/runstadler-dean.md and Runstadler & Dean 1969 ASME J. Basic Eng. 91(3) / Creare TN-186 (1975) -->
+Throat Mach range $0.2\le M_t<1.0$ --- an operating point must be checked \emph{inside} it before use.
+% <!-- numbers:exempt END -->
+Provenance is the trap: the primary (Runstadler \& Dean 1969) and the consolidated Creare TN-186
+``Diffuser Data Book'' (1975) are paywalled; the working form survives secondhand in Japikse's texts
+and in the Dumitrescu review, \emph{redrawn}. A secondhand digit must be labelled as such --- the
+scan decides. Gates: G\,B\,M\,U at the component level, but it is a 2-D channel, not a radial vaned
+diffuser with an impeller-set inlet \citep{runstadler1969,creare1975databook,dumitrescu2025}.
+
+\paragraph{RADIVER (RWTH Aachen) --- adjustable, license-gated, NOT adopted.}
+A real transonic stage whose \emph{radial gap ratio and vane stagger are independently adjustable} ---
+the most direct stage-level matching data in the literature.
+% <!-- numbers:exempt START -- measured component inputs; source: data/experiments/datasets/radiver.md and Ziegler, Gallus & Niehuis 2003 J. Turbomach. 125(1) Parts I-II -->
+A semi-open impeller (15 backward-curved blades, no splitters) into a flat-wedge vaned diffuser of
+23 wedges; component $\Cp$ measured vs radial gap ($4$--$18\%$) and vane stagger over 10 diffuser
+geometries, with L2F velocimetry from impeller exit to diffuser throat on 3 of them. Headline:
+smaller radial gap raises diffuser $\Cp$ while impeller efficiency is hardly affected --- it isolates
+the matching effect.
+% <!-- numbers:exempt END -->
+It is \emph{not adopted}. On the open record two gates fail: no numeric uncertainty band on
+$\Cp$/PR/$\eta$ (only mass flow), and the clean measured headline is a full-stage-through-a-vaned-diffuser
+quantity the code has no capability for. The data is released only under a \emph{signed licence}, not
+a download --- and even the best licence outcome still fails the uncertainty gate. \Blocked{}: the M4
+terminal ceiling stands \citep{ziegler2003a,ziegler2003b}.
+
+\paragraph{Kang (Seoul National University) and Gaetani (Politecnico di Milano) --- two more real stages.}
+% <!-- numbers:exempt START -- measured component inputs; source: data/experiments/index.yaml (kang_2002, gaetani_2011) and Kang/Cho/Kang 2002 KSME 16(8) / Gaetani et al. 2011 GT2011-46223 -->
+Kang tested three channel (vane-island) diffusers and measured static-pressure distributions from
+impeller exit to diffuser exit across the full range, choke to near surge, predicting with a throat
+blockage $B$ and a channel $\Cp$ plus an incidence-loss model --- exactly the matching form under
+test. Gaetani measured static pressure \emph{and} flow velocity \emph{in the impeller--vaned-diffuser
+gap} with a fast-response probe (peripheral Mach $0.77$), the matching region itself, with CFD
+verified against the experiment.
+% <!-- numbers:exempt END -->
+Kang's uncertainty is suggested by a Kline--McClintock reference but must be confirmed in the
+paywalled body; Gaetani re-enters here as a gap-region dataset, having been rejected at M4-G0 as a
+de-confounding \emph{machine} (it duplicates Eckardt's quadrant). Both are secondary
+\citep{kang2002,gaetani2011}.
+
+\FloatBarrier
+% =====================================================================
+\section{The non-US tradition --- the Japanese Kyushu/Hitachi programme}\label{sec:nonus} \Newvthree
+% =====================================================================
+The vaned-diffuser $\Cp$ canon above (MIT, Runstadler--Dean, NASA) is US because those are the sources
+every meanline text cites. A dedicated non-US sweep surfaced a parallel, decades-long \emph{Japanese}
+programme on exactly this component --- centred on Kyushu University (Senoo, Hayami) and Hitachi
+(Yoshinaga) --- that the seed list had missed. It is measured, on real rigs, and \emph{paywalled but
+acquirable} (purchase / interlibrary loan), \emph{not} license-gated like RADIVER. That is the
+difference between a lead and a dead end.
+
+\paragraph{Hayami, Senoo \& Utsunomiya 1990 (Kyushu) --- the strongest non-US lead.}
+A \emph{transonic} centrifugal compressor whose diffuser is a low-solidity circular cascade.
+% <!-- numbers:exempt START -- measured inputs; source: data/experiments/datasets/japanese-vaned-diffuser.md and Hayami, Senoo & Utsunomiya 1990 ASME J. Turbomach. 112(1):25-29 -->
+Vane solidity $0.69$, double-circular-arc vanes; $\Cp$ measured over a wide range of flow angles even
+when the diffuser-inlet Mach exceeds unity.
+% <!-- numbers:exempt END -->
+Two things make it decisive for our failure mode: it measures $\Cp$ vs inlet angle in the high-Mach
+regime where the matching fails, and the \emph{same machine} was tested with a vaneless diffuser ---
+a direct vaned-vs-vaneless stage comparison (vaned: higher PR, higher $\eta$, wider range), the
+HECC-like differential on a different, non-US, transonic machine. Limits, from the abstract: only
+solidity and blade family are stated (no vane-count / throat / area-ratio table) and no uncertainty
+band. So on the open record it fails the geometry-completeness and uncertainty gates --- but, unlike
+RADIVER, they could be cleared by \emph{fetching the paper}. \citep{hayami1990}
+
+\paragraph{The supporting Japanese set.}
+% <!-- numbers:exempt START -- measured inputs; source: data/experiments/datasets/japanese-vaned-diffuser.md and Senoo/Hayami/Ueki 1983 (83-GT-3) / Yoshinaga et al. 1980 J. Fluids Eng. 102(4) / Fujisawa/Inui/Ohta 2019 -->
+Senoo, Hayami \& Ueki 1983 (Kyushu) --- a low-solidity \emph{tandem}-cascade diffuser on a subsonic
+blower: measured $\Cp$ and diffuser stall limit vs flow, the low-flow / stall half of the matching
+problem (subsonic, so no high-Mach $\Cp$). Yoshinaga et al.\ 1980 (Hitachi) --- \emph{sixteen}
+different vaned diffusers on one rig, with the diffuser aerodynamic throat area setting the choke
+flow: the throat-blockage / choke half (Hunziker \& Gyarmathy 1993 later found its $\Cp$ trend agrees
+with pipe-diffuser data but the level differs --- a caution for any transfer claim). Fujisawa, Inui
+\& Ohta 2019 --- measured evolution of diffuser stall on a vaned-diffuser stage, a range-limit
+cross-check alongside MIT's $\alpha_{\mathrm{crit}}$ and Kosuge.
+% <!-- numbers:exempt END -->
+\citep{senoo1983,yoshinaga1980,fujisawa2019}
+
+\paragraph{Recorded, inadmissible.} Non-US rigs that are \emph{not} measured-$\Cp$ sources are kept
+on the list with the one-line reason each: ETH Z\"urich (Zemp \& Abhari) measures blade
+forced-response vibration, not diffuser $\Cp$; Everitt \& Spakovszky is 3-D RANS CFD reusing prior
+experimental data; the LMFA / \'Ecole Centrale de Lyon \SI{1}{MW} rig measures only the inducer (tip
+leakage), not the diffuser. Recorded, not adopted (\texttt{data/experiments/index.yaml:
+inadmissible\_non\_us}).
+
+\FloatBarrier
+% =====================================================================
+\section{The de-confounding leads}\label{sec:leads} \Newvthree
+% =====================================================================
+The three-machine residual separates Eckardt from \{HECC, CC3\}, but machine class, Mach, loading and
+Aungier's validity range are all confounded across those three. Breaking the confound needs a fourth
+machine in an empty quadrant. v2's M4 search closed at a terminal ceiling; v3 records two leads that
+sit in those quadrants but do not yet clear all gates.
+
+\paragraph{Q\textsubscript{A} --- the Creare 8:1 stage (the provenance trap).}
+The ideal splitter-free \emph{and} high-PR geometry with a vaned diffuser --- the Q\textsubscript{A}
+side of the confound.
+% <!-- numbers:exempt START -- design inputs; source: data/experiments/datasets/creare-8to1.md and Osborne/Runstadler/Stacy 1975 NASA-CR-134782 / Dolan & Runstadler 1979 NASA-CR-134781 -->
+Nineteen blades, no splitters, $30\degree$ backsweep, design PR $8{:}1$ (far outside Aungier's range).
+% <!-- numbers:exempt END -->
+The trap: the literature reports a measured overall diffuser recovery well below its design value,
+localising loss to the impeller-exit$\rightarrow$throat region --- but that number is cited, not
+traced to a held volume, and the obvious NASA reports are the \emph{wrong} ones. CR-134782 is the
+\emph{design} report (a calculated total-to-static efficiency only); CR-134781 / CREARE-TN-289 is the
+\emph{laser-velocimeter instrument} volume. Neither carries the measured stage PR/$\eta$ or the
+diffuser $\Cp$; the aero-performance companion is \textbf{unlocated}. On the held volumes it fails the
+boundary-condition, measured-channel and uncertainty gates. \Blocked{} pending provenance --- do not
+score until the aero volume surfaces \citep{osborne1975,dolan1979ldv}.
+
+\paragraph{Q\textsubscript{B} --- the Khoshkalam turbocharger.}
+The first ever \emph{splittered $+$ low-PR} machine (the empty Q\textsubscript{B} quadrant) with
+traceable geometry and a measured map --- the closest lead to breaking the class$\leftrightarrow$compressibility
+confound.
+% <!-- numbers:exempt START -- geometry + map inputs; source: data/experiments/index.yaml (khoshkalam_turbocharger) and Khoshkalam, Mojaddam & Pullen 2019 Energies 12(14):2711 -->
+Six main $+$ six splitter blades, backsweep $-30\degree$, peak PR well below $3.5$ (inside Aungier's
+range); a vaned diffuser; full geometry in the paper's Table~1; map points at $60/70/80/92$~krpm
+(PR and efficiency).
+% <!-- numbers:exempt END -->
+It fails only the uncertainty gate: its measured map traces to third-party references, and the primary
+band must be recovered from them before any scoring. \Blocked{} on the band; chase the primary
+\citep{khoshkalam2019}.
+
+\FloatBarrier
+% =====================================================================
+\section{The fourth machine --- searched, ceiling re-confirmed}\label{sec:fourth}
+% =====================================================================
+The 2026-07-23 re-search did \emph{not} overturn the M4 terminal ceiling. No \emph{new} machine clears
+all four gates \emph{and} sits in an empty de-confounding quadrant: Q\textsubscript{A} has a lead
+(Creare 8:1, unlocated aero volume); Q\textsubscript{B} has a lead (Khoshkalam, no band); RADIVER is
+license-gated and fails the open-record gates. The class$\leftrightarrow$PR/Mach confound is intact,
+and the empty quadrants stay empty. The programme's honest statement is unchanged: the de-confounding
+machine is not accessible with adequate provenance, and that is a property of the record, not of the
+shelf. What the sweep \emph{did} deliver is the substantive gain --- the \emph{component-level}
+vaned-diffuser data (MIT/Deniz, open, with a band) that lets the matching model be repaired and tested
+\emph{directly}, without waiting on a fourth machine. That is what the bake-off is built on.
+
+\FloatBarrier
+% =====================================================================
+\section{How the data is used --- the bake-off}\label{sec:bakeoff} \Newvthree
+% =====================================================================
+\texttt{BAKEOFF-PLAN.md} sets out how the roster is consumed. The change under test is a
+\textbf{category-2 selection among published vaned-diffuser $\Cp$ / matching models} --- it adds
+\emph{zero} free parameters, choosing between fixed published objects; it is \emph{not} coefficient
+tuning (category 3, forbidden by \texttt{docs/DO-NOT-FIT.md}). Two category-1 defect checks are
+cleared first, in their own commits: whether continuity is bracketed on the diffuser's own throat
+area, and whether $\Cp$ is referenced to the diffuser-inlet state (a stationary-frame quantity), not
+an impeller-frame one.
+
+The discipline the plan enforces, and the correction over the earlier C4/W3d bake-off:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Select on the component measurement, not a stage number.} The metric is component
+        $\Cp$, selected against the MIT/Deniz measured $\Cp=f(\text{momentum-averaged inlet angle})$,
+        with the reports' own band. The \texttt{model-bakeoff} skill \S2 forbids selecting on a stage
+        PR: it picks the candidate that best \emph{cancels other errors}. The MIT case becomes
+        training data, permanently.
+  \item \textbf{Range guard.} Each candidate is scored only \emph{inside} its published validity range
+        (Aungier's $\mathrm{PR}\le{\sim}3.5$ in particular, which HECC and CC3 violate --- declared,
+        not crossed silently).
+  \item \textbf{Then test held-out}, on data that did \emph{not} pick the winner: HECC vaned (all
+        speed lines), HECC vaneless (the choke-side control), CC3 (can only fail or be inconclusive),
+        Kosuge's stall line; then acquire and add Hayami, Yoshinaga and Kang --- a different
+        experimental tradition is the independence a single-lab corpus cannot give. Leave-one-out: if
+        anyone fits to a test stage, it leaves the test set.
+  \item \textbf{One coefficient set across all machines.} A winner that needs different numbers on the
+        next machine is a per-machine fit, reported as a failure of transfer, in those words.
+\end{itemize}
+
+\noindent \textbf{A null is a result.} ``All published $\Cp$ models fail to transfer from the MIT
+component rig to the HECC stage under one coefficient set'' is publishable and is the honest outcome
+if it is the true one --- and it does \emph{not} licence tuning the incumbent. The bake-off outcomes
+themselves --- residuals, predicted recoveries, transfer ratios --- are reported in companion C4 and
+the governing findings, not typed here.
+
+\FloatBarrier
+% =====================================================================
+\section{What this database cannot do}\label{sec:cannot}
+% =====================================================================
+The v2 limitations carry over, updated for the vaned-diffuser focus:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{No torque channel anywhere.} Not one dataset in the roster --- held machine or
+        component rig --- measures shaft torque. A pressure-recovery measurement is not an energy
+        balance, so the \emph{parasitic-vs-internal} loss split (physics rule~6) cannot be measured on
+        any of them; it stands unaided by this data.
+  \item \textbf{Uncertainty is the weak floor.} Several of the most on-target datasets lack a stated
+        band: RADIVER (only mass flow), Hayami and the Japanese set (none in the abstract), Khoshkalam
+        (map only), CC3 (band scaled, not measured). A score without a band is not a physics
+        comparison.
+  \item \textbf{RADIVER is license-gated}, and even a signed licence would not clear its uncertainty
+        gate. The best stage-level adjustable-diffuser data in the world is unusable under the
+        integrity rules.
+  \item \textbf{The leads have provenance gaps.} The Creare 8:1 aero-performance volume is unlocated;
+        the Khoshkalam primary band lives in third-party references. Neither may be scored until the
+        gap closes --- recording a cited-but-untraced number as if it were held is exactly the defect
+        class this programme exists to catch.
+  \item \textbf{The de-confounding data does not exist under the integrity rules.} The fourth machine
+        that would break the class$\leftrightarrow$Mach confound is not accessible with adequate
+        provenance. The bake-off repairs the \emph{component} model directly; it does not manufacture
+        the missing machine.
+  \item \textbf{MIT is a component rig with a synthesised inlet.} It certifies the diffuser, not a
+        full-stage match. Whether its $\Cp(\alpha)$ collapse transfers to a real impeller-set inlet is
+        precisely the held-out question the HECC test decides --- it is not assumed.
+\end{itemize}
+
+\FloatBarrier
+% =====================================================================
+\section{The cross-machine roster}\label{sec:table}
+% =====================================================================
+Table~\ref{tab:cross} is the whole roster on one page: the held machines and the key new datasets, by
+origin, class, PR/range, vaned-diffuser content, gates, accessibility and verdict. It is the printed
+form of \texttt{data/experiments/index.yaml}.
+
+\begin{landscape}
+% <!-- numbers:exempt START -- measured/design roster inputs; source: data/experiments/index.yaml and the primary reports cited inline throughout this companion -->
+\begin{table}[htbp]\centering\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}L{3.0cm} L{2.6cm} L{2.3cm} L{2.4cm} L{4.2cm} L{2.1cm} L{2.4cm} L{3.2cm}@{}}
+\toprule
+\textbf{Machine / dataset} & \textbf{Origin / lab} & \textbf{Class} & \textbf{PR / range} &
+\textbf{Vaned-diffuser data} & \textbf{Gates} & \textbf{Accessibility} & \textbf{Verdict} \\
+\midrule
+\multicolumn{8}{l}{\textit{\textbf{Held and scored}}} \\
+\midrule
+Eckardt Rotor O & DFVLR Cologne & splitter-free (20+0) & $\Pi_{t,30}=2.219$; inside Aungier &
+\emph{none} --- vaneless (the clean impeller anchor) & G\,B\,M\,U$^{\dagger}$ & held &
+RUN --- impeller anchor \\
+NASA HECC & NASA GRC (CE-18) & splittered (15+15) & $\mathrm{TPR}_{70}=4.6847$; outside &
+vaned (20 pairs) + EGV \emph{and} a vaneless build; vaned$-$vaneless delta localises the residual &
+G\,B\,M\,U & held & RUN --- vaned anchor; falsification leg suspended \\
+NASA CC3 & NASA GRC & splittered (15+15) & $\mathrm{PR}_{tt}=4.167$; outside &
+scored build vaneless; a 24-wedge vaned build exists but is not scored & G\,B\,M\,$\overline{\text{U}}$
+& held & RUN --- fail-or-inconclusive (no band) \\
+\midrule
+\multicolumn{8}{l}{\textit{\textbf{Vaned-diffuser component / stage datasets \Newvthree}}} \\
+\midrule
+MIT GTL (Deniz/Filipenco) & MIT GTL (US) & component rig (30 vanes) & inlet Mach up to ${>}1$;
+$\alpha_{\mathrm{crit}}=70.5\degree$ & $\Cp=f(\text{inlet angle})$, independent of Mach/blockage; stall
+angle with band & G\,B\,M\,U & open (thesis) & USABLE --- bake-off training target \\
+Runstadler--Dean / Creare & Creare (US) & 2-D channel rig & $\Cp$ at $0.2\le M_t<1.0$ &
+$\Cp=f(\text{throat Mach, blockage})$; the Mach/blockage core & G\,B\,M\,U & paywalled &
+USABLE --- trace to primary, not review \\
+RADIVER & RWTH Aachen (DE) & splitter-free (15) & transonic; outside &
+adjustable $\Cp$ vs radial gap $4$--$18\%$ + stagger, 10 geometries; L2F to throat &
+G\,B\,M\,$\overline{\text{U}}$ & license-gated & NOT ADOPTED --- gates fail on open record \\
+Kang et al.\ 2002 & Seoul Nat.\ Univ.\ (KR) & channel-diffuser stage & choke$\rightarrow$surge &
+three channel diffusers; measured static-p distributions; blockage+incidence form & G\,B\,M\,U? &
+paywalled & SECONDARY --- confirm band, then transfer \\
+Gaetani et al.\ 2011 & PoliMi (IT) & vaned-diffuser stage & peripheral Mach $0.77$ &
+static-p + velocity in the impeller--diffuser gap & G\,B\,M\,U? & paywalled &
+SECONDARY --- gap-region cross-check \\
+\midrule
+\multicolumn{8}{l}{\textit{\textbf{Non-US tradition \Newvthree}}} \\
+\midrule
+Hayami et al.\ 1990 & Kyushu (JP) & transonic; low-solidity cascade & inlet Mach ${>}1$; outside &
+$\Cp$ vs angle at Mach ${>}1$ \emph{and} a vaned-vs-vaneless comparison & G\,B\,M\,$\overline{\text{U}}$
+& paywalled (acquirable) & LEAD --- strongest non-US; fetch + confirm \\
+Yoshinaga et al.\ 1980 & Hitachi (JP) & parametric (16 diffusers) & throat-area$\rightarrow$choke &
+16 vaned diffusers; throat area sets choke flow & G\,B\,M\,U? & paywalled & SECONDARY --- throat/choke
+parametric \\
+Senoo et al.\ 1983 & Kyushu (JP) & subsonic blower; tandem cascade & low-flow / stall &
+$\Cp$ + diffuser stall limit vs flow & G\,B\,M\,$\overline{\text{U}}$ & paywalled &
+SECONDARY --- range/stall, subsonic \\
+\midrule
+\multicolumn{8}{l}{\textit{\textbf{De-confounding leads \Newvthree}}} \\
+\midrule
+Creare 8:1 (Q\textsubscript{A}) & NASA / Creare (US) & splitter-free (19) & design PR $8{:}1$; outside &
+vaned diffuser; measured recovery cited but \emph{aero volume unlocated} & G-part\,$\overline{\text{B}}$\,$\overline{\text{M}}$\,$\overline{\text{U}}$
+& open (design+LDV); unlocated (aero) & LEAD --- pending provenance \\
+Khoshkalam (Q\textsubscript{B}) & City, Univ.\ London (UK) & splittered (6+6) & low PR; inside &
+vaned diffuser; map at $60/70/80/92$~krpm & G\,B\,M\,$\overline{\text{U}}$ & open (paper) &
+LEAD --- chase primary band \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{The consolidated roster (\texttt{data/experiments/index.yaml}). Held machines are compressed
+to their vaned-diffuser content; the component datasets, the non-US tradition and the de-confounding
+leads (\Newvthree) are new in v3. Gates: G(eometry), B(oundary condition), M(easured channel),
+U(ncertainty); a bar marks a failed gate, a dagger a band with no coverage factor. Every geometry and
+measured figure is a rig input transcribed from the report cited in its section; no model output
+appears in this table.}
+\label{tab:cross}
+\end{table}
+% <!-- numbers:exempt END -->
+\end{landscape}
+
+% =====================================================================
+\begin{multicols}{2}
+\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{multicols}
+
+\end{document}

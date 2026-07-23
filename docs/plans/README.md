@@ -18,7 +18,8 @@ or not they sit in `_executed/`.
 | **HECC data campaign** | P0–P6 on the NASA HECC rig: provenance → inputs → instrument → validation → studies → verdict | `06-campaign-design.md`, `_executed/03,04,09,10` | ✅ P0–P6 closed |
 | **W3 diffuser / choke waves** | vaned-diffuser high-flow rolloff: bake-offs W3a–W3d (recovery, throat blockage, reachability) | `_executed/27,29,30,32` | ✅ executed → paper companion **C4** |
 | **W3b slip** | slip-factor selection (Qiu vs the rest) | `28-w3b-slip-recommendation.md` | ▶ open — prereg unsigned |
-| **M4 fourth machine** | break the three-machine stage-PR sign-split confound | `M4-fourth-machine.md` | ⏸ blocked — no fourth vaned machine held |
+| **M4 fourth machine** | break the three-machine stage-PR sign-split confound | `_executed/M4-fourth-machine.md` | ✅ executed — terminal ceiling (findings 21–23); 2026-07-23 re-search re-confirmed; acquirable leads in `data/experiments/` |
+| **M5 validation campaign** | baseline first-cut → scorecard per impeller → bake-off → C4-style conclusion, all machines, one frozen set | `M5-validation-campaign.md` (+ `data/experiments/BAKEOFF-PLAN.md`) | ▶ planned — fire-prompt ready; run from a clean session |
 | **Papers** | v1 archive · v2 two-paper set · v3 companions (C4 = the vaned diffuser) | `../paper/…` | ▶ v3 in progress |
 | **Backlog** | forward ideas not yet promoted to a plan | `IDEAS.md` | — |
 
@@ -140,7 +141,8 @@ is the prereg and the `../new-nasa-data/findings/` result docs.
 ## Beyond P6 — the next programme (master sequence, set 2026-07-18)
 
 P5/P6 close the HECC archive campaign. The programme now continues, **fired in clean sessions, strictly
-in this order**. Two plan docs govern it: **`M4-fourth-machine.md`** (validation) and
+in this order**. Two plan docs govern it: **`_executed/M4-fourth-machine.md`** (validation — ✅ executed,
+terminal ceiling; leads in `data/experiments/`) and
 **`../paper/PAPERS-V2-PLAN.md`** (the papers; that file lives in the locally git-excluded
 `docs/paper/`, so it is on disk only — consistent with that folder's policy).
 
@@ -152,25 +154,25 @@ submission or push) without explicit approval**.
 > the end of every step, before stopping, emit a fenced copy-paste prompt for the next step** — enough
 > to orient a context-free session (branch, what finished + where recorded, doc to read, exact next
 > action, hard rules). The ready-to-paste **fire-prompts live at the tail of each plan doc**:
-> `M4-fourth-machine.md` (start M4; hand off to v2) and `../paper/PAPERS-V2-PLAN.md` (start v2
+> `_executed/M4-fourth-machine.md` (M4 — ✅ executed; its tail fire-prompt hands off to v2) and `../paper/PAPERS-V2-PLAN.md` (start v2
 > Steps 2–3; finalize). Keep them current — if an outcome changes the next action, update that doc's
 > prompt as part of finishing the step.
 
-### Step 1 · Finish all studies & validation — M4, the fourth machine (`M4-fourth-machine.md`)
+### Step 1 · ✅ EXECUTED — M4, the fourth machine (`_executed/M4-fourth-machine.md`)
 
 Break the sign-split confound (**class ↔ PR/Mach/Aungier-range**, which separates Eckardt from
-{HECC, CC3}). **Terminal state** = a de-confounding *scored* result **or** the documented
-*"de-confounding machine not accessible"* ceiling — "not found" is a legitimate terminal outcome, not
-a licence to lower the gates. R12 already refuted slip; do not relitigate.
+{HECC, CC3}). **Terminal state reached via the STOP branch:** the *"de-confounding machine not
+accessible"* ceiling — the legitimate terminal outcome, no gate lowered. R12 already refuted slip.
+The 2026-07-23 re-search (vaned-diffuser-centred, non-US) re-confirmed the ceiling and captured
+acquirable leads + the component-data pivot into `data/experiments/`.
 
-- [ ] **M4-0** specify the acceptance gate (target quadrant Q_A splitter-free+high-PR *or* Q_B
-  splittered+low-PR; measured / traceable / scoreable / inside code capability).
-- [ ] **M4-1** literature search for a machine in the empty quadrant.
-- [ ] **M4-2** DO-NOT-FIT triage → pick one, **or STOP** (ceiling confirmed).
-- [ ] **M4-3** acquire + provision (driver mirroring `eckardt_stage.py` + independent oracle; any new
-  capability — volute / transonic shock path — is its own sourced sub-project).
-- [ ] **M4-4** pre-register the signed, blind prediction (leave-one-out train/test).
-- [ ] **M4-5** run once, score, fold into the verdict.
+- [x] **M4-0** acceptance gate — `docs/new-nasa-data/findings/21-m4-acceptance-gate.md`.
+- [x] **M4-1** literature search — `findings/22-m4-candidate-search.md` (+ 2026-07-23 vaned-diffuser /
+  non-US re-search → `data/experiments/`).
+- [x] **M4-2** DO-NOT-FIT triage → **STOP** (ceiling confirmed) — `findings/23-m4-terminal-ceiling.md`.
+- [—] **M4-3/4/5** correctly **not run** — the STOP condition fired (no candidate cleared the gates).
+  Acquirable leads (Creare 8:1, Khoshkalam, Hayami/Yoshinaga/Senoo) are logged in
+  `data/experiments/index.yaml` for a future, separately-gated pursuit.
 
 ### Step 2 · Archive v1 documentation (`../paper/PAPERS-V2-PLAN.md` §3)
 

@@ -1,0 +1,376 @@
+% =====================================================================
+%  docs/paper/v3/tex/companions/C2-experiments/refs.bib
+%  The entries this companion cites. Two groups:
+%   (1) reused keys copied verbatim from docs/paper/v2/tex/shared/refs.bib
+%       (the held machines and the HECC archive);
+%   (2) all NEW sources, appended verbatim from data/experiments/_sources.bib
+%       (the vaned-diffuser component datasets, the non-US tradition, the
+%       de-confounding leads, and the matching methodology).
+%  No duplicate keys across the two groups.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% GROUP 1 -- reused keys (from docs/paper/v2/tex/shared/refs.bib)
+% ---------------------------------------------------------------------
+@techreport{braunscheidel2014,
+  author      = {Braunscheidel, E. P. and others},
+  title       = {NASA High Efficiency Centrifugal Compressor (HECC)},
+  institution = {NASA}, year = {2014},
+  note        = {HELD. The measured stage PR\_tt and its STATED band.}
+}
+
+@article{eckardt1976,
+  author  = {Eckardt, D.},
+  title   = {Detailed Flow Investigations Within a High-Speed Centrifugal Compressor Impeller},
+  journal = {Journal of Fluids Engineering},
+  volume  = {98}, number = {3}, pages = {390--399}, year = {1976},
+  note    = {HELD. The ASME companion to TM-75232; source of the L2F uncertainties. Third-party
+             copyright: cite it, quote its numbers, reproduce none of its figures.}
+}
+
+@techreport{eckardt1978,
+  author      = {Eckardt, D.},
+  title       = {Investigation of the Jet-Wake Flow of a Highly-Loaded Centrifugal Compressor Impeller},
+  institution = {NASA}, number = {TM-75232}, year = {1978},
+  note        = {HELD. Rotor O measured impeller-only PR (Table 6.1). Throttle ring choked by design.}
+}
+
+@inproceedings{harrison2023,
+  author    = {Harrison, Herbert M. and McNichols, Ezra O. and Blaha, Matthew R.},
+  title     = {{NASA} Small Engine Components Compressor Test Facility: High Efficiency Centrifugal
+               Compressor Vaneless Diffuser and Transition Duct Configurations},
+  booktitle = {Proceedings of ASME Turbo Expo 2023},
+  series    = {GT2023-103128},
+  address   = {Boston, Massachusetts},
+  year      = {2023},
+  note      = {HELD. The HECC VANELESS build -- same impeller, diffuser swapped.}
+}
+
+@inproceedings{harrison2024part3,
+  author    = {Harrison, Herbert M. and Nguyen-Huynh, Tammy and Mathison, Randall M.},
+  title     = {{NASA HECC} Geometry and Performance Review Part 3: A Numerical and Experimental
+               Investigation of Tip Clearance Effects on the Vaneless Diffuser Configuration},
+  booktitle = {Proceedings of ASME Turbo Expo 2024},
+  series    = {GT2024-121641},
+  address   = {London, United Kingdom},
+  year      = {2024},
+  note      = {HELD. The clearance-sweep companion; the stepper moves both gaps at once.}
+}
+
+@techreport{hathaway1991,
+  author      = {Hathaway, M. D. and Wood, J. R. and Wasserbauer, C. A.},
+  title       = {NASA Low-Speed Centrifugal Compressor for Three-Dimensional Viscous Code Assessment},
+  institution = {NASA}, number = {TM-103710}, year = {1991},
+  note        = {HELD. Considered and rejected as a validation case: low-speed, flow-field source.}
+}
+
+@misc{heccarchive2025,
+  author       = {{NASA Glenn Research Center}},
+  title        = {{NASA HECC} Data Archive},
+  howpublished = {Public data release: vaned and vaneless configuration data, impeller coordinates,
+                  STEP models, inspection reports, channel dictionaries, and six publications;
+                  with ``{HECC} Data Read-Me'', REV1},
+  year         = {2025},
+  note         = {HELD (data/NASA-HECC-Data-Archive/). Census and provenance: docs/new-nasa-data/.}
+}
+
+@article{kovar2021,
+  author  = {Kov\'{a}\v{r}, P. and Tater, A. and Ma\v{c}\'{a}k, P. and Vampola, T.},
+  title   = {Loss Model Set for Centrifugal Compressors},
+  journal = {Energies}, volume = {14}, number = {24}, pages = {8545}, year = {2021},
+  note    = {HELD. Per-machine genetic-algorithm-fitted loss sets; the Rotor-O geometry column.}
+}
+
+@inproceedings{kulkarni2014,
+  author    = {Kulkarni, S. and Beach, T. A. and Skoch, G. J.},
+  title     = {Computational Study of the CC3 Impeller and Vaneless Diffuser Experiment},
+  booktitle = {50th AIAA/ASME/SAE/ASEE Joint Propulsion Conference},
+  year      = {2014},
+  note      = {HELD. CC3's only measured performance (Fig. 8, digitized). No measurement band.}
+}
+
+@techreport{mckain1997,
+  author      = {McKain, T. F. and Holbrook, G. J.},
+  title       = {Coordinates for a High Performance 4:1 Pressure Ratio Centrifugal Compressor},
+  institution = {NASA}, number = {CR-204134}, year = {1997},
+  note        = {HELD. CC3 geometry; a DESIGN-REQUIREMENTS table, not a measurement.}
+}
+
+@techreport{medic2014,
+  author      = {Medic, G. and Sharma, O. P. and Jongwook, J. and Hardin, L. W. and
+                 McCormick, D. C. and Cousins, W. T. and Lurie, E. A. and Shabbir, A. and
+                 Holley, B. M. and Van Slooten, P. R.},
+  title       = {High Efficiency Centrifugal Compressor for Rotorcraft Applications},
+  institution = {NASA}, number = {CR-2014-218114/REV1}, year = {2014},
+  note        = {HELD. HECC geometry, the measured impeller-only table, and the rating plane.}
+}
+
+@article{oh1997,
+  author  = {Oh, H. W. and Yoon, E. S. and Chung, M. K.},
+  title   = {An optimum set of loss models for performance prediction of centrifugal compressors},
+  journal = {Proceedings of the Institution of Mechanical Engineers, Part A},
+  volume  = {211}, number = {4}, pages = {331--338}, year = {1997},
+  doi     = {10.1243/0957650971537231},
+  note    = {HELD. Validation base: four impellers, PR <= ~2.5, vaneless. States no validity range.}
+}
+
+@inproceedings{roblesvega2024part1,
+  author    = {Robles Vega, Gregorio and Bosshart, Alec J. and Ni, Michael and Ni, Ron-Ho and
+               Harrison, Herbert M. and Nguyen-Huynh, Tammy},
+  title     = {{NASA HECC} Geometry and Performance Review Part 1: Validation of a Computational
+               Model for the Vaneless Diffuser Configuration with As-Manufactured Impeller Geometry},
+  booktitle = {Proceedings of ASME Turbo Expo 2024},
+  series    = {GT2024-125128},
+  address   = {London, United Kingdom},
+  year      = {2024},
+  note      = {HELD. Post-test CFD of the vaneless build; reproduce no figures.}
+}
+
+@inproceedings{roblesvega2024part2,
+  author    = {Robles Vega, Gregorio and Bosshart, Alec J. and Ni, Michael and Ni, Ron-Ho and
+               Harrison, Herbert M. and Nguyen-Huynh, Tammy},
+  title     = {{NASA HECC} Geometry and Performance Review Part 2: Geometric Differences Between
+               the As-Manufactured and Design-Intent Impeller Geometry and Their Effects on the
+               Vaneless Diffuser Configuration Performance},
+  booktitle = {Proceedings of ASME Turbo Expo 2024},
+  series    = {GT2024-125360},
+  address   = {London, United Kingdom},
+  year      = {2024},
+  note      = {HELD. The Phase-0 source: the design-intent-vs-as-manufactured impeller delta.}
+}
+
+@inproceedings{srv2gt2011,
+  author    = {Zangeneh, M. and Amarel, N. and Daneshkhah, K. and Krain, H.},
+  title     = {Optimization of 6.2:1 Pressure Ratio Centrifugal Compressor Impeller
+               by 3D Inverse Design},
+  booktitle = {Proc. ASME Turbo Expo 2011, Vancouver}, number = {GT2011-46505}, year = {2011},
+  note      = {HELD. Considered and rejected as a validation case.}
+}
+
+% ---------------------------------------------------------------------
+% GROUP 2 -- new sources (appended from data/experiments/_sources.bib)
+% ---------------------------------------------------------------------
+
+% ---- MIT GTL controlled-inlet diffuser (the primary matching dataset) ----
+@phdthesis{deniz1997,
+  author = {Deniz, Sabri},
+  title  = {Effects of Inlet Conditions on Centrifugal Diffuser Performance},
+  school = {Massachusetts Institute of Technology, Gas Turbine Laboratory},
+  year   = {1997},
+  type   = {{GTL} Report},
+  number = {225},
+  note   = {OPEN: dspace.mit.edu 38094729.pdf. alpha\_crit = 70.5 +/- 0.5 deg.}
+}
+
+@article{filipenco2000,
+  author  = {Filipenco, V. G. and Deniz, S. and Johnston, J. M. and Greitzer, E. M. and Cumpsty, N. A.},
+  title   = {Effects of Inlet Flow-Field Conditions on the Performance of Centrifugal Compressor Diffusers: Part 1---Discrete-Passage Diffuser},
+  journal = {Journal of Turbomachinery},
+  volume  = {122},
+  number  = {1},
+  pages   = {1--10},
+  year    = {2000},
+  note    = {Paywalled. Cp collapse to momentum-averaged inlet angle; stall 73.5 +/- 0.5 deg.}
+}
+
+@article{deniz2000,
+  author  = {Deniz, S. and Greitzer, E. M. and Cumpsty, N. A.},
+  title   = {Effects of Inlet Flow-Field Conditions on the Performance of Centrifugal Compressor Diffusers: Part 2---Straight-Channel Diffuser},
+  journal = {Journal of Turbomachinery},
+  volume  = {122},
+  number  = {1},
+  pages   = {11--21},
+  year    = {2000},
+  note    = {Paywalled. 30-vane straight-channel; stall 70.5 +/- 0.5 deg.}
+}
+
+% ---- Runstadler & Dean / Creare straight-channel Cp catalog ----
+@article{runstadler1969,
+  author  = {Runstadler, P. W. and Dean, R. C.},
+  title   = {Straight Channel Diffuser Performance at High Inlet Mach Numbers},
+  journal = {Journal of Basic Engineering (ASME)},
+  volume  = {91},
+  number  = {3},
+  pages   = {397--422},
+  year    = {1969},
+  note    = {Paywalled primary. Cp = f(throat Mach 0.2--1.0, blockage). Citation confirmed via Kang 2002.}
+}
+
+@techreport{creare1975databook,
+  author      = {Runstadler, P. W. and Dolan, F. X. and Dean, R. C.},
+  title       = {Diffuser Data Book},
+  institution = {Creare, Inc., Hanover, N.H.},
+  type        = {Creare Technical Note},
+  number      = {TN-186},
+  year        = {1975},
+  note        = {The consolidated Cp catalog most codes digitise. Trace numbers to here, not to reviews.}
+}
+
+% ---- RADIVER (RWTH Aachen) -- recorded, NOT adopted ----
+@article{ziegler2003a,
+  author  = {Ziegler, K. U. and Gallus, H. E. and Niehuis, R.},
+  title   = {A Study on Impeller-Diffuser Interaction---Part I: Influence on the Performance},
+  journal = {Journal of Turbomachinery},
+  volume  = {125},
+  number  = {1},
+  pages   = {173--182},
+  year    = {2003},
+  note    = {Paywalled. Adjustable wedge diffuser, 23 vanes, gap 4-18\%, Cp over 10 geometries. License-gated data.}
+}
+
+@article{ziegler2003b,
+  author  = {Ziegler, K. U. and Gallus, H. E. and Niehuis, R.},
+  title   = {A Study on Impeller-Diffuser Interaction---Part II: Detailed Flow Analysis},
+  journal = {Journal of Turbomachinery},
+  volume  = {125},
+  number  = {1},
+  pages   = {183--192},
+  year    = {2003},
+  note    = {Paywalled. L2F impeller-exit -> diffuser throat, 3 geometries.}
+}
+
+% ---- Creare / NASA 8:1 stage (Q_A lead; provenance trap) ----
+@techreport{osborne1975,
+  author      = {Osborne, W. M. and Runstadler, P. W. and Stacy, W. D.},
+  title       = {Aerodynamic and Mechanical Design of an 8:1 Pressure Ratio Centrifugal Compressor},
+  institution = {NASA / Creare},
+  number      = {NASA-CR-134782},
+  year        = {1975},
+  note        = {Held. DESIGN report; calculated 77\% total-to-static only. No measured integral.}
+}
+
+@techreport{dolan1979ldv,
+  author      = {Dolan, F. X. and Runstadler, P. W.},
+  title       = {Design, Development, and Test of a Laser Velocimeter for a Small 8:1 Pressure Ratio Centrifugal Compressor},
+  institution = {NASA / Creare},
+  number      = {NASA-CR-134781 (CREARE-TN-289)},
+  year        = {1979},
+  note        = {NTRS 19790019307, PUBLIC. INSTRUMENT volume, NOT the aero-performance report. Aero volume UNLOCATED.}
+}
+
+% ---- New machine leads ----
+@article{khoshkalam2019,
+  author  = {Khoshkalam, N. and Mojaddam, M. and Pullen, K. R.},
+  title   = {Characterization of the Performance of a Turbocharger Centrifugal Compressor by Component Loss Contributions},
+  journal = {Energies},
+  volume  = {12},
+  number  = {14},
+  pages   = {2711},
+  year    = {2019},
+  doi     = {10.3390/en12142711},
+  note    = {OPEN. Splittered 6+6, low-PR (Q\_B!), full geometry Table 1, map 60-92 krpm. NO uncertainty band; map from refs [36,37].}
+}
+
+@article{kang2002,
+  author  = {Kang, S. and Cho, S.-K. and Kang, S.},
+  title   = {Development of a Performance Prediction Method for Centrifugal Compressor Channel Diffusers},
+  journal = {KSME International Journal},
+  volume  = {16},
+  number  = {8},
+  year    = {2002},
+  doi     = {10.1007/BF02984025},
+  note    = {Paywalled. Three channel (vaned) diffusers tested; measured static-p distributions impeller-exit -> exit. No band.}
+}
+
+% ---- Matching / methodology + confirming review (held or open) ----
+@article{rodgers1964,
+  author  = {Rodgers, C.},
+  title   = {Typical Performance Characteristics of Gas Turbine Radial Compressors},
+  journal = {Journal of Engineering for Power (ASME)},
+  volume  = {86},
+  year    = {1964},
+  note    = {Held. 27 radial compressors, vaned-diffuser matching / incidence, test surge lines.}
+}
+
+@article{kosuge1982,
+  author  = {Kosuge, H. and Ito, T. and Nakanishi, K.},
+  title   = {A Consideration Concerning Stall and Surge Limitations Within Centrifugal Compressors},
+  journal = {Journal of Engineering for Power (ASME)},
+  volume  = {104},
+  year    = {1982},
+  note    = {Held. Nissan. Measured stall/surge limits on a stage with a VANED diffuser.}
+}
+
+@article{hong2019,
+  author  = {Hong, S. and others},
+  title   = {One-Dimensional Optimization of the Throat Area Matching Between Impeller and Vaned Diffuser},
+  journal = {Journal of Physics: Conference Series},
+  volume  = {1300},
+  pages   = {012007},
+  year    = {2019},
+  note    = {Held. 1D impeller-diffuser throat-area matching; depends on Dixon eqns.}
+}
+
+@techreport{kurz2013,
+  author      = {Kurz, R. and others},
+  title       = {Centrifugal Compressor Operation in Choke Conditions},
+  institution = {Solar Turbines, 2nd Middle East Turbomachinery Symposium},
+  year        = {2013},
+  note        = {Held. Vaneless vs vaned choke prediction (bake-off P2 discriminator).}
+}
+
+@article{dumitrescu2025,
+  author  = {Dumitrescu, O. and Str\u{a}til\u{a}, R. and Dr\u{a}gan, V.},
+  title   = {A Review of Vaned Diffusers for Centrifugal Compressors},
+  journal = {Machines},
+  volume  = {13},
+  number  = {11},
+  pages   = {990},
+  year    = {2025},
+  note    = {OPEN review. Confirms Aungier meanline unreliable at range extremes. Redraws Runstadler-Dean.}
+}
+
+% ---- NON-US vaned-diffuser tradition (Kyushu / Hitachi / PoliMi) ----
+@article{hayami1990,
+  author  = {Hayami, H. and Senoo, Y. and Utsunomiya, K.},
+  title   = {Application of a Low-Solidity Cascade Diffuser to Transonic Centrifugal Compressor},
+  journal = {Journal of Turbomachinery},
+  volume  = {112},
+  number  = {1},
+  pages   = {25--29},
+  year    = {1990},
+  doi     = {10.1115/1.2927416},
+  note    = {Paywalled (acquirable). JAPAN/Kyushu. Measured Cp vs flow angle at inlet Mach > 1; vaned-vs-vaneless comparison.}
+}
+
+@inproceedings{senoo1983,
+  author    = {Senoo, Y. and Hayami, H. and Ueki, H.},
+  title     = {Low-Solidity Tandem-Cascade Diffusers for Wide-Flow-Range Centrifugal Blowers},
+  booktitle = {ASME Gas Turbine Conference},
+  number    = {83-GT-3},
+  year      = {1983},
+  doi       = {10.1115/83-GT-3},
+  note      = {Paywalled. JAPAN/Kyushu. Measured Cp + diffuser stall limit vs flow; subsonic BLOWER.}
+}
+
+@article{yoshinaga1980,
+  author  = {Yoshinaga, Y. and Gyobu, I. and Mishina, H. and Koseki, F. and Nishida, H.},
+  title   = {Aerodynamic Performance of a Centrifugal Compressor With Vaned Diffusers},
+  journal = {Journal of Fluids Engineering},
+  volume  = {102},
+  number  = {4},
+  pages   = {486--493},
+  year    = {1980},
+  doi     = {10.1115/1.3240730},
+  note    = {Paywalled. JAPAN/Hitachi. SIXTEEN vaned diffusers; throat area sets choke flow.}
+}
+
+@inproceedings{gaetani2011,
+  author    = {Gaetani, P. and Persico, G. and Mora, A. and Dossena, V. and Osnaghi, C.},
+  title     = {Impeller-Vaned Diffuser Interaction in a Centrifugal Compressor at the Best Efficiency Point},
+  booktitle = {ASME Turbo Expo},
+  number    = {GT2011-46223},
+  pages     = {2087--2097},
+  year      = {2011},
+  doi       = {10.1115/GT2011-46223},
+  note      = {Paywalled. ITALY/PoliMi. Fast-response static pressure + velocity in the impeller-diffuser GAP.}
+}
+
+@article{fujisawa2019,
+  author  = {Fujisawa, N. and Inui, T. and Ohta, Y.},
+  title   = {Evolution Process of Diffuser Stall in a Centrifugal Compressor With Vaned Diffuser},
+  journal = {Journal of Turbomachinery},
+  year    = {2019},
+  doi     = {10.1115/1.4042249},
+  note    = {Paywalled. JAPAN. Measured vaned-diffuser stall onset. Stall-limit cross-check, not Cp-vs-Mach.}
+}

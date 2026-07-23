@@ -1,8 +1,35 @@
 # M4 — The Fourth Machine: breaking the sign-split confound
 
-**Status: PLAN — not started.** This is the one outstanding *validation* leg of the centrifugal
-programme (the "can we actually improve the result?" track). Grounded 2026-07-18 against the current
-tree. It is written to be executed from **a clean session** with no other context.
+> ## ✅ EXECUTED — TERMINAL (archived 2026-07-23)
+>
+> **M4 reached its documented terminal state via the STOP branch (M4-2): the de-confounding
+> machine is not accessible with adequate provenance.** The three execution steps are recorded in
+> `docs/new-nasa-data/findings/`: **21** (M4-0 acceptance gate), **22** (M4-1 candidate search),
+> **23** (M4-2 triage → STOP / terminal ceiling). M4-3/4/5 were correctly *not* run — the STOP
+> condition fired. The outcome is folded into the v2 C2 companion (§"The fourth machine").
+>
+> **2026-07-23 re-search (this archive).** A broader sweep — re-centred on the **vaned-diffuser
+> matching** failure and explicitly non-US — **re-confirmed the ceiling** (no new machine clears all
+> four gates in an empty quadrant) and captured what it *did* find into the consolidated store
+> `data/experiments/` (roster `index.yaml`, notes `datasets/`, plan `BAKEOFF-PLAN.md`):
+> - **Acquirable leads** (not license-gated) now recorded, none yet clearing the gates: Q_A **Creare
+>   8:1** (aero-performance volume unlocated — provenance trap), Q_B **Khoshkalam turbocharger**
+>   (no uncertainty band), and the **Japanese Kyushu/Hitachi** vaned-diffuser tradition
+>   (Hayami 1990, Yoshinaga 1980, Senoo 1983).
+> - **The pivot that supersedes "wait for a fourth machine":** the open MIT/Deniz **component-level**
+>   diffuser data (`Cp = f(inlet angle)`, with a band) lets the matching model be repaired and tested
+>   *directly*, without a de-confounding machine. That work is tracked in `data/experiments/BAKEOFF-PLAN.md`.
+>
+> The leads live in `data/experiments/`, so archiving this plan buries nothing. The **integrity
+> verdict is unchanged**: the class↔PR/Mach confound cannot be broken with data obtainable under this
+> programme's rules — a declared limit, not a failure to tune away.
+>
+> *Original plan text preserved below for the record.*
+
+**Status: PLAN — not started (SUPERSEDED — see terminal banner above).** This is the one outstanding
+*validation* leg of the centrifugal programme (the "can we actually improve the result?" track).
+Grounded 2026-07-18 against the current tree. It is written to be executed from **a clean session**
+with no other context.
 
 > **Read first:** "improving the results" is downstream of *attribution*. The model is FALSIFIED on
 > the map under one coefficient set, and that is the result. You cannot honestly improve agreement
