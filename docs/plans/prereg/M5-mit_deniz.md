@@ -1,10 +1,11 @@
 # PRE-REGISTRATION — M5 · the MIT/Deniz vaned-diffuser COMPONENT bake-off
 
-> ## 🔒 STATUS: **BLIND — locked at this commit. Awaiting PI signature** (`krysztopa@gmail.com`).
-> The candidate predictions in §3 are committed **before any candidate is run**. The commit that
-> lands this file is the blindness lock: its timestamp precedes every candidate solve. Signing is
-> the PI's act (mirror `docs/plans/_executed/03-prereg-r13.md`); until then this is a locked blind
-> draft, not laundered into a computed result.
+> ## ✅ STATUS: **SIGNED 2026-07-23** (PI-authorised, `krysztopa@gmail.com`, this session).
+> The candidate predictions in §3 (D2/D3/D4) are locked as of this signature — committed **before
+> any candidate is implemented or run**. The commit that carried the blind draft (`8587bfd`)
+> preceded every candidate solve; this signature authorises the bake-off to score against them.
+> D0 (control) and the D-1/D-2 checks are recorded as computed/verified, **not** blind — signing
+> does not launder them back.
 >
 > Scoring state at lock:
 > - **D0 (control)** — already **COMPUTED** (M5 Step 1a, `my_scripts/mit_deniz_baseline.py`),
