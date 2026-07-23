@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+
+% =====================================================================
+%  C5 — THE VALIDATION (v3). The master scoreboard: the M5 campaign's
+%  humbling table -- machine, measurand, D0 residual vs band, winning
+%  candidate (or NONE), transfer verdict -- under ONE coefficient set.
+%  Governing records: findings/36 (MIT baseline), /37 (component
+%  bake-off), /38 (leave-one-out transfer). Prereg: plans/prereg/M5-mit_deniz.
+%  NEVER TYPE A NUMBER — every derived figure is a \Cfive... macro from
+%  docs/paper/v3/tex/generated/c5-numbers.tex (my_scripts/c5_numbers_tex.py).
+% =====================================================================
+
+\title{\textbf{The Validation}\\[2pt]\large Companion C5 (v3): the model-versus-data scoreboard ---
+where the frozen meanline stands against every real dataset, and whether any published law
+transfers at one coefficient set}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Data is humbling. This companion scores the frozen centrifugal meanline against the
+component measurement that was missing from every earlier chapter: the MIT/Deniz vaned-diffuser
+static-pressure recovery $\Cp$ as a function of diffuser-inlet flow angle, open and banded. Three
+statements, each a generated number, none softened. \emph{One:} on the MIT component the frozen
+model~(D0) is \emph{falsified} --- $\CfiveMITdzeroWithinBand$ of $\CfiveMITnrows$ rows inside the
+measured band, under-recovering by $\CfiveMITdzeroResidual$ in $\Cp$. \emph{Two:} the best
+published alternative we can source, Galvas~(D-GAL), \emph{halves} that residual --- to
+$\CfiveMITdgalResidual$, RMS $\CfiveMITdgalRms$ against D0's $\CfiveMITdzeroRms$, because it
+diffuses on the channel area ratio D0 lacks --- yet is \emph{still falsified}
+($\CfiveMITdgalWithinBand$ of $\CfiveMITnrows$ inside the band). \emph{Three:} that component-best
+model \emph{fails to transfer} --- swapped into the NASA~HECC vaned stage it is worse on
+$\CfiveHeccNworse$ of $\CfiveHeccNboth$ rows. The corrections are opposite: the MIT component wants
+\emph{more} diffuser recovery, the HECC stage wants \emph{less}. No single published law satisfies
+both at one coefficient set. That double null --- not a tuned success --- is the result.
+\end{abstract}
+
+% =====================================================================
+\section{How to read the scoreboard}\label{sec:legend}
+% =====================================================================
+The scoreboard scores the \emph{frozen} model D0 first and always --- the control, byte-identical,
+never tuned --- and only then asks whether a published candidate beats it. Verdicts:
+\Used{}=adopted control, \Null{}=published but falsified (outside the measured band),
+\Refuted{}=fails the held-out transfer, \Blocked{}=source unobtainable, \Corrob{}=independent
+agreement. The selection metric is the \emph{component} vaned-diffuser recovery
+$\Cp=(P_{\text{exit}}-P_{\text{in}})/(P_{0,\text{in}}-P_{\text{in}})$ referenced to the diffuser's
+own inlet --- never a stage pressure ratio, which is contaminated by the impeller upstream. A
+candidate is adopted only if it (a)~reaches the MIT band \emph{and} (b)~transfers to a machine that
+did not select it, at one coefficient set. None does.
+
+% =====================================================================
+\section{The scoreboard}\label{sec:scoreboard}
+% =====================================================================
+Table~\ref{tab:scoreboard} is the whole M5 MIT-diffuser leg on one page. Every number is a generated
+macro; the reference inlet Mach for the component score is $\CfiveMITrefMach$ (the highest at which
+both physics candidates converge across the full angle range).
+
+\begin{table}[H]
+\centering
+\caption{The Validation scoreboard --- MIT/Deniz vaned-diffuser component and its transfer to the
+NASA~HECC stage. Residuals are measured$-$model in $\Cp$ (component) or in $TPR_{70}$ (stage);
+positive means the measurement exceeds the model.}
+\label{tab:scoreboard}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+\textbf{model} & \textbf{acts on} & \textbf{within band} & \textbf{residual / RMS} & \textbf{verdict} \\
+\midrule
+D0 (frozen)        & annulus recovery       & $\CfiveMITdzeroWithinBand/\CfiveMITnrows$ & $\CfiveMITdzeroResidual$ / $\CfiveMITdzeroRms$ & \Null{} falsified \\
+D-GAL (Galvas)     & channel area ratio     & $\CfiveMITdgalWithinBand/\CfiveMITnrows$  & $\CfiveMITdgalResidual$ / $\CfiveMITdgalRms$   & \Null{} best, still falsified \\
+D4 (MIT collapse)  & the measured curve     & ---                                       & --- (circular)                                 & \Corrob{} transfer benchmark \\
+D1 (Runstadler--Dean) & throat blockage     & ---                                       & ---                                            & \Blocked{} paywalled \\
+D2 (Aungier)       & vaned recovery         & ---                                       & ---                                            & \Blocked{} eqns in un-held 1990 \\
+D3 (Klausner)      & revised Aungier        & ---                                       & ---                                            & \Blocked{} no source held \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Transfer of the component winner (D-GAL) to the held-out HECC vaned stage, one coefficient set:}} \\
+D0 (frozen)        & HECC stage $TPR_{70}$  & ---                                       & $\CfiveHeccDzeroSignedErr$ / $\CfiveHeccDzeroAbsErr$ & \Used{} control \\
+D-GAL (Galvas)     & HECC stage $TPR_{70}$  & worse on $\CfiveHeccNworse/\CfiveHeccNboth$ & $\CfiveHeccDgalSignedErr$ / $\CfiveHeccDgalAbsErr$ & \Refuted{} fails transfer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{The component selection: no published law reaches the band}\label{sec:component}
+% =====================================================================
+On the MIT straight-channel diffuser --- fed a controlled, characterised inlet so angle, Mach and
+blockage vary independently --- the frozen D0 under-recovers everywhere: $\CfiveMITdzeroWithinBand$
+of $\CfiveMITnrows$ rows inside the band, mean residual $\CfiveMITdzeroResidual$ in $\Cp$. It
+diffuses on the exit annulus, whose area ratio is far below the channel's, so its ideal ceiling
+sits below the measured recovery before any loss is added. Galvas~(D-GAL) diffuses on the
+\emph{channel} area ratio and recovers markedly more --- residual $\CfiveMITdgalResidual$, RMS
+$\CfiveMITdgalRms$ against D0's $\CfiveMITdzeroRms$, roughly half --- but still reaches the band on
+$\CfiveMITdgalWithinBand$ rows. The residual is \emph{structural}: picking the better published law
+does not close it, and \texttt{DO-NOT-FIT} forbids closing it by moving a coefficient. Three further
+candidates are \Blocked{}: Runstadler--Dean (paywalled primary), Aungier (the held 1995 paper defers
+its vaned-diffuser equations to the un-held 1990 paper), and Klausner (no source held). They fold in
+if the papers are obtained; they are reported, not dropped.
+
+% =====================================================================
+\section{The transfer: the component winner makes the stage worse}\label{sec:transfer}
+% =====================================================================
+Selection consumes its data: the MIT case is now training data, permanently. The winner D-GAL must
+therefore be re-tested where it was \emph{not} selected. Swapped into the frozen HECC vaned stage
+(Galvas area ratio $\CfiveHeccArGalvas$ from pure geometry, endwall blockage derived per row), it is
+\emph{worse than D0 on $\CfiveHeccNworse$ of $\CfiveHeccNboth$ rows}: mean absolute $TPR_{70}$ error
+$\CfiveHeccDgalAbsErr$ against D0's $\CfiveHeccDzeroAbsErr$, with $\CfiveHeccDgalOutRange$ high-flow
+rows falling outside Galvas's published throat-Mach axis and honestly reported out of range. The
+sign tells the whole story. On the MIT component the real diffuser recovers \emph{more} than the
+models, so more recovery fit better and Galvas won. On the HECC stage the model already over-predicts
+$TPR_{70}$ --- it recovers \emph{too much} --- so more recovery fits worse and Galvas loses. The
+component and the stage demand \emph{opposite} corrections. No single published vaned-diffuser
+recovery law satisfies both at one coefficient set; the leave-one-out test that would have caught a
+per-machine fit did catch it.
+
+% =====================================================================
+\section{What a fix requires, and the shortcut we refuse}\label{sec:fix}
+% =====================================================================
+A model that both reaches the MIT component band and predicts the HECC stage must reconcile the two
+opposite corrections with \emph{no} free parameter --- a physically-grounded recovery law whose angle
+and Mach dependence differs between a synthesised-inlet component rig and an impeller-fed stage, not a
+diffuser coefficient retuned per machine. That is the honest open problem this scoreboard states. The
+shortcut we refuse is the one number that would close either gap in isolation: raising the diffuser
+recovery to hit MIT (which worsens HECC), or destroying more diffuser $P_0$ to hit HECC (which worsens
+MIT). Either is a per-machine fit, and \texttt{DO-NOT-FIT} names both. A null is a result.
+
+\end{document}
