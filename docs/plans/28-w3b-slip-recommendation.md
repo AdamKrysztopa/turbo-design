@@ -312,7 +312,7 @@ Each dataset enters with provenance and a status word (`VERBATIM` / `DERIVED` / 
 ### ▶ Start / resume W3b — paste into a clean session
 ```
 Branch feat/nasa-hecc, repo turbo-design. Read CLAUDE.md, then
-docs/new-nasa-data/plans/28-w3b-slip-recommendation.md IN FULL (especially §0.1), then
+docs/plans/28-w3b-slip-recommendation.md IN FULL (especially §0.1), then
 docs/DO-NOT-FIT.md, turbodesign/centrifugal/slip.py, and data/coefficients.md §5.
 
 W3b establishes WHICH SLIP MODEL TO USE, WHERE, scored against MEASURED slip data rather

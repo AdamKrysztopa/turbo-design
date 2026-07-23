@@ -3,8 +3,8 @@
     uv run python my_scripts/w3c_bakeoff.py                 # E2: the selection line, 70 % Nc
     uv run python my_scripts/w3c_bakeoff.py --transfer      # E4: every held-out line/build
 
-Plan: ``docs/new-nasa-data/plans/32-w3c-experiment-matrix.md`` (E2, E4).
-Pre-registration: ``docs/new-nasa-data/plans/_executed/29-w3c-diffuser-bakeoff.md`` §4,
+Plan: ``docs/plans/32-w3c-experiment-matrix.md`` (E2, E4).
+Pre-registration: ``docs/plans/_executed/29-w3c-diffuser-bakeoff.md`` §4,
 **SIGNED at commit ec24419, before any candidate ran.**
 
     🛑 THIS DRIVER RECORDS AND SCORES AGAINST A PRE-REGISTERED BAND. IT INVENTS NOTHING.

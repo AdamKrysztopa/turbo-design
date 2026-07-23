@@ -58,3 +58,17 @@ Per-station reduced thermo the rig also ships (validate-able against model equiv
   their *scatter* is a distortion measurement the meanline cannot reproduce by construction, not an error.
 - **`stage_states[1]` doubles as diffuser-TE and EGV-LE** (the bend has no solve station); when validating
   `P06`, state that the model plane is the diffuser exit taken as the EGV inlet.
+- **Station-7 pressure is TOTAL, and it is an area-average of a fixed KIEL rake, not a swirl-probed
+  survey.** `P07` = *"Stage exit total pressure … simple area average"* of 12 circumferential rakes ×
+  3 Kiel total-pressure heads (Medic 2017 Fig. 68; 36 P0 + 24 T0 taps). The rakes are **yawed 15° from
+  axial** to the design-intent swirl, **acceptance >±20°, no yaw correction** (Braunscheidel 2015
+  NASA/TM-2015-218455 §4.2.6). Measured exit swirl is **34.3° vs 14–15° intent** (Table 5) — ≈19° off
+  the rake, inside the Kiel cone, so the total reading is faithful *despite* the residual swirl.
+  `P07WR` applies a circumferential reconstruction cited to **Lou et al. (2021)** — a source NOT in our
+  `Publications/` folder; on the 70% line `P07WR−P07` is <0.08%, so the averaging method is immaterial.
+- **Station-7 flow ANGLE is INFERRED, never probed.** No angle head exists at station 7; 3-hole cobras
+  sit only at Station 3 (impeller exit, actuated) and Station 6 (bend exit, fixed) — Harrison 2023.
+  The archive "exit swirl" is back-solved by iterating α until `M_ax = M_exit·cos α` reproduces the
+  measured weight flow (Medic 2017 §8.2.1.3, eqs. 16–18, p.104). **It therefore shares assumptions with
+  the meanline and is NOT an independent check** — a mis-set exit area/blockage would masquerade as a
+  swirl change. Treat like the derived `T03`.

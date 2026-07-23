@@ -1,7 +1,7 @@
 # M4-1 — Fourth-Machine Literature Search: ranked candidate table
 
 **Status: SEARCH COMPLETE 2026-07-18. Scored against the LOCKED gate `21-m4-acceptance-gate.md`.**
-This is the M4-1 deliverable (`../plans/M4-fourth-machine.md` §3). It ranks every candidate the search
+This is the M4-1 deliverable (`../../plans/M4-fourth-machine.md` §3). It ranks every candidate the search
 surfaced against G0–G4 and hands the **M4-2 pick-one-or-STOP decision** to the PI. **No pick is made
 here** — M4-2 is a separate, PI-visible decision (per the firing instruction).
 
@@ -61,7 +61,7 @@ Two admissible readings, both consistent with the locked gate:
    inspection and the outcome reverts to reading (2). **Leave-one-out holds: it enters as a pure test
    point; the frozen set stays frozen; no capability is added to make it fit** (a validated
    high-subsonic path and confirmation the return-channel measurand is separable would each be their
-   own sourced sub-project, `../plans/M4-fourth-machine.md` §3 M4-3).
+   own sourced sub-project, `../../plans/M4-fourth-machine.md` §3 M4-3).
 
 2. **Declare the terminal "ceiling" finding (→ STOP).** No open-access machine simultaneously fills an
    empty quadrant **and** clears all four data gates. If the licensing + measurand risk on RADIVER is

@@ -2,7 +2,7 @@
 
     uv run python my_scripts/diffuser_cp.py --speed 0.70
 
-Plan: ``docs/new-nasa-data/plans/_executed/27-w3a-diffuser-and-choke.md``, Task A2.2.
+Plan: ``docs/plans/_executed/27-w3a-diffuser-and-choke.md``, Task A2.2.
 Guard: ``tests/validation/test_diffuser_cp.py``.
 
 WHAT THIS IS. `inputs/12-station-map.md` ranks the ~96-tap vaned-diffuser static array as

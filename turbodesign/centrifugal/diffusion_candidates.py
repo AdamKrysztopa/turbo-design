@@ -166,15 +166,23 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Optional
 
 from .coefficients import candidate
-from .diffusion import FlowState, _with_entropy, solve_vm_from_continuity, state_from_totals
+from .diffusion import (
+    FlowState,
+    VanedDiffuser,
+    _with_entropy,
+    solve_vm_from_continuity,
+    state_from_totals,
+)
 from .galvas_tables import cp_star_star
 from .state import Air, Choked
 
 __all__ = [
     "GalvasThroatState",
     "VanedDiffuserGalvas",
+    "VanedDiffuserGalvasChoke",
     "galvas_area_ratio",
     "galvas_throat_blockage",
 ]
@@ -561,3 +569,111 @@ class VanedDiffuserGalvas:
                 f"clamped."
             )
         return _with_entropy(out, inlet, fluid)
+
+
+@dataclass(frozen=True)
+class VanedDiffuserGalvasChoke(VanedDiffuser):
+    """**D-GAL** — the control's vaned diffuser, but its CHOKE fed a Galvas throat blockage.
+
+    A BAKE-OFF CANDIDATE for W3d (``plans/30``). Unlike **D1** (:class:`VanedDiffuserGalvas`,
+    which rebuilds the whole recovery law and carries no exit angle), D-GAL is a **thin subclass
+    of the control** that changes exactly ONE thing: the throat area that continuity and the
+    Aungier choke-onset loss see. Every other loss (incidence, friction, loading), the Carter
+    exit angle, the two cascade views and the whole of :meth:`VanedDiffuser.solve` are inherited
+    BYTE-FOR-BYTE from the frozen control. The contest against D0 is therefore isolated to the
+    choke mechanism alone.
+
+    THE MODEL, in one line (Galvas 1973, NASA TN D-7487, printed **p.8**): reduce the effective
+    throat area to ``A5·(1 − B5)`` and feed THAT to both the 1-D continuity capacity and the
+    onset loss. Galvas states vaned-diffuser choke is predicted *"from one-dimensional continuity
+    using the computed values of weight flow, total temperature, total pressure, AERODYNAMIC
+    BLOCKAGE, and the geometric throat area"* (printed p.7-8). The control omits the blockage
+    (``Cd = 1``); D-GAL restores Galvas's own blockage term.
+
+    ``B5`` is Galvas's 1/7-power endwall displacement-thickness blockage, computed by
+    :func:`galvas_throat_blockage` from the LIVE vaneless-space exit state (Galvas station 4 =
+    this row's inlet) and the impeller exit radius ``r2`` (where the endwall boundary layer
+    starts). It is **DERIVED, never chosen**: recomputed at every operating point from that
+    point's own ``rho``, ``V``, ``alpha`` and ``T`` — so it adds **zero adjustable degrees of
+    freedom** (``model-bakeoff`` §0, category 2). Its two flat-plate constants
+    (``plate_c = 0.37``, ``re_exponent = 0.2``) live in ``coefficients.CANDIDATES`` (never
+    ``FROZEN``) and are ``# UNVERIFIED`` — Galvas states the method but prints neither number.
+
+    STATED VALIDITY (``galvas_throat_blockage``'s own docstring): the displacement-thickness law
+    is a turbulent flat-plate development; Galvas's published ``BARR`` blockage axis runs
+    0.02-0.12. A B5 outside that range is a stated-limit failure, reported as one (it is a
+    property of the recovery table, not of this choke term, so nothing here raises on it — the
+    caller checks and reports).
+
+    ⚠️ **``r2`` is REQUIRED to derive B5.** It defaults to ``None`` only so this frozen subclass
+    can extend the control's own defaulted-field tail; :meth:`galvas_blockage` raises if it was
+    not supplied, rather than silently reducing to the control.
+    """
+
+    # Impeller exit radius, m -- where the vaneless-space endwall boundary layer starts, so
+    # x = (r3 - r2)/cos(alpha) is the spiral path length B5 integrates over. REQUIRED for B5;
+    # None only to satisfy the frozen-dataclass defaulted-tail rule (see class docstring).
+    r2: Optional[float] = None
+    name: str = "VanedDiffuserGalvasChoke"
+
+    def galvas_blockage(self, inlet: FlowState, fluid: Air) -> float:
+        """Galvas's throat blockage ``B5`` at this operating point (:func:`galvas_throat_blockage`).
+
+        Derived from the LIVE inlet state (= Galvas station 4, the vane leading edge) and ``r2``.
+        Never pinned -- see the module's ambiguity (D) and :func:`galvas_throat_blockage`.
+        """
+        if self.r2 is None:
+            raise ValueError(
+                "VanedDiffuserGalvasChoke needs r2 (impeller exit radius, m) to derive Galvas's "
+                "throat blockage B5; it was not supplied."
+            )
+        return galvas_throat_blockage(inlet, self.r2, fluid)
+
+    def effective_throat_area(self, inlet: FlowState, fluid: Air) -> Optional[float]:
+        """``A5·(1 − B5)`` — the blocked throat continuity and the onset loss actually see.
+
+        Galvas p.8 (see the class docstring for the notation ambiguity resolved in D1's favour:
+        ``B5`` is a blockage FRACTION, so the effective area is ``A5·(1 − B5)``). ``None`` when
+        no throat area is supplied (exactly as the control's :meth:`throat_capacity` returns
+        ``None`` then)."""
+        if self.throat_area is None:
+            return None
+        return self.throat_area * (1.0 - self.galvas_blockage(inlet, fluid))
+
+    def throat_capacity(self, inlet: FlowState, fluid: Air) -> Optional[float]:
+        """The control's :meth:`VanedDiffuser.throat_capacity`, but on the BLOCKED throat area.
+
+            ṁ_max = A5·(1−B5)·ρ0·a0·[2/(γ+1)]^((γ+1)/(2(γ−1)))
+
+        Galvas, TN D-7487 printed p.8 / Dixon & Hall Eq. (7.60) with a blocked area. A smaller
+        effective area lowers the capacity, so the model chokes at a LOWER flow than the control
+        -- choke advances, which is the whole point of the candidate. Same stagnation state and
+        same 1-D criterion as the control; only the area differs."""
+        A_eff = self.effective_throat_area(inlet, fluid)
+        if A_eff is None:
+            return None
+        g = fluid.gamma
+        rho0 = inlet.P0 / (fluid.R * inlet.T0)
+        a0 = fluid.speed_of_sound(inlet.T0)
+        return A_eff * rho0 * a0 * (2.0 / (g + 1.0)) ** ((g + 1.0) / (2.0 * (g - 1.0)))
+
+    def _choke_loss(self, inlet: FlowState, mdot: float, fluid: Air) -> float:
+        """The control's Aungier onset loss, but with the BLOCKED throat area in the ratio.
+
+            Δh_ch = V_in²·(0.05·x + x⁷)/2,   x = onset_scale·(threshold − A5·(1−B5)/A*)
+
+        Term-for-term identical to :meth:`VanedDiffuser._choke_loss` (same published Aungier
+        coefficients) except that the geometric ``A_th`` is replaced by the effective
+        ``A5·(1−B5)``. Because the onset is a 7th power, a small blockage that pushes
+        ``A_eff/A*`` from ~1.08 down through 1.0 detonates the loss -- the mechanism W3d tests."""
+        A_eff = self.effective_throat_area(inlet, fluid)
+        if A_eff is None:
+            return 0.0
+        g = fluid.gamma
+        rho0 = inlet.P0 / (fluid.R * inlet.T0)
+        a0 = fluid.speed_of_sound(inlet.T0)
+        A_star = (mdot / (rho0 * a0)) * ((g + 1.0) / 2.0) ** ((g + 1.0) / (2.0 * (g - 1.0)))
+        x = self.choke_onset_scale * (self.choke_onset_threshold - A_eff / A_star)
+        if x <= 0.0:
+            return 0.0
+        return inlet.V**2 * (self.choke_k_low * x + x**self.choke_high_power) / 2.0

@@ -1,10 +1,33 @@
-# `plans/` — the tracker: what's left to make the HECC campaign "closed"
+# `docs/plans/` — the centrifugal programme planning tracker
 
-**Scope:** the forward work only. Phases **P0 → P4 are done** (see `../README.md` §3 and the
-`../findings/` result docs). What remains is **P5 · STUDIES** and **P6 · VERDICT**
-(`06-campaign-design.md` §4). This file is the live checklist — tick items as they land, and move
-any resulting numbers into the `../findings/` result docs, **never type a result here**
-(`../README.md` §6, CLAUDE.md "NEVER TYPE A NUMBER").
+**Scope: the whole `feat/nasa-hecc` centrifugal extension**, not just the HECC data campaign. This
+directory is the project-wide plan of record for `turbodesign/centrifugal/` — every
+pre-registration, experiment matrix and forward roadmap across every track below. It was promoted
+from `new-nasa-data/plans/` to `docs/` root on 2026-07-23 because the planning now spans more than
+the NASA data intake (bake-offs, papers, validation).
+
+**Convention.** A plan that has been executed moves to `_executed/`; its *results* live in the
+relevant `findings/` (HECC: `../new-nasa-data/findings/`), **never typed here** (CLAUDE.md "NEVER
+TYPE A NUMBER"). Plans are referenced project-wide by their plain name — e.g. `plans/32` — whether
+or not they sit in `_executed/`.
+
+## Programme map — the tracks and where each stands
+
+| Track | What it covers | Plan(s) | Status |
+|---|---|---|---|
+| **HECC data campaign** | P0–P6 on the NASA HECC rig: provenance → inputs → instrument → validation → studies → verdict | `06-campaign-design.md`, `_executed/03,04,09,10` | ✅ P0–P6 closed |
+| **W3 diffuser / choke waves** | vaned-diffuser high-flow rolloff: bake-offs W3a–W3d (recovery, throat blockage, reachability) | `_executed/27,29,30,32` | ✅ executed → paper companion **C4** |
+| **W3b slip** | slip-factor selection (Qiu vs the rest) | `28-w3b-slip-recommendation.md` | ▶ open — prereg unsigned |
+| **M4 fourth machine** | break the three-machine stage-PR sign-split confound | `M4-fourth-machine.md` | ⏸ blocked — no fourth vaned machine held |
+| **Papers** | v1 archive · v2 two-paper set · v3 companions (C4 = the vaned diffuser) | `../paper/…` | ▶ v3 in progress |
+| **Backlog** | forward ideas not yet promoted to a plan | `IDEAS.md` | — |
+
+The rest of this file is the **HECC data-campaign tracker** (P5/P6), kept as the campaign's live
+checklist. Other tracks carry their own plan files above.
+
+---
+
+## HECC campaign tracker (P5 / P6)
 
 **Update 2026-07-18 — P5 and P6 are DONE** (all items below ticked). The programme now continues in
 the final section **"Beyond P6 — the next programme"**, in strict order: **(1) finish validation via
@@ -24,7 +47,7 @@ M4 → (2) archive v1 → (3) write v2 (two papers)**.
 
 ## The single headline
 
-- [x] **[P5] Run and score E-R13d — the clearance sweep.** → SCORED, outcome **D3** (`../findings/17-er13d-result.md`). This is the **only pre-registered
+- [x] **[P5] Run and score E-R13d — the clearance sweep.** → SCORED, outcome **D3** (`../new-nasa-data/findings/17-er13d-result.md`). This is the **only pre-registered
   experimental leg still genuinely blind** (`03-prereg-r13.md` STATUS + §E-R13d). The sign is
   committed blind: `d(PR)/d(clearance) < 0`; the **falsifiable quantity is the slope magnitude**
   (ΔPR per mil), model vs measured, on the `TD00_allClearance` sweep at **matched corrected flow and
@@ -41,37 +64,37 @@ consumes the results.
 - [x] **TTR channel −1.0 offset.** ✅ `_model_ttr30/70` now report `T0_exit/T0_in − 1` (physics-approved, diagnostic-only). The archive `TTR30`/`TTR70` are temperature-**rise** ratios; the
   model reports the full `T0_exit/T0_in`. Fix `scorecard_data.py::_model_ttr30/_model_ttr70` to report
   `T0_exit/T0_in − 1`. **Diagnostic-only** (TTR carries no band, is never scored) — it changes no
-  result, but the scorecard's TTR panel is meaningless until fixed (`../README.md` §5a).
-- [x] **Bend curvature / secondary-flow loss — DECIDE, do not drift.** → DECIDED: friction-only is FINAL (`../findings/14-p5-decisions.md` D1). The 90° bend is **friction-only**
+  result, but the scorecard's TTR panel is meaningless until fixed (`../new-nasa-data/README.md` §5a).
+- [x] **Bend curvature / secondary-flow loss — DECIDE, do not drift.** → DECIDED: friction-only is FINAL (`../new-nasa-data/findings/14-p5-decisions.md` D1). The 90° bend is **friction-only**
   (a *lower bound*); the dedicated curvature law is in the **un-held Aungier 1993** and is omitted
-  (`../findings/13-p4-er13c-result.md`, `../../DO-NOT-FIT.md` rule 8). Two admissible closes, pick one:
+  (`../new-nasa-data/findings/13-p4-er13c-result.md`, `../DO-NOT-FIT.md` rule 8). Two admissible closes, pick one:
   - [ ] acquire Aungier 1993, add the curvature term as a **sourced, independently validated** model
     (its own worked-example test), then re-run E-R13c; **or**
-  - [x] formally accept friction-only as final and record it as a stated limitation. → `../findings/14-p5-decisions.md`
+  - [x] formally accept friction-only as final and record it as a stated limitation. → `../new-nasa-data/findings/14-p5-decisions.md`
   - 🛑 **Forbidden:** shortening the bend arc or inventing a curvature term **to close the E-R13c delta**
-    (`../../DO-NOT-FIT.md` rule 8). The delta is reported with its bend-length sensitivity as a *limit*.
-- [x] **TD00/TD01 S-duct inlet — DECIDE.** → DECIDED: keep as documented limitation (`../findings/14-p5-decisions.md` D2). The transition-duct **inlet** (upstream of the impeller eye)
-  is not modelled; tduct configs reuse the shared downstream chain (`../findings/13-p4-er13c-result.md`
+    (`../DO-NOT-FIT.md` rule 8). The delta is reported with its bend-length sensitivity as a *limit*.
+- [x] **TD00/TD01 S-duct inlet — DECIDE.** → DECIDED: keep as documented limitation (`../new-nasa-data/findings/14-p5-decisions.md` D2). The transition-duct **inlet** (upstream of the impeller eye)
+  is not modelled; tduct configs reuse the shared downstream chain (`../new-nasa-data/findings/13-p4-er13c-result.md`
   §3–5, `IDEAS.md` I1). Either model the S-duct inlet **or** keep it a documented limitation and say so
   wherever TD00/TD01 absolute levels are shown.
 
 ## 2. Validation
 
-- [x] **[P5] E-R13d clearance-slope** → D3, sign confirmed / magnitude too shallow (`../findings/17-er13d-result.md`). — the headline above. Compute the slope at matched conditions
+- [x] **[P5] E-R13d clearance-slope** → D3, sign confirmed / magnitude too shallow (`../new-nasa-data/findings/17-er13d-result.md`). — the headline above. Compute the slope at matched conditions
   (not the mixed-speed reading the prereg explicitly excludes) and score against the blind sign +
   the pre-committed outcome table (`03-prereg-r13.md` §E-R13d).
-- [x] **[P5] Seal-ΔP (`CLSDP`) study.** → located, no resolvable PR effect; PROPOSE(weak)/HOLD-OUT/not-adopted (`../findings/18-seal-dp-study.md`). Currently "not modelled" (`06-campaign-design.md` §2, §5).
+- [x] **[P5] Seal-ΔP (`CLSDP`) study.** → located, no resolvable PR effect; PROPOSE(weak)/HOLD-OUT/not-adopted (`../new-nasa-data/findings/18-seal-dp-study.md`). Currently "not modelled" (`06-campaign-design.md` §2, §5).
   Locate its effect using the `CLSDP0` vs `CLSDP0.5` files; **propose/validate/hold out**, never adopt.
-- [x] **[P5] TD00-vs-TD01 inlet study.** → measured ~0.3–0.5% η delta sits inside the inlet-not-modelled limitation (`../findings/19-td-inlet-study.md`). The two transition-duct inlets at matched clearance — what
+- [x] **[P5] TD00-vs-TD01 inlet study.** → measured ~0.3–0.5% η delta sits inside the inlet-not-modelled limitation (`../new-nasa-data/findings/19-td-inlet-study.md`). The two transition-duct inlets at matched clearance — what
   moves, and does it sit inside the inlet-not-modelled limitation above (`06-campaign-design.md` §4).
-- [x] **E-R13a map-swap compatibility pass.** → DONE: RISKY, 6 consumers, migration checklist recorded; swap deferred, NOT performed (`../findings/15-er13a-compat.md`). `data/hecc/map_vaned.csv` (20 digitised rows) has **5
+- [x] **E-R13a map-swap compatibility pass.** → DONE: RISKY, 6 consumers, migration checklist recorded; swap deferred, NOT performed (`../new-nasa-data/findings/15-er13a-compat.md`). `data/hecc/map_vaned.csv` (20 digitised rows) has **5
   `my_scripts` consumers** — the prereg premise "zero code reads it" is **false**, so a mechanical
   replace risks breaking them. Do the compat pass **before** swapping digitised → instrument readings
-  (`03-prereg-r13.md` §E-R13a, `../findings/11-p3-baseline-result.md` §5, `../README.md` §5b).
-- [x] **Steady-state segmentation is enforced.** → settled-tail (DFLAG=1) confirmed, UFLAG unused; benign campaign-seg gap noted (`../findings/16-steady-audit.md`). Confirm only the **settled tail** of each speed's
+  (`03-prereg-r13.md` §E-R13a, `../new-nasa-data/findings/11-p3-baseline-result.md` §5, `../new-nasa-data/README.md` §5b).
+- [x] **Steady-state segmentation is enforced.** → settled-tail (DFLAG=1) confirmed, UFLAG unused; benign campaign-seg gap noted (`../new-nasa-data/findings/16-steady-audit.md`). Confirm only the **settled tail** of each speed's
   dwell is scored, segmented **per continuous test session** (the vaned map is two campaigns 18 months
   apart) — and that `UFLAG` is **not** used as the settling flag (CLAUDE.md rule 7b,
-  `../inputs/08-design-space.md`).
+  `../new-nasa-data/inputs/08-design-space.md`).
 - [x] **Aungier validity-range guard is live.** → warn-only PR>3.5 guard in `solver.py` (byte-identical output verified). HECC is outside Aungier's published `PR ≤ ~3.5` on one
   machine; confirm the code **warns/guards** rather than silently extrapolating (CLAUDE.md Conventions).
 - [x] **Overfitting audit before any "closed" claim.** → CLEAN: no coefficient moved, frozen set intact, upstream untouched. Run the `validation-auditor` pass: verify **no
@@ -80,7 +103,7 @@ consumes the results.
 
 ## 3. Write-up & verdict (P6)
 
-- [x] **[P6] Build the I1 "how every config was modelled" table.** → `../findings/20-config-provenance.md`. Consolidate the four configs
+- [x] **[P6] Build the I1 "how every config was modelled" table.** → `../new-nasa-data/findings/20-config-provenance.md`. Consolidate the four configs
   (`vaned`, `vaneless-BMI`, `vaneless-TD00`, `vaneless-TD01`) — component chain, per-config geometry,
   rating plane, runnable/blocked — as one auditable provenance table. The seed is in `IDEAS.md` I1.
   **Do not start until the results it consolidates exist.**
@@ -106,11 +129,11 @@ consumes the results.
 | **E-R13a** | replace the digitised map | housekeeping, **not an experiment** — needs the compat pass (§2) |
 | **E-R13b** | decomposition: where the residual lives | **COMPUTED** (O1, vaned diffuser) — recorded as computed, not blind |
 | **E-R13c** | vaned-vs-vaneless differential | **SCORED in P4** (delta wrong in the diffuser direction, O1 again) |
-| **E-R13d** | clearance sweep `d(PR)/d(clearance)` | **SCORED (P5) → D3** — blind sign confirmed, magnitude too shallow (`../findings/17-er13d-result.md`) |
+| **E-R13d** | clearance sweep `d(PR)/d(clearance)` | **SCORED (P5) → D3** — blind sign confirmed, magnitude too shallow (`../new-nasa-data/findings/17-er13d-result.md`) |
 | **E-R13e** | flow convention | **RETRACTED** — was an instrument bug, now fixed |
 
 Source: `03-prereg-r13.md` (signed 2026-07-17). Statuses here are pointers; the authoritative record
-is the prereg and the `../findings/` result docs.
+is the prereg and the `../new-nasa-data/findings/` result docs.
 
 ---
 
@@ -118,7 +141,7 @@ is the prereg and the `../findings/` result docs.
 
 P5/P6 close the HECC archive campaign. The programme now continues, **fired in clean sessions, strictly
 in this order**. Two plan docs govern it: **`M4-fourth-machine.md`** (validation) and
-**`../../paper/PAPERS-V2-PLAN.md`** (the papers; that file lives in the locally git-excluded
+**`../paper/PAPERS-V2-PLAN.md`** (the papers; that file lives in the locally git-excluded
 `docs/paper/`, so it is on disk only — consistent with that folder's policy).
 
 Standing rules carry throughout: **one coefficient set / no per-machine retuning**, **never
@@ -129,7 +152,7 @@ submission or push) without explicit approval**.
 > the end of every step, before stopping, emit a fenced copy-paste prompt for the next step** — enough
 > to orient a context-free session (branch, what finished + where recorded, doc to read, exact next
 > action, hard rules). The ready-to-paste **fire-prompts live at the tail of each plan doc**:
-> `M4-fourth-machine.md` (start M4; hand off to v2) and `../../paper/PAPERS-V2-PLAN.md` (start v2
+> `M4-fourth-machine.md` (start M4; hand off to v2) and `../paper/PAPERS-V2-PLAN.md` (start v2
 > Steps 2–3; finalize). Keep them current — if an outcome changes the next action, update that doc's
 > prompt as part of finishing the step.
 
@@ -149,14 +172,14 @@ a licence to lower the gates. R12 already refuted slip; do not relitigate.
 - [ ] **M4-4** pre-register the signed, blind prediction (leave-one-out train/test).
 - [ ] **M4-5** run once, score, fold into the verdict.
 
-### Step 2 · Archive v1 documentation (`../../paper/PAPERS-V2-PLAN.md` §3)
+### Step 2 · Archive v1 documentation (`../paper/PAPERS-V2-PLAN.md` §3)
 
 - [x] **DONE 2026-07-18 (commit `c2d32ef`).** v1 frozen at `docs/paper/v1/` (standalone-buildable
   snapshot); live pipeline + guard tests + historical `.md` left in place; the three guard tests stay
   green (14 passed). Note: a pre-existing red baseline (the git-excluded `PAPERS-V2-PLAN.md` tripping
   the number guard) was fixed by classifying it `BRIEF` in `test_paper_numbers.py` ROLES.
 
-### Step 3 · Organize & write v2 — the documentation / papers update (`../../paper/PAPERS-V2-PLAN.md`)
+### Step 3 · Organize & write v2 — the documentation / papers update (`../paper/PAPERS-V2-PLAN.md`)
 
 **Gated:** does not begin until Step 1 (M4) reaches its terminal state — v2 reports the *complete*
 validation, **M4 included**. Base = the **updated `docs/paper/tex` machinery** (regenerated numbers,

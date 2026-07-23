@@ -208,3 +208,61 @@ which is itself the finding.
 
 
 ---
+
+### snapshot · `2a2fe87` · ledger `48d41294223c` · VANED · 147 rows
+
+| Nc | n | n top | meas drop % | model drop % | droop deficit | campaign spread % |
+|---|---:|---:|---:|---:|---:|---:|
+| 70% | 14 | 3 | 9.90 | 0.95 | 10.4 | 4.94 |
+| 75% | 13 | 3 | 9.70 | 0.51 | 19.1 | - |
+| 85% | 23 | 8 | 19.18 | 0.96 | 20.0 | 8.33 |
+| 90% | 27 | 13 | 21.83 | 1.65 | 13.2 | 16.90 |
+| 95% | 24 | 11 | 21.98 | 1.16 | 19.0 | 11.35 |
+| 100% | 29 | 15 | 22.82 | 0.92 | 24.8 | 19.11 |
+| 105% | 17 | 12 | 23.66 | 0.55 | 42.8 | - |
+
+| phi bin | n | TPR70 resid median % | worst % |
+|---|---:|---:|---:|
+| 0.00-0.90 | 31 | 0.28 | -0.91 |
+| 0.90-0.95 | 32 | -1.44 | -4.07 |
+| 0.95-0.98 | 19 | -5.54 | -8.25 |
+| 0.98-1.01 | 65 | -16.79 | -43.09 |
+
+**Diffuser Cp at 70 % Nc, highest flow (RDG 8676, UFLAG 1):** measured **-0.1430** (tap spread 0.1050) vs model **0.7281**.
+
+> Records only. No threshold, no target, no verdict -- whether a delta is an
+> improvement is a human judgement against a pre-registered outcome table.
+
+*note: pre D-GAL*
+
+
+---
+
+### snapshot · `2a2fe87` · ledger `48d41294223c` · VANED · 147 rows
+
+| Nc | n | n top | meas drop % | model drop % | droop deficit | campaign spread % |
+|---|---:|---:|---:|---:|---:|---:|
+| 70% | 14 | 3 | 9.90 | 0.95 | 10.4 | 4.94 |
+| 75% | 13 | 3 | 9.70 | 0.51 | 19.1 | - |
+| 85% | 23 | 8 | 19.18 | 0.96 | 20.0 | 8.33 |
+| 90% | 27 | 13 | 21.83 | 1.65 | 13.2 | 16.90 |
+| 95% | 24 | 11 | 21.98 | 1.16 | 19.0 | 11.35 |
+| 100% | 29 | 15 | 22.82 | 0.92 | 24.8 | 19.11 |
+| 105% | 17 | 12 | 23.66 | 0.55 | 42.8 | - |
+
+| phi bin | n | TPR70 resid median % | worst % |
+|---|---:|---:|---:|
+| 0.00-0.90 | 31 | 0.28 | -0.91 |
+| 0.90-0.95 | 32 | -1.44 | -4.07 |
+| 0.95-0.98 | 19 | -5.54 | -8.25 |
+| 0.98-1.01 | 65 | -16.79 | -43.09 |
+
+**Diffuser Cp at 70 % Nc, highest flow (RDG 8676, UFLAG 1):** measured **-0.1430** (tap spread 0.1050) vs model **0.7281**.
+
+> Records only. No threshold, no target, no verdict -- whether a delta is an
+> improvement is a human judgement against a pre-registered outcome table.
+
+*note: post D-GAL*
+
+
+---

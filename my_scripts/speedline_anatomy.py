@@ -4,7 +4,7 @@
     uv run python my_scripts/speedline_anatomy.py --speed 0.70    # one speedline
     uv run python my_scripts/speedline_anatomy.py --json out.json # machine-readable
 
-Plan: ``docs/new-nasa-data/plans/_executed/27-w3a-diffuser-and-choke.md``, Task A0.1.
+Plan: ``docs/plans/_executed/27-w3a-diffuser-and-choke.md``, Task A0.1.
 Guard: ``tests/validation/test_speedline_anatomy.py``.
 
 WHY THIS FILE EXISTS. The mechanisms M1-M5 that motivate W3a came from an UNTRACKED

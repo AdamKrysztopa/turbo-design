@@ -112,7 +112,7 @@ unscoreable today. So M4 is genuinely a **search**, not a "run the next fixture"
   choke path) is its **own** sub-project with its own worked-example test — never a knob added to
   close a gap.
 - **M4-4 · Pre-register the prediction** (signed, *before* the solve; mirror
-  `docs/new-nasa-data/plans/_executed/03-prereg-r13.md`). Commit, in ignorance, what the **frozen** set predicts,
+  `docs/plans/_executed/03-prereg-r13.md`). Commit, in ignorance, what the **frozen** set predicts,
   and what each outcome *means*: if the new machine's error groups with **same-class** machines
   regardless of PR → residual is a **blade-class/splitter** effect; if it groups with **same-PR/Mach**
   machines regardless of class → residual is a **compressibility / validity-range** effect. Declare
@@ -125,7 +125,7 @@ unscoreable today. So M4 is genuinely a **search**, not a "run the next fixture"
 
 One coefficient set, all machines, no per-machine retuning (`CLAUDE.md`, `data/coefficients.md` §10).
 Train/test declared in advance — **leave-one-out**; fitting on a machine removes it from the test set
-(`docs/new-nasa-data/plans/06-campaign-design.md` §6 rule 2). Never fit to close a gap; **measured-
+(`docs/plans/06-campaign-design.md` §6 rule 2). Never fit to close a gap; **measured-
 only, traceable-only, scoreable-only** (`docs/DO-NOT-FIT.md`). A correlation outside its fitted range
 is an error, not an extrapolation. Slip is settled (R12). Nothing outward-facing ships without
 explicit approval.
@@ -153,8 +153,8 @@ Continue the centrifugal programme on branch feat/nasa-hecc. The HECC archive ca
 is closed and committed. Work the "next programme".
 
 Read first, in order:
-  1. docs/new-nasa-data/plans/README.md  → "Beyond P6 — the next programme" (master sequence).
-  2. docs/new-nasa-data/plans/M4-fourth-machine.md  → the step to execute.
+  1. docs/plans/README.md  → "Beyond P6 — the next programme" (master sequence).
+  2. docs/plans/M4-fourth-machine.md  → the step to execute.
 
 Execute STEP 1 ONLY: M4, the fourth machine. Do NOT touch the v2 papers (gated on M4 finishing).
 Begin at M4-0 (write the acceptance gate: quadrant Q_A splitter-free+high-PR OR Q_B splittered+
@@ -175,6 +175,6 @@ At the end of this step, emit the next-step fire-prompt per the continuity rule.
 ### ▶ When M4 reaches its terminal state → hand off to v2
 
 M4 is done when M4-2 selects a machine and M4-3..5 score it, **or** M4-2 concludes the ceiling
-("no accessible fourth machine"). Record the outcome in a new `../findings/` result doc. Then **emit
-the v2 kickoff fire-prompt**, which lives at the tail of **`../../paper/PAPERS-V2-PLAN.md`**
+("no accessible fourth machine"). Record the outcome in a new `../new-nasa-data/findings/` result doc. Then **emit
+the v2 kickoff fire-prompt**, which lives at the tail of **`../paper/PAPERS-V2-PLAN.md`**
 ("Fire-prompts"). v2 must fold M4's recorded outcome in.

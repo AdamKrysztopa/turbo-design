@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+
+% =====================================================================
+%  C4 — THE VANED DIFFUSER (v3).  A NARRATIVE CHAPTER: a compact summary
+%  table, then one subsection + one readable figure per study.
+%  Governing records: findings/25 (choke), /30 (D-GAL), /32 (D1 Cp),
+%  /33 (reachability), /34 (effective-area survey), /35 (what we hold).
+%  NEVER TYPE A NUMBER — every derived figure is a \Cfour... macro from
+%  docs/paper/v3/tex/generated/c4-numbers.tex (my_scripts/c4_numbers_tex.py).
+% =====================================================================
+
+\title{\textbf{The Vaned Diffuser}\\[2pt]\large Companion C4 (v3): every diffuser, choke and
+deswirler model tried against the NASA~HECC vaned high-flow $TPR_{70}$ rolloff, and the terminal
+statement of what a fix requires}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent On every measured NASA~HECC \emph{vaned} speedline the stage total-pressure ratio
+$TPR_{70}$ falls steeply toward high flow --- by \CfourMeasDroopSeventy{} on the 70\,\% line,
+comparably across \CfourNspeeds{} speedlines --- while the frozen control model reproduces only
+\CfourDzeroDroopSeventy{} of that fall. This companion records \emph{every} model we ran or opened
+to close that gap: diffuser-recovery laws, choke models, and deswirler/EGV treatments. None closes it
+without tuning. The result, stated once and not softened: the model is \emph{falsified on this map};
+the failure is \emph{localised to the vaned diffuser} and \emph{explained}; and no published law we
+can source reproduces it at one coefficient set. Section~\ref{sec:summary} is the whole
+investigation on one page; the sections after it walk each study with its figure.
+\end{abstract}
+
+% =====================================================================
+\section{How to read every figure}\label{sec:legend}
+% =====================================================================
+Each study is shown with the same three curves, defined here once:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item \textbf{test} --- the \emph{measured rig data} (black markers, never a connecting line, so
+  the real near-choke scatter is not smoothed over);
+  \item \textbf{base} --- the \emph{incumbent model, D0}: the frozen four-loss meanline control,
+  byte-identical in every panel and \emph{never} tuned. It is the reference the studies are judged
+  against, not a study itself (blue dashed);
+  \item \textbf{experiment} --- the \emph{one study under test} in that panel: the published law or
+  counterfactual named in the caption (red dotted).
+\end{itemize}
+A study ``works'' only if its red \emph{experiment} curve bends down onto the black \emph{test}
+markers where the blue \emph{base} does not. None does. The metric throughout is the component
+diffuser recovery $\Cp=(P_{TE}-P_3)/(P_{03}-P_3)$ on the 70\,\% $N_c$ sweep --- referenced to the
+diffuser's \emph{own} inlet, so the stage front-end divides out --- and, for the two candidates that
+move the map, the stage $TPR_{70}$ itself.
+
+% =====================================================================
+\section{The whole investigation on one page}\label{sec:summary}
+% =====================================================================
+Table~\ref{tab:summary} lists every model, grouped by what it acts on. Verdicts:
+\Used{}=adopted control, \Fixed{}=corrected defect, \Held{}=shared hardware held identical,
+\Null{}=published but too small, \Refuted{}=physically impossible at the required magnitude,
+\Corrob{}=independent agreement, \Blocked{}=source unobtainable. Each model that produced a curve is
+walked, with its figure, in the section named in the last column.
+
+\begin{table}[H]
+\centering
+\caption{Every diffuser, choke and deswirler model tried. Every number is a generated macro;
+equation coefficients are transcribed from the cited source. The measured collapse runs
+$\Cp=\CfourCpMeasPeak\!\rightarrow\!\CfourCpMeasEnd$ at $\phi=\CfourPhiEnd$.}
+\label{tab:summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{L{2.5cm} L{5.2cm} L{5.4cm} c c}
+\toprule
+\textbf{Model} & \textbf{Physics / equations} & \textbf{What happened} & \textbf{Verdict} & \textbf{\S} \\
+\midrule
+\multicolumn{5}{l}{\textit{\textbf{Diffuser recovery / effective-area}}} \\
+\midrule
+D0 baseline (control) &
+Carter incidence + friction $C_f$ + Lieblein $D_f$ + Aungier choke-onset &
+Holds $\Cp=\CfourCpDzeroEnd$ where the rig has collapsed to \CfourCpMeasEnd; in band on
+\CfourDzeroInBandSeventy{}/\CfourDoneNrowsSeventy{} rows &
+\Used{} & \ref{sub:d0} \\
+D1 Galvas $\Cp^{**}$ recovery &
+$\Cp^{**}(M_{th},\text{blockage},AR)$, 120 tabulated values (\citealp{galvas1973}) &
+In band on \CfourDoneInBandSeventy{}/\CfourDoneScoreableSeventy{} scoreable rows; cannot score the
+two $\phi=\CfourPhiEnd$ rows ($M_{th}>0.8$). Flattens, never reverses &
+\Null{} & \ref{sub:d1} \\
+D-GAL Galvas throat blockage &
+$A_{\mathrm{eff}}=\Ath(1-B_5)$, 1/7-power endwall $B_5$ (\citealp{galvas1973}) &
+$B_5=\CfourBfiveLo$--\CfourBfiveHi, $\sim\tfrac14$ the \CfourChokeAreaDeficit{} the geometry needs;
+70\,\% droop $\CfourDzeroDroopSeventy\!\rightarrow\!\CfourDgalDroopSeventy$ &
+\Null{} & \ref{sub:dgal} \\
+Incidence inflation &
+$\Delta h_{\mathrm{inc}}=f_{\mathrm{inc}}V^2\sin^2 i/2$, $f_{\mathrm{inc}}\le\CfourFincCeiling$ &
+Needs $f_{\mathrm{inc}}=\CfourFincReqLo$--\CfourFincReqHi{}
+($\CfourFincReqTimesLo$--$\CfourFincReqTimesHi\times$); at its ceiling never reaches band
+($\CfourFincCeilingWorstBand\times$) &
+\Refuted{} & \ref{sub:inc} \\
+Friction inflation &
+$\tau_w=C_f\rho V^2/2$ along the vane arc &
+$V$ falls toward high flow, so one inflated $C_f$ \emph{scales} the line, never \emph{tilts} it &
+\Refuted{} & \ref{sub:fric} \\
+Blockage inflation &
+$A_{\mathrm{eff}}=(1-k_{bl})A$, loading blockage as a free multiplier &
+No single $k_{bl}$ spans the sweep; the value that closes choke is wrong elsewhere &
+\Refuted{} & \ref{sub:blk} \\
+Deniz $\Cp\!=\!f(\alpha)$ &
+one universal curve vs momentum-averaged inlet angle (\citealp{deniz2000}) &
+HECC's high-flow end sits where that curve recovers \emph{best}, yet HECC is at \CfourCpMeasEnd &
+\Corrob{} & \ref{sub:deniz} \\
+Runstadler--Dean $B(\Ma)$ &
+straight-channel throat blockage vs inlet Mach (\citealp{runstadlerdean1975}) &
+The natural published closure of the right magnitude; not on NTRS/DTIC &
+\Blocked{} & \ref{sub:rd} \\
+\midrule
+\multicolumn{5}{l}{\textit{\textbf{Choke}}} \\
+\midrule
+Exit-annulus continuity &
+choke bracketed on $A_{\mathrm{exit}}=\CfourExitThroatRatio\times\Ath$ &
+The pre-existing defect: keyed to \CfourExitThroatRatio$\times$ the throat, so it could never bind &
+\Refuted{} & \ref{sec:choke} \\
+C1 geometric-throat continuity &
+$\dot m_{\max}=\Ath\rho_0 a_0[2/(\gamma+1)]^{\frac{\gamma+1}{2(\gamma-1)}}$
+(Dixon \& Hall Eq.~7.60, \citealp{dixonhall}) &
+Wired the true throat in; correct, but the throat does not reach $M=1$ on the sweep &
+\Fixed{} & \ref{sec:choke} \\
+Aungier choke-onset loss &
+$\Delta h=V^2(0.05x+x^7)/2$, $x=\Ath/A^\ast_{th}$ &
+The incumbent's seventh-power onset; near-zero at the open geometric throat &
+\Used{} & \ref{sec:choke} \\
+D-GAL effective-throat &
+feeds $A_{\mathrm{eff}}=\Ath(1-B_5)$ to continuity \emph{and} the onset loss &
+Reduces the area the choke acts on by a published blockage; $\sim\tfrac14$ of what is needed &
+\Null{} & \ref{sec:choke} \\
+\midrule
+\multicolumn{5}{l}{\textit{\textbf{Deswirler / EGV}}} \\
+\midrule
+Exit guide vanes (EGV) &
+Carter incidence + single $C_f$ duct (\citealp{braunscheidel2015}) &
+Shared hardware; Braunscheidel Fig.~18: bend+EGV loss $\approx$const through choke --- it behaves &
+\Held{} & \ref{sec:egv} \\
+Radial-to-axial bend &
+90\degree{} turn as a curved friction duct, one $C_f$ &
+Shared hardware, same $C_f$ both builds; modelled explicitly since P4 &
+\Held{} & \ref{sec:egv} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\noindent Beyond Runstadler--Dean, the effective-area / $C_d\!=\!f(M)$ survey (\texttt{findings/34})
+admitted \emph{zero} usable laws, and nine further candidates were opened and rejected with a reason
+(\texttt{findings/32}~\S2.2): Rodgers~1964 (a figure, not a table); Sovran \& Klomp~1967 /
+Kline~1959 (incompressible, wrong geometry class); Dixon Eq.~7.61 (\citealp{dixonhall};
+radial-blade only); Gong \& Chen~2014 ($C_{3S}$ never defined); Aungier~1990 vaned (not held);
+Yang~2023 (NSGA-II fitted); Hong~2019 (\citealp{hong2019}; a throat-area \emph{matching} method that
+computes no $\Cp$, and whose two governing equations are Dixon \& Hall recast); Agromayor~2019
+($C_f$ fitted); Kosuge~1982 (diffuser removed).
+\textbf{Two models run; ten blocked-with-reason --- Runstadler--Dean plus these nine.}
+
+% =====================================================================
+\section{Diffuser recovery / effective-area models}\label{sec:diff}
+% =====================================================================
+
+\subsection{D0 --- the incumbent control}\label{sub:d0}
+D0 is the frozen four-loss meanline: Carter incidence, skin friction, Lieblein loading, and the
+Aungier choke-onset term. It is the \emph{base} in every figure and is never touched. On the
+component recovery it holds $\Cp=\CfourCpDzeroEnd$ at the top ($\phi=\CfourPhiEnd$) row where the rig
+has already collapsed to \CfourCpMeasEnd, and it lands inside its own band on
+\CfourDzeroInBandSeventy{} of \CfourDoneNrowsSeventy{} settled rows. On the map (Fig.~\ref{fig:map})
+it reproduces only \CfourDzeroDroopSeventy{} of the measured \CfourMeasDroopSeventy{} droop. It is
+the reference every study below is judged against.
+
+\subsection{D1 --- Galvas 1973 $\Cp^{**}$ recovery law}\label{sub:d1}
+The first \emph{published} candidate is Galvas's tabulated channel-diffuser recovery $\Cp^{**}$ as a
+function of throat Mach, throat blockage and area ratio (\citealp{galvas1973}), with his prescription
+$\Cp\!:=\!0$ at throat choke. Scored on the 70\,\% line it is inside band on \CfourDoneInBandSeventy{}
+of \CfourDoneScoreableSeventy{} scoreable rows, and it cannot score the two $\phi=\CfourPhiEnd$ rows
+at all --- their throat Mach exceeds $0.8$, past the table's published axis. Figure~\ref{fig:d1} shows
+why it is a \Null{}: like the base it merely \emph{flattens} toward high flow; it never reverses to
+follow the measured collapse. This is outcome B4 of the pre-registered W3c bake-off
+(\texttt{findings/32}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{c4_slide_galvas_cp.png}
+\caption{\textbf{D1, Galvas recovery law.} Diffuser $\Cp$, 70\,\% $N_c$: test (measured), base (D0),
+experiment (D1). Both published curves sit high and flat; the measured markers plunge at high $\phi$.}
+\label{fig:d1}
+\end{figure}
+
+\subsection{D-GAL --- Galvas 1973 throat blockage}\label{sub:dgal}
+The second published candidate attacks the \emph{effective area} instead of the recovery: it shrinks
+the throat by Galvas's own 1/7-power endwall blockage, $A_{\mathrm{eff}}=\Ath(1-B_5)$ with
+$B_5=2\delta^\ast/b$, recomputed from the live state at every point, and feeds that reduced area to
+\emph{both} the continuity capacity and the onset loss (pre-registered as a category-2 selection,
+\texttt{plans/30}, with D0 byte-identical). The blockage comes out at
+$B_5=\CfourBfiveLo$--\CfourBfiveHi{} --- the floor of Galvas's own range, and only about a quarter of
+the \CfourChokeAreaDeficit{} effective-area reduction the geometry needs. It moves the 70\,\% droop
+the right way, $\CfourDzeroDroopSeventy\!\rightarrow\!\CfourDgalDroopSeventy$, but that is an order of
+magnitude short of the measured \CfourMeasDroopSeventy{}. On the component recovery (Fig.~\ref{fig:dgalcp})
+it reaches only $\Cp=\CfourCpDgalEnd$ at the top row against the measured \CfourCpMeasEnd. A \Null{}:
+the right mechanism, a published magnitude, too small.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{c4_slide_dgal_cp.png}
+\caption{\textbf{D-GAL, Galvas throat blockage.} Diffuser $\Cp$, 70\,\% $N_c$. The experiment barely
+departs from the base --- the published blockage is too small to bend the curve onto the test.}
+\label{fig:dgalcp}
+\end{figure}
+
+\subsection{Incidence inflation --- a reachability counterfactual}\label{sub:inc}
+If no published law reaches the collapse, how far would the \emph{incumbent's own} terms have to be
+pushed? This and the next two subsections are reachability counterfactuals (\texttt{findings/33},
+promoted here to the tracked driver \texttt{hecc\_reachability.py}): hold one loss term at an inflated
+value and ask whether it can carry the droop. Incidence is the term with the right \emph{shape}, but
+to close the gap it needs $f_{\mathrm{inc}}=\CfourFincReqLo$--\CfourFincReqHi{} against a published
+\CfourFincPub{} --- $\CfourFincReqTimesLo$--$\CfourFincReqTimesHi\times$. And $f_{\mathrm{inc}}$ is the
+\emph{fraction} of a velocity component's kinetic energy destroyed, so it cannot physically exceed
+$\CfourFincCeiling$. At that hard ceiling it still never reaches the band --- worst row
+$\CfourFincCeilingWorstBand\times$ (Fig.~\ref{fig:inc}). \Refuted{}, and not by a range argument: by
+the term's own energy interpretation. \emph{Why it is impossible, not merely unlikely:} a
+coefficient above $\CfourFincCeiling$ would have incidence destroy \emph{more} kinetic energy than
+the velocity component it acts on carries --- a violation of the definition, so no amount of
+``pushing harder'' can ever get there.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{c4_slide_reachability.png}
+\caption{\textbf{Incidence inflation at its ceiling.} Diffuser $\Cp$, 70\,\% $N_c$. Even with
+$f_{\mathrm{inc}}=\CfourFincCeiling$ (the fraction-of-KE ceiling), the experiment stays far above the
+measured collapse.}
+\label{fig:inc}
+\end{figure}
+
+\subsection{Friction inflation}\label{sub:fric}
+Friction cannot supply the shape at all. Its velocity $V$ \emph{falls} toward high flow, so a single
+inflated $C_f$ --- set to the value that closes the choke row --- \emph{scales} the whole line rather
+than \emph{tilting} it: it matches at the choke end by construction and is far off at low flow
+(Fig.~\ref{fig:fric}). \Refuted{} on shape. \emph{Why the shape is wrong:} the measured recovery
+gap grows steeply toward high flow, but friction's driving velocity barely changes across the sweep
+--- so inflating $C_f$ slides the whole curve down uniformly instead of steepening it, and no single
+value can be right at both ends at once.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{c4_slide_friction.png}
+\caption{\textbf{Friction inflation.} One constant $C_f$ chosen to close the choke row. It matches at
+high $\phi$ but sits far below the test at low $\phi$ --- friction scales, it does not tilt.}
+\label{fig:fric}
+\end{figure}
+
+\subsection{Blockage inflation}\label{sub:blk}
+The same construction for a free loading-blockage multiplier $k_{bl}$ fails the same way: the single
+value that closes the choke row is wrong across the rest of the sweep (Fig.~\ref{fig:blk}). This is
+the effective-area idea that D-GAL then tested \emph{with a published law} rather than a free number.
+\Refuted{}. \emph{Why a free constant does not rescue it:} the blockage the data demands is not
+constant --- it must grow along the speedline --- so pinning it to one number is right at a single
+operating point and wrong everywhere else. That is a hidden per-point fit, exactly what a
+\emph{published}, state-dependent law (D-GAL) is meant to supply and what \texttt{DO-NOT-FIT} forbids
+us from inventing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{c4_slide_blockage.png}
+\caption{\textbf{Blockage inflation.} One constant $k_{bl}$ chosen to close the choke row; no single
+value spans the sweep.}
+\label{fig:blk}
+\end{figure}
+
+\subsection{Deniz 2000 --- held-out corroboration}\label{sub:deniz}
+\citet{deniz2000} showed a centrifugal diffuser's recovery collapses onto \emph{one} universal curve
+of momentum-averaged inlet flow angle, up to a rotating-stall limit at \ang{70.5} from radial. HECC's
+high-flow end sits at \emph{lower}, more-radial angles --- exactly where that curve gives its
+\emph{best} recovery --- yet HECC's measured $\Cp$ there is \CfourCpMeasEnd. HECC fails precisely
+where a well-behaved diffuser succeeds. Because Deniz is a scanned figure, this is a bounding,
+directional comparison, not a solver run, so it \Corrob{}s the effective-area diagnosis without being
+scored point-wise.
+
+\subsection{Runstadler--Dean --- the closure we cannot obtain}\label{sub:rd}
+The natural \emph{published} fix of the right magnitude is the Runstadler--Dean straight-channel
+throat-blockage-vs-Mach data (Creare TN-186; \citealp{runstadlerdean1975}). It is catalogued but
+absent from NTRS and DTIC, and curve-reading a reproduction would introduce a read uncertainty that
+is itself an adjustable quantity. \Blocked{} --- and it is the first thing to ask NASA for.
+
+% =====================================================================
+\section{Choke models}\label{sec:choke}
+% =====================================================================
+The measurement that drives this section: at the top 100\,\% row the rig chokes at
+\CfourChokeFracHundred{} of the geometric throat's 1-D capacity ($\CfourMeasChokeHundred$ against
+$\CfourThroatCapHundred$~kg/s) --- a \CfourChokeAreaDeficit{} effective-area reduction. Because the
+onset loss is a \emph{seventh-power} law, a reduction that small is in principle enough to bend the
+line vertical. Four choke treatments were tried (Table~\ref{tab:summary}). The starting point was a
+\emph{defect}: continuity was bracketed on the exit annulus,
+$A_{\mathrm{exit}}=\CfourExitThroatRatio\times\Ath$, so the diffuser could never bind. Task~C1 wired
+in the true geometric-throat capacity (Dixon \& Hall Eq.~7.60, \citealp{dixonhall}; Galvas concurs)
+--- correct, but the
+throat still does not reach $M=1$ on the sweep, so it does not move the map alone. The incumbent's
+Aungier seventh-power onset is therefore near-zero at the open geometric area, and the one candidate
+that reduces the area the choke acts on --- D-GAL --- does so by only $\sim\tfrac14$ of what is
+needed. The choke mechanism is real and correctly shaped; the open question is the \emph{effective
+throat area} it acts on. That the problem is a \emph{vaned}-throat one, and not a general
+compressor-choke artefact, is not assumed: \citet{kurz2013} predict that a vaned diffuser chokes at
+high negative incidence while a vaneless one \emph{``offers no particular challenge''} in choke, so
+the collapse should be vaned-specific. The HECC archive holds \emph{both} builds, and the held-out
+test (K1, \texttt{findings/31}) confirms the prediction --- the vaneless build does not show the same
+$TPR_{70}$ collapse --- which localises the failure to the vaned throat exactly as Kurz's mechanism
+implies. The stage-level consequence is the whole-map view in Fig.~\ref{fig:map}: the measured
+vertical collapse on every speedline, which neither the base nor D-GAL reproduces.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{c4_slide_dgal_tpr70.png}
+\caption{\textbf{The map, and D-GAL on it.} Stage $TPR_{70}$ across all \CfourNspeeds{} vaned
+speedlines, one colour per speed, every line the same style: test (measured, markers), base (D0,
+dashed), experiment (D-GAL, red dotted). The measured vertical collapse is real on every line;
+neither model reproduces it. No coefficient was tuned.}
+\label{fig:map}
+\end{figure}
+
+% =====================================================================
+\section{Deswirler / EGV models}\label{sec:egv}
+% =====================================================================
+We tried \emph{no} deswirler variant --- deliberately, and the reason is itself a result. The exit
+guide vanes and the 90\degree{} radial-to-axial bend are \emph{shared hardware} in both HECC builds;
+they are modelled once (Carter incidence + a single $C_f$ friction duct, the bend explicit since P4)
+and held identical across every arm, which is what keeps the diffuser comparison valid. And the data
+says they should be held: Braunscheidel's Fig.~18 (\citealp{braunscheidel2015}) shows the bend+EGV
+total-pressure loss $\omega$ is $\approx$constant \emph{through choke} while the diffuser's rises
+steeply. The deswirler behaves; it is not the droop driver, so contesting it would only add free
+parameters to the wrong component.
+
+% =====================================================================
+\section{The measurement and the geometry are faithful}\label{sec:faithful}
+% =====================================================================
+Two artefact hypotheses were ruled out before any model was blamed. \emph{Measurement:} station-7
+pressure is a \emph{total} pressure, an area-average of twelve fixed Kiel rakes yawed \ang{15} from
+axial (acceptance $>\pm\ang{20}$); the measured exit swirl of \ang{34.3} (vs \ang{14}--\ang{15}
+design intent) sits inside that cone, so the rakes read true. The area-average and the circumferential
+reconstruction differ by under a tenth of a percent, and raw rake distortion stays an order of
+magnitude below the droop. The droop is a real total-pressure event, not a misread. \emph{Geometry:}
+an audit of the as-built inspection reports matched every choke-relevant radius and the diffuser
+throat to within a fraction of a percent, and the as-built throat reproduces NASA's measured choke to
+about a percent. The rolloff is not a geometry-input error.
+
+Three independent lines then agree the diffuser fails to \emph{use} its geometric area. (i) The rig's
+own authors \citep{braunscheidel2015} found the diffuser processes its supplied flow well in isolation
+but the impeller over-delivers corrected flow, which ``makes the diffuser appear to be undersized
+(insufficient flow area).'' (ii) A model-free station-4 reconstruction bounds the exit blockage at
+roughly a third of the exit area. (iii) The Deniz corroboration above (\S\ref{sub:deniz}). HECC fails
+exactly where a well-behaved diffuser succeeds.
+
+% =====================================================================
+\section{What a fix requires --- and the shortcut we refuse}\label{sec:fix}
+% =====================================================================
+The mechanism is identified; the missing piece is a \emph{transferable, published} effective-area law
+of the right magnitude, or the data to ground one. We could close the gap tomorrow by fitting a
+discharge coefficient at the throat --- one free number that closes one residual --- but that is
+forbidden (\texttt{DO-NOT-FIT}~\S1a): it is indistinguishable from tuning and would not survive the
+next machine. Scored the second way, by continuous campaign segment, the dominant 70\,\% segment
+retains the full measured droop (\CfourMeasDroopSegZero), so the gap is not a throttle-limited
+transient. The routes forward are to \emph{acquire}, not to fit: the Runstadler--Dean data
+(\S\ref{sub:rd}); the NASA station-7 angularity data (measured at the rating plane per
+\citealp{braunscheidel2015} but absent from the tabulated archive); or a fourth machine with a vaned
+throat, to prove any blockage law transfers rather than fits one machine. Until one of those arrives,
+the honest terminal statement is: \textbf{a localised, thrice-corroborated effective-area collapse in
+the HECC vaned diffuser, which no sourced published law reproduces at one coefficient set --- a
+demonstrated failure \emph{on this map}, though not a clean falsification of the underlying physics
+(the confound needs a fourth machine), and not a fix.}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

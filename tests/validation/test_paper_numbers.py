@@ -120,7 +120,6 @@ ALLOWLIST: dict[float, str] = {
     # Journal VOLUME number in a citation, not a measurement: Ziegler, Puetz & Gallus,
     # "The Impact of the Vaned Diffuser..." ASME J. Turbomach. **125**(1), 2003, Parts I-II.
     125: "Ziegler et al. 2003, ASME J. Turbomach. vol. 125(1) -- journal volume, not a result",
-
     # ---- HECC, as measured. Braunscheidel, Welch, Skoch, Medic & Sharma (2014),
     #      NASA/TM-2014-218114 -- Table 5 (uncertainties) and the design point.
     4.6847: "Braunscheidel et al. 2014, Table 5 -- HECC measured stage PR_tt",
@@ -334,6 +333,8 @@ ALLOWLIST: dict[float, str] = {
     0.8217: "Medic et al. 2014, Table 5 -- HECC measured stage eta_tt at the design point",
     0.18: "Medic et al. 2014, Table 5 -- HECC measured exit Mach number",
     34.0: "Medic et al. 2014, Table 5 -- HECC measured exit swirl, 34.3 deg",
+    34.3: "Medic et al. 2014, Table 5 / Braunscheidel & Welch 2015, TM-2015-218455 -- HECC "
+    "measured station-7 exit swirl, deg (quoted in the C4 vaned-diffuser companion)",
     7.5: "Medic et al. 2014, Table 5 -- HECC stall margin, %",
     4.687: "Medic et al. 2014, Table A.4(a) -- first measured flow of the 100 % Nc speedline, kg/s",
     5.239: "Medic et al. 2014, Table A.4(a) -- last measured flow of the 100 % Nc speedline, kg/s",
@@ -358,6 +359,8 @@ ALLOWLIST: dict[float, str] = {
     "data/coefficients.md 4.2 -- impeller.recirculation.alpha2_warn_deg (this project's own "
     "engineering-judgement tripwire, emitted as the macro \\OhAlphaWarn)",
     105.0: "Braunscheidel et al. 2014 -- the highest measured speedline, % Nc",
+    70.5: "Deniz, Greitzer & Cumpsty 2000, J. Turbomach. 122(1):11-21 -- straight-channel "
+    "diffuser rotating-stall limit, deg from radial (quoted in the C4 vaned-diffuser companion)",
     4.99: "Harrison et al. 2023 -- HECC vaneless build, measured flow 11 lbm/s = 4.990 kg/s",
     4.55: "Harrison et al. 2023 -- HECC vaneless build, measured PR_tt; ALSO CC3's digitized "
     "design-point flow (Kulkarni, Beach & Skoch 2014 Fig. 2), 4.55 kg/s",
@@ -576,7 +579,7 @@ TEX_NOT_A_QUANTITY = [
 # visible number, a wrong pattern here is a BLIND SPOT of unknown size.
 TEX_LAYOUT_COMMANDS = (
     r"fontsize|selectfont|vspace|hspace|vskip|hskip|setlength|addtolength|setcounter|geometry|"
-    r"includegraphics|adjustbox|captionsetup|setlist|rule|emergencystretch|columnsep|arraystretch|"
+    r"includegraphics|adjustbox|captionsetup|setlist|rule|emergencystretch|columnsep|"
     r"bibsep|parskip|parindent|baselineskip|linespread|definecolor|scalebox|resizebox|raisebox|"
     r"@startsection|arrayrulewidth|tabcolsep|extrarowheight|minipage|parbox|fbox"
 )
@@ -589,6 +592,13 @@ TEX_LAYOUT = [
     # \renewcommand{\topfraction}{0.9} -- a LAYOUT length, not a model constant.
     re.compile(
         r"\\renewcommand\s*\{?\s*\\(?:top|bottom|text|floatpage|dbltop|dblfloatpage)fraction\s*\}?"
+        r"\s*\{[^}]*\}"
+    ),
+    # \renewcommand{\arraystretch}{1.25} -- table row-height layout, not a model constant.
+    # Anchored on KNOWN layout lengths only (never generic \renewcommand, which could hide a
+    # compressor number in a macro definition -- see the rule above TEX_LAYOUT_COMMANDS).
+    re.compile(
+        r"\\renewcommand\s*\{?\s*\\(?:arraystretch|arrayrulewidth|tabcolsep|extrarowheight)\s*\}?"
         r"\s*\{[^}]*\}"
     ),
     # [leftmargin=1.4em,itemsep=1pt], [width=\linewidth], [max width=...] -- option lists.

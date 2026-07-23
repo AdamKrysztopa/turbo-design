@@ -1,7 +1,7 @@
 # M4-2 — Terminal result: the de-confounding machine is not accessible with adequate provenance
 
 **Status: M4 TERMINAL 2026-07-18.** This closes the M4 fourth-machine validation leg
-(`../plans/M4-fourth-machine.md`) at step M4-2. It is the **pre-committed terminal outcome** named in
+(`../../plans/M4-fourth-machine.md`) at step M4-2. It is the **pre-committed terminal outcome** named in
 the locked gate (`21-m4-acceptance-gate.md`, scoring rubric) and in the plan (§3 M4-2 STOP condition):
 *no accessible machine simultaneously fills an empty quadrant and clears all four data gates.* The
 sign-split ceiling is **confirmed structural and unbreakable with available data.**
@@ -16,7 +16,7 @@ sign-split ceiling is **confirmed structural and unbreakable with available data
 
 The three held machines lock **blade class** to **PR / Mach / Aungier-validity-range**: Eckardt
 (splitter-free / low-PR / in-range) sits alone against {HECC, CC3} (splittered / high-PR / out-of-range)
-on *every* axis at once (`../plans/M4-fourth-machine.md` §1; signed errors in
+on *every* axis at once (`../../plans/M4-fourth-machine.md` §1; signed errors in
 `docs/paper/CURRENT-NUMBERS.md` — regenerated, never recalled). Breaking that confound needs a fourth
 machine in an **empty quadrant**: **Q_A** (splitter-free + high-PR) or **Q_B** (splittered + low-PR).
 R12 (`docs/centrifugal/46-r12-result.md`) already refuted slip as the residual's cause — not relitigated.
@@ -114,5 +114,5 @@ set, and that is the result.
 
 ---
 
-*M4 is closed. Per the master sequence (`../plans/M4-fourth-machine.md` §"Master sequence"), v2
+*M4 is closed. Per the master sequence (`../../plans/M4-fourth-machine.md` §"Master sequence"), v2
 documentation (Steps 2–3) may now begin, folding this outcome in as the closed de-confounding gap.*

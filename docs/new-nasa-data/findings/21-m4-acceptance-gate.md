@@ -1,12 +1,12 @@
 # M4-0 — The Fourth-Machine Acceptance Gate (LOCKED)
 
-**Status: LOCKED 2026-07-18.** This is the pre-committed acceptance gate for M4 (`../plans/M4-fourth-machine.md`).
+**Status: LOCKED 2026-07-18.** This is the pre-committed acceptance gate for M4 (`../../plans/M4-fourth-machine.md`).
 It is written and dated **before** the M4-1 literature search so that candidates are provably scored
 against a gate that was fixed in ignorance of them. **It is a locked pre-registration in the sense of
 `DO-NOT-FIT.md` §2 rule 6: supersede it, never revise it.**
 
 > ### 🛑 The gate does not move for a candidate.
-> "not found" is a **legitimate terminal outcome** of M4 (`../plans/M4-fourth-machine.md` §3 M4-2 STOP
+> "not found" is a **legitimate terminal outcome** of M4 (`../../plans/M4-fourth-machine.md` §3 M4-2 STOP
 > condition). If no machine clears every gate below, the deliverable is the finding *"the de-confounding
 > machine is not accessible with adequate provenance"* — the sign-split ceiling is confirmed structural.
 > **A candidate that is close but fails a gate is a FAIL, not a licence to soften the gate.**
@@ -16,7 +16,7 @@ against a gate that was fixed in ignorance of them. **It is a locked pre-registr
 ## Why there is a gate at all (the confound this must break)
 
 The three held machines lock **blade class** and **PR / Mach / Aungier-validity-range** together; they
-never vary independently (`../plans/M4-fourth-machine.md` §1, `CLAUDE.md` "Validation"):
+never vary independently (`../../plans/M4-fourth-machine.md` §1, `CLAUDE.md` "Validation"):
 
 | machine | class | PR (design) | Mach / Aungier range | loading ψ |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ never vary independently (`../plans/M4-fourth-machine.md` §1, `CLAUDE.md` "Vali
 | NASA HECC | splittered 15+15 | high | high / **outside** | high |
 | NASA CC3 | splittered 15+15 | high | high / **outside** | low |
 
-(Coordinates as tabulated in `../plans/M4-fourth-machine.md` §1; do not re-type model results here —
+(Coordinates as tabulated in `../../plans/M4-fourth-machine.md` §1; do not re-type model results here —
 the signed stage-PR errors live in `docs/paper/CURRENT-NUMBERS.md`, regenerated, never recalled.)
 
 HECC vs CC3 already isolate **loading** (same tip speed, rpm, r₂; only ψ differs). The **remaining
@@ -57,7 +57,7 @@ The machine must occupy **Q_A** (splitter-free **and** PR > ~3.5 / out-of-range 
   Rotor A), or splittered + high-PR (HECC / CC3 / SRV2). Such a machine varies **no new axis** and
   cannot break the confound, however good its data.
 - This gate is what makes M4 a **search** and not a "run the next fixture" task
-  (`../plans/M4-fourth-machine.md` §2 conclusion).
+  (`../../plans/M4-fourth-machine.md` §2 conclusion).
 
 ### G1 · Measured integral performance — *measured*, not design/estimated/CFD
 
@@ -100,7 +100,7 @@ compute **with no new, unvalidated model capability**:
 - **A validated loss / choke path for its Mach regime.** A transonic inducer with **no validated
   shock/choke path** in the code is out (the **SRV2 trap**, §1f). If the machine needs a new capability
   (volute model, transonic shock path), that capability is its **own sourced sub-project with its own
-  worked-example test** (`../plans/M4-fourth-machine.md` §3 M4-3) — **never a knob added to close a gap.**
+  worked-example test** (`../../plans/M4-fourth-machine.md` §3 M4-3) — **never a knob added to close a gap.**
 - **Same measurand.** The rating station radius ratio r₃/r₂ must be close enough that "same measurand"
   holds across the validation set (held set spans Eckardt 1.017 → HECC 1.072 → CC3 1.18, §1e), or the
   offset must be explicitly modellable and stated as a limit.
@@ -111,7 +111,7 @@ compute **with no new, unvalidated model capability**:
 
 - A machine passing G0–G4 enters M4-3..5 as a **pure test point under leave-one-out**: the **frozen
   coefficient set stays frozen**; nothing is tuned to it; **if anyone fits to it, it leaves the test
-  set** (`../plans/M4-fourth-machine.md` §4, `06-campaign-design.md` §6 rule 2). The prediction is
+  set** (`../../plans/M4-fourth-machine.md` §4, `06-campaign-design.md` §6 rule 2). The prediction is
   **pre-registered signed and blind before the solve** (M4-4).
 - **One coefficient set, all machines, no per-machine retuning. Never fit to close a gap. Never
   un-falsify — HECC's falsification leg stays SUSPENDED.** A correlation outside its fitted range is an
@@ -123,7 +123,7 @@ For each candidate, record a verdict per gate ∈ {PASS, FAIL, UNKNOWN-pending-a
 cited evidence. Decision:
 
 - **All five PASS** → pickable. If more than one is pickable, prefer the one needing **no new model
-  capability** and the **cleanest quadrant separation** (`../plans/M4-fourth-machine.md` §3 M4-2).
+  capability** and the **cleanest quadrant separation** (`../../plans/M4-fourth-machine.md` §3 M4-2).
 - **Any hard FAIL** → not pickable.
 - **All data-gates UNKNOWN-but-acquirable and G0 PASS** → an **acquisition candidate** (M4-3 obtains
   the data before it can be scored); it is not yet pickable.

@@ -2,7 +2,7 @@
 
 Replaces the obsolete ``choke_map.py``. That tool measured a "model chokes below the rig"
 gap that turned out to be an instrument artefact -- the campaign was feeding the CORRECTED
-flow at the rig-actual inlet (see ``docs/new-nasa-data/plans/_executed/03-prereg-r13.md`` E-R13e). Under the
+flow at the rig-actual inlet (see ``docs/plans/_executed/03-prereg-r13.md`` E-R13e). Under the
 fixed convention every case converges, so there is no choke line to draw. What the corrected
 map DOES enable is the real diagnostic: the signed pressure-ratio residual, model vs measured,
 across all 574 rows. That is what this reports.

@@ -1,6 +1,6 @@
 """Guard for ``my_scripts/diffuser_cp.py`` -- W3a Task A2.2, the Cp instrument.
 
-Plan: docs/new-nasa-data/plans/_executed/27-w3a-diffuser-and-choke.md, Task A2.2.
+Plan: docs/plans/_executed/27-w3a-diffuser-and-choke.md, Task A2.2.
 
 A2.2 wires the ~96-tap vaned-diffuser static-pressure array into a MEASURED static
 pressure recovery profile. It adds an INSTRUMENT, not physics: no coefficient is created,

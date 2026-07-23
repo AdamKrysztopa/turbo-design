@@ -8,7 +8,7 @@ done — awaiting approval). See the finalize fire-prompt at the tail. Original 
 
 > ### ⛔ Order (set 2026-07-18): validation first, then v1 archive, then v2.
 > **Do not start this plan until M4 has finished.** The master sequence is
-> **(1) finish all studies & validation — execute `../new-nasa-data/plans/M4-fourth-machine.md` to its
+> **(1) finish all studies & validation — execute `../plans/M4-fourth-machine.md` to its
 > terminal state; (2) archive v1; (3) write v2.** v2 must be written with the *complete* validation in
 > hand, **including M4's outcome** (even if that outcome is the "de-confounding machine not accessible"
 > ceiling). Writing before M4 concludes would report an incomplete validation.
@@ -158,7 +158,7 @@ the documentation/papers update: Steps 2–3 of the master sequence.
 
 Read first:
   1. docs/paper/PAPERS-V2-PLAN.md   (the full v1->v2 plan; on disk but git-excluded — read directly).
-  2. docs/new-nasa-data/plans/README.md → "Beyond P6 — the next programme" (Steps 2–3).
+  2. docs/plans/README.md → "Beyond P6 — the next programme" (Steps 2–3).
 
 Execute:
   • Step 2 — archive v1: minimal-breakage git mv of the obsolete manuscript ONLY (tex/main.tex,

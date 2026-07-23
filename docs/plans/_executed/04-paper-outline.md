@@ -80,8 +80,8 @@ run, per `02` §2.1.**
 
 ## 4. What the impact is
 
-**FILLED 2026-07-18, after E-R13 ran** (`../findings/17-er13d-result.md`,
-`../findings/13-p4-er13c-result.md`). The pre-committed predictions below were written in `03` §4
+**FILLED 2026-07-18, after E-R13 ran** (`../new-nasa-data/findings/17-er13d-result.md`,
+`../new-nasa-data/findings/13-p4-er13c-result.md`). The pre-committed predictions below were written in `03` §4
 *before any number was computed*; they are left **verbatim** as the pre-registration record, and
 §4's closing subsection reports which one realised. **§1–3 are unchanged by this fill.**
 
@@ -110,10 +110,10 @@ E-R13 has run. The archive **localised** the residual and did **not** remove it 
 
 - **E-R13b** (diffuser decomposition, computed during the residual-tool build): the residual sits in
   the **vaned diffuser**; the impeller is within band.
-- **E-R13c** (P4, `../findings/13-p4-er13c-result.md`): the *same impeller* behind two diffusers — the
+- **E-R13c** (P4, `../new-nasa-data/findings/13-p4-er13c-result.md`): the *same impeller* behind two diffusers — the
   vaned−vaneless PR delta is **over-predicted ≈1.40×, in the diffuser-shaped direction** ("right
   impeller, wrong diffuser"). The 90° bend did **not** rescue the model, exactly as pre-registered.
-- **E-R13d** (`../findings/17-er13d-result.md`): the clearance slope reproduces the **committed blind
+- **E-R13d** (`../new-nasa-data/findings/17-er13d-result.md`): the clearance slope reproduces the **committed blind
   sign** `d(PR)/d(clearance) < 0`, but its **magnitude is too shallow (D3)** — model ≈ **0.54–0.55×**
   the measured slope, 95 % CIs non-overlapping. **Locked caveat:** with no torque channel this scores
   the clearance-loss **+ leakage SUM** only, and attributes to **neither** mechanism alone.

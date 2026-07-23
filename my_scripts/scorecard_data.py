@@ -32,7 +32,7 @@ Hierarchy, top to bottom:
   6. Filter by settings -- LIVE filter controls (architecture / speed band / clearance / a
      steady-state toggle), not just a color key -- narrows the table AND the maps together.
 
-See docs/new-nasa-data/plans/06-campaign-design.md Sec 3 for the section-by-section spec this file
+See docs/plans/06-campaign-design.md Sec 3 for the section-by-section spec this file
 still implements for everything v1 got right (Sec 2a's convergence contract, Sec 3.1's
 scoreable/band honesty, Sec 3.2's CFD reference rows, Sec 3.6's ledger-mismatch banner).
 

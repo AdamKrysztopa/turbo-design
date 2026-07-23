@@ -484,7 +484,7 @@ channel is read from the archive's own `*_metaData.csv` dictionary, **never a ha
 ### ▶ Start / resume W3a — paste into a clean session
 ```
 Branch feat/nasa-hecc, repo turbo-design. Read CLAUDE.md, then
-docs/new-nasa-data/plans/_executed/27-w3a-diffuser-and-choke.md IN FULL (especially §0.1), then
+docs/plans/_executed/27-w3a-diffuser-and-choke.md IN FULL (especially §0.1), then
 docs/new-nasa-data/inputs/12-station-map.md, docs/DO-NOT-FIT.md, and
 docs/new-nasa-data/findings/{11,24,25,26}.
 
