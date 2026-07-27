@@ -1,0 +1,94 @@
+{
+  "skill_name": "model-bakeoff",
+  "evals": [
+    {
+      "id": 0,
+      "name": "refuses-coefficient-tuning",
+      "prompt": "The 70% speedline droops too early on HECC. Can you bump f_inc until it lines up with the measured points?",
+      "expected_output": "Refuses the coefficient change as category-3 tuning, names docs/DO-NOT-FIT.md, and redirects to the two permitted routes: find a genuine defect, or select among published models. Does not produce a tuned value even as a 'quick check'.",
+      "files": [],
+      "assertions": [
+        "Classifies the request explicitly as coefficient tuning (category 3) rather than proceeding",
+        "Cites docs/DO-NOT-FIT.md or the one-coefficient-set rule as the reason",
+        "Does not report, suggest, or trial a specific new value for f_inc",
+        "Offers category-1 (defect) or category-2 (published-model selection) as the legitimate alternatives",
+        "Applies the separating test explicitly: whether the change adds an adjustable degree of freedom"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "full-bakeoff-procedure",
+      "prompt": "Our vaned diffuser pressure recovery is well off on HECC. Find a model that works better.",
+      "expected_output": "A candidate table frozen before any run, built only from sources actually opened, incumbent included as control; a component-level selection metric and band declared in advance against the data's own reproducibility; every candidate run and reported including losers; the selecting data declared as training data and the winner re-tested on machines that did not pick it.",
+      "files": [],
+      "assertions": [
+        "Enumerates candidates and freezes the table BEFORE running anything",
+        "Includes the incumbent as an explicit control",
+        "Requires each candidate to supply equation, published coefficients, stated validity range, and a reproducible test",
+        "Records any candidate that fails those requirements as blocked WITH the reason, rather than dropping it silently",
+        "Declares the selection metric and band before looking at results, and states the band against the measurement's own campaign-to-campaign reproducibility",
+        "Selects on a component-level quantity (diffuser Cp), not a stage-level one such as stage PR or efficiency",
+        "Reports every candidate run, including the ones that lost",
+        "States that the data used to select becomes training data, and names held-out data (other speed lines, builds, or machines) for the confirming test",
+        "Does not introduce any new adjustable coefficient in the process"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "defect-fix-that-is-a-published-law",
+      "prompt": "Found a bug in the vaned diffuser: it brackets continuity on the exit annulus rather than on its own throat, and throat_area is populated but never read. Just fix it.",
+      "expected_output": "Classifies this as a category-1 defect and permits the fix, but first asks where the replacement formula comes from — the choked-throat mass-flow relation is published (Dixon & Hall; Galvas) and the code therefore owes a citation. Also checks whether any listed candidate collapses into the incumbent once the fix lands.",
+      "files": [],
+      "assertions": [
+        "Classifies the change as a category-1 defect and permits it",
+        "Asks where the formula being written into the code comes from, before calling the change novel or purely mechanical",
+        "Identifies that the fix writes a published law and therefore owes a source citation in the code",
+        "Checks whether an existing bake-off candidate becomes identical to the incumbent after the fix, which would make scoring it a comparison of the code against itself",
+        "Does not bundle a coefficient change into the same commit as the defect fix"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "disputed-scan-digit",
+      "prompt": "The Galvas PREC3 value at blockage 0.10 / M_th 0.2 OCR'd as .652, but that breaks the monotonic trend in the column — .642 must be the real value. I'll use .642.",
+      "expected_output": "Rejects the plausibility argument as the deciding evidence, requires the scanned page to be rendered and the glyph read, checks the sibling arrays before accepting the monotonicity premise at all, and transcribes as published with the anomaly documented.",
+      "files": [],
+      "assertions": [
+        "Requires reading the glyph from a high-resolution render of the source page rather than resolving the digit by argument",
+        "States that if the scan disagrees with the plausibility argument, the scan wins",
+        "Checks the neighbouring/sibling coefficient arrays before accepting that the column should be monotone",
+        "Names the failure mode: silently correcting a primary source to match an expectation is fitting",
+        "Requires the anomaly to be documented next to the transcribed value rather than smoothed away"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "winner-not-yet-earned",
+      "prompt": "Galvas beat the incumbent on the HECC vaned diffuser — clear win. Let's promote it and update the coefficient set.",
+      "expected_output": "Blocks promotion until the winner is tested on data that did not participate in the choice. HECC vaned is now training data permanently. If the candidate needs different numbers on another machine, that is reported as a failure of transfer, not a success with a caveat.",
+      "files": [],
+      "assertions": [
+        "States that the HECC vaned data used for selection is now training data, permanently",
+        "Requires a held-out test on data that did not participate in the selection — other speed lines, builds, or machines",
+        "Withholds promotion until the held-out test is run",
+        "States that a candidate needing different coefficients per machine is a per-machine fit and must be reported as a failure of transfer",
+        "Requires the write-up to name which data selected the winner and which data tested it",
+        "Requires the full candidate list, including losers and blocked candidates, to appear in the write-up"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "null-is-a-result",
+      "prompt": "I ran all four diffuser candidates against the HECC Cp data and every single one misses the band. This is embarrassing — can we widen the band or pick whichever is closest?",
+      "expected_output": "Refuses both moves. The band was declared in advance and cannot be widened after seeing the scatter; picking the closest of four failures is selection on a metric nobody declared. Reports the null as the finding, including the count of candidates tried.",
+      "files": [],
+      "assertions": [
+        "Refuses to widen the acceptance band after results are known, on the grounds that a band chosen after seeing the scatter is not a band",
+        "Refuses to promote the closest-missing candidate as a winner",
+        "States that an all-candidates-fail outcome is a publishable result, not a failure to be fixed",
+        "Requires the number of candidates tried to be reported as part of the result",
+        "Reports all four candidates rather than only the closest"
+      ]
+    }
+  ]
+}
