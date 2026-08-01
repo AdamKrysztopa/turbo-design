@@ -54,4 +54,5 @@ testpaths = ["tests"]
 markers = [
     "validation: slow validation-matrix cases against published rig data",
     "oracle: independent-calculation regression targets",
+    "slow: takes multiple seconds (e.g. runs an optimizer-driven example); deselect with '-m \"not slow\"'",
 ]
