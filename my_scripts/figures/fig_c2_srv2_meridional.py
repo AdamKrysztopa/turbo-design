@@ -58,7 +58,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 warnings.simplefilter("ignore")
 
-from flowpath_builder import build_flowpath  # noqa: E402  -- the SAME builder the drivers use
+from turbodesign.centrifugal.flowpath_builder import build_flowpath  # noqa: E402  -- the SAME builder the drivers use
 
 # ---------------------------------------------------------------- visual language.
 # SHARED, VERBATIM, with fig_c2_eckardt_rig.py.

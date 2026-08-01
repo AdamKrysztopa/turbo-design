@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "my_scripts"))
 
-from flowpath_builder import (  # noqa: E402
+from turbodesign.centrifugal.flowpath_builder import (  # noqa: E402
     _superellipse_turn,
     _tangent_slopes,
     build_flowpath,

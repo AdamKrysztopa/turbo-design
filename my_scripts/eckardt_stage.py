@@ -79,7 +79,7 @@ OUT = REPO / "my_scripts" / "outputs"
 DATA = REPO / "data" / "eckardt"
 
 sys.path.insert(0, str(REPO / "my_scripts"))
-from flowpath_builder import build_flowpath, eckardt_rotor_o_lm_check  # noqa: E402
+from turbodesign.centrifugal.flowpath_builder import build_flowpath, eckardt_rotor_o_lm_check  # noqa: E402
 
 from turbodesign.centrifugal import (  # noqa: E402
     Air,

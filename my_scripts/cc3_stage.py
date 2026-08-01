@@ -195,7 +195,7 @@ IN = 0.0254  # inch -> m
 
 sys.path.insert(0, str(REPO / "my_scripts"))
 from eckardt_stage import relative_tip_mach_at  # noqa: E402 -- SAME Mach abscissa fn, every machine
-from flowpath_builder import build_flowpath  # noqa: E402
+from turbodesign.centrifugal.flowpath_builder import build_flowpath  # noqa: E402
 
 from turbodesign.centrifugal import (  # noqa: E402
     Air,
